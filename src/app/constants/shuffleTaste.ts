@@ -13,8 +13,8 @@ export type GradientKind = 'dark-ground' | 'smooth' | 'pattern' | 'particles';
 // How a gradient looks, for choosing effects: a few bright shapes on black, a soft full-frame field, a repeating
 // pattern or geometry, or scattered points. Anything not listed is a smooth field.
 const KIND_MEMBERS: Record<Exclude<GradientKind, 'smooth'>, GradientType[]> = {
-  'dark-ground': ['bokeh', 'eclipse', 'edge-glow', 'embers', 'rays', 'vortex', 'curtains', 'lava-lamp', 'metaballs', 'tunnel', 'corridor', 'globe', 'wormhole', 'horizon', 'shells', 'linefield', 'globedots', 'globewire', 'globecheck', 'orb', 'automata', 'growth', 'growthink', 'discs', 'planet', 'wires', 'isoblocks', 'colony', 'spectral'],
-  pattern: ['grid', 'shapes', 'tiling', 'truchet', 'voronoi', 'topographic', 'windmill', 'julia', 'reaction-diffusion', 'radial-burst'],
+  'dark-ground': ['bokeh', 'eclipse', 'edge-glow', 'embers', 'rays', 'vortex', 'curtains', 'lava-lamp', 'metaballs', 'tunnel', 'corridor', 'globe', 'wormhole', 'horizon', 'shells', 'linefield', 'globedots', 'globewire', 'globecheck', 'orb', 'growth', 'planet', 'wires', 'spectral'],
+  pattern: ['grid', 'shapes', 'tiling', 'truchet', 'voronoi', 'topographic', 'windmill', 'julia', 'reaction-diffusion', 'radial-burst', 'automata', 'isoblocks'],
   particles: ['particles', 'attractor', 'fireworks', 'lightning'],
 };
 
@@ -32,19 +32,23 @@ export const EFFECT_AFFINITY: Record<GradientKind, Partial<Record<EffectType, nu
     bloom: 2, 'aura-glow': 2, halftone: 2, ascii: 2, grain: 1, chromatic: 1, shift: 1, crt: 1, mirror: 1, kaleidoscope: 1,
     wave: -1, vignette: -1, posterize: -1, dither: -1, invert: -1, 'grid-effect': -1, vhs: -1, 'slit-scan': -1, feedback: -1,
     duotone: -2, 'oil-paint': -2, impasto: -2, gesso: -2,
+    streak: 2, stipple: 1, engrave: 1, 'quad-mosaic': -1,
   },
   smooth: {
     grain: 2, bloom: 1, chromatic: 1, liquid: 1, shift: 1, mirror: 1, kaleidoscope: 1,
     'oil-paint': 1, wave: -1, vignette: -1, blur: -1, feedback: -1, vhs: -1, 'slit-scan': -1,
+    stipple: 1, beads: 1, 'quad-mosaic': 1,
   },
   pattern: {
     halftone: 2, ascii: 2, grain: 1, chromatic: 1, bloom: 1, shift: 1, crt: 1, liquid: 1, mirror: 1,
     wave: -1, vignette: -1, pixelate: -1, triangulate: -1, blur: -1, 'slit-scan': -1, vhs: -1, feedback: -1,
     'grid-effect': -2,
+    streak: 0, beads: -1, 'quad-mosaic': -1, stipple: -1, engrave: -1,
   },
   particles: {
     bloom: 2, 'aura-glow': 2, chromatic: 1, grain: 1, mirror: 1,
     wave: -1, vignette: -1, blur: -1, posterize: -2, dither: -2, halftone: -2, 'oil-paint': -2, impasto: -2, duotone: -2, pixelate: -2,
+    streak: 1, 'quad-mosaic': -2, beads: -1, stipple: -1,
   },
 };
 
@@ -58,6 +62,10 @@ export const EFFECT_PAIRS: readonly [EffectType, EffectType, number][] = [
   ['oil-paint', 'impasto', -3], ['impasto', 'gesso', -2], ['duotone', 'posterize', -1],
   ['bloom', 'aura-glow', -1], ['wave', 'liquid', -1], ['chromatic', 'shift', -1],
   ['bloom', 'chromatic', 1], ['vhs', 'crt', 1],
+  ['streak', 'bloom', 1], ['streak', 'chromatic', 1],
+  ['quad-mosaic', 'pixelate', -3], ['quad-mosaic', 'triangulate', -2], ['beads', 'pixelate', -3], ['beads', 'halftone', -3],
+  ['stipple', 'halftone', -3], ['stipple', 'dither', -2], ['engrave', 'halftone', -3], ['engrave', 'ascii', -2],
+  ['beads', 'quad-mosaic', -2], ['stipple', 'engrave', -2], ['beads', 'stipple', -2],
 ];
 
 export type MoodId = 'calm' | 'soft' | 'cinematic' | 'bold' | 'dense' | 'glitchy';
@@ -83,15 +91,15 @@ export const MOODS: readonly Mood[] = [
   { id: 'calm', speeds: [1, 2, 2, 3], strength: 0.3, shape: [0.8, 1.2], swirlChance: 0.15, maxEffects: 3, shapeChangerChance: 0.2,
     effectBias: { bloom: 1, grain: 1, chromatic: -1, vhs: -1 } },
   { id: 'soft', speeds: [1, 2, 2, 3], strength: 0.25, shape: [0.8, 1.1], swirlChance: 0.2, maxEffects: 3, shapeChangerChance: 0.1,
-    effectBias: { bloom: 1, 'aura-glow': 1, blur: 1, posterize: -1, dither: -1, pixelate: -1 } },
+    effectBias: { bloom: 1, 'aura-glow': 1, blur: 1, posterize: -1, dither: -1, pixelate: -1, streak: 1 } },
   { id: 'cinematic', speeds: [1, 2, 2, 3], strength: 0.5, shape: [0.8, 1.3], swirlChance: 0.2, maxEffects: 4, shapeChangerChance: 0.15,
-    effectBias: { grain: 1, bloom: 1, chromatic: 1, crt: -1 } },
+    effectBias: { grain: 1, bloom: 1, chromatic: 1, crt: -1, streak: 1 } },
   { id: 'bold', speeds: [2, 3, 3, 4, 5], strength: 0.8, shape: [0.7, 1.6], swirlChance: 0.45, maxEffects: 5, shapeChangerChance: 0.5,
-    effectBias: { kaleidoscope: 1, mirror: 1, chromatic: 1, shift: 1, liquid: 1 } },
+    effectBias: { kaleidoscope: 1, mirror: 1, chromatic: 1, shift: 1, liquid: 1, beads: 1, streak: 1 } },
   { id: 'dense', speeds: [2, 3, 3, 4], strength: 0.6, shape: [1.2, 1.9], swirlChance: 0.3, maxEffects: 4, shapeChangerChance: 0.45,
-    effectBias: { grain: 1, halftone: 1, dither: 1, kaleidoscope: 1, mirror: 1, blur: -1 } },
+    effectBias: { grain: 1, halftone: 1, dither: 1, kaleidoscope: 1, mirror: 1, blur: -1, stipple: 1, engrave: 1 } },
   { id: 'glitchy', speeds: [3, 4, 4, 5, 6, 8], strength: 1, shape: [0.7, 1.7], swirlChance: 0.5, maxEffects: 5, shapeChangerChance: 0.7,
-    effectBias: { chromatic: 1, crt: 1, shift: 1, pixelate: 1, 'slit-scan': 1, 'chromatic-trails': 1, bloom: -1 } },
+    effectBias: { chromatic: 1, crt: 1, shift: 1, pixelate: 1, 'slit-scan': 1, 'chromatic-trails': 1, bloom: -1, 'quad-mosaic': 1, stipple: 1 } },
 ];
 
 // Where each mood sits between calm (0) and wild (1), so Shuffle can favour the moods near the Intensity setting.

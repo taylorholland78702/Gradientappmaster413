@@ -1,0 +1,50 @@
+import { describe, it, expect } from 'vitest';
+import { ALL_EFFECTS } from './effectRegistry';
+import { FULL_GRADIENT_TYPES, FEELING_LUCKY_GRADIENT_TYPES, GRADIENT_DISPLAY_NAMES } from './gradientEffects';
+import { GRADIENT_LOOKS } from './gradientLooks';
+import { SHARE_DEFAULTS_V1 } from './shareDefaults';
+import { SNAPSHOT_LIMITS } from './snapshotLimits';
+import { MODULATABLE_PARAMS } from './modulatableParams';
+import { gradientKind } from './shuffleTaste';
+import lookNames from '../../../api/_lookNames.json';
+
+// Everything added to the app for Shuffle, saved presets and share links, checked in one place so a new effect or
+// gradient cannot quietly miss one of them.
+const NEW_EFFECT_PARAMS: Record<string, string[]> = {
+  streak: ['streakAmount', 'streakLength', 'streakThreshold', 'streakTint', 'streakAngle'],
+  stipple: ['stippleSize', 'stippleDensity'],
+  beads: ['beadsSize', 'beadsGloss'],
+  'quad-mosaic': ['quadSize', 'quadDetail'],
+  engrave: ['engraveSpacing', 'engraveAngle'],
+};
+const NEW_GRADIENTS = ['shells', 'linefield', 'globedots', 'globewire', 'globecheck', 'orb', 'automata', 'growth', 'growthink', 'discs', 'planet', 'wires', 'isoblocks', 'colony'];
+
+describe('wiring of newer effects', () => {
+  for (const [id, params] of Object.entries(NEW_EFFECT_PARAMS)) {
+    it(`${id} is in Shuffle's pool, share links, limits and audio binding`, () => {
+      expect(ALL_EFFECTS as string[]).toContain(id);
+      expect((lookNames as unknown as { effects: Record<string, string> }).effects[id], `look name for ${id}`).toBeTruthy();
+      for (const key of params) {
+        expect(key in SHARE_DEFAULTS_V1, `${key} default`).toBe(true);
+        expect(SNAPSHOT_LIMITS[key], `${key} limit`).toBeTruthy();
+        expect(MODULATABLE_PARAMS.some(p => p.key === key), `${key} modulatable`).toBe(true);
+      }
+    });
+  }
+});
+
+describe('wiring of newer gradients', () => {
+  for (const id of NEW_GRADIENTS) {
+    it(`${id} is pickable, named, shuffled, has looks and a kind`, () => {
+      expect(FULL_GRADIENT_TYPES as string[]).toContain(id);
+      expect(FEELING_LUCKY_GRADIENT_TYPES as string[]).toContain(id);
+      expect(GRADIENT_DISPLAY_NAMES[id as keyof typeof GRADIENT_DISPLAY_NAMES]).toBeTruthy();
+      expect((GRADIENT_LOOKS[id as keyof typeof GRADIENT_LOOKS] ?? []).length, `looks for ${id}`).toBeGreaterThanOrEqual(3);
+      expect(['dark-ground', 'smooth', 'pattern', 'particles']).toContain(gradientKind(id));
+    });
+  }
+  it('full-frame gradients are not filed as dark-ground', () => {
+    for (const id of ['discs', 'growthink', 'colony']) expect(gradientKind(id)).toBe('smooth');
+    for (const id of ['automata', 'isoblocks']) expect(gradientKind(id)).toBe('pattern');
+  });
+});
