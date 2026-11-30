@@ -177,6 +177,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Toy Blocks', colors: ['#14081f', '#e63946', '#ffd60a', '#2f6bff'], speed: 1.2 },
     { name: 'Sand Cubes', colors: ['#1a1208', '#7a5a2a', '#d8b878', '#fff4dc'] },
   ],
+  colony: [
+    { name: 'Petri Blue', colors: ['#8fa7c9', '#e4ecf8', '#7a8fb8', '#2a3a64'] },
+    { name: 'Agar Rose', colors: ['#d9a8a8', '#f6e0e0', '#c46a7a', '#5a1a2a'], speed: 1.1 },
+    { name: 'Moss Dish', colors: ['#a8b890', '#e8f0d0', '#6a9a4a', '#1f3a1a'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

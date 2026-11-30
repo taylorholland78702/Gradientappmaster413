@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -755,6 +755,38 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.2);
 }`;
 
+// A few round colonies on a flat tinted ground. Each has a rough, spiky edge and a grainy body that thickens toward the rim, and
+// they swell and shrink slowly as if growing in a dish.
+const COLONY = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  vec3 ground = mix(getMappedColor(0.12), getMappedColor(0.3), 0.5) * 0.9;
+  vec3 col = ground;
+  float count = clamp(floor(3.0 * uA + 0.5), 1.0, 6.0);
+  for (int i = 0; i < 6; i++) {
+    float fi = float(i);
+    if (fi >= count) break;
+    vec2 c = (vec2(hash21(vec2(fi, 3.7)), hash21(vec2(fi, 9.1))) - 0.5) * vec2(1.7, 1.0);
+    vec2 d = q - c;
+    float r = length(d);
+    float a = atan(d.y, d.x);
+    float grow = 0.5 + 0.5 * sin(t * 0.18 + fi * 2.1);
+    float R = (0.18 + 0.38 * grow) * uB * (0.6 + 0.8 * hash21(vec2(fi, 1.3))) / max(uScale * 0.5, 0.4);
+    float spikes = vnoise(vec2(a * 9.0, fi * 5.0 + t * 0.1)) + 0.5 * vnoise(vec2(a * 23.0, fi * 3.0));
+    float edge = R * (0.82 + 0.3 * spikes);
+    if (r < edge) {
+      float u = r / edge;
+      float grain = step(0.45, hash21(floor(d * 220.0 + fi * 31.0)));
+      vec3 body = getMappedColor(clamp(0.45 + 0.35 * u, 0.0, 0.97));
+      body *= 0.7 + 0.3 * grain + 0.25 * smoothstep(0.7, 1.0, u);
+      col = mix(body, ground, smoothstep(0.93, 1.0, u) * 0.6);
+    } else {
+      col -= 0.04 * exp(-(r - edge) * 30.0);
+    }
+  }
+  return clamp(col, 0.0, 1.0) * (1.0 + uBass * 0.15);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1123,6 +1155,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  colony: COLONY,
   isoblocks: ISOBLOCKS,
   wires: WIRES,
   planet: PLANET,
