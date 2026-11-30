@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -787,6 +787,34 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return clamp(col, 0.0, 1.0) * (1.0 + uBass * 0.15);
 }`;
 
+// Tiny pixel plants on a flat dark ground. Each cell may hold one; it grows a stem a step at a time, puts out leaves, opens a
+// bright head, then wilts and starts again at its own point in the cycle. Stateless: age is just time plus the cell's own offset.
+const SPROUTS = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float N = max(floor(4.5 * uA * uScale + 0.5), 4.0);
+  vec2 g = q * N + vec2(0.0, 0.0);
+  vec2 cell = floor(g);
+  vec2 sub = floor(fract(g) * 8.0);
+  float exists = step(0.5, hash21(cell + 3.3));
+  float off = hash21(cell + 9.9);
+  float age = fract(off + t * 0.07 * uB);
+  vec3 col = getMappedColor(0.1) * 0.9;
+  float speck = step(0.985, hash21(floor(g * 8.0) + 17.0));
+  col += getMappedColor(0.5) * speck * 0.35;
+  if (exists > 0.5) {
+    float grow = clamp(age / 0.6, 0.0, 1.0);
+    float wilt = smoothstep(0.85, 1.0, age);
+    float top = floor(grow * 7.0);
+    float x = sub.x, y = sub.y;
+    float bright = 1.0 - wilt * 0.7;
+    if (x == 3.0 && y <= top) col = getMappedColor(0.55) * bright;
+    if ((x == 2.0 || x == 4.0) && (y == 2.0 || y == 4.0) && y < top && age > 0.2) col = getMappedColor(0.72) * bright;
+    if (x == 3.0 && y == top && age > 0.3) col = mix(getMappedColor(0.97), vec3(1.0), 0.6) * (1.0 - wilt);
+  }
+  return col * (1.0 + uBass * 0.25);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1155,6 +1183,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  sprouts: SPROUTS,
   colony: COLONY,
   isoblocks: ISOBLOCKS,
   wires: WIRES,

@@ -182,6 +182,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Agar Rose', colors: ['#d9a8a8', '#f6e0e0', '#c46a7a', '#5a1a2a'], speed: 1.1 },
     { name: 'Moss Dish', colors: ['#a8b890', '#e8f0d0', '#6a9a4a', '#1f3a1a'] },
   ],
+  sprouts: [
+    { name: 'Seedlings', colors: ['#0a1030', '#1d4d2a', '#58c46a', '#f4ffe8'] },
+    { name: 'Pixel Reds', colors: ['#0a0a3a', '#7a1c1c', '#e84a3a', '#fff0d8'], speed: 1.2 },
+    { name: 'Night Garden', colors: ['#05060f', '#4a1a8a', '#c05aff', '#ffe8ff'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
