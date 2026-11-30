@@ -197,7 +197,7 @@ export function applyMirror(P: EffectCtx): void {
             mirrorSrc.getContext('2d')!.drawImage(canvas, 0, 0, mw, mh);
             const mirrorTemp = getScratchCanvas('mirrorTemp', mw, mh);
             const mCtx = mirrorTemp.getContext('2d')!;
-            if (mirrorMode === 'horizontal') {
+            if (mirrorMode === 'horizontal' || mirrorMode === 'diagonal') {
               mCtx.drawImage(mirrorSrc, 0, 0, mw/2, mh, 0, 0, mw/2, mh);
               mCtx.save(); mCtx.scale(-1, 1); mCtx.drawImage(mirrorSrc, 0, 0, mw/2, mh, -mw, 0, mw/2, mh); mCtx.restore();
             } else if (mirrorMode === 'vertical') {

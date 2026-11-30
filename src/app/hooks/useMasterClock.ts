@@ -15,7 +15,7 @@ export interface UseMasterClockParams {
   gradientAngleRef: MutableRefObject<number>;
   gradientColorsRef: MutableRefObject<ColorRGB[]>;
   gradientTypeRef: MutableRefObject<GradientType>;
-  gridRotationDirectionRef: MutableRefObject<"clockwise" | "none" | "counterclockwise">;
+  gridRotationDirectionRef: MutableRefObject<"clockwise" | "none" | "counterclockwise" | "sway">;
   halftoneMoveRef: MutableRefObject<boolean>;
   halftoneTimeRef: MutableRefObject<number>;
   isAudioActiveRef: MutableRefObject<boolean>;
@@ -185,7 +185,9 @@ export function useMasterClock(p: UseMasterClockParams) {
       // Grid rotation animation. Skipped in Display mode; see the Voronoi
       // comment above — that value is pushed from the controller instead.
       if ((!IS_DISPLAY_MODE || IS_STANDALONE_DISPLAY) && activeEffectsRef.current.includes('grid-effect') && gridRotationDirectionRef.current !== 'none') {
-        const increment = (gridRotationDirectionRef.current === 'clockwise' ? 2 : -2) * dtScale * liveSpeed(animValuesRef.current.liveSpeeds, 'gridEffectSpeed', 1);
+        // 'sway' swings back and forth instead of turning one way
+        const sign = gridRotationDirectionRef.current === 'sway' ? 1.4 * Math.sin(performance.now() / 1000 * 0.9) : gridRotationDirectionRef.current === 'clockwise' ? 1 : -1;
+        const increment = 2 * sign * dtScale * liveSpeed(animValuesRef.current.liveSpeeds, 'gridEffectSpeed', 1);
         animValuesRef.current.gridRotation = (animValuesRef.current.gridRotation + increment) % 360;
       }
 

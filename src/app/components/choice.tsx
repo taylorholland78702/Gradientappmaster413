@@ -42,3 +42,45 @@ export function ChoiceChips<T extends string | number>({ options, value, onChang
     </div>
   );
 }
+
+/** How many columns a row of n tabs gets: one line for up to three, a 2x2 for four, two rows of three for six. */
+export const tabColumns = (n: number): number => (n === 4 ? 2 : Math.max(1, Math.min(3, n)));
+
+export interface TabOption<T extends string | number> {
+  id: T;
+  label: ReactNode;
+  title?: string;
+  /** Accessible name when the label is only a symbol. */
+  aria?: string;
+}
+
+/**
+ * The one look for every row of tabs and one-click looks in the app: equal-width buttons in a grid, rows of three (a 2x2
+ * for four), at the same height as a chip. `value` null means nothing is selected, which is how a row of one-click looks works.
+ */
+export function TabGrid<T extends string | number>({ options, value, onChange, ariaLabel }: {
+  options: TabOption<T>[];
+  value: T | null;
+  onChange: (id: T) => void;
+  ariaLabel: string;
+}) {
+  return (
+    <div
+      className="grid flex-1 min-w-0 gap-1"
+      style={{ gridTemplateColumns: `repeat(${tabColumns(options.length)}, minmax(0, 1fr))` }}
+      role="group"
+      aria-label={ariaLabel}
+    >
+      {options.map(o => (
+        <button
+          key={String(o.id)}
+          onClick={() => onChange(o.id)}
+          aria-pressed={value === null ? undefined : value === o.id}
+          aria-label={o.aria}
+          title={o.title}
+          className={choice(value !== null && value === o.id, 'min-w-0 truncate')}
+        >{o.label}</button>
+      ))}
+    </div>
+  );
+}

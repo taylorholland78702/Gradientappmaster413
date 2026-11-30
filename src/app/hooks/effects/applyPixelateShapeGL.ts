@@ -9,13 +9,17 @@ precision highp float;
 uniform sampler2D uTex;
 uniform vec2 uSize;
 uniform float uCell;
-uniform int uShape; // 1 = diamond, 2 = hex
+uniform int uShape; // 1 = diamond, 2 = hex, 3 = dot
 in vec2 vUv;
 out vec4 outColor;
 void main() {
   vec2 p = vUv * uSize;
   vec2 c;
-  if (uShape == 1) {
+  if (uShape == 3) {
+    // round dots: each square cell keeps its centre colour inside a circle and goes black outside it
+    c = (floor(p / uCell) + 0.5) * uCell;
+    if (length(p - c) > uCell * 0.5) { outColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
+  } else if (uShape == 1) {
     // A diamond grid is a square grid turned 45 degrees.
     vec2 q = vec2(p.x + p.y, p.x - p.y) / uCell;
     vec2 k = floor(q) + 0.5;
@@ -53,7 +57,7 @@ export function detectPixelateShapeGLSupport(): boolean {
   return detectEffectGLSupport();
 }
 
-export function applyPixelateShapeGL(P: EffectCtx, shape: 'diamond' | 'hex', cell: number): void {
+export function applyPixelateShapeGL(P: EffectCtx, shape: 'diamond' | 'hex' | 'dot', cell: number): void {
   const { canvas, ctx, displayWidth, displayHeight } = P;
   if (canvas.width === 0 || canvas.height === 0) return;
   const { gl, canvas: glCanvas } = getSharedEffectGL(displayWidth, displayHeight);
@@ -71,7 +75,7 @@ export function applyPixelateShapeGL(P: EffectCtx, shape: 'diamond' | 'hex', cel
   setSizeUniform(gl, program, glCanvas.width, glCanvas.height);
   // The shader works in the GL canvas's pixels; scale the cell if that canvas is not the display size.
   gl.uniform1f(gl.getUniformLocation(program, 'uCell'), cell * (glCanvas.width / displayWidth));
-  gl.uniform1i(gl.getUniformLocation(program, 'uShape'), shape === 'diamond' ? 1 : 2);
+  gl.uniform1i(gl.getUniformLocation(program, 'uShape'), shape === 'diamond' ? 1 : shape === 'dot' ? 3 : 2);
   drawFullscreen(gl);
   ctx.clearRect(0, 0, displayWidth, displayHeight);
   ctx.drawImage(glCanvas, 0, 0, glCanvas.width, glCanvas.height, 0, 0, displayWidth, displayHeight);

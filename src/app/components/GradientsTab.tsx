@@ -12,7 +12,7 @@ import { ModCategoryCtx } from './LearnContext';
 import { REACTION_DIFFUSION_PATTERNS } from '../constants/reactionDiffusionPatterns';
 import { modCategoriesFor } from '../constants/gradientModCategories';
 import { Switch } from './Switch';
-import { choice } from './choice';
+import { choice, TabGrid } from './choice';
 
 // Gradients (besides the styled-field ones) that move, so show the shared Speed slider. Angle, Grid, Windmill, Radial
 // Burst and Tiling move by turning (or, for Tiling, drifting) when Play is on, and the shared Speed sets that pace too.
@@ -431,22 +431,13 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
         {/* Grid Controls */}
         {currentFamily && (
           <div className="w-full flex items-center px-1.5 py-1">
-            {/* Rows of three (two when there are four, so they pair up): three modes sit on one line, six make two even rows. */}
-            <div
-              className="grid flex-1 gap-1"
-              style={{ gridTemplateColumns: `repeat(${currentFamily.members.length === 4 ? 2 : Math.min(3, currentFamily.members.length)}, minmax(0, 1fr))` }}
-              role="group"
-              aria-label={`${currentFamily.label} mode`}
-            >
-              {[...currentFamily.members].sort((a, b) => a.label.localeCompare(b.label)).map(m => (
-                <button
-                  key={m.type}
-                  onClick={() => pickGradient(m.type)}
-                  aria-pressed={gradientType === m.type}
-                  className={choice(gradientType === m.type, 'min-w-0 truncate')}
-                >{m.label}</button>
-              ))}
-            </div>
+            {/* The same grid every row of tabs in the app uses: rows of three, a 2x2 for four. */}
+            <TabGrid
+              ariaLabel={`${currentFamily.label} mode`}
+              value={gradientType}
+              onChange={pickGradient}
+              options={[...currentFamily.members].sort((a, b) => a.label.localeCompare(b.label)).map(m => ({ id: m.type, label: m.label }))}
+            />
           </div>
         )}
         {/* Looks and palettes, one dropdown: this gradient's own Looks (a palette plus a few
