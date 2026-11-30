@@ -227,6 +227,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Dandelion', colors: ['#0a0a14', '#4a4a7a', '#c8c8ff', '#ffffff'], speed: 1.2 },
     { name: 'Fire Burst', colors: ['#0c0200', '#7a1a00', '#ff6a1a', '#ffe8a0'] },
   ],
+  flowlines: [
+    { name: 'Windswept', colors: ['#0a0618', '#4a2a8a', '#9a6ae8', '#e8d8ff'] },
+    { name: 'Combed Rust', colors: ['#0c0604', '#5a3a2a', '#c89a7a', '#fff0e0'], speed: 1.2 },
+    { name: 'Rainbow Hair', colors: ['#06040c', '#2a5aff', '#ff2a8a', '#ffe02a'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
