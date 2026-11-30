@@ -6,6 +6,8 @@ export function useStreakState() {
   const [streakThreshold, setStreakThreshold] = useState(0.6);
   const [streakTint, setStreakTint] = useState(0.5);
 
+  const [streakAngle, setStreakAngle] = useState(0);
+
   return {
     streakAmount,
     setStreakAmount,
@@ -15,5 +17,7 @@ export function useStreakState() {
     setStreakThreshold,
     streakTint,
     setStreakTint,
+    streakAngle,
+    setStreakAngle,
   };
 }

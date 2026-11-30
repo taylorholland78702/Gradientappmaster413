@@ -10,6 +10,8 @@ export function applyStreak(P: EffectCtx): void {
   const length = Math.max(0, Math.min(1, P.streakLength ?? 0.6));
   const threshold = Math.max(0.2, Math.min(0.95, P.streakThreshold ?? 0.6));
   const tint = Math.max(0, Math.min(1, P.streakTint ?? 0.5));
+  const rad = ((P.streakAngle ?? 0) * Math.PI) / 180;
+  const ax = Math.cos(rad), ay = Math.sin(rad);
 
   // Work at a quarter of the size: the streaks are soft anyway and this keeps the cost low.
   const sw = Math.max(8, Math.round(displayWidth / 4));
@@ -24,7 +26,7 @@ export function applyStreak(P: EffectCtx): void {
   hiCtx.drawImage(canvas, 0, 0, displayWidth, displayHeight, 0, 0, sw, sh);
   hiCtx.restore();
 
-  // Smear each bright spot sideways by laying the highlights down again at growing offsets, left and right, each
+  // Smear each bright spot along the chosen angle by laying the highlights down again at growing offsets, left and right, each
   // fainter than the last. That gives real long lines (a blur would only soften the spot).
   const wide = getScratchCanvas('streak-wide', sw, sh);
   const wCtx = wide.getContext('2d');
@@ -40,8 +42,8 @@ export function applyStreak(P: EffectCtx): void {
     const f = k / steps;
     wCtx.globalAlpha = Math.pow(1 - f, 2) * 0.35 * (24 / steps);
     const dx = f * reach;
-    wCtx.drawImage(hi, dx, 0);
-    wCtx.drawImage(hi, -dx, 0);
+    wCtx.drawImage(hi, dx * ax, dx * ay);
+    wCtx.drawImage(hi, -dx * ax, -dx * ay);
   }
   wCtx.globalAlpha = 1;
   // tint: multiply towards a cool blue
