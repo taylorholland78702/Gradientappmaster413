@@ -14,7 +14,7 @@ import { StepperRow } from './StepperRow';
 import { HueStrip } from './HueStrip';
 import { PointPad } from './PointPad';
 import { Switch } from './Switch';
-import { choice } from './choice';
+import { choice, TabGrid } from './choice';
 import { VHS_LOOKS, CRT_LOOKS, STREAK_LOOKS, STIPPLE_LOOKS, BEADS_LOOKS, QUAD_MOSAIC_LOOKS, ENGRAVE_LOOKS, SMEAR_LOOKS, SCAN_TEAR_LOOKS, BEVEL_LOOKS } from '../constants/effectLooks';
 
 export interface EffectsTabProps {
@@ -72,7 +72,7 @@ export interface EffectsTabProps {
   feedbackZoom: number; setFeedbackZoom: (v: number) => void;
   feedbackRotation: number; setFeedbackRotation: (v: number) => void;
   // Mirror
-  mirrorMode: 'horizontal' | 'vertical' | 'grid'; setMirrorMode: (v: 'horizontal' | 'vertical' | 'grid') => void;
+  mirrorMode: 'horizontal' | 'vertical' | 'grid' | 'diagonal'; setMirrorMode: (v: 'horizontal' | 'vertical' | 'grid' | 'diagonal') => void;
   mirrorTileCount: number; setMirrorTileCount: (v: number) => void;
   // Vignette
   vignetteStrength: number; setVignetteStrength: (v: number) => void;
@@ -118,7 +118,7 @@ export interface EffectsTabProps {
   gridSides: number; setGridSides: (v: number) => void;
   gridShapeSize: number; setGridShapeSize: (v: number) => void;
   gridVariation: number; setGridVariation: (v: number) => void;
-  gridRotationDirection: 'none' | 'clockwise' | 'counterclockwise'; setGridRotationDirection: (v: 'none' | 'clockwise' | 'counterclockwise') => void;
+  gridRotationDirection: 'none' | 'clockwise' | 'counterclockwise' | 'sway'; setGridRotationDirection: (v: 'none' | 'clockwise' | 'counterclockwise' | 'sway') => void;
   // VHS
   vhsGlitchIntensity: number; setVhsGlitchIntensity: (v: number) => void;
   vhsJitterAmount: number; setVhsJitterAmount: (v: number) => void;
@@ -137,7 +137,7 @@ export interface EffectsTabProps {
   bloomMode: "glow" | "streak"; setBloomMode: (v: "glow" | "streak") => void;
   captionText: string; setCaptionText: (v: string) => void;
   captionSize: number; setCaptionSize: (v: number) => void;
-  captionPosition: "top" | "center" | "bottom"; setCaptionPosition: (v: "top" | "center" | "bottom") => void;
+  captionPosition: "top" | "center" | "bottom" | "corner"; setCaptionPosition: (v: "top" | "center" | "bottom" | "corner") => void;
   captionSpacing: number; setCaptionSpacing: (v: number) => void;
   captionOpacity: number; setCaptionOpacity: (v: number) => void;
   scanTearPeriod: number; setScanTearPeriod: (v: number) => void;
@@ -162,11 +162,11 @@ export interface EffectsTabProps {
   streakTint: number; setStreakTint: (v: number) => void;
   invertAmount: number; setInvertAmount: (v: number) => void;
   invertStrobe: number; setInvertStrobe: (v: number) => void;
-  pixelShape: "square" | "diamond" | "hex"; setPixelShape: (v: "square" | "diamond" | "hex") => void;
+  pixelShape: "square" | "diamond" | "hex" | "dot"; setPixelShape: (v: "square" | "diamond" | "hex" | "dot") => void;
   chromaticMode: "shift" | "radial"; setChromaticMode: (v: "shift" | "radial") => void;
   posterizeMode: "levels" | "palette"; setPosterizeMode: (v: "levels" | "palette") => void;
   filmMode: "stock" | "burn"; setFilmMode: (v: "stock" | "burn") => void;
-  glitchMode: "blocks" | "rows" | "tear"; setGlitchMode: (v: "blocks" | "rows" | "tear") => void;
+  glitchMode: "blocks" | "rows" | "tear" | "slice"; setGlitchMode: (v: "blocks" | "rows" | "tear" | "slice") => void;
   nestedFramesTwist: number; setNestedFramesTwist: (v: number) => void;
   filmBurnAmount: number; setFilmBurnAmount: (v: number) => void;
   filmBurnDust: number; setFilmBurnDust: (v: number) => void;
@@ -458,35 +458,14 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
               )}
               {activeEffects.includes('beads') && (
                 <EffectSection id="beads" label="Beads" isMulti={isMulti} expanded={!collapsedEffects.has('beads')} onToggle={toggleEffectCollapsed}>
-                  <div className="flex flex-wrap gap-1">
-                    {BEADS_LOOKS.map((look) => (
-                      <button key={look.name} onClick={() => applyLook(look.values)} className={choice(false, 'px-1.5 py-0.5 text-[10px]')}>{look.name}</button>
-                    ))}
-                  </div>
+                  <TabGrid ariaLabel="Beads looks" value={null} onChange={(name) => applyLook(BEADS_LOOKS.find(l => l.name === name)!.values)} options={BEADS_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <SliderRow label="Size:" title="How wide each bead is, in pixels." value={beadsSize} onChange={setBeadsSize} min="6" max="48" step="1" />
                   <SliderRow label="Gloss:" title="How strong the highlight and the dark edge are. Low is flat, high is shiny." value={beadsGloss} onChange={setBeadsGloss} min="0" max="1" step="0.05" />
                 </EffectSection>
               )}
               {activeEffects.includes('bloom') && (
                 <EffectSection id="bloom" label="Bloom" isMulti={isMulti} expanded={!collapsedEffects.has('bloom')} onToggle={toggleEffectCollapsed}>
-                  <div className="flex items-center gap-1">
-                    <div className="flex gap-1 flex-1 min-w-0">
-                      <button
-                        onClick={() => setBloomMode('glow')}
-                        aria-pressed={bloomMode === 'glow'}
-                        className={choice(bloomMode === 'glow', 'flex-1 min-w-0 whitespace-nowrap')}
-                      >
-                        Glow
-                      </button>
-                      <button
-                        onClick={() => setBloomMode('streak')}
-                        aria-pressed={bloomMode === 'streak'}
-                        className={choice(bloomMode === 'streak', 'flex-1 min-w-0 whitespace-nowrap')}
-                      >
-                        Streak
-                      </button>
-                    </div>
-                  </div>
+                  <TabGrid ariaLabel="bloomMode" value={bloomMode} onChange={setBloomMode} options={[{ id: 'glow', label: 'Glow' }, { id: 'streak', label: 'Streak' }]} />
                   {bloomMode === 'glow' && (
                     <>
                       <SliderRow label="Intensity:" value={bloomIntensity} onChange={setBloomIntensity} min="0" max="2" step="0.05" />
@@ -495,11 +474,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                   )}
                   {bloomMode === 'streak' && (
                     <>
-                      <div className="flex flex-wrap gap-1">
-                        {STREAK_LOOKS.map((look) => (
-                          <button key={look.name} onClick={() => applyLook(look.values)} className={choice(false, 'px-1.5 py-0.5 text-[10px]')}>{look.name}</button>
-                        ))}
-                      </div>
+                      <TabGrid ariaLabel="Streak looks" value={null} onChange={(name) => applyLook(STREAK_LOOKS.find(l => l.name === name)!.values)} options={STREAK_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                       <SliderRow label="Amount:" title="How strongly the streaks are added over the picture." value={streakAmount} onChange={setStreakAmount} min="0" max="1" step="0.05" />
                       <SliderRow label="Length:" title="How far the bright spots are pulled out sideways." value={streakLength} onChange={setStreakLength} min="0" max="1" step="0.05" />
                       <SliderRow label="Threshold:" title="How bright a spot must be before it streaks. Lower finds more of the picture." value={streakThreshold} onChange={setStreakThreshold} min="0.2" max="0.95" step="0.05" />
@@ -511,38 +486,9 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
               )}
               {activeEffects.includes('blur') && (
                 <EffectSection id="blur" label="Blur" isMulti={isMulti} expanded={!collapsedEffects.has('blur')} onToggle={toggleEffectCollapsed}>
-                  <div className="flex items-center justify-between gap-1">
+                  <div className="flex items-center gap-1">
                     <label className="text-[10px] text-white whitespace-nowrap">Type:</label>
-                    <div className="flex gap-1 flex-1">
-                      <button
-                        onClick={() => setBlurType('gaussian')}
-                        aria-pressed={blurType === 'gaussian'}
-                        className={choice(blurType === 'gaussian', 'flex-1')}
-                      >
-                        Gaussian
-                      </button>
-                      <button
-                        onClick={() => setBlurType('motion')}
-                        aria-pressed={blurType === 'motion'}
-                        className={choice(blurType === 'motion', 'flex-1')}
-                      >
-                        Motion
-                      </button>
-                      <button
-                        onClick={() => setBlurType('radial')}
-                        aria-pressed={blurType === 'radial'}
-                        className={choice(blurType === 'radial', 'flex-1')}
-                      >
-                        Radial
-                      </button>
-                      <button
-                        onClick={() => setBlurType('zoom')}
-                        aria-pressed={blurType === 'zoom'}
-                        className={choice(blurType === 'zoom', 'flex-1')}
-                      >
-                        Zoom
-                      </button>
-                    </div>
+                    <TabGrid ariaLabel="blurType" value={blurType} onChange={setBlurType} options={[{ id: 'gaussian', label: 'Gaussian' }, { id: 'motion', label: 'Motion' }, { id: 'radial', label: 'Radial' }, { id: 'zoom', label: 'Zoom' }]} />
                   </div>
                   {blurType === 'gaussian' && (
                     <SliderRow label="Strength:" value={blurGaussianAmount} onChange={setBlurGaussianAmount} min="1" max="50" />
@@ -560,11 +506,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
               )}
               {activeEffects.includes('crt') && (
                 <EffectSection id="crt" label="Cathode" isMulti={isMulti} expanded={!collapsedEffects.has('crt')} onToggle={toggleEffectCollapsed}>
-                  <div className="flex flex-wrap gap-1">
-                    {CRT_LOOKS.map((look) => (
-                      <button key={look.name} onClick={() => applyLook(look.values)} className={choice(false, 'px-1.5 py-0.5 text-[10px]')}>{look.name}</button>
-                    ))}
-                  </div>
+                  <TabGrid ariaLabel="Crt looks" value={null} onChange={(name) => applyLook(CRT_LOOKS.find(l => l.name === name)!.values)} options={CRT_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <SliderRow label="Intensity:" value={crtIntensity} onChange={setCrtIntensity} min="0" max="1" step="0.05" />
                   <SliderRow label="Speed:" title="How fast the rolling bar moves. Zero holds it still." value={effectSpeeds.crt} onChange={(v) => setEffectSpeed('crt', v)} min="0" max="4" step="0.1" />
                   <SliderRow label="Scanlines:" title="Gap between scanlines, in pixels." value={crtScanlineSpacing} onChange={setCrtScanlineSpacing} min="1" max="6" step="1" />
@@ -596,55 +538,14 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                     />
                   </div>
                   <SliderRow label="Size:" title="How big the letters are." value={captionSize} onChange={setCaptionSize} min="8" max="48" step="1" />
-                  <div className="flex items-center gap-1">
-                    <div className="flex gap-1 flex-1 min-w-0">
-                      <button
-                        onClick={() => setCaptionPosition('top')}
-                        aria-pressed={captionPosition === 'top'}
-                        className={choice(captionPosition === 'top', 'flex-1 min-w-0 whitespace-nowrap')}
-                      >
-                        Top
-                      </button>
-                      <button
-                        onClick={() => setCaptionPosition('center')}
-                        aria-pressed={captionPosition === 'center'}
-                        className={choice(captionPosition === 'center', 'flex-1 min-w-0 whitespace-nowrap')}
-                      >
-                        Middle
-                      </button>
-                      <button
-                        onClick={() => setCaptionPosition('bottom')}
-                        aria-pressed={captionPosition === 'bottom'}
-                        className={choice(captionPosition === 'bottom', 'flex-1 min-w-0 whitespace-nowrap')}
-                      >
-                        Bottom
-                      </button>
-                    </div>
-                  </div>
+                  <TabGrid ariaLabel="captionPosition" value={captionPosition} onChange={setCaptionPosition} options={[{ id: 'top', label: 'Top' }, { id: 'center', label: 'Middle' }, { id: 'bottom', label: 'Bottom' }, { id: 'corner', label: 'Corner' }]} />
                   <SliderRow label="Spacing:" title="The gap between letters." value={captionSpacing} onChange={setCaptionSpacing} min="0" max="1" step="0.05" />
                   <SliderRow label="Opacity:" title="How solid the text is." value={captionOpacity} onChange={setCaptionOpacity} min="0.1" max="1" step="0.05" />
                 </EffectSection>
               )}
               {activeEffects.includes('chromatic') && (
                 <EffectSection id="chromatic" label="Chromatic" isMulti={isMulti} expanded={!collapsedEffects.has('chromatic')} onToggle={toggleEffectCollapsed}>
-                  <div className="flex items-center gap-1">
-                    <div className="flex gap-1 flex-1 min-w-0">
-                      <button
-                        onClick={() => setChromaticMode('shift')}
-                        aria-pressed={chromaticMode === 'shift'}
-                        className={choice(chromaticMode === 'shift', 'flex-1 min-w-0 whitespace-nowrap')}
-                      >
-                        Shift
-                      </button>
-                      <button
-                        onClick={() => setChromaticMode('radial')}
-                        aria-pressed={chromaticMode === 'radial'}
-                        className={choice(chromaticMode === 'radial', 'flex-1 min-w-0 whitespace-nowrap')}
-                      >
-                        Radial
-                      </button>
-                    </div>
-                  </div>
+                  <TabGrid ariaLabel="chromaticMode" value={chromaticMode} onChange={setChromaticMode} options={[{ id: 'shift', label: 'Shift' }, { id: 'radial', label: 'Radial' }]} />
                   <SliderRow label="Offset:" value={chromaticOffset} onChange={setChromaticOffset} min="1" max="200" />
                   {chromaticMode === 'shift' && <AngleDial label="Angle" value={chromaticAngle} onChange={setChromaticAngle} />}
                 </EffectSection>
@@ -667,24 +568,8 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
               {activeEffects.includes('dither') && (
                 <EffectSection id="dither" label="Dither" isMulti={isMulti} expanded={!collapsedEffects.has('dither')} onToggle={toggleEffectCollapsed}>
                   <div className="flex items-center gap-1">
-                    
                     <label className="text-[10px] text-white whitespace-nowrap">Type:</label>
-                    <div className="flex gap-1 flex-1">
-                      <button
-                        onClick={() => setDitherType('bayer')}
-                        aria-pressed={ditherType === 'bayer'}
-                        className={choice(ditherType === 'bayer', 'flex-1')}
-                      >
-                        Bayer
-                      </button>
-                      <button
-                        onClick={() => setDitherType('floyd-steinberg')}
-                        aria-pressed={ditherType === 'floyd-steinberg'}
-                        className={choice(ditherType === 'floyd-steinberg', 'flex-1')}
-                      >
-                        Floyd-Steinberg
-                      </button>
-                    </div>
+                    <TabGrid ariaLabel="ditherType" value={ditherType} onChange={setDitherType} options={[{ id: 'bayer', label: 'Bayer' }, { id: 'floyd-steinberg', label: 'Floyd-Steinberg' }]} />
                   </div>
                   <SliderRow label="Levels:" title="How many shades each color channel is reduced to. Both dither types use it." value={ditherLevels} onChange={setDitherLevels} min="2" max="16" step="1" />
                   {ditherType === 'bayer' && (
@@ -817,58 +702,10 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
               )}
               {activeEffects.includes('film') && (
                 <EffectSection id="film" label="Film" isMulti={isMulti} expanded={!collapsedEffects.has('film')} onToggle={toggleEffectCollapsed}>
-                  <div className="flex items-center gap-1">
-                    <div className="flex gap-1 flex-1 min-w-0">
-                      <button
-                        onClick={() => setFilmMode('stock')}
-                        aria-pressed={filmMode === 'stock'}
-                        className={choice(filmMode === 'stock', 'flex-1 min-w-0 whitespace-nowrap')}
-                      >
-                        Stock
-                      </button>
-                      <button
-                        onClick={() => setFilmMode('burn')}
-                        aria-pressed={filmMode === 'burn'}
-                        className={choice(filmMode === 'burn', 'flex-1 min-w-0 whitespace-nowrap')}
-                      >
-                        Burn
-                      </button>
-                    </div>
-                  </div>
+                  <TabGrid ariaLabel="filmMode" value={filmMode} onChange={setFilmMode} options={[{ id: 'stock', label: 'Stock' }, { id: 'burn', label: 'Burn' }]} />
                   {filmMode === 'stock' && (
                     <>
-                      <div className="flex items-center gap-1">
-                        <div className="flex gap-1 flex-1 min-w-0">
-                          <button
-                            onClick={() => setFilmStockLook('warm')}
-                            aria-pressed={filmStockLook === 'warm'}
-                            className={choice(filmStockLook === 'warm', 'flex-1 min-w-0 whitespace-nowrap')}
-                          >
-                            Warm
-                          </button>
-                          <button
-                            onClick={() => setFilmStockLook('cool')}
-                            aria-pressed={filmStockLook === 'cool'}
-                            className={choice(filmStockLook === 'cool', 'flex-1 min-w-0 whitespace-nowrap')}
-                          >
-                            Cool
-                          </button>
-                          <button
-                            onClick={() => setFilmStockLook('faded')}
-                            aria-pressed={filmStockLook === 'faded'}
-                            className={choice(filmStockLook === 'faded', 'flex-1 min-w-0 whitespace-nowrap')}
-                          >
-                            Faded
-                          </button>
-                          <button
-                            onClick={() => setFilmStockLook('punchy')}
-                            aria-pressed={filmStockLook === 'punchy'}
-                            className={choice(filmStockLook === 'punchy', 'flex-1 min-w-0 whitespace-nowrap')}
-                          >
-                            Punchy
-                          </button>
-                        </div>
-                      </div>
+                      <TabGrid ariaLabel="filmStockLook" value={filmStockLook} onChange={setFilmStockLook} options={[{ id: 'warm', label: 'Warm' }, { id: 'cool', label: 'Cool' }, { id: 'faded', label: 'Faded' }, { id: 'punchy', label: 'Punchy' }]} />
                       <SliderRow label="Halation:" title="The red-orange glow around bright edges." value={filmStockHalation} onChange={setFilmStockHalation} min="0" max="1" step="0.05" />
                       <SliderRow label="Grain:" title="Film grain, strongest in the midtones." value={filmStockGrain} onChange={setFilmStockGrain} min="0" max="1" step="0.05" />
                       <SliderRow label="Roll-off:" title="How softly highlights compress instead of clipping." value={filmStockRoll} onChange={setFilmStockRoll} min="0" max="1" step="0.05" />
@@ -893,31 +730,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
               )}
               {activeEffects.includes('glitch') && (
                 <EffectSection id="glitch" label="Glitch" isMulti={isMulti} expanded={!collapsedEffects.has('glitch')} onToggle={toggleEffectCollapsed}>
-                  <div className="flex items-center gap-1">
-                    <div className="flex gap-1 flex-1 min-w-0">
-                      <button
-                        onClick={() => setGlitchMode('blocks')}
-                        aria-pressed={glitchMode === 'blocks'}
-                        className={choice(glitchMode === 'blocks', 'flex-1 min-w-0 whitespace-nowrap')}
-                      >
-                        Blocks
-                      </button>
-                      <button
-                        onClick={() => setGlitchMode('rows')}
-                        aria-pressed={glitchMode === 'rows'}
-                        className={choice(glitchMode === 'rows', 'flex-1 min-w-0 whitespace-nowrap')}
-                      >
-                        Rows
-                      </button>
-                      <button
-                        onClick={() => setGlitchMode('tear')}
-                        aria-pressed={glitchMode === 'tear'}
-                        className={choice(glitchMode === 'tear', 'flex-1 min-w-0 whitespace-nowrap')}
-                      >
-                        Tear
-                      </button>
-                    </div>
-                  </div>
+                  <TabGrid ariaLabel="glitchMode" value={glitchMode} onChange={setGlitchMode} options={[{ id: 'blocks', label: 'Blocks' }, { id: 'rows', label: 'Rows' }, { id: 'tear', label: 'Tear' }, { id: 'slice', label: 'Slice' }]} />
                   {glitchMode === 'blocks' && (
                     <>
                       <SliderRow label="Blocks:" title="How many blocks jump at once." value={glitchBlocksCount} onChange={setGlitchBlocksCount} min="1" max="40" step="1" />
@@ -926,13 +739,9 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                       <SliderRow label="Blocks Speed:" title="How often the blocks change. Zero freezes them." value={glitchBlocksSpeed} onChange={setGlitchBlocksSpeed} min="0" max="3" step="0.1" />
                     </>
                   )}
-                  {glitchMode === 'tear' && (
+                  {(glitchMode === 'tear' || glitchMode === 'slice') && (
                     <>
-                      <div className="flex flex-wrap gap-1">
-                        {SCAN_TEAR_LOOKS.map((look) => (
-                          <button key={look.name} onClick={() => applyLook(look.values)} className={choice(false, 'px-1.5 py-0.5 text-[10px]')}>{look.name}</button>
-                        ))}
-                      </div>
+                      <TabGrid ariaLabel="Scan_Tear looks" value={null} onChange={(name) => applyLook(SCAN_TEAR_LOOKS.find(l => l.name === name)!.values)} options={SCAN_TEAR_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                       <SliderRow label="Period:" title="Seconds the tearing takes to build from clean to wrecked before it resets." value={scanTearPeriod} onChange={setScanTearPeriod} min="2" max="30" step="1" />
                       <SliderRow label="Amount:" title="How far the torn rows can be thrown at the peak." value={scanTearAmount} onChange={setScanTearAmount} min="0.05" max="1" step="0.05" />
                       <SliderRow label="Band:" title="How tall each torn strip is, in pixels." value={scanTearBand} onChange={setScanTearBand} min="1" max="16" step="1" />
@@ -942,24 +751,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                     <>
                       <SliderRow label="Length:" title="How far each streak runs, as a share of the frame." value={rowSmearLength} onChange={setRowSmearLength} min="5" max="100" step="1" />
                       <SliderRow label="Amount:" title="How many of the bands get smeared." value={rowSmearAmount} onChange={setRowSmearAmount} min="0.1" max="1" step="0.05" />
-                      <div className="flex items-center gap-1">
-                        <div className="flex gap-1 flex-1 min-w-0">
-                          <button
-                            onClick={() => setRowSmearDirection('horizontal')}
-                            aria-pressed={rowSmearDirection === 'horizontal'}
-                            className={choice(rowSmearDirection === 'horizontal', 'flex-1 min-w-0 whitespace-nowrap')}
-                          >
-                            Horz
-                          </button>
-                          <button
-                            onClick={() => setRowSmearDirection('vertical')}
-                            aria-pressed={rowSmearDirection === 'vertical'}
-                            className={choice(rowSmearDirection === 'vertical', 'flex-1 min-w-0 whitespace-nowrap')}
-                          >
-                            Vert
-                          </button>
-                        </div>
-                      </div>
+                      <TabGrid ariaLabel="rowSmearDirection" value={rowSmearDirection} onChange={setRowSmearDirection} options={[{ id: 'horizontal', label: 'Horz' }, { id: 'vertical', label: 'Vert' }]} />
                       <SliderRow label="Smear Speed:" title="How fast the streaks shift. Zero freezes them." value={rowSmearSpeed} onChange={setRowSmearSpeed} min="0" max="3" step="0.1" />
                     </>
                   )}
@@ -967,38 +759,9 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
               )}
               {activeEffects.includes('grain') && (
                 <EffectSection id="grain" label="Grain" isMulti={isMulti} expanded={!collapsedEffects.has('grain')} onToggle={toggleEffectCollapsed}>
-                  <div className="flex items-center justify-between gap-1">
+                  <div className="flex items-center gap-1">
                     <label className="text-[10px] text-white whitespace-nowrap">Type:</label>
-                    <div className="flex gap-1 flex-1">
-                      <button
-                        onClick={() => setGrainType('fine')}
-                        aria-pressed={grainType === 'fine'}
-                        className={choice(grainType === 'fine', 'flex-1')}
-                      >
-                        Fine
-                      </button>
-                      <button
-                        onClick={() => setGrainType('medium')}
-                        aria-pressed={grainType === 'medium'}
-                        className={choice(grainType === 'medium', 'flex-1')}
-                      >
-                        Med
-                      </button>
-                      <button
-                        onClick={() => setGrainType('coarse')}
-                        aria-pressed={grainType === 'coarse'}
-                        className={choice(grainType === 'coarse', 'flex-1')}
-                      >
-                        Coarse
-                      </button>
-                      <button
-                        onClick={() => setGrainType('film')}
-                        aria-pressed={grainType === 'film'}
-                        className={choice(grainType === 'film', 'flex-1')}
-                      >
-                        Film
-                      </button>
-                    </div>
+                    <TabGrid ariaLabel="grainType" value={grainType} onChange={setGrainType} options={[{ id: 'fine', label: 'Fine' }, { id: 'medium', label: 'Med' }, { id: 'coarse', label: 'Coarse' }, { id: 'film', label: 'Film' }]} />
                   </div>
                   <SliderRow label="Intensity:" value={grainIntensity} onChange={setGrainIntensity} min="0" max="1" step="0.01" />
                   <SliderRow label="Size:" value={grainSize} onChange={setGrainSize} min="1" max="6" step="1" />
@@ -1020,35 +783,9 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
               )}
               {activeEffects.includes('grid-effect') && (
                 <EffectSection id="grid-effect" label="Grid" isMulti={isMulti} expanded={!collapsedEffects.has('grid-effect')} onToggle={toggleEffectCollapsed}>
-                  <div className="flex items-center justify-between gap-1">
+                  <div className="flex items-center gap-1">
                     <label className="text-[10px] text-white whitespace-nowrap">Rotate:</label>
-                    <div className="flex gap-1 flex-1">
-                      <button
-                        onClick={() => setGridRotationDirection('none')}
-                        aria-pressed={gridRotationDirection === 'none'}
-                        className={choice(gridRotationDirection === 'none', 'flex-1')}
-                      >
-                        OFF
-                      </button>
-                      <button
-                        onClick={() => setGridRotationDirection('clockwise')}
-                        aria-pressed={gridRotationDirection === 'clockwise'}
-                        aria-label="Clockwise"
-                        title="Clockwise"
-                        className={choice(gridRotationDirection === 'clockwise', 'flex-1')}
-                      >
-                        ⟳
-                      </button>
-                      <button
-                        onClick={() => setGridRotationDirection('counterclockwise')}
-                        aria-pressed={gridRotationDirection === 'counterclockwise'}
-                        aria-label="Counterclockwise"
-                        title="Counterclockwise"
-                        className={choice(gridRotationDirection === 'counterclockwise', 'flex-1')}
-                      >
-                        ⟲
-                      </button>
-                    </div>
+                    <TabGrid ariaLabel="gridRotationDirection" value={gridRotationDirection} onChange={setGridRotationDirection} options={[{ id: 'none', label: 'OFF' }, { id: 'clockwise', label: '⟳', title: 'Clockwise', aria: 'Clockwise' }, { id: 'counterclockwise', label: '⟲', title: 'Counterclockwise', aria: 'Counterclockwise' }, { id: 'sway', label: '⇄', title: 'Sway back and forth', aria: 'Sway' }]} />
                   </div>
                   {gridRotationDirection !== 'none' && (
                     <SliderRow label="Speed:" title="How fast the grid spins" value={gridEffectSpeed} onChange={setGridEffectSpeed} min="0.1" max="4" step="0.1" />
@@ -1080,11 +817,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
               )}
               {activeEffects.includes('engrave') && (
                 <EffectSection id="engrave" label="Engrave" isMulti={isMulti} expanded={!collapsedEffects.has('engrave')} onToggle={toggleEffectCollapsed}>
-                  <div className="flex flex-wrap gap-1">
-                    {ENGRAVE_LOOKS.map((look) => (
-                      <button key={look.name} onClick={() => applyLook(look.values)} className={choice(false, 'px-1.5 py-0.5 text-[10px]')}>{look.name}</button>
-                    ))}
-                  </div>
+                  <TabGrid ariaLabel="Engrave looks" value={null} onChange={(name) => applyLook(ENGRAVE_LOOKS.find(l => l.name === name)!.values)} options={ENGRAVE_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <SliderRow label="Spacing:" title="The gap between lines, in pixels. Wider lines are drawn thicker." value={engraveSpacing} onChange={setEngraveSpacing} min="3" max="24" step="1" />
                   <SliderRow label="Angle:" title="Which way the lines run, in degrees." value={engraveAngle} onChange={setEngraveAngle} min="0" max="180" step="5" />
                   <SliderRow label="Floor:" title="A minimum line weight, so dark parts of the picture still show faint lines. 0 leaves them empty." value={engraveFloor} onChange={setEngraveFloor} min="0" max="1" step="0.05" />
@@ -1092,31 +825,10 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
               )}
               {activeEffects.includes('impasto') && (
                 <EffectSection id="impasto" label="Impasto" isMulti={isMulti} expanded={!collapsedEffects.has('impasto')} onToggle={toggleEffectCollapsed}>
-                  <div className="flex items-center gap-1">
-                    <div className="flex gap-1 flex-1 min-w-0">
-                      <button
-                        onClick={() => setImpastoMode('paint')}
-                        aria-pressed={impastoMode === 'paint'}
-                        className={choice(impastoMode === 'paint', 'flex-1 min-w-0 whitespace-nowrap')}
-                      >
-                        Paint
-                      </button>
-                      <button
-                        onClick={() => setImpastoMode('bevel')}
-                        aria-pressed={impastoMode === 'bevel'}
-                        className={choice(impastoMode === 'bevel', 'flex-1 min-w-0 whitespace-nowrap')}
-                      >
-                        Bevel
-                      </button>
-                    </div>
-                  </div>
+                  <TabGrid ariaLabel="impastoMode" value={impastoMode} onChange={setImpastoMode} options={[{ id: 'paint', label: 'Paint' }, { id: 'bevel', label: 'Bevel' }]} />
                   {impastoMode === 'bevel' && (
                     <>
-                      <div className="flex flex-wrap gap-1">
-                        {BEVEL_LOOKS.map((look) => (
-                          <button key={look.name} onClick={() => applyLook(look.values)} className={choice(false, 'px-1.5 py-0.5 text-[10px]')}>{look.name}</button>
-                        ))}
-                      </div>
+                      <TabGrid ariaLabel="Bevel looks" value={null} onChange={(name) => applyLook(BEVEL_LOOKS.find(l => l.name === name)!.values)} options={BEVEL_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                     <SliderRow label="Fringe:" title="How far the colours split into a thin rainbow along each bevelled edge. Bevel mode only." value={impastoFringe} onChange={setImpastoFringe} min="0" max="1" step="0.05" />
                     </>
                   )}
@@ -1145,18 +857,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
               )}
               {activeEffects.includes('mirror') && (
                 <EffectSection id="mirror" label="Mirror" isMulti={isMulti} expanded={!collapsedEffects.has('mirror')} onToggle={toggleEffectCollapsed}>
-                  <div className="flex items-center gap-1">
-                    <label className="text-[10px] text-white whitespace-nowrap">Mode:</label>
-                    <div className="flex gap-1 flex-1">
-                      {(['horizontal', 'vertical', 'grid'] as const).map(mode => (
-                        <button key={mode} onClick={() => setMirrorMode(mode)}
-                          aria-pressed={mirrorMode === mode}
-                          className={choice(mirrorMode === mode, 'flex-1')}>
-                          {mode === 'horizontal' ? 'H' : mode === 'vertical' ? 'V' : 'Grid'}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                  <TabGrid ariaLabel="mirrorMode" value={mirrorMode} onChange={setMirrorMode} options={[{ id: 'horizontal', label: 'Horizontal' }, { id: 'vertical', label: 'Vertical' }, { id: 'grid', label: 'Grid' }, { id: 'diagonal', label: 'Diagonal' }]} />
                   {mirrorMode === 'grid' && (
                     <StepperRow label="Tiles" value={mirrorTileCount} onChange={setMirrorTileCount} min={2} max={16} />
                   )}
@@ -1194,72 +895,19 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                       title={photoFileName || 'Upload a photo'}
                     >{photoFileName ? `📷 ${photoFileName}` : 'Upload Photo…'}</button>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <label className="text-[10px] text-white whitespace-nowrap">Blend:</label>
-                    <div className="flex-1 flex gap-0.5">
-                      {(['overlay', 'multiply', 'screen', 'source-over'] as const).map(mode => (
-                        <button
-                          key={mode}
-                          onClick={() => setPhotoBlendMode(mode)}
-                          aria-pressed={photoBlendMode === mode}
-                          className={choice(photoBlendMode === mode, 'flex-1')}
-                        >{mode === 'source-over' ? 'Normal' : mode[0].toUpperCase() + mode.slice(1)}</button>
-                      ))}
-                    </div>
-                  </div>
+                  <TabGrid ariaLabel="photoBlendMode" value={photoBlendMode} onChange={setPhotoBlendMode} options={[{ id: 'overlay', label: 'Overlay' }, { id: 'multiply', label: 'Multiply' }, { id: 'screen', label: 'Screen' }, { id: 'source-over', label: 'Normal' }]} />
                   <SliderRow label="Opacity:" value={photoOpacity} onChange={setPhotoOpacity} min="0" max="100" />
                 </EffectSection>
               )}
               {activeEffects.includes('pixelate') && (
                 <EffectSection id="pixelate" label="Pixelate" isMulti={isMulti} expanded={!collapsedEffects.has('pixelate')} onToggle={toggleEffectCollapsed}>
-                  <div className="flex items-center gap-1">
-                    <div className="flex gap-1 flex-1 min-w-0">
-                      <button
-                        onClick={() => setPixelShape('square')}
-                        aria-pressed={pixelShape === 'square'}
-                        className={choice(pixelShape === 'square', 'flex-1 min-w-0 whitespace-nowrap')}
-                      >
-                        Square
-                      </button>
-                      <button
-                        onClick={() => setPixelShape('diamond')}
-                        aria-pressed={pixelShape === 'diamond'}
-                        className={choice(pixelShape === 'diamond', 'flex-1 min-w-0 whitespace-nowrap')}
-                      >
-                        Diamond
-                      </button>
-                      <button
-                        onClick={() => setPixelShape('hex')}
-                        aria-pressed={pixelShape === 'hex'}
-                        className={choice(pixelShape === 'hex', 'flex-1 min-w-0 whitespace-nowrap')}
-                      >
-                        Hex
-                      </button>
-                    </div>
-                  </div>
+                  <TabGrid ariaLabel="pixelShape" value={pixelShape} onChange={setPixelShape} options={[{ id: 'square', label: 'Square' }, { id: 'diamond', label: 'Diamond' }, { id: 'hex', label: 'Hex' }, { id: 'dot', label: 'Dot' }]} />
                   <SliderRow label="Size:" value={pixelSize} onChange={setPixelSize} min="5" max="200" />
                 </EffectSection>
               )}
               {activeEffects.includes('polar-warp') && (
                 <EffectSection id="polar-warp" label="Polar Warp" isMulti={isMulti} expanded={!collapsedEffects.has('polar-warp')} onToggle={toggleEffectCollapsed}>
-                  <div className="flex items-center gap-1">
-                    <div className="flex gap-1 flex-1 min-w-0">
-                      <button
-                        onClick={() => setPolarMode('tunnel')}
-                        aria-pressed={polarMode === 'tunnel'}
-                        className={choice(polarMode === 'tunnel', 'flex-1 min-w-0 whitespace-nowrap')}
-                      >
-                        Tunnel
-                      </button>
-                      <button
-                        onClick={() => setPolarMode('unwrap')}
-                        aria-pressed={polarMode === 'unwrap'}
-                        className={choice(polarMode === 'unwrap', 'flex-1 min-w-0 whitespace-nowrap')}
-                      >
-                        Unwrap
-                      </button>
-                    </div>
-                  </div>
+                  <TabGrid ariaLabel="polarMode" value={polarMode} onChange={setPolarMode} options={[{ id: 'tunnel', label: 'Tunnel' }, { id: 'unwrap', label: 'Unwrap' }]} />
                   <SliderRow label="Repeat:" title="How many times the picture is tiled around the point." value={polarRepeat} onChange={setPolarRepeat} min="1" max="6" step="1" />
                   <SliderRow label="Twist:" title="How much the tiling spirals." value={polarTwist} onChange={setPolarTwist} min="0" max="1" step="0.05" />
                   <SliderRow label="Point X:" title="The centre of the warp, left to right." value={polarX} onChange={setPolarX} min="0" max="100" step="1" />
@@ -1269,24 +917,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
               )}
               {activeEffects.includes('posterize') && (
                 <EffectSection id="posterize" label="Posterize" isMulti={isMulti} expanded={!collapsedEffects.has('posterize')} onToggle={toggleEffectCollapsed}>
-                  <div className="flex items-center gap-1">
-                    <div className="flex gap-1 flex-1 min-w-0">
-                      <button
-                        onClick={() => setPosterizeMode('levels')}
-                        aria-pressed={posterizeMode === 'levels'}
-                        className={choice(posterizeMode === 'levels', 'flex-1 min-w-0 whitespace-nowrap')}
-                      >
-                        Levels
-                      </button>
-                      <button
-                        onClick={() => setPosterizeMode('palette')}
-                        aria-pressed={posterizeMode === 'palette'}
-                        className={choice(posterizeMode === 'palette', 'flex-1 min-w-0 whitespace-nowrap')}
-                      >
-                        Palette
-                      </button>
-                    </div>
-                  </div>
+                  <TabGrid ariaLabel="posterizeMode" value={posterizeMode} onChange={setPosterizeMode} options={[{ id: 'levels', label: 'Levels' }, { id: 'palette', label: 'Palette' }]} />
                   {posterizeMode === 'levels' && (
                     <>
                       <StepperRow label="Levels" value={posterizeLevels} onChange={setPosterizeLevels} min={2} max={16} />
@@ -1302,11 +933,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
               )}
               {activeEffects.includes('quad-mosaic') && (
                 <EffectSection id="quad-mosaic" label="Quad Mosaic" isMulti={isMulti} expanded={!collapsedEffects.has('quad-mosaic')} onToggle={toggleEffectCollapsed}>
-                  <div className="flex flex-wrap gap-1">
-                    {QUAD_MOSAIC_LOOKS.map((look) => (
-                      <button key={look.name} onClick={() => applyLook(look.values)} className={choice(false, 'px-1.5 py-0.5 text-[10px]')}>{look.name}</button>
-                    ))}
-                  </div>
+                  <TabGrid ariaLabel="Quad_Mosaic looks" value={null} onChange={(name) => applyLook(QUAD_MOSAIC_LOOKS.find(l => l.name === name)!.values)} options={QUAD_MOSAIC_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <SliderRow label="Size:" title="The smallest block, in pixels. Busy areas split down to this size." value={quadSize} onChange={setQuadSize} min="4" max="24" step="1" />
                   <SliderRow label="Detail:" title="How readily blocks split. Low gives a few big flat blocks, high gives many small ones." value={quadDetail} onChange={setQuadDetail} min="0.05" max="1" step="0.05" />
                 </EffectSection>
@@ -1318,49 +945,14 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
               )}
               {activeEffects.includes('slit-scan') && (
                 <EffectSection id="slit-scan" label="Slit-Scan" isMulti={isMulti} expanded={!collapsedEffects.has('slit-scan')} onToggle={toggleEffectCollapsed}>
-                  <div className="flex items-center gap-1">
-                    <div className="flex gap-1 flex-1 min-w-0">
-                      <button
-                        onClick={() => setSlitScanDirection('horizontal')}
-                        aria-pressed={slitScanDirection === 'horizontal'}
-                        className={choice(slitScanDirection === 'horizontal', 'flex-1 min-w-0 whitespace-nowrap')}
-                      >
-                        Horz
-                      </button>
-                      <button
-                        onClick={() => setSlitScanDirection('vertical')}
-                        aria-pressed={slitScanDirection === 'vertical'}
-                        className={choice(slitScanDirection === 'vertical', 'flex-1 min-w-0 whitespace-nowrap')}
-                      >
-                        Vert
-                      </button>
-                      <button
-                        onClick={() => setSlitScanDirection('radial')}
-                        aria-pressed={slitScanDirection === 'radial'}
-                        className={choice(slitScanDirection === 'radial', 'flex-1 min-w-0 whitespace-nowrap')}
-                      >
-                        Radial
-                      </button>
-                      <button
-                        onClick={() => setSlitScanDirection('circular')}
-                        aria-pressed={slitScanDirection === 'circular'}
-                        className={choice(slitScanDirection === 'circular', 'flex-1 min-w-0 whitespace-nowrap')}
-                      >
-                        Circle
-                      </button>
-                    </div>
-                  </div>
+                  <TabGrid ariaLabel="slitScanDirection" value={slitScanDirection} onChange={setSlitScanDirection} options={[{ id: 'horizontal', label: 'Horz' }, { id: 'vertical', label: 'Vert' }, { id: 'radial', label: 'Radial' }, { id: 'circular', label: 'Circle' }]} />
                   <SliderRow label="Strength:" value={slitScanIntensity} onChange={setSlitScanIntensity} min="0.1" max="10" step="0.1" />
                   <SliderRow label="Speed:" title="How fast the scan evolves. Zero freezes it." value={slitScanSpeed} onChange={setSlitScanSpeed} min="0" max="4" step="0.1" />
                 </EffectSection>
               )}
               {activeEffects.includes('smear') && (
                 <EffectSection id="smear" label="Smear" isMulti={isMulti} expanded={!collapsedEffects.has('smear')} onToggle={toggleEffectCollapsed}>
-                  <div className="flex flex-wrap gap-1">
-                    {SMEAR_LOOKS.map((look) => (
-                      <button key={look.name} onClick={() => applyLook(look.values)} className={choice(false, 'px-1.5 py-0.5 text-[10px]')}>{look.name}</button>
-                    ))}
-                  </div>
+                  <TabGrid ariaLabel="Smear looks" value={null} onChange={(name) => applyLook(SMEAR_LOOKS.find(l => l.name === name)!.values)} options={SMEAR_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <SliderRow label="Length:" title="How long the trails last before they fade." value={smearLength} onChange={setSmearLength} min="0.1" max="0.98" step="0.02" />
                   <SliderRow label="Distance:" title="How far the trail moves each frame, in pixels." value={smearDistance} onChange={setSmearDistance} min="1" max="24" step="1" />
                   <SliderRow label="Angle:" title="The direction the trails drift, in degrees." value={smearAngle} onChange={setSmearAngle} min="0" max="360" step="5" />
@@ -1368,35 +960,14 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
               )}
               {activeEffects.includes('stipple') && (
                 <EffectSection id="stipple" label="Stipple" isMulti={isMulti} expanded={!collapsedEffects.has('stipple')} onToggle={toggleEffectCollapsed}>
-                  <div className="flex flex-wrap gap-1">
-                    {STIPPLE_LOOKS.map((look) => (
-                      <button key={look.name} onClick={() => applyLook(look.values)} className={choice(false, 'px-1.5 py-0.5 text-[10px]')}>{look.name}</button>
-                    ))}
-                  </div>
+                  <TabGrid ariaLabel="Stipple looks" value={null} onChange={(name) => applyLook(STIPPLE_LOOKS.find(l => l.name === name)!.values)} options={STIPPLE_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <SliderRow label="Size:" title="How big each dot of dust is, in pixels." value={stippleSize} onChange={setStippleSize} min="2" max="16" step="1" />
                   <SliderRow label="Density:" title="How much dust there is. Low leaves the picture mostly dark." value={stippleDensity} onChange={setStippleDensity} min="0.1" max="1" step="0.05" />
                 </EffectSection>
               )}
               {activeEffects.includes('tile-puzzle') && (
                 <EffectSection id="tile-puzzle" label="Tile Puzzle" isMulti={isMulti} expanded={!collapsedEffects.has('tile-puzzle')} onToggle={toggleEffectCollapsed}>
-                  <div className="flex items-center gap-1">
-                    <div className="flex gap-1 flex-1 min-w-0">
-                      <button
-                        onClick={() => setTilePuzzleEmpty('off')}
-                        aria-pressed={tilePuzzleEmpty === 'off'}
-                        className={choice(tilePuzzleEmpty === 'off', 'flex-1 min-w-0 whitespace-nowrap')}
-                      >
-                        Full
-                      </button>
-                      <button
-                        onClick={() => setTilePuzzleEmpty('on')}
-                        aria-pressed={tilePuzzleEmpty === 'on'}
-                        className={choice(tilePuzzleEmpty === 'on', 'flex-1 min-w-0 whitespace-nowrap')}
-                      >
-                        Empty slot
-                      </button>
-                    </div>
-                  </div>
+                  <TabGrid ariaLabel="tilePuzzleEmpty" value={tilePuzzleEmpty} onChange={setTilePuzzleEmpty} options={[{ id: 'off', label: 'Full' }, { id: 'on', label: 'Empty slot' }]} />
                   <SliderRow label="Tiles:" title="How many tiles across and down." value={tilePuzzleCount} onChange={setTilePuzzleCount} min="2" max="10" step="1" />
                   <SliderRow label="Shuffle:" title="How many tiles move each time." value={tilePuzzleShuffle} onChange={setTilePuzzleShuffle} min="0.1" max="1" step="0.05" />
                   <SliderRow label="Turn:" title="How many tiles turn as they move." value={tilePuzzleRotate} onChange={setTilePuzzleRotate} min="0" max="1" step="0.05" />
@@ -1411,11 +982,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
               )}
               {activeEffects.includes('vhs') && (
                 <EffectSection id="vhs" label="VHS" isMulti={isMulti} expanded={!collapsedEffects.has('vhs')} onToggle={toggleEffectCollapsed}>
-                  <div className="flex flex-wrap gap-1">
-                    {VHS_LOOKS.map((look) => (
-                      <button key={look.name} onClick={() => applyLook(look.values)} className={choice(false, 'px-1.5 py-0.5 text-[10px]')}>{look.name}</button>
-                    ))}
-                  </div>
+                  <TabGrid ariaLabel="Vhs looks" value={null} onChange={(name) => applyLook(VHS_LOOKS.find(l => l.name === name)!.values)} options={VHS_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <SliderRow label="Intensity:" value={vhsGlitchIntensity} onChange={setVhsGlitchIntensity} min="0" max="1" step="0.05" />
                   <SliderRow label="Bleed:" title="How far colour smears sideways off its edges." value={vhsBleed} onChange={setVhsBleed} min="0" max="1" step="0.05" />
                   <SliderRow label="Noise:" title="Tape snow over the whole picture." value={vhsNoise} onChange={setVhsNoise} min="0" max="1" step="0.05" />

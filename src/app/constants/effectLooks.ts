@@ -10,6 +10,7 @@ export const VHS_LOOKS: EffectLook[] = [
   { name: 'Camcorder', values: { vhsGlitchIntensity: 0.15, vhsBleed: 0.8, vhsNoise: 0.2, vhsTracking: 0.1, vhsDropouts: 0.1 } },
   { name: 'Worn Tape', values: { vhsGlitchIntensity: 0.3, vhsBleed: 0.6, vhsNoise: 0.35, vhsTracking: 0.3, vhsDropouts: 0.4 } },
   { name: 'Rewind', values: { vhsGlitchIntensity: 0.6, vhsBleed: 0.5, vhsNoise: 0.5, vhsTracking: 0.8, vhsDropouts: 0.5 } },
+  { name: 'Night Shift', values: { vhsGlitchIntensity: 0.4, vhsBleed: 0.9, vhsNoise: 0.25, vhsTracking: 0.4, vhsDropouts: 0.3 } },
   { name: 'Broken Deck', values: { vhsGlitchIntensity: 0.85, vhsBleed: 0.7, vhsNoise: 0.7, vhsTracking: 0.6, vhsDropouts: 0.8 } },
 ];
 
@@ -17,7 +18,6 @@ export const CRT_LOOKS: EffectLook[] = [
   { name: 'Consumer TV', values: { crtIntensity: 0.6, crtScanlineSpacing: 3, crtCurve: 0.35, crtGlow: 0.4, crtBleed: 0.5, crtFlicker: 0.1 } },
   { name: 'Arcade', values: { crtIntensity: 0.8, crtScanlineSpacing: 2, crtCurve: 0.15, crtGlow: 0.6, crtBleed: 0.2, crtFlicker: 0 } },
   { name: 'Monitor', values: { crtIntensity: 0.5, crtScanlineSpacing: 2, crtCurve: 0.1, crtGlow: 0.2, crtBleed: 0.15, crtFlicker: 0 } },
-  { name: 'Plasma', values: { crtIntensity: 0.45, crtScanlineSpacing: 1, crtCurve: 0, crtGlow: 0.3, crtBleed: 0.1, crtFlicker: 0 } },
   { name: 'LED Wall', values: { crtIntensity: 0.9, crtScanlineSpacing: 3, crtCurve: 0, crtGlow: 0.5, crtBleed: 0, crtFlicker: 0 } },
   { name: 'Rephoto', values: { crtIntensity: 0.55, crtScanlineSpacing: 2, crtCurve: 0.2, crtGlow: 0.35, crtBleed: 0.2, crtFlicker: 0.05, crtGlass: 0.6, crtMoire: 0.5, crtDrift: 0.4 } },
   { name: 'Broken Set', values: { crtIntensity: 0.7, crtScanlineSpacing: 2, crtCurve: 0.5, crtGlow: 0.8, crtBleed: 0.8, crtFlicker: 0.6 } },
@@ -28,6 +28,7 @@ export const STREAK_LOOKS: EffectLook[] = [
   { name: 'Soft Glow', values: { streakAmount: 0.35, streakLength: 0.4, streakThreshold: 0.55, streakTint: 0, streakAngle: 0 } },
   { name: 'Vertical Beam', values: { streakAmount: 0.7, streakLength: 0.7, streakThreshold: 0.6, streakTint: 0.5, streakAngle: 90 } },
   { name: 'Hot Wire', values: { streakAmount: 0.9, streakLength: 1, streakThreshold: 0.45, streakTint: 0.2, streakAngle: 0 } },
+  { name: 'Blue Streak', values: { streakAmount: 0.8, streakLength: 0.9, streakThreshold: 0.5, streakTint: 1, streakAngle: 0 } },
   { name: 'Diagonal', values: { streakAmount: 0.6, streakLength: 0.7, streakThreshold: 0.6, streakTint: 0.6, streakAngle: 45 } },
 ];
 

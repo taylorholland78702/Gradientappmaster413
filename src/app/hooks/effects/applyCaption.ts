@@ -18,7 +18,8 @@ export function applyCaption(P: EffectCtx): void {
   const total = widths.reduce((a, b) => a + b, 0) + gap * (widths.length - 1);
   const pos = P.captionPosition ?? 'bottom';
   const y = pos === 'top' ? H * 0.06 : pos === 'center' ? H / 2 : H * 0.94;
-  let x = (W - total) / 2;
+  // 'corner' signs the picture at the lower left, the way an artist's mark sits
+  let x = pos === 'corner' ? W * 0.04 : (W - total) / 2;
   ctx.globalAlpha = alpha;
   ctx.fillStyle = '#fff';
   ctx.shadowColor = 'rgba(0,0,0,0.45)';

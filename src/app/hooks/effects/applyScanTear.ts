@@ -38,3 +38,32 @@ export function applyScanTear(P: EffectCtx): void {
   }
   ctx.restore();
 }
+
+// Slice: the same build-up as Tear, turned a quarter: vertical strips are thrown up and down instead of rows sideways.
+export function applySliceTear(P: EffectCtx): void {
+  const { ctx, canvas, displayWidth: W, displayHeight: H } = P;
+  const period = Math.max(2, Math.min(30, P.scanTearPeriod ?? 8));
+  const amount = Math.max(0.05, Math.min(1, P.scanTearAmount ?? 0.5));
+  const band = Math.max(1, Math.min(16, Math.round(P.scanTearBand ?? 3)));
+  const phase = ((performance.now() / 1000) % period) / period;
+  const build = phase * phase;
+  if (build < 0.01) return;
+  const copy = getScratchCanvas('slice-tear', Math.max(1, Math.round(W)), Math.max(1, Math.round(H)));
+  const cCtx = copy.getContext('2d');
+  if (!cCtx) return;
+  cCtx.clearRect(0, 0, copy.width, copy.height);
+  cCtx.drawImage(canvas, 0, 0, W, H, 0, 0, copy.width, copy.height);
+  const tick = Math.floor(performance.now() / 80);
+  const reach = H * 0.5 * amount * build;
+  ctx.save();
+  ctx.clearRect(0, 0, W, H);
+  for (let x = 0, i = 0; x < W; x += band, i++) {
+    const w = Math.min(band, W - x);
+    const torn = hash(i, tick) < build * 0.9;
+    const dy = torn ? (hash(i + 7919, tick) - 0.5) * 2 * reach : 0;
+    ctx.drawImage(copy, x, 0, w, copy.height, x, dy, w, H);
+    if (dy > 0) ctx.drawImage(copy, x, 0, w, copy.height, x, dy - H, w, H);
+    else if (dy < 0) ctx.drawImage(copy, x, 0, w, copy.height, x, dy + H, w, H);
+  }
+  ctx.restore();
+}

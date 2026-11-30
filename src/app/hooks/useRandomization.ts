@@ -267,7 +267,7 @@ export function useRandomization(params: RandomizationParams) {
 
     // Mirror
     setMirrorTileCount(Math.floor(Math.random() * 14) + 2);            // 2–15
-    setMirrorMode((['horizontal', 'vertical', 'grid'] as const)[Math.floor(Math.random() * 3)]);
+    setMirrorMode((['horizontal', 'vertical', 'grid', 'diagonal'] as const)[Math.floor(Math.random() * 4)]);
 
     // ASCII
     setAsciiSize(Math.floor(Math.random() * 34) + 6);                  // 6–39
@@ -387,7 +387,7 @@ export function useRandomization(params: RandomizationParams) {
     setInvertStrobe(0);
 
     // Pixelate effect
-    setPixelShape((['square', 'square', 'diamond', 'hex'] as const)[Math.floor(Math.random() * 4)]);
+    setPixelShape((['square', 'square', 'diamond', 'hex', 'dot'] as const)[Math.floor(Math.random() * 5)]);
 
     // Chromatic effect
     setChromaticMode(Math.random() < 0.3 ? 'radial' : 'shift');
@@ -399,7 +399,7 @@ export function useRandomization(params: RandomizationParams) {
     setFilmMode((['stock', 'burn'] as const)[Math.floor(Math.random() * 2)]);
 
     // Glitch effect
-    setGlitchMode((['blocks', 'rows', 'tear'] as const)[Math.floor(Math.random() * 3)]);
+    setGlitchMode((['blocks', 'rows', 'tear', 'slice'] as const)[Math.floor(Math.random() * 4)]);
 
     // Nested Frames effect
     setNestedFramesTwist(Math.random() * 30);
@@ -515,7 +515,7 @@ export function useRandomization(params: RandomizationParams) {
     setNoiseWarp(Math.random());                                          // 0–1
     setNoiseSpeed(Math.random() * 1.4 + 0.4);                            // 0.4–1.8
     setFadeDirection(Math.floor(Math.random() * 361));                   // 0–360
-    setGridRotationDirection((['none', 'clockwise', 'counterclockwise'] as const)[Math.floor(Math.random() * 3)]);
+    setGridRotationDirection((['none', 'clockwise', 'counterclockwise', 'sway'] as const)[Math.floor(Math.random() * 4)]);
     setRadialSizeScale(Math.random() * 3.75 + 0.25);                     // 0.25–4
     setRadialSpeed(Math.random() * 1.4 + 0.4);                           // 0.4–1.8
     setVignetteSoftness(Math.floor(Math.random() * 101));                // 0–100
@@ -1061,7 +1061,7 @@ export function useRandomization(params: RandomizationParams) {
       else if (eff === 'grain') { setGrainIntensity(rng(0, 0.5)); setGrainSize(Math.round(rng(1, 6))); }
       else if (eff === 'gesso') setGessoTexture(rng(0, 0.6));
       else if (eff === 'wave') setWaveDistortionStrength(Math.round(rng(...RANGES.waveDistortionStrength)));
-      else if (eff === 'pixelate') { setPixelSize(Math.round(rng(...RANGES.pixelSize))); setPixelShape((['square', 'square', 'diamond', 'hex'] as const)[Math.floor(Math.random() * 4)]); }
+      else if (eff === 'pixelate') { setPixelSize(Math.round(rng(...RANGES.pixelSize))); setPixelShape((['square', 'square', 'diamond', 'hex', 'dot'] as const)[Math.floor(Math.random() * 5)]); }
       else if (eff === 'shift') setColorShiftHue(Math.round(rng(...RANGES.colorShiftHue)));
       else if (eff === 'triangulate') setTriangleSize(Math.round(rng(...RANGES.triangleSize)));
       else if (eff === 'bloom') { setBloomIntensity(rng(0, 2)); setBloomRadius(Math.round(rng(2, 40))); setBloomMode(Math.random() < 0.25 ? 'streak' : 'glow'); }
@@ -1087,7 +1087,7 @@ export function useRandomization(params: RandomizationParams) {
       else if (eff === 'neon-edges') { setNeonStrength(rng(1, 3.5)); setNeonGlow(Math.round(rng(2, 14))); setNeonDim(rng(0.6, 1)); }
       else if (eff === 'tile-puzzle') { setTilePuzzleEmpty(Math.random() < 0.3 ? 'on' : 'off'); setTilePuzzleCount(Math.round(rng(3, 7))); setTilePuzzleShuffle(rng(0.3, 0.9)); setTilePuzzleRotate(rng(0, 0.5)); setTilePuzzleGap(Math.round(rng(0, 5))); setTilePuzzleSpeed(rng(0.5, 2)); }
       else if (eff === 'datamosh') { setMoshBlock(Math.round(rng(12, 52))); setMoshSmear(rng(0.4, 0.9)); setMoshDrift(rng(0.2, 0.8)); setMoshRefresh(rng(1, 6)); }
-      else if (eff === 'glitch') { setGlitchMode((['blocks', 'rows', 'tear'] as const)[Math.floor(Math.random() * 3)]); setScanTearPeriod(Math.round(4 + Math.random() * 14)); setScanTearAmount(Math.round((0.25 + Math.random() * 0.6) * 20) / 20); setScanTearBand(Math.round(1 + Math.random() * 7)); setGlitchBlocksCount(Math.round(rng(6, 26))); setGlitchBlocksShift(Math.round(rng(8, 38))); setGlitchBlocksSplit(Math.round(rng(0, 15))); setGlitchBlocksSpeed(rng(0.5, 2)); setRowSmearLength(Math.round(rng(15, 70))); setRowSmearAmount(rng(0.3, 0.8)); setRowSmearDirection(Math.random() < 0.7 ? 'horizontal' : 'vertical'); setRowSmearSpeed(rng(0.5, 2)); }
+      else if (eff === 'glitch') { setGlitchMode((['blocks', 'rows', 'tear', 'slice'] as const)[Math.floor(Math.random() * 4)]); setScanTearPeriod(Math.round(4 + Math.random() * 14)); setScanTearAmount(Math.round((0.25 + Math.random() * 0.6) * 20) / 20); setScanTearBand(Math.round(1 + Math.random() * 7)); setGlitchBlocksCount(Math.round(rng(6, 26))); setGlitchBlocksShift(Math.round(rng(8, 38))); setGlitchBlocksSplit(Math.round(rng(0, 15))); setGlitchBlocksSpeed(rng(0.5, 2)); setRowSmearLength(Math.round(rng(15, 70))); setRowSmearAmount(rng(0.3, 0.8)); setRowSmearDirection(Math.random() < 0.7 ? 'horizontal' : 'vertical'); setRowSmearSpeed(rng(0.5, 2)); }
       else if (eff === 'film') { setFilmMode((['stock', 'burn'] as const)[Math.floor(Math.random() * 2)]); setFilmStockLook((['warm', 'cool', 'faded', 'punchy'] as const)[Math.floor(Math.random() * 4)]); setFilmStockHalation(rng(0, 0.7)); setFilmStockGrain(rng(0, 0.6)); setFilmStockRoll(rng(0.2, 0.9)); setFilmBurnAmount(rng(0.2, 0.8)); setFilmBurnDust(rng(0, 0.7)); setFilmBurnScratches(rng(0, 0.6)); setFilmBurnFlicker(rng(0, 0.3)); setFilmBurnFlash(0); setFilmBurnSpeed(rng(0.5, 2)); }
       else if (eff === 'invert') { setInvertStrobe(0); }
       else if (eff === 'stipple') { setStippleSize(Math.round(2 + Math.random() * 8)); setStippleDensity(Math.round((0.35 + Math.random() * 0.6) * 20) / 20); }

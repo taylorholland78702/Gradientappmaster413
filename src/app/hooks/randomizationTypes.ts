@@ -86,7 +86,7 @@ export interface RandomizationParams {
   
   setAsciiChars: (value: SetStateAction<string>) => void;
   setGrainType: (value: SetStateAction<"fine" | "medium" | "coarse" | "film">) => void;
-  setGridRotationDirection: (value: SetStateAction<"clockwise" | "none" | "counterclockwise">) => void;
+  setGridRotationDirection: (value: SetStateAction<"clockwise" | "none" | "counterclockwise" | "sway">) => void;
   setKaleidoscopeRotateSpeed: (value: SetStateAction<number>) => void;
   setLiquidScale: (value: SetStateAction<number>) => void;
   setLiquidStrength: (value: SetStateAction<number>) => void;
@@ -162,7 +162,7 @@ export interface RandomizationParams {
   setBloomMode: (value: SetStateAction<"glow" | "streak">) => void;
   setCaptionText: (value: SetStateAction<string>) => void;
   setCaptionSize: (value: SetStateAction<number>) => void;
-  setCaptionPosition: (value: SetStateAction<"top" | "center" | "bottom">) => void;
+  setCaptionPosition: (value: SetStateAction<"top" | "center" | "bottom" | "corner">) => void;
   setCaptionSpacing: (value: SetStateAction<number>) => void;
   setCaptionOpacity: (value: SetStateAction<number>) => void;
   setScanTearPeriod: (value: SetStateAction<number>) => void;
@@ -186,11 +186,11 @@ export interface RandomizationParams {
   setStreakThreshold: (value: SetStateAction<number>) => void;
   setStreakTint: (value: SetStateAction<number>) => void;
   setInvertStrobe: (value: SetStateAction<number>) => void;
-  setPixelShape: (value: SetStateAction<"square" | "diamond" | "hex">) => void;
+  setPixelShape: (value: SetStateAction<"square" | "diamond" | "hex" | "dot">) => void;
   setChromaticMode: (value: SetStateAction<"shift" | "radial">) => void;
   setPosterizeMode: (value: SetStateAction<"levels" | "palette">) => void;
   setFilmMode: (value: SetStateAction<"stock" | "burn">) => void;
-  setGlitchMode: (value: SetStateAction<"blocks" | "rows" | "tear">) => void;
+  setGlitchMode: (value: SetStateAction<"blocks" | "rows" | "tear" | "slice">) => void;
   setNestedFramesTwist: (value: SetStateAction<number>) => void;
   setFilmBurnAmount: (value: SetStateAction<number>) => void;
   setFilmBurnDust: (value: SetStateAction<number>) => void;
@@ -304,7 +304,7 @@ export interface RandomizationParams {
   setMetaballCount: (value: SetStateAction<number>) => void;
   setMetaballSize: (value: SetStateAction<number>) => void;
   setMetaballSpeed: (value: SetStateAction<number>) => void;
-  setMirrorMode: (value: SetStateAction<"grid" | "horizontal" | "vertical">) => void;
+  setMirrorMode: (value: SetStateAction<"grid" | "horizontal" | "vertical" | "diagonal">) => void;
   setMirrorTileCount: (value: SetStateAction<number>) => void;
   setNoiseDirection: (value: SetStateAction<number>) => void;
   setNoiseOctaves: (value: SetStateAction<number>) => void;
