@@ -15,7 +15,7 @@ const NEW_EFFECT_PARAMS: Record<string, string[]> = {
   stipple: ['stippleSize', 'stippleDensity'],
   beads: ['beadsSize', 'beadsGloss'],
   'quad-mosaic': ['quadSize', 'quadDetail'],
-  engrave: ['engraveSpacing', 'engraveAngle'],
+  engrave: ['engraveSpacing', 'engraveAngle', 'engraveFloor'],
 };
 const NEW_GRADIENTS = ['shells', 'linefield', 'globedots', 'globewire', 'globecheck', 'orb', 'automata', 'growth', 'growthink', 'discs', 'planet', 'wires', 'isoblocks', 'colony'];
 

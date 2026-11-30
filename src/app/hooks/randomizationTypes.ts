@@ -157,6 +157,7 @@ export interface RandomizationParams {
   setSlitScanDirection: (value: SetStateAction<"radial" | "horizontal" | "vertical" | "circular">) => void;
   setSlitScanHistory: (value: SetStateAction<number>) => void;
   setSlitScanSpeed: (value: SetStateAction<number>) => void;
+  setEngraveFloor: (value: SetStateAction<number>) => void;
   setEngraveSpacing: (value: SetStateAction<number>) => void;
   setEngraveAngle: (value: SetStateAction<number>) => void;
   setQuadSize: (value: SetStateAction<number>) => void;
