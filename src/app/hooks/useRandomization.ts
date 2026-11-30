@@ -108,7 +108,7 @@ export function useRandomization(params: RandomizationParams) {
     setTopographicScale, setTopographicBands, setTopographicLineWidth,
     setFieldContrast, setPaletteMode, setPaletteBands, setInvertAmount, setFieldScale, setFieldSpeed,
     setPaletteStops, setPaletteBias, setPaletteSharp, applyLookValues, setFieldShapes, setFieldSwirl,
-    setSlitScanIntensity, setSlitScanDirection, setSlitScanHistory, setSlitScanSpeed, setStreakAngle, setStreakAmount, setStreakLength, setStreakThreshold, setStreakTint, setInvertStrobe, setPixelShape, setChromaticMode, setPosterizeMode, setFilmMode, setGlitchMode, setNestedFramesTwist, setFilmBurnAmount, setFilmBurnDust, setFilmBurnScratches, setFilmBurnFlicker, setFilmBurnFlash, setFilmBurnSpeed, setMoshBlock, setMoshSmear, setMoshDrift, setMoshRefresh, setFilmStockLook, setFilmStockHalation, setFilmStockGrain, setFilmStockRoll, setGlitchBlocksCount, setGlitchBlocksShift, setGlitchBlocksSplit, setGlitchBlocksSpeed, setTilePuzzleEmpty, setTilePuzzleCount, setTilePuzzleShuffle, setTilePuzzleRotate, setTilePuzzleGap, setTilePuzzleSpeed, setNeonStrength, setNeonGlow, setNeonDim, setPolarMode, setPolarRepeat, setPolarTwist, setPolarX, setPolarY, setPolarSpeed, setCrtGlass, setCrtMoire, setCrtDrift, setCrtCurve, setCrtGlow, setCrtBleed, setCrtFlicker, setVhsBleed, setVhsNoise, setVhsTracking, setVhsDropouts, setHardBandsSteps, setHardBandsBlend, setRowSmearLength, setRowSmearAmount, setRowSmearDirection, setRowSmearSpeed, setNestedFramesCount, setNestedFramesShrink, setNestedFramesX, setNestedFramesY, setNestedFramesSpeed,
+    setSlitScanIntensity, setSlitScanDirection, setSlitScanHistory, setSlitScanSpeed, setStippleSize, setStippleDensity, setStreakAngle, setStreakAmount, setStreakLength, setStreakThreshold, setStreakTint, setInvertStrobe, setPixelShape, setChromaticMode, setPosterizeMode, setFilmMode, setGlitchMode, setNestedFramesTwist, setFilmBurnAmount, setFilmBurnDust, setFilmBurnScratches, setFilmBurnFlicker, setFilmBurnFlash, setFilmBurnSpeed, setMoshBlock, setMoshSmear, setMoshDrift, setMoshRefresh, setFilmStockLook, setFilmStockHalation, setFilmStockGrain, setFilmStockRoll, setGlitchBlocksCount, setGlitchBlocksShift, setGlitchBlocksSplit, setGlitchBlocksSpeed, setTilePuzzleEmpty, setTilePuzzleCount, setTilePuzzleShuffle, setTilePuzzleRotate, setTilePuzzleGap, setTilePuzzleSpeed, setNeonStrength, setNeonGlow, setNeonDim, setPolarMode, setPolarRepeat, setPolarTwist, setPolarX, setPolarY, setPolarSpeed, setCrtGlass, setCrtMoire, setCrtDrift, setCrtCurve, setCrtGlow, setCrtBleed, setCrtFlicker, setVhsBleed, setVhsNoise, setVhsTracking, setVhsDropouts, setHardBandsSteps, setHardBandsBlend, setRowSmearLength, setRowSmearAmount, setRowSmearDirection, setRowSmearSpeed, setNestedFramesCount, setNestedFramesShrink, setNestedFramesX, setNestedFramesY, setNestedFramesSpeed,
     setCrtSpeed, setDitherSpeed, setDadaSpeed, setAsciiSpeed, setImpastoSpeed, setGridEffectSpeed, setLiquidSpeed,
     setOilPaintRadius, setOilPaintLevels, setImpastoStrength, setImpastoLightAngle,
     setDadaPanels, setDadaChaos,
@@ -331,6 +331,10 @@ export function useRandomization(params: RandomizationParams) {
     setSlitScanDirection((['horizontal', 'vertical', 'radial', 'circular'] as const)[Math.floor(Math.random() * 4)]);
     setSlitScanHistory(Math.floor(Math.random() * 109) + 12);            // 12–120
     setSlitScanSpeed(0.5 + Math.random() * 1.5);                                  // 0.5–2
+
+    // Stipple effect
+    setStippleSize(Math.round(2 + Math.random() * 8));
+    setStippleDensity(Math.round((0.35 + Math.random() * 0.6) * 20) / 20);
 
     // Streak effect
     setStreakAngle(Math.random() < 0.7 ? 0 : Math.round(Math.random() * 36) * 5);
@@ -1047,6 +1051,7 @@ export function useRandomization(params: RandomizationParams) {
       else if (eff === 'film') { setFilmMode((['stock', 'burn'] as const)[Math.floor(Math.random() * 2)]); setFilmStockLook((['warm', 'cool', 'faded', 'punchy'] as const)[Math.floor(Math.random() * 4)]); setFilmStockHalation(rng(0, 0.7)); setFilmStockGrain(rng(0, 0.6)); setFilmStockRoll(rng(0.2, 0.9)); setFilmBurnAmount(rng(0.2, 0.8)); setFilmBurnDust(rng(0, 0.7)); setFilmBurnScratches(rng(0, 0.6)); setFilmBurnFlicker(rng(0, 0.3)); setFilmBurnFlash(0); setFilmBurnSpeed(rng(0.5, 2)); }
       else if (eff === 'invert') { setInvertStrobe(0); }
       else if (eff === 'streak') { setStreakAmount(Math.round(rng(0.3, 0.9) * 20) / 20); setStreakLength(Math.round(rng(0.3, 0.9) * 20) / 20); setStreakThreshold(Math.round(rng(0.45, 0.8) * 20) / 20); setStreakTint(Math.round(rng(0, 1) * 20) / 20); setStreakAngle(Math.random() < 0.7 ? 0 : Math.round(Math.random() * 36) * 5); }
+      else if (eff === 'stipple') { setStippleSize(Math.round(2 + Math.random() * 8)); setStippleDensity(Math.round((0.35 + Math.random() * 0.6) * 20) / 20); }
       else if (eff === 'slit-scan') { setSlitScanIntensity(rng(0, 1)); setSlitScanHistory(Math.round(rng(12, 120))); setSlitScanSpeed(rng(0.5, 2)); }
     }
 

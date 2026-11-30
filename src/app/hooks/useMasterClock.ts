@@ -196,6 +196,9 @@ export function useMasterClock(p: UseMasterClockParams) {
       if (activeEffectsRef.current.includes('slit-scan')) {
         drawParamsDirtyRef.current = true;
       }
+      if (activeEffectsRef.current.includes('stipple')) {
+        drawParamsDirtyRef.current = true;
+      }
       if (activeEffectsRef.current.includes('streak')) {
         drawParamsDirtyRef.current = true;
       }
