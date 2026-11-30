@@ -84,6 +84,8 @@ export const SNAPSHOT_LIMITS: Record<string, [number, number]> = {
   shapesSides: [1, 14.5],
   slitScanHistory: [12, 174],
   slitScanSpeed: [0, 12],
+  engraveSpacing: [3, 34.5],
+  engraveAngle: [0, 270.0],
   quadSize: [4, 34.0],
   quadDetail: [0.05, 1.475],
   beadsSize: [6, 69.0],

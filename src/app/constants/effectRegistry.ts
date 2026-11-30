@@ -46,6 +46,7 @@ import { applyStreak } from '../hooks/effects/applyStreak';
 import { applyStipple } from '../hooks/effects/applyStipple';
 import { applyBeads } from '../hooks/effects/applyBeads';
 import { applyQuadMosaic } from '../hooks/effects/applyQuadMosaic';
+import { applyEngrave } from '../hooks/effects/applyEngrave';
 import { applyOilPaint } from '../hooks/effects/applyOilPaint';
 import { applyPhoto } from '../hooks/effects/applyPhoto';
 import { applyPixelate } from '../hooks/effects/applyPixelate';
@@ -198,6 +199,7 @@ const EFFECT_REGISTRY = {
   // synchronously like Oil Paint (see its comment above on why a Worker's
   // one-frame-stale handoff can race the idle-skip optimization) — its
   // working resolution is capped the same way for the same reason.
+  'engrave': { drawFn: applyEngrave, label: 'Engrave', cost: 3, category: ['Engrave'], audio: false },
   impasto: { drawFn: applyImpasto, label: 'Impasto', cost: 4, category: ['Impasto'], audio: false },
   invert: { drawFn: applyInvert, label: 'Invert', cost: 1, category: ['Invert'], audio: false },
   kaleidoscope: { drawFn: applyKaleidoscope, label: 'Kaleido', cost: 1, category: ['Kaleidoscope'], audio: true },
