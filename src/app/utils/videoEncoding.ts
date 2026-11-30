@@ -1,4 +1,4 @@
-import { EXPORT_MAX_EDGE } from '../constants/exportOptions';
+import { EXPORT_MAX_EDGE, INSTAGRAM_VIDEO } from '../constants/exportOptions';
 
 export const VIDEO_FPS = 30;
 
@@ -70,4 +70,23 @@ export async function pickVideoMultiplier(
     if (ok) return mult;
   }
   return evenVideoScale(cssW, cssH, VIDEO_EDGE_LADDER[VIDEO_EDGE_LADDER.length - 1]);
+}
+
+// Where the recorder looks for the output shape of the take in progress. null records the whole canvas as before. Set by the
+// Save popout's Record button, cleared when the take ends.
+export const recordTarget: { current: { w: number; h: number } | null } = { current: null };
+
+// H.264 for Instagram at exactly w x h: High profile level 4.2 first (hardware where there is any), then Main at a slightly lower
+// rate for encoders that will not do High. Each is offered with and without the MP4 stream-description field, as above.
+export function instagramEncoderCandidates(width: number, height: number): VideoEncoderConfig[] {
+  const fps = INSTAGRAM_VIDEO.fps;
+  const base = [
+    { codec: 'avc1.64002a', bitrate: INSTAGRAM_VIDEO.videoBitrate, hardwareAcceleration: 'prefer-hardware' as const },
+    { codec: 'avc1.64002a', bitrate: INSTAGRAM_VIDEO.videoBitrate, hardwareAcceleration: 'no-preference' as const },
+    { codec: 'avc1.4d0028', bitrate: Math.round(INSTAGRAM_VIDEO.videoBitrate * 0.85), hardwareAcceleration: 'no-preference' as const },
+  ];
+  return base.flatMap(b => [
+    { ...b, width, height, framerate: fps, avc: { format: 'avc' as const } } as VideoEncoderConfig,
+    { ...b, width, height, framerate: fps } as VideoEncoderConfig,
+  ]);
 }

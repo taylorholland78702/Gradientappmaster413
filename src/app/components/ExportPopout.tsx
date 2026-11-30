@@ -1,18 +1,22 @@
 import { ChoiceChips, choice } from './choice';
 import { embedSnippet, type EmbedKind } from '../utils/shareExport';
-import { wallpaperTarget, VIDEO_SIZES, type VideoSize } from '../constants/exportOptions';
+import { wallpaperTarget, VIDEO_SIZES, VIDEO_TARGETS, TAKE_LENGTHS, INSTAGRAM_VIDEO, estimateTakeMegabytes, videoTargetById, type VideoSize, type VideoTargetId, type TakeLength } from '../constants/exportOptions';
 
 // The "Save & share" popout: one Save PNG button (an 8K image shaped like this screen) and the embed snippets.
 export function ExportPopout({
-  isMobile, closePopover, copiedKey, copyText, currentPlayerUrl, saveWallpaper, videoSize, setVideoSize,
+  isMobile, closePopover, copiedKey, copyText, currentPlayerUrl, saveWallpaper, videoSize, setVideoSize, videoTarget, setVideoTarget, takeLength, setTakeLength,
 }: {
   isMobile: boolean;
   closePopover: () => void;
   copiedKey: string | null; copyText: (key: string, text: string) => void; currentPlayerUrl: () => string;
   saveWallpaper: () => void;
   videoSize: VideoSize; setVideoSize: (v: VideoSize) => void;
+  videoTarget: VideoTargetId; setVideoTarget: (v: VideoTargetId) => void;
+  takeLength: TakeLength; setTakeLength: (v: TakeLength) => void;
 }) {
   const png = wallpaperTarget(window.screen.width, window.screen.height);
+  const target = videoTargetById(videoTarget);
+  const aimed = target.id !== 'screen';
   return (<>
       <button
         onClick={() => { saveWallpaper(); closePopover(); }}
@@ -20,7 +24,31 @@ export function ExportPopout({
         className="wav-choice text-[11px] font-semibold transition-all bg-white text-black"
       >Save PNG</button>
       {!isMobile && <p className="text-[10px] text-wav-text-3">The S key saves it too.</p>}
-      {!isMobile && (
+      <div className="flex flex-col gap-1 pt-1 border-t border-wav-line">
+        <span className="text-[10px] text-wav-text-2" title="The shape and size of the Record button's video">Record shape</span>
+        <ChoiceChips
+          ariaLabel="Record shape"
+          options={VIDEO_TARGETS.map(o => ({ id: o.id, label: o.label, title: o.title }))}
+          value={videoTarget}
+          onChange={setVideoTarget}
+        />
+        {aimed && (
+          <p className="text-[10px] text-wav-text-3">
+            {target.w} × {target.h} · H.264 · {INSTAGRAM_VIDEO.videoBitrate / 1_000_000} Mbps · 30 fps. The middle of the picture is what is recorded.
+          </p>
+        )}
+        <span className="text-[10px] text-wav-text-2 pt-1" title="Stops the take by itself so every clip is the same length">Stop after</span>
+        <ChoiceChips
+          ariaLabel="Stop after"
+          options={TAKE_LENGTHS.map(n => ({ id: n, label: n === 0 ? 'Manual' : `${n}s`, title: n === 0 ? 'Records until you press Record again' : `Stops by itself after ${n} seconds` }))}
+          value={takeLength}
+          onChange={setTakeLength}
+        />
+        {aimed && takeLength > 0 && (
+          <p className="text-[10px] text-wav-text-3">About {estimateTakeMegabytes(takeLength)} MB for {takeLength} seconds with sound.</p>
+        )}
+      </div>
+      {!isMobile && !aimed && (
         <div className="flex flex-col gap-1 pt-1 border-t border-wav-line">
           <span className="text-[10px] text-wav-text-2" title="How big the Record button's video is">Video size</span>
           <ChoiceChips

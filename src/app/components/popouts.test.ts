@@ -13,6 +13,7 @@ const exportProps = (over: Partial<Parameters<typeof ExportPopout>[0]> = {}) => 
   copiedKey: null, copyText: noop, currentPlayerUrl: () => 'http://x/?display=1',
   saveWallpaper: noop,
   videoSize: '4k' as const, setVideoSize: noop,
+  videoTarget: 'screen' as const, setVideoTarget: noop, takeLength: 0 as const, setTakeLength: noop,
   ...over,
 });
 
@@ -26,6 +27,22 @@ const groupLabels = (html: string, label: string) => {
 
 describe('ExportPopout', () => {
   const html = renderToStaticMarkup(createElement(ExportPopout, exportProps()));
+
+  it('offers Record shape (screen, square, 4:5) and a Stop after length on every device, with the chosen ones pressed', () => {
+    for (const isMobile of [false, true]) {
+      const html = renderToStaticMarkup(createElement(ExportPopout, exportProps({ isMobile, videoTarget: 'ig-portrait', takeLength: 30 })));
+      expect(groupLabels(html, 'Record shape')).toEqual(['Screen', 'Square', '4:5']);
+      expect(groupLabels(html, 'Stop after')).toEqual(['Manual', '15s', '30s', '60s', '90s']);
+      expect(html).toContain('1080 × 1350');
+      expect(html).toContain('About 46 MB');
+    }
+  });
+
+  it('hides the 4K / 8K choice once an Instagram shape is picked, since that size is fixed', () => {
+    const html = renderToStaticMarkup(createElement(ExportPopout, exportProps({ videoTarget: 'ig-square' })));
+    expect(html).not.toContain('aria-label="Video size"');
+    expect(html).toContain('1080 × 1080');
+  });
 
   it('has one Save PNG button and the embed buttons', () => {
     expect(html).toContain('Save PNG');
