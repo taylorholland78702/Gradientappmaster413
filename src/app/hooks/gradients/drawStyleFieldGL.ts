@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -657,6 +657,43 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.12);
 }`;
 
+// A cratered, lit ball with two thin wireframe rings around it, tilted. The near half of each ring passes in front of the ball and
+// the far half disappears behind it.
+const PLANET = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float R = 0.5 * uB;
+  float th = -0.35 * uA + 0.08 * sin(t * 0.2);
+  float cs = cos(th), sn = sin(th);
+  vec2 rq = vec2(cs * q.x - sn * q.y, sn * q.x + cs * q.y);
+  float r = length(q) / R;
+  vec3 col = getMappedColor(0.0) * (0.5 - 0.3 * min(length(q), 1.0));
+  bool inside = r < 1.0;
+  if (inside) {
+    float z = sqrt(1.0 - r * r);
+    vec3 nn = vec3(q / R, z);
+    float lon = atan(nn.x, z) + t * 0.12;
+    float lat = asin(clamp(nn.y, -1.0, 1.0));
+    float h = fbm(vec2(lon * 2.2, lat * 3.0) * 1.4);
+    float crater = smoothstep(0.55, 0.62, fbm(vec2(lon * 4.0, lat * 6.0) + 3.0));
+    float lit = max(dot(nn, normalize(vec3(-0.5, -0.45, 0.75))), 0.0);
+    col = getMappedColor(clamp(0.25 + 0.55 * h - 0.12 * crater, 0.0, 0.97)) * (0.15 + 1.05 * lit);
+    col += getMappedColor(0.9) * pow(1.0 - z, 3.0) * 0.25;
+  }
+  float line = 0.0;
+  for (int k = 0; k < 2; k++) {
+    float a = R * (1.7 + 0.28 * float(k));
+    float b = a * 0.26;
+    float e = length(vec2(rq.x / a, rq.y / b));
+    float f = abs(e - 1.0) / max(fwidth(e), 0.0001);
+    float l = 1.0 - smoothstep(0.6, 1.6, f);
+    bool front = rq.y < 0.0;
+    if (front || !inside) line = max(line, l);
+  }
+  col = mix(col, getMappedColor(0.88) * 1.15, line);
+  return col * (1.0 + uBass * 0.2);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1025,6 +1062,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  planet: PLANET,
   discs: DISCS,
   growthink: GROWTHINK,
   growth: GROWTH,

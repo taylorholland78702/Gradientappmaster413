@@ -162,6 +162,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Rose Bloom', colors: ['#e8dcd8', '#8a1c4a', '#e0527a', '#2a1a8a'], speed: 1.2 },
     { name: 'Sea Bloom', colors: ['#dce6e4', '#0f5a6a', '#2fb0a4', '#c8e86a'] },
   ],
+  planet: [
+    { name: 'Moonstone', colors: ['#04050c', '#2a3550', '#9aa8c8', '#f4f6ff'] },
+    { name: 'Gas Giant', colors: ['#120400', '#7a2a08', '#e89a4a', '#fff0d0'], speed: 1.2 },
+    { name: 'Ice World', colors: ['#020a14', '#0a4a78', '#5ac8f0', '#f0fcff'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
