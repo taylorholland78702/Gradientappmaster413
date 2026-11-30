@@ -122,6 +122,21 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Red Ink', colors: ['#12020a', '#7a0a22', '#ff2e4d', '#ffe6ea'], speed: 1.3 },
     { name: 'Mono Press', colors: ['#0a0a0a', '#3a3a3a', '#bdbdbd', '#ffffff'] },
   ],
+  globedots: [
+    { name: 'Pearl Dots', colors: ['#06070f', '#2a3a8a', '#8fb4ff', '#ffffff'] },
+    { name: 'Ember Dots', colors: ['#120400', '#8a1c00', '#ff7a1a', '#ffe9b0'], speed: 1.2 },
+    { name: 'Mint Dots', colors: ['#02100c', '#0a5a44', '#3be8b0', '#e8fff6'] },
+  ],
+  globewire: [
+    { name: 'Blueprint Ball', colors: ['#02061a', '#0b2a7a', '#2f6bff', '#cfe0ff'] },
+    { name: 'Hot Wire', colors: ['#12020a', '#7a0a22', '#ff2e4d', '#ffe6ea'], speed: 1.2 },
+    { name: 'Mono Wire', colors: ['#0a0a0a', '#3a3a3a', '#bdbdbd', '#ffffff'] },
+  ],
+  globecheck: [
+    { name: 'Op Art', colors: ['#050505', '#2b2b2b', '#d8d8d8', '#ffffff'] },
+    { name: 'Candy Check', colors: ['#1a0030', '#7a1fd0', '#ff6fb5', '#ffe0f0'], speed: 1.2 },
+    { name: 'Court Check', colors: ['#02140c', '#0f6a3a', '#d6f542', '#fffde0'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
