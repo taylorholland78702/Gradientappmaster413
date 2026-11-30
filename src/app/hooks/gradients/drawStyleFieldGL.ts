@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -1148,6 +1148,288 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.2);
 }`;
 
+// One large soft glass blob on a pale ground: a bean-shaped bevel that slowly changes shape, lit from the upper left, with a dark
+// inner rim and a thin rainbow fringe where the surface tilts.
+const PEARLBLOB = `
+vec3 pearlShade(vec2 g, vec3 base, float fr) {
+  vec3 L = normalize(vec3(-0.5, 0.6, 0.7));
+  vec3 o = vec3(0.0);
+  for (int c = 0; c < 3; c++) {
+    float k = 1.0 + (float(c) - 1.0) * fr * 0.9;
+    vec3 n = normalize(vec3(-g * k * 8.0, 1.0));
+    o[c] = base[c] * (0.8 + 0.4 * dot(n, L));
+  }
+  return o;
+}
+vec3 pastel(vec3 c) { return mix(c, vec3(1.0), 0.38); }
+vec3 paleGround() { return mix(vec3(0.97, 0.96, 0.99), getMappedColor(0.0), 0.12); }
+
+float HF(vec2 q, float t, float morph, float size) {
+  vec2 w = q + morph * vec2(0.11 * sin(q.y * 3.2 + t * 0.3) + 0.06 * sin(q.y * 6.1 - t * 0.5), 0.1 * sin(q.x * 2.7 - t * 0.4) + 0.05 * sin(q.x * 5.3 + t * 0.35));
+  float R = 0.5 * size;
+  float x = clamp(1.0 - dot(w, w) / (R * R), 0.0, 1.0);
+  return (1.0 - (1.0 - x) * (1.0 - x)) * 0.4;
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float size = uB / max(uScale * 0.5, 0.5);
+  vec2 e = vec2(0.006, 0.0);
+  float h = HF(q, t, uA, size);
+  vec2 g = vec2(HF(q + e.xy, t, uA, size) - HF(q - e.xy, t, uA, size), HF(q + e.yx, t, uA, size) - HF(q - e.yx, t, uA, size)) / (2.0 * e.x);
+  vec3 ground = paleGround();
+  float sh = HF(q + vec2(0.05, -0.06), t, uA, size);
+  vec3 col = ground * (1.0 - 0.16 * smoothstep(0.0, 0.25, sh * 2.0));
+  if (h > 0.0) {
+    float pos = 0.5 + 0.5 * sin(q.x * 2.2 + q.y * 1.6 + t * 0.2);
+    vec3 base = pastel(getMappedColor(clamp(0.15 + 0.7 * pos, 0.0, 0.97)));
+    vec3 body = pearlShade(g, base, 1.0);
+    body = mix(base * 0.35, body, smoothstep(0.0, 0.05, h));
+    col = mix(col, body, smoothstep(0.0, 0.01, h));
+  }
+  return col * (1.0 + uBass * 0.06);
+}`;
+
+// Nested rounded squares like stacked embossed plates: each ring is a raised, bevelled step in its own pastel, and the whole stack
+// slowly breathes inward.
+const SQUIRCLES = `
+vec3 pearlShade(vec2 g, vec3 base, float fr) {
+  vec3 L = normalize(vec3(-0.5, 0.6, 0.7));
+  vec3 o = vec3(0.0);
+  for (int c = 0; c < 3; c++) {
+    float k = 1.0 + (float(c) - 1.0) * fr * 0.9;
+    vec3 n = normalize(vec3(-g * k * 8.0, 1.0));
+    o[c] = base[c] * (0.8 + 0.4 * dot(n, L));
+  }
+  return o;
+}
+vec3 pastel(vec3 c) { return mix(c, vec3(1.0), 0.38); }
+vec3 paleGround() { return mix(vec3(0.97, 0.96, 0.99), getMappedColor(0.0), 0.12); }
+
+float HF(vec2 q, float t, float N, float depth) {
+  vec2 a = abs(q);
+  float d = pow(pow(a.x, 4.0) + pow(a.y, 4.0), 0.25);
+  float f = fract(d * N - t * 0.08);
+  return smoothstep(0.0, 0.35, f) * (1.0 - smoothstep(0.65, 1.0, f)) * 0.12 * depth;
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float N = clamp(floor(1.6 * uA * uScale + 0.5), 3.0, 16.0);
+  vec2 e = vec2(0.004, 0.0);
+  vec2 g = vec2(HF(q + e.xy, t, N, uB) - HF(q - e.xy, t, N, uB), HF(q + e.yx, t, N, uB) - HF(q - e.yx, t, N, uB)) / (2.0 * e.x);
+  vec2 a = abs(q);
+  float d = pow(pow(a.x, 4.0) + pow(a.y, 4.0), 0.25);
+  float idx = floor(d * N - t * 0.08);
+  vec3 base = pastel(getMappedColor(clamp(0.1 + 0.8 * fract(idx * 0.173), 0.0, 0.97)));
+  return pearlShade(g, base, 1.0) * (1.0 + uBass * 0.06);
+}`;
+
+// A field of rounded organic cells on a pale ground, each its own pastel with a soft bevel, drifting a little so they nudge each
+// other. Overlaps merge into the taller cell.
+const SOFTCELLS = `
+vec3 pearlShade(vec2 g, vec3 base, float fr) {
+  vec3 L = normalize(vec3(-0.5, 0.6, 0.7));
+  vec3 o = vec3(0.0);
+  for (int c = 0; c < 3; c++) {
+    float k = 1.0 + (float(c) - 1.0) * fr * 0.9;
+    vec3 n = normalize(vec3(-g * k * 8.0, 1.0));
+    o[c] = base[c] * (0.8 + 0.4 * dot(n, L));
+  }
+  return o;
+}
+vec3 pastel(vec3 c) { return mix(c, vec3(1.0), 0.38); }
+vec3 paleGround() { return mix(vec3(0.97, 0.96, 0.99), getMappedColor(0.0), 0.12); }
+
+float cellRad(vec2 c) { return 0.62 + 0.4 * hash21(c + 9.0); }
+float dome(float x) { return 1.0 - (1.0 - x) * (1.0 - x); }
+vec2 cellPos(vec2 c, float t) {
+  vec2 hh = hash22(c + 3.0);
+  return c + 0.5 + (hh - 0.5) * 0.7 + 0.22 * vec2(sin(t * 0.4 + hh.x * 6.0), cos(t * 0.35 + hh.y * 6.0));
+}
+float HF(vec2 q, float t, float N, float depth) {
+  vec2 g = q * N;
+  vec2 id = floor(g);
+  float f = 0.0;
+  for (int j = -1; j <= 1; j++) {
+    for (int i = -1; i <= 1; i++) {
+      vec2 c = id + vec2(float(i), float(j));
+      float d = length(g - cellPos(c, t));
+      float rad = cellRad(c);
+      f = max(f, dome(clamp(1.0 - d / rad, 0.0, 1.0)));
+    }
+  }
+  return f * 0.25 * depth;
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float N = max(floor(0.9 * uA * uScale + 0.5), 2.0);
+  vec2 e = vec2(0.004, 0.0);
+  float h = HF(q, t, N, uB);
+  vec2 g = vec2(HF(q + e.xy, t, N, uB) - HF(q - e.xy, t, N, uB), HF(q + e.yx, t, N, uB) - HF(q - e.yx, t, N, uB)) / (2.0 * e.x);
+  vec2 gp = q * N;
+  vec2 id = floor(gp);
+  float best = 0.0;
+  vec2 bc = id;
+  for (int j = -1; j <= 1; j++) {
+    for (int i = -1; i <= 1; i++) {
+      vec2 c = id + vec2(float(i), float(j));
+      float v = dome(clamp(1.0 - length(gp - cellPos(c, t)) / cellRad(c), 0.0, 1.0));
+      if (v > best) { best = v; bc = c; }
+    }
+  }
+  vec3 ground = paleGround();
+  vec3 base = pastel(getMappedColor(clamp(0.1 + 0.8 * hash21(bc + 1.7), 0.0, 0.97)));
+  vec3 body = pearlShade(g, base, 1.0);
+  return mix(ground, body, smoothstep(0.0, 0.03, h)) * (1.0 + uBass * 0.06);
+}`;
+
+// Rounded capsules mirrored across a grid so they pair up and pinch like an hourglass, each a raised pastel bevel on a pale ground.
+// The pinch of every row breathes at its own pace.
+const LOZENGES = `
+vec3 pearlShade(vec2 g, vec3 base, float fr) {
+  vec3 L = normalize(vec3(-0.5, 0.6, 0.7));
+  vec3 o = vec3(0.0);
+  for (int c = 0; c < 3; c++) {
+    float k = 1.0 + (float(c) - 1.0) * fr * 0.9;
+    vec3 n = normalize(vec3(-g * k * 8.0, 1.0));
+    o[c] = base[c] * (0.8 + 0.4 * dot(n, L));
+  }
+  return o;
+}
+vec3 pastel(vec3 c) { return mix(c, vec3(1.0), 0.38); }
+vec3 paleGround() { return mix(vec3(0.97, 0.96, 0.99), getMappedColor(0.0), 0.12); }
+
+float sdRB(vec2 p, vec2 b, float r) {
+  vec2 d = abs(p) - b + r;
+  return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r;
+}
+float HF(vec2 q, float t, float N, float pinch) {
+  vec2 g = q * N;
+  vec2 id = floor(g);
+  vec2 p = abs(fract(g) - 0.5);
+  float wob = 0.62 + 0.38 * sin(t * 0.4 + id.y * 0.8) * pinch;
+  float sd = sdRB(p, vec2(0.46 * wob, 0.47), 0.3);
+  float x = clamp(-sd * 4.0, 0.0, 1.0);
+  return (1.0 - (1.0 - x) * (1.0 - x)) * 0.2;
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float N = max(floor(1.1 * uA * uScale + 0.5), 2.0);
+  vec2 e = vec2(0.004, 0.0);
+  float h = HF(q, t, N, uB);
+  vec2 g = vec2(HF(q + e.xy, t, N, uB) - HF(q - e.xy, t, N, uB), HF(q + e.yx, t, N, uB) - HF(q - e.yx, t, N, uB)) / (2.0 * e.x);
+  vec2 id = floor(q * N);
+  vec3 base = pastel(getMappedColor(clamp(0.12 + 0.76 * fract(id.x * 0.21 + id.y * 0.37 + 0.3 * hash21(id)), 0.0, 0.97)));
+  vec3 body = pearlShade(g, base, 1.0);
+  return mix(paleGround(), body, smoothstep(0.0, 0.01, h)) * (1.0 + uBass * 0.06);
+}`;
+
+// Overlapping pearly scales: rows of round domes, every other row shifted half a step, each row lapping over the one below.
+// Every scale is its own pastel with a soft bevel and a thin rainbow fringe; the crisp overlaps read as the scale edges.
+const SCALES = `
+vec3 pearlShade(vec2 g, vec3 base, float fr) {
+  vec3 L = normalize(vec3(-0.5, 0.6, 0.7));
+  vec3 o = vec3(0.0);
+  for (int c = 0; c < 3; c++) {
+    float k = 1.0 + (float(c) - 1.0) * fr * 0.9;
+    vec3 n = normalize(vec3(-g * k * 8.0, 1.0));
+    o[c] = base[c] * (0.8 + 0.4 * dot(n, L));
+  }
+  return o;
+}
+vec3 pastel(vec3 c) { return mix(c, vec3(1.0), 0.38); }
+vec3 paleGround() { return mix(vec3(0.97, 0.96, 0.99), getMappedColor(0.0), 0.12); }
+
+float dome(float x) { return 1.0 - (1.0 - x) * (1.0 - x); }
+vec3 topScale(vec2 g) {
+  float jb = floor(g.y * 2.0);
+  for (int dj = 2; dj >= -2; dj--) {
+    float j = jb + float(dj);
+    float off = 0.5 * mod(j, 2.0);
+    float i = floor(g.x - off + 0.5);
+    vec2 c = vec2(i + off, 0.5 * j);
+    float d = length(g - c);
+    if (d < 0.62) return vec3(dome(1.0 - d / 0.62), c);
+  }
+  return vec3(0.0);
+}
+float HF(vec2 g, float depth) { return topScale(g).x * 0.2 * depth; }
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  q.y += t * 0.02;
+  float N = max(floor(1.6 * uA * uScale + 0.5), 2.0);
+  vec2 g = q * N;
+  vec2 e = vec2(0.01, 0.0);
+  vec2 gr = vec2(HF(g + e.xy, uB) - HF(g - e.xy, uB), HF(g + e.yx, uB) - HF(g - e.yx, uB)) / (2.0 * e.x * N);
+  vec3 s = topScale(g);
+  vec3 base = pastel(getMappedColor(clamp(0.1 + 0.8 * fract(s.z * 0.11 + 0.15 * hash21(s.yz) + 0.3 * sin(t * 0.1 + s.y * 0.3)), 0.0, 0.97)));
+  return pearlShade(gr, base, 1.0) * (1.0 + uBass * 0.06);
+}`;
+
+// Fine radial lines in rainbow pastels on a pale ground. Two sets of rays turn slowly against each other so they beat into
+// moire, and the lines bow gently as they run out from the centre.
+const PAPERWIRES = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float px = 2.0 / uSize.y;
+  float r = max(length(q), 0.02);
+  float a = atan(q.y, q.x) + 0.06 * uB * sin(r * 5.0 - t * 0.5);
+  float n = max(floor(70.0 * uA + 0.5), 20.0);
+  vec3 col = mix(vec3(0.97, 0.96, 0.99), getMappedColor(0.0), 0.1);
+  for (int k = 0; k < 2; k++) {
+    float fk = float(k);
+    float nn = n + fk * 3.0;
+    float ak = a + fk * t * 0.02 * (fk * 2.0 - 1.0 + 0.0);
+    float f = abs(fract(ak / TAU * nn) - 0.5);
+    float w = 1.2 * px / r * nn / TAU;
+    float line = 1.0 - smoothstep(0.0, w, 0.5 - f);
+    vec3 lc = mix(getMappedColor(clamp(fract(ak / TAU + r * 0.4 + t * 0.03 + fk * 0.2) * 0.95, 0.0, 0.97)), vec3(0.45), 0.1);
+    col = mix(col, lc, line * 0.75);
+  }
+  return col * (1.0 + uBass * 0.05);
+}`;
+
+// Soft pastel mazes and spots: three waves at sixty degrees to each other add up to a Turing-like pattern of stripes that break
+// into blobs, warped by slow noise, with a soft bevel on every ridge.
+const PASTELMAZE = `
+vec3 pearlShade(vec2 g, vec3 base, float fr) {
+  vec3 L = normalize(vec3(-0.5, 0.6, 0.7));
+  vec3 o = vec3(0.0);
+  for (int c = 0; c < 3; c++) {
+    float k = 1.0 + (float(c) - 1.0) * fr * 0.9;
+    vec3 n = normalize(vec3(-g * k * 8.0, 1.0));
+    o[c] = base[c] * (0.8 + 0.4 * dot(n, L));
+  }
+  return o;
+}
+vec3 pastel(vec3 c) { return mix(c, vec3(1.0), 0.38); }
+vec3 paleGround() { return mix(vec3(0.97, 0.96, 0.99), getMappedColor(0.0), 0.12); }
+
+float dome(float x) { return 1.0 - (1.0 - x) * (1.0 - x); }
+float Pat(vec2 q, float t, float k) {
+  vec2 w = q + 0.12 * vec2(fbm3(q * 1.3 + vec2(t * 0.03, 0.0)) - 0.5, fbm3(q * 1.3 + vec2(7.1, -t * 0.03)) - 0.5) * 3.0;
+  float s = 0.0;
+  for (int i = 0; i < 3; i++) {
+    float an = float(i) * 1.0471976 + 0.3;
+    s += cos(k * dot(w, vec2(cos(an), sin(an))) + t * 0.15 * (float(i) - 1.0));
+  }
+  return s;
+}
+float HF(vec2 q, float t, float k, float depth) {
+  return dome(smoothstep(-1.0, 0.1, Pat(q, t, k))) * 0.2 * depth;
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float k = max(5.0 * uA * uScale, 6.0);
+  vec2 e = vec2(0.005, 0.0);
+  float h = HF(q, t, k, uB);
+  vec2 g = vec2(HF(q + e.xy, t, k, uB) - HF(q - e.xy, t, k, uB), HF(q + e.yx, t, k, uB) - HF(q - e.yx, t, k, uB)) / (2.0 * e.x);
+  float s = Pat(q, t, k);
+  vec3 base = pastel(getMappedColor(clamp(0.5 + 0.3 * q.x - 0.25 * q.y + 0.04 * s, 0.05, 0.95)));
+  vec3 body = pearlShade(g * 0.4, base, 1.0);
+  vec3 ground = paleGround();
+  return mix(ground, body, smoothstep(0.1, 0.5, h / (0.2 * max(uB, 0.1)))) * (1.0 + uBass * 0.06);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1516,6 +1798,13 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  pastelmaze: PASTELMAZE,
+  paperwires: PAPERWIRES,
+  scales: SCALES,
+  lozenges: LOZENGES,
+  softcells: SOFTCELLS,
+  squircles: SQUIRCLES,
+  pearlblob: PEARLBLOB,
   globecontour: GLOBECONTOUR,
   globecraters: GLOBECRATERS,
   flowlines: FLOWLINES,

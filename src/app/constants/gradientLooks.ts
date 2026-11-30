@@ -242,6 +242,41 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Warm Relief', colors: ['#0c0402', '#7a1a1a', '#ff8a2a', '#fff0a0'], speed: 1.2 },
     { name: 'Cool Relief', colors: ['#02060c', '#0a3a7a', '#2ad0ff', '#e8fcff'] },
   ],
+  pearlblob: [
+    { name: 'Pearl', colors: ['#fff5f2', '#ffc6d9', '#a9c7ff', '#c9f1e4'] },
+    { name: 'Soap', colors: ['#f4f0ff', '#c6b8ff', '#ffb8e0', '#fff2b0'], speed: 1.2 },
+    { name: 'Mint Glass', colors: ['#f2fffa', '#b0f0d8', '#a8d4ff', '#fff0c0'] },
+  ],
+  squircles: [
+    { name: 'Pastel Plates', colors: ['#fff6f0', '#ffd0c0', '#b8d4ff', '#d0f0e0'] },
+    { name: 'Cloud Stack', colors: ['#f4f6ff', '#c0ccff', '#e8c0ff', '#ffe8d0'], speed: 1.2 },
+    { name: 'Sand Plates', colors: ['#fff8ee', '#f0d8b0', '#d8c0a0', '#c0d8d0'] },
+  ],
+  softcells: [
+    { name: 'Szzl', colors: ['#fff1ee', '#ffb89a', '#ff8fb0', '#9cc4ff'] },
+    { name: 'Candy Cells', colors: ['#f8f0ff', '#ffb8e8', '#b8c8ff', '#c8ffe8'], speed: 1.2 },
+    { name: 'Peach Cells', colors: ['#fffaf0', '#ffd8b0', '#ffb8a0', '#d8e8c8'] },
+  ],
+  lozenges: [
+    { name: 'Inbtwn', colors: ['#f6f3ff', '#c8c0ff', '#a8d4ff', '#fff0b8'] },
+    { name: 'Membrane', colors: ['#f0f6ff', '#b0c8ff', '#ffe070', '#ffb8d8'], speed: 1.2 },
+    { name: 'Blush', colors: ['#fff4f4', '#ffc8d4', '#ffd8b8', '#d8c8ff'] },
+  ],
+  scales: [
+    { name: 'Fly', colors: ['#fff8f2', '#f0d0c0', '#d0c8e8', '#c0dcd8'] },
+    { name: 'Mermaid', colors: ['#f4fff8', '#b8f0d8', '#b8c8ff', '#ffc8e8'], speed: 1.2 },
+    { name: 'Pearl Mail', colors: ['#f8f6ff', '#d8d0f0', '#f0d0e0', '#d0e8f0'] },
+  ],
+  paperwires: [
+    { name: 'Entrama', colors: ['#fcf8ff', '#ff9ac8', '#9ac8ff', '#ffe89a'] },
+    { name: 'Cool Paper', colors: ['#f6faff', '#9ad0ff', '#c8a8ff', '#a8ffe0'], speed: 1.2 },
+    { name: 'Warm Paper', colors: ['#fffaf4', '#ffb89a', '#ff9aa8', '#ffe0a0'] },
+  ],
+  pastelmaze: [
+    { name: 'Tosis', colors: ['#fff4f8', '#ffc8d8', '#c8d8ff', '#fff0c0'] },
+    { name: 'Mint Pebbles', colors: ['#f4fffa', '#b8f0d8', '#c8e0ff', '#fff0d0'], speed: 1.2 },
+    { name: 'Lilac Pebbles', colors: ['#f8f4ff', '#d8c8ff', '#ffc8e8', '#c8f0ff'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

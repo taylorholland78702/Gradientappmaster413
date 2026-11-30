@@ -8,10 +8,17 @@ export function useImpastoState() {
   // catches the highlight vs. falls into shadow.
   const [impastoLightAngle, setImpastoLightAngle] = useState(135);
 
+  const [impastoMode, setImpastoMode] = useState<'paint' | 'bevel'>('paint');
+  const [impastoFringe, setImpastoFringe] = useState(0.5);
+
   return {
     impastoStrength,
     setImpastoStrength,
     impastoLightAngle,
     setImpastoLightAngle,
+    impastoMode,
+    setImpastoMode,
+    impastoFringe,
+    setImpastoFringe,
   };
 }
