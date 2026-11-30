@@ -194,15 +194,26 @@ export function applyChromatic(P: EffectCtx): void {
             const chromRad = chromaticAngle * Math.PI / 180;
             const chromDx = Math.round(Math.cos(chromRad) * offInt);
             const chromDy = Math.round(Math.sin(chromRad) * offInt);
+            // Shift splits the channels by the same step everywhere, along Angle. Radial splits them along the line out
+            // of the centre by a step that grows with the distance from it, so the middle stays clean and the fringe
+            // builds toward the edges like a lens.
+            const radial = P.chromaticMode === 'radial';
+            const halfW = displayWidth / 2, halfH = displayHeight / 2, maxR = Math.hypot(halfW, halfH);
             for (let y = 0; y < displayHeight; y++) {
               for (let x = 0; x < displayWidth; x++) {
                 const i = (y * displayWidth + x) * 4;
+                let sx = chromDx, sy = chromDy;
+                if (radial) {
+                  const ox = x - halfW, oy = y - halfH;
+                  const d = Math.sqrt(ox * ox + oy * oy);
+                  if (d > 0.5) { const k = (off * (d / maxR)) / d; sx = ox * k; sy = oy * k; } else { sx = 0; sy = 0; }
+                }
                 // R channel: shift in negative direction
-                const rx = Math.max(0, Math.min(displayWidth - 1, x - chromDx));
-                const ry = Math.max(0, Math.min(displayHeight - 1, y - chromDy));
+                const rx = Math.max(0, Math.min(displayWidth - 1, Math.round(x - sx)));
+                const ry = Math.max(0, Math.min(displayHeight - 1, Math.round(y - sy)));
                 // B channel: shift in positive direction
-                const bx = Math.max(0, Math.min(displayWidth - 1, x + chromDx));
-                const by = Math.max(0, Math.min(displayHeight - 1, y + chromDy));
+                const bx = Math.max(0, Math.min(displayWidth - 1, Math.round(x + sx)));
+                const by = Math.max(0, Math.min(displayHeight - 1, Math.round(y + sy)));
                 dst.data[i]     = src.data[(ry * displayWidth + rx) * 4];
                 dst.data[i + 1] = src.data[i + 1]; // G unchanged
                 dst.data[i + 2] = src.data[(by * displayWidth + bx) * 4 + 2];
