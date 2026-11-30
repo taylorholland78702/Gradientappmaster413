@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -1189,6 +1189,40 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.06);
 }`;
 
+// Nested rounded squares like stacked embossed plates: each ring is a raised, bevelled step in its own pastel, and the whole stack
+// slowly breathes inward.
+const SQUIRCLES = `
+vec3 pearlShade(vec2 g, vec3 base, float fr) {
+  vec3 L = normalize(vec3(-0.5, 0.6, 0.7));
+  vec3 o = vec3(0.0);
+  for (int c = 0; c < 3; c++) {
+    float k = 1.0 + (float(c) - 1.0) * fr * 0.9;
+    vec3 n = normalize(vec3(-g * k * 8.0, 1.0));
+    o[c] = base[c] * (0.8 + 0.4 * dot(n, L));
+  }
+  return o;
+}
+vec3 pastel(vec3 c) { return mix(c, vec3(1.0), 0.38); }
+vec3 paleGround() { return mix(vec3(0.97, 0.96, 0.99), getMappedColor(0.0), 0.12); }
+
+float HF(vec2 q, float t, float N, float depth) {
+  vec2 a = abs(q);
+  float d = pow(pow(a.x, 4.0) + pow(a.y, 4.0), 0.25);
+  float f = fract(d * N - t * 0.08);
+  return smoothstep(0.0, 0.35, f) * (1.0 - smoothstep(0.65, 1.0, f)) * 0.12 * depth;
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float N = clamp(floor(1.6 * uA * uScale + 0.5), 3.0, 16.0);
+  vec2 e = vec2(0.004, 0.0);
+  vec2 g = vec2(HF(q + e.xy, t, N, uB) - HF(q - e.xy, t, N, uB), HF(q + e.yx, t, N, uB) - HF(q - e.yx, t, N, uB)) / (2.0 * e.x);
+  vec2 a = abs(q);
+  float d = pow(pow(a.x, 4.0) + pow(a.y, 4.0), 0.25);
+  float idx = floor(d * N - t * 0.08);
+  vec3 base = pastel(getMappedColor(clamp(0.1 + 0.8 * fract(idx * 0.173), 0.0, 0.97)));
+  return pearlShade(g, base, 1.0) * (1.0 + uBass * 0.06);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1557,6 +1591,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  squircles: SQUIRCLES,
   pearlblob: PEARLBLOB,
   globecontour: GLOBECONTOUR,
   globecraters: GLOBECRATERS,

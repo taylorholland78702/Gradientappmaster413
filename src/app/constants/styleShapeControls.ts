@@ -57,6 +57,7 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   globecraters: [{ label: 'Craters', hint: 'How many craters cover the ball' }, { label: 'Size', hint: 'How big the ball is' }],
   globecontour: [{ label: 'Detail', hint: 'How many contour lines wrap the ball' }, { label: 'Size', hint: 'How big the ball is' }],
   pearlblob: [{ label: 'Morph', hint: 'How much the blob changes shape' }, { label: 'Size', hint: 'How big the blob is' }],
+  squircles: [{ label: 'Plates', hint: 'How many nested plates there are' }, { label: 'Depth', hint: 'How deep the bevels are' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],
