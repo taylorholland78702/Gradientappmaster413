@@ -58,3 +58,10 @@ export const ENGRAVE_LOOKS: EffectLook[] = [
   { name: 'Vertical', values: { engraveSpacing: 8, engraveAngle: 90 } },
   { name: 'Cross Cut', values: { engraveSpacing: 6, engraveAngle: 135 } },
 ];
+
+export const SMEAR_LOOKS: EffectLook[] = [
+  { name: 'Comet', values: { smearLength: 0.9, smearDistance: 5, smearAngle: 0 } },
+  { name: 'Rain', values: { smearLength: 0.8, smearDistance: 8, smearAngle: 90 } },
+  { name: 'Short Drag', values: { smearLength: 0.5, smearDistance: 4, smearAngle: 45 } },
+  { name: 'Long Haul', values: { smearLength: 0.96, smearDistance: 12, smearAngle: 180 } },
+];
