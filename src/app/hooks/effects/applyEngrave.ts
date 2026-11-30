@@ -2,11 +2,12 @@ import { getScratchCanvas } from '../../utils/scratchCanvas';
 import type { EffectCtx } from '../canvasDrawTypes';
 
 // Engrave: the picture redrawn as engraving. Evenly spaced parallel lines on black; each line swells where the picture
-// is bright and thins to nothing where it is dark, in the colour found under it.
+// is bright and thins to nothing where it is dark (unless Floor holds a minimum), in the colour found under it.
 export function applyEngrave(P: EffectCtx): void {
   const { ctx, canvas, displayWidth: W, displayHeight: H } = P;
   const gap = Math.max(3, Math.min(24, Math.round(P.engraveSpacing ?? 8)));
   const ang = ((P.engraveAngle ?? 45) * Math.PI) / 180;
+  const floor = Math.max(0, Math.min(1, P.engraveFloor ?? 0));
   const cos = Math.cos(ang), sin = Math.sin(ang);
   // sample the picture at about the line spacing
   const sw = Math.max(8, Math.ceil(W / (gap * 0.5))), sh = Math.max(8, Math.ceil(H / (gap * 0.5)));
@@ -30,31 +31,28 @@ export function applyEngrave(P: EffectCtx): void {
   const half = Math.hypot(W, H) / 2;
   const cx = W / 2, cy = H / 2;
   const step = Math.max(2, gap * 0.5);
+  const nx = -sin, ny = cos;
   for (let off = -half; off <= half; off += gap) {
-    // collect the visible part of this line as points with a thickness
-    let run: { x: number; y: number; r: number; g: number; b: number; t: number }[] = [];
-    const flush = () => {
-      if (run.length > 1) {
-        const mid = run[Math.floor(run.length / 2)];
-        ctx.fillStyle = `rgb(${mid.r},${mid.g},${mid.b})`;
+    let prev: { x: number; y: number; t: number } | null = null;
+    for (let s = -half; s <= half; s += step) {
+      const x = cx + cos * s - sin * off, y = cy + sin * s + cos * off;
+      if (x < -gap || y < -gap || x > W + gap || y > H + gap) { prev = null; continue; }
+      const [r, g, b, l] = sample(x, y);
+      const t = Math.max(l < 0.02 && floor === 0 ? 0 : 0.35, Math.pow(l, 0.5) * gap * 0.5, floor * gap * 0.45);
+      if (prev && (t > 0 || prev.t > 0)) {
+        // bring the line colour up to full strength so thin lines stay vivid
+        const k = 255 / Math.max(r, g, b, 40);
+        ctx.fillStyle = `rgb(${Math.min(255, Math.round(r * k))},${Math.min(255, Math.round(g * k))},${Math.min(255, Math.round(b * k))})`;
         ctx.beginPath();
-        for (const p of run) ctx.lineTo(p.x - (-sin) * p.t, p.y - cos * p.t);
-        for (let k = run.length - 1; k >= 0; k--) ctx.lineTo(run[k].x + (-sin) * run[k].t, run[k].y + cos * run[k].t);
+        ctx.moveTo(prev.x - nx * prev.t, prev.y - ny * prev.t);
+        ctx.lineTo(x - nx * t, y - ny * t);
+        ctx.lineTo(x + nx * t, y + ny * t);
+        ctx.lineTo(prev.x + nx * prev.t, prev.y + ny * prev.t);
         ctx.closePath();
         ctx.fill();
       }
-      run = [];
-    };
-    for (let s = -half; s <= half; s += step) {
-      const x = cx + cos * s - sin * off, y = cy + sin * s + cos * off;
-      if (x < -gap || y < -gap || x > W + gap || y > H + gap) { flush(); continue; }
-      const [r, g, b, l] = sample(x, y);
-      const t = l < 0.02 ? 0 : Math.max(0.35, Math.pow(l, 0.5) * gap * 0.5);
-      // bring the line colour up to full strength so thin lines stay vivid
-      const k = 255 / Math.max(r, g, b, 40);
-      run.push({ x, y, r: Math.min(255, Math.round(r * k)), g: Math.min(255, Math.round(g * k)), b: Math.min(255, Math.round(b * k)), t });
+      prev = { x, y, t };
     }
-    flush();
   }
   ctx.restore();
 }
