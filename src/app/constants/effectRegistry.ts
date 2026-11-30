@@ -44,6 +44,7 @@ import { applyGlitch } from '../hooks/effects/applyGlitch';
 import { applyFilm } from '../hooks/effects/applyFilm';
 import { applyStreak } from '../hooks/effects/applyStreak';
 import { applyStipple } from '../hooks/effects/applyStipple';
+import { applyBeads } from '../hooks/effects/applyBeads';
 import { applyOilPaint } from '../hooks/effects/applyOilPaint';
 import { applyPhoto } from '../hooks/effects/applyPhoto';
 import { applyPixelate } from '../hooks/effects/applyPixelate';
@@ -148,6 +149,7 @@ const EFFECT_REGISTRY = {
   // all, same technique Aurora/Fade already use, so this sits a tier below
   // the ImageData-based generative effects.
   'aura-glow': { drawFn: applyAuraGlow, label: 'Aura Glow', cost: 2, category: ['Aura Glow'], audio: true },
+  'beads': { drawFn: applyBeads, label: 'Beads', cost: 2, category: ['Beads'], audio: false },
   bloom: { drawFn: applyBloom, label: 'Bloom', cost: 1, category: ['Bloom'], audio: true },
   blur: { drawFn: applyBlurAuto, label: 'Blur', cost: 2, category: ['Blur'], audio: true },
   // Rotated, elongated daubs following the local brightness contour (a
