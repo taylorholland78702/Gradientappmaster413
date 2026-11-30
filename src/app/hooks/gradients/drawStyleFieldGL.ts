@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -825,6 +825,41 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.25);
 }`;
 
+// A disco ball: the ball is tiled in small flat mirrors, each lit by its own facing, with dark seams between and the odd tile
+// flashing white as it catches the light.
+const GLOBEMIRROR = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float R = 0.74 * uB;
+  float r = length(q) / R;
+  vec3 col;
+  if (r < 1.0) {
+    float z = sqrt(1.0 - r * r);
+    vec3 n = vec3(q / R, z);
+    float lon = atan(n.x, z) + t * 0.25;
+    float lat = asin(clamp(n.y, -1.0, 1.0));
+    float N = max(floor(9.0 * uA * uScale + 0.5), 5.0);
+    vec2 g = vec2(lon / TAU * N * 2.0, lat / PI * N);
+    vec2 cid = floor(g);
+    vec2 f = fract(g);
+    float h = hash21(cid + 5.0);
+    float ln = (cid.x + 0.5) / (N * 2.0) * TAU - t * 0.25;
+    float lt = ((cid.y + 0.5) / N - 0.5) * PI;
+    vec3 tn = vec3(sin(ln) * cos(lt), sin(lt), cos(ln) * cos(lt));
+    float lit = max(dot(tn, normalize(vec3(-0.5, -0.55, 0.7))), 0.0);
+    col = getMappedColor(clamp(0.2 + 0.7 * h, 0.0, 0.97)) * (0.18 + 1.0 * lit);
+    float spark = smoothstep(0.93, 1.0, 0.5 + 0.5 * sin(t * 1.6 + h * 40.0));
+    col += vec3(1.0) * spark * 0.8 * z;
+    float seam = smoothstep(0.0, 0.08, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)));
+    col *= mix(0.1, 1.0, seam);
+    col += getMappedColor(0.9) * pow(1.0 - z, 3.0) * 0.25;
+  } else {
+    float halo = exp(-(r - 1.0) * 5.0);
+    col = getMappedColor(0.02) * (0.55 - 0.3 * min(length(q), 1.0)) + getMappedColor(0.8) * halo * 0.32;
+  }
+  return col * (1.0 + uBass * 0.2);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1193,6 +1228,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  globemirror: GLOBEMIRROR,
   sprouts: SPROUTS,
   colony: COLONY,
   isoblocks: ISOBLOCKS,
