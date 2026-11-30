@@ -1,5 +1,6 @@
 import { getScratchCanvas } from '../../utils/scratchCanvas';
 import type { EffectCtx } from '../canvasDrawTypes';
+import { applyPixelateShapeGL, detectPixelateShapeGLSupport } from './applyPixelateShapeGL';
 
 export function applyPixelate(P: EffectCtx): void {
   const {
@@ -187,9 +188,13 @@ export function applyPixelate(P: EffectCtx): void {
             const audioPixelReduction = isFirstEffect ? Math.floor(audioModulation * pixelSize * 0.85) : 0;
             const pxSize = Math.max(1, pixelSize - audioPixelReduction);
             const shape = P.pixelShape ?? 'square';
+            if (shape !== 'square' && detectPixelateShapeGLSupport()) {
+              applyPixelateShapeGL(P, shape, Math.max(2, pxSize));
+              return;
+            }
             if (shape !== 'square' && pxSize >= 10) {
               // Diamond and hex cells: each cell takes the colour at its centre. Below 10px the cells are too many to
-              // draw one by one every frame, so those sizes stay square.
+              // draw one by one every frame, so without WebGL those sizes stay square.
               const img = P.getDisplayImageData();
               const w = img.width, h = img.height, data = img.data;
               const at = (x: number, y: number): string => {
