@@ -282,6 +282,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Ember Split', colors: ['#120400', '#8a2a00', '#ff8a2a', '#fff0d0'], speed: 1.2 },
     { name: 'Pink Split', colors: ['#0c0208', '#7a1a5a', '#ff5ab4', '#ffe8f6'] },
   ],
+  strata: [
+    { name: 'Dusk Hills', colors: ['#2b1055', '#c33764', '#ff7b54', '#ffd479'] },
+    { name: 'Paper Sea', colors: ['#e8f4ff', '#9ac8f0', '#4a8ac0', '#1a3a6a'], speed: 1.2 },
+    { name: 'Desert Cut', colors: ['#fff0d0', '#f0b878', '#c8784a', '#5a2a2a'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

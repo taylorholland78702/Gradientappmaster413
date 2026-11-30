@@ -64,6 +64,7 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   paperwires: [{ label: 'Lines', hint: 'How many rays there are' }, { label: 'Bow', hint: 'How far the lines bend as they run outward' }],
   pastelmaze: [{ label: 'Scale', hint: 'How fine the pebbles are' }, { label: 'Depth', hint: 'How deep the bevels are' }],
   metasplit: [{ label: 'Split', hint: 'How far each pair pulls apart' }, { label: 'Size', hint: 'How big the blobs are' }],
+  strata: [{ label: 'Layers', hint: 'How many layers are stacked' }, { label: 'Waves', hint: 'How far each edge waves' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],
