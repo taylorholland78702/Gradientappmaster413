@@ -60,6 +60,7 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   squircles: [{ label: 'Plates', hint: 'How many nested plates there are' }, { label: 'Depth', hint: 'How deep the bevels are' }],
   softcells: [{ label: 'Cells', hint: 'How many cells fill the frame' }, { label: 'Softness', hint: 'How deep and rounded the bevels are' }],
   lozenges: [{ label: 'Lozenges', hint: 'How many capsules across the frame' }, { label: 'Pinch', hint: 'How far each row pinches and releases' }],
+  scales: [{ label: 'Scales', hint: 'How many scales across the frame' }, { label: 'Depth', hint: 'How deep and rounded each scale is' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],
