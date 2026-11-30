@@ -431,13 +431,19 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
         {currentFamily && (
           <div className="w-full flex items-center justify-between gap-2 px-1.5 py-1">
             <label className="text-[10px] text-white">Mode:</label>
-            <div className="flex flex-1 flex-wrap gap-1" role="group" aria-label={`${currentFamily.label} mode`}>
+            {/* Rows of three (two when there are four, so they pair up): three modes sit on one line, six make two even rows. */}
+            <div
+              className="grid flex-1 gap-1"
+              style={{ gridTemplateColumns: `repeat(${currentFamily.members.length === 4 ? 2 : Math.min(3, currentFamily.members.length)}, minmax(0, 1fr))` }}
+              role="group"
+              aria-label={`${currentFamily.label} mode`}
+            >
               {[...currentFamily.members].sort((a, b) => a.label.localeCompare(b.label)).map(m => (
                 <button
                   key={m.type}
                   onClick={() => pickGradient(m.type)}
                   aria-pressed={gradientType === m.type}
-                  className={choice(gradientType === m.type, 'flex-1 min-w-[4.5rem]')}
+                  className={choice(gradientType === m.type, 'min-w-0 truncate')}
                 >{m.label}</button>
               ))}
             </div>
