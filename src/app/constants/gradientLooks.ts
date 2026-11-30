@@ -217,6 +217,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Ember Dots', colors: ['#120400', '#8a2a00', '#ff9a2a', '#fff0d0'], speed: 1.2 },
     { name: 'Mint Dots', colors: ['#02100c', '#0a5a44', '#3be8b0', '#e8fff6'] },
   ],
+  orbits: [
+    { name: 'Pulsar', colors: ['#03040c', '#1a3a8a', '#ff9a3a', '#fff4d8'] },
+    { name: 'Ice Orbit', colors: ['#02060c', '#0a4a7a', '#5ad0ff', '#f0fcff'], speed: 1.2 },
+    { name: 'Rose Orbit', colors: ['#0c0208', '#7a1a4a', '#ff5aa0', '#ffe8f2'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

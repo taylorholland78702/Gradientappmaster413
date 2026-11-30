@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -990,6 +990,35 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col;
 }`;
 
+// A glowing core with rings of tiny dots on orbits around it. Inner rings run faster than outer ones, alternate rings turn
+// opposite ways, and the colour steps outward from ring to ring.
+const ORBITS = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float r = length(q);
+  float a = atan(q.y, q.x);
+  float rings = clamp(floor(10.0 * uA + 0.5), 4.0, 16.0);
+  vec3 col = getMappedColor(0.0) * 0.8;
+  col += mix(getMappedColor(0.85), vec3(1.0), 0.4) * exp(-r * 7.0) * (1.0 + uBass * 0.6);
+  for (int i = 0; i < 16; i++) {
+    float fi = float(i);
+    if (fi >= rings) break;
+    float ri = (0.12 + fi * 0.07 * uB) * (1.0 + 0.02 * sin(t + fi));
+    if (abs(r - ri) < 0.03) {
+      float n = 8.0 + fi * 5.0;
+      float om = (0.5 / (1.0 + fi * 0.35)) * (mod(fi, 2.0) * 2.0 - 1.0);
+      float x = a / TAU * n + om * t * n * 0.15 + fi * 0.37;
+      float ph = fract(x);
+      float arc = (ph - 0.5) / n * TAU * ri;
+      float d = length(vec2(arc, r - ri));
+      float dotr = 0.009 + 0.005 * hash21(vec2(floor(x), fi));
+      float m = 1.0 - smoothstep(dotr - 0.002, dotr + 0.003, d);
+      col = mix(col, getMappedColor(clamp(0.1 + 0.85 * fi / rings, 0.0, 0.97)) * 1.3, m);
+    }
+  }
+  return col;
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1358,6 +1387,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  orbits: ORBITS,
   dotrings: DOTRINGS,
   curtainrain: CURTAINRAIN,
   prismfold: PRISMFOLD,
