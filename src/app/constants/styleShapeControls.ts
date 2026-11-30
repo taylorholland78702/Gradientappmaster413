@@ -35,6 +35,7 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   growthink: [{ label: 'Branches', hint: 'How densely the veins branch' }, { label: 'Spread', hint: 'How far from the centre the growth reaches' }],
   discs: [{ label: 'Discs', hint: 'How many circles are in the ring' }, { label: 'Spread', hint: 'How far from the centre the circles sit' }],
   planet: [{ label: 'Tilt', hint: 'How far the rings lean' }, { label: 'Size', hint: 'How big the planet is' }],
+  wires: [{ label: 'Wires', hint: 'How many wires run in from the edges' }, { label: 'Rectangles', hint: 'How closely the shrinking rectangles are packed' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],
