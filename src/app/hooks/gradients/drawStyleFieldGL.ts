@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -694,6 +694,32 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.2);
 }`;
 
+// Bright thin wires on black: lines running from the frame edges to the centre, crossed into an X, with rectangles that keep
+// shrinking inward and pulses travelling along the wires.
+const WIRES = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float px = 2.0 / uSize.y;
+  float r = max(length(q), 0.02);
+  float a = atan(q.y, q.x);
+  float n = max(floor(8.0 * uA + 0.5), 2.0) * 2.0;
+  float fa = abs(fract(a / TAU * n + 0.5) - 0.5);
+  float wireW = 1.5 * px / r * n / TAU;
+  float wire = 1.0 - smoothstep(0.0, wireW, fa);
+  float xl = abs(abs(q.x) - abs(q.y)) / 1.4142;
+  float xw = 1.0 - smoothstep(0.0, 1.8 * px, xl);
+  float m = max(abs(q.x), abs(q.y));
+  float lv = log2(max(m, 0.01)) * (1.4 + uB) - t * 0.25;
+  float rd = 0.5 - abs(fract(lv) - 0.5);
+  float rect = 1.0 - smoothstep(0.0, 0.5 * fwidth(lv) + 0.004, rd);
+  float pulse = 0.55 + 0.45 * sin(log2(r) * 5.0 * uScale - t * 2.5);
+  float ink = clamp(wire * pulse * 0.9 + xw + rect * 0.85, 0.0, 1.0);
+  vec3 fg = getMappedColor(clamp(0.45 + 0.45 * (1.0 - min(r, 1.0)), 0.0, 0.97));
+  vec3 col = getMappedColor(0.0) * 0.1 + fg * ink * 1.15;
+  col += getMappedColor(0.8) * exp(-r * 6.0) * 0.2;
+  return col * (1.0 + uBass * 0.4);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1062,6 +1088,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  wires: WIRES,
   planet: PLANET,
   discs: DISCS,
   growthink: GROWTHINK,

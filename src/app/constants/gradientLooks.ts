@@ -167,6 +167,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Gas Giant', colors: ['#120400', '#7a2a08', '#e89a4a', '#fff0d0'], speed: 1.2 },
     { name: 'Ice World', colors: ['#020a14', '#0a4a78', '#5ac8f0', '#f0fcff'] },
   ],
+  wires: [
+    { name: 'Live Wire', colors: ['#02030a', '#1b3acc', '#58b0ff', '#ffffff'] },
+    { name: 'Red Wire', colors: ['#0a0204', '#7a0a1c', '#ff3b4d', '#fff0f0'], speed: 1.3 },
+    { name: 'Mono Wire', colors: ['#050505', '#3a3a3a', '#bdbdbd', '#ffffff'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
