@@ -86,7 +86,7 @@ export function shortLabel(param: ModulatableParam, ...owners: string[]): string
 
 // The two shape sliders of a styled gradient carry that gradient's own names (Smoke's Cloud and Stars).
 function shapeLabel(param: ModulatableParam, source: ModSource): string | null {
-  const index = param.key === 'fieldShapeA' ? 0 : param.key === 'fieldShapeB' ? 1 : -1;
+  const index = param.key === 'fieldShapeA' ? 0 : param.key === 'fieldShapeB' ? 1 : param.key === 'fieldShapeC' ? 2 : -1;
   return index >= 0 ? STYLE_SHAPE_CONTROLS[source.id]?.[index]?.label ?? null : null;
 }
 

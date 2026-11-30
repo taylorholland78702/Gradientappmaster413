@@ -82,6 +82,7 @@ export const MODULATABLE_PARAMS: ModulatableParam[] = [
   { key: 'fieldSwirl', label: 'Styled Gradients Swirl', category: 'Styled gradients', min: 0.0, max: 2.0 },
   { key: 'fieldShapeA', label: 'Styled Gradients Shape 1', category: 'Styled gradients', min: 0.4, max: 2.0 },
   { key: 'fieldShapeB', label: 'Styled Gradients Shape 2', category: 'Styled gradients', min: 0.4, max: 2.0 },
+  { key: 'fieldShapeC', label: 'Styled Gradients Shape 3', category: 'Styled gradients', min: 3.0, max: 13.0 },
   { key: 'embersScale', label: 'Embers Scale', category: 'Embers', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'embersSpeed', label: 'Embers Speed', category: 'Embers', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'emojiRotateSpeed', label: 'Emoji Rotate Speed', category: 'Emoji', min: 0.0, max: 180.0 },

@@ -46,6 +46,7 @@ uniform float uTreble;
 // gradient's original look, and what each one does is specific to the gradient.
 uniform float uA;
 uniform float uB;
+uniform float uC; // a third shape control, for the few gradients that have one (Sides)
 uniform float uSwirl; // twist of the drawing plane about the center (0 = none)
 float gTime = 0.0;    // the time the current sample is being drawn at (set in main)
 in vec2 vUv;
@@ -648,7 +649,14 @@ vec3 shade(vec2 p, vec2 uv, float t) {
     if (fi >= n) break;
     float a = TAU * fi / n + t * 0.12;
     vec2 c = vec2(cos(a), sin(a)) * rr * (1.0 + 0.12 * sin(t * 0.4 + fi * 1.7));
-    float d = length(q - c) / R;
+    vec2 dd = q - c;
+    float d = length(dd) / R;
+    if (uC < 12.5) {
+      float sides = max(floor(uC + 0.5), 3.0);
+      float kk = TAU / sides;
+      float aa = mod(atan(dd.y, dd.x) - a + kk * 0.5, kk) - kk * 0.5;
+      d = length(dd) * cos(aa) / (R * cos(kk * 0.5));
+    }
     float mask = 1.0 - smoothstep(0.96, 1.0, d);
     vec3 disc = getMappedColor(clamp(0.1 + 0.8 * fi / n, 0.0, 0.97));
     disc *= 0.6 + 0.5 * (1.0 - d * 0.7) + 0.2 * dot(normalize(q - c + 0.0001), vec2(cos(a), sin(a)));
@@ -747,10 +755,12 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   }
   vec2 d = u - pick;
   float ang = atan(d.y, d.x);
-  float face = floor(mod(ang + PI * 0.5 + 0.0001, TAU) / (TAU / 3.0));
+  float kf = clamp(floor(uC + 0.5), 3.0, 8.0);
+  float face = floor(mod(ang + PI * 0.5 + 0.0001, TAU) / (TAU / kf));
   float h = hash21(pick + 7.0);
   float base = fract(h + t * 0.03 * uB);
-  float tone = face < 0.5 ? 1.0 : (face < 1.5 ? 0.62 : 0.32);
+  float fa = (face + 0.5) * (TAU / kf) - PI * 0.5;
+  float tone = 0.32 + 0.68 * (0.5 + 0.5 * cos(fa - 2.356));
   vec3 col = getMappedColor(clamp(0.08 + 0.84 * base, 0.0, 0.97)) * (0.25 + 0.95 * tone);
   return col * (1.0 + uBass * 0.2);
 }`;
@@ -1235,7 +1245,7 @@ function getProgram(gl: WebGL2RenderingContext, id: StyleFieldId): WebGLProgram 
 export function drawStyleFieldGL(id: StyleFieldId, P: DrawCtx): CanvasGradient | undefined {
   const {
     canvas, ctx, displayWidth, displayHeight, gradientColors, fieldContrast, paletteMode, paletteBands,
-    centerX, centerY, zoom, structuralSeed, fieldScale, fieldAnimTime, fieldShapeA, fieldShapeB, fieldSwirl,
+    centerX, centerY, zoom, structuralSeed, fieldScale, fieldAnimTime, fieldShapeA, fieldShapeB, fieldShapeC, fieldSwirl,
     isAudioEnabled, isAudioReactive, audioSubBassLevel, audioMidsLevel, audioTrebleLevel,
   } = P;
   if (canvas.width === 0 || canvas.height === 0) return undefined;
@@ -1265,6 +1275,7 @@ export function drawStyleFieldGL(id: StyleFieldId, P: DrawCtx): CanvasGradient |
   // structuralSeed spans 0-1e6; wrapped so the hash noise keeps float precision.
   gl.uniform1f(gl.getUniformLocation(program, 'uA'), fieldShapeA ?? 1);
   gl.uniform1f(gl.getUniformLocation(program, 'uB'), fieldShapeB ?? 1);
+  gl.uniform1f(gl.getUniformLocation(program, 'uC'), fieldShapeC ?? 1);
   gl.uniform1f(gl.getUniformLocation(program, 'uSwirl'), fieldSwirl ?? 0);
   gl.uniform1f(gl.getUniformLocation(program, 'uSeed'), (structuralSeed ?? 0) % 97);
   gl.uniform1f(gl.getUniformLocation(program, 'uBass'), audio ? Math.min(1, audioSubBassLevel / 5) : 0);

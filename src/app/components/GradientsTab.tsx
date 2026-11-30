@@ -153,6 +153,7 @@ export interface GradientsTabProps {
   fieldSwirl: number; setFieldSwirl: (v: number) => void;
   fieldShapeA: number; setFieldShapeA: (v: number) => void;
   fieldShapeB: number; setFieldShapeB: (v: number) => void;
+  fieldShapeC: number; setFieldShapeC: (v: number) => void;
   // Applies a named Look (palette + Scale/Speed/...) for the styled-field gradients
   applyGradientLook: (look: GradientLook) => void;
   applyPalette: (palette: PalettePreset) => void;
@@ -269,7 +270,7 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
     lightningBoltCount, setLightningBoltCount, lightningJitter, setLightningJitter, lightningBranchiness, setLightningBranchiness,
     reactionDiffusionFeed, setReactionDiffusionFeed, reactionDiffusionKill, setReactionDiffusionKill, reactionDiffusionSpeed, setReactionDiffusionSpeed,
     fieldContrast, setFieldContrast, paletteMode, setPaletteMode, paletteBands, setPaletteBands,
-    fieldScale, setFieldScale, fieldSpeed, setFieldSpeed, vcrPlaybackSpeed, setVcrPlaybackSpeed, fieldShapeA, setFieldShapeA, fieldShapeB, setFieldShapeB, fieldSwirl, setFieldSwirl, applyGradientLook, applyPalette, shuffleColors, gradientColors,
+    fieldScale, setFieldScale, fieldSpeed, setFieldSpeed, vcrPlaybackSpeed, setVcrPlaybackSpeed, fieldShapeA, setFieldShapeA, fieldShapeB, setFieldShapeB, fieldShapeC, setFieldShapeC, fieldSwirl, setFieldSwirl, applyGradientLook, applyPalette, shuffleColors, gradientColors,
     topographicScale, setTopographicScale, topographicBands, setTopographicBands, topographicLineWidth, setTopographicLineWidth,
     waveInterferenceSourceCount, setWaveInterferenceSourceCount, waveInterferenceFrequency, setWaveInterferenceFrequency, waveInterferenceSpeed, setWaveInterferenceSpeed,
     meshWireframeGridSize, setMeshWireframeGridSize, meshWireframeJitter, setMeshWireframeJitter, meshWireframeLineWidth, setMeshWireframeLineWidth,
@@ -525,9 +526,10 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
               // Two extra sliders specific to the gradient (constants/styleShapeControls.ts).
               ...((STYLE_SHAPE_CONTROLS[gradientType] ?? []).map((c, i) => ({
                 label: c.label, hint: c.hint,
-                value: i === 0 ? fieldShapeA : fieldShapeB, set: i === 0 ? setFieldShapeA : setFieldShapeB,
-                param: i === 0 ? 'fieldShapeA' : 'fieldShapeB',
-                min: SHAPE_MIN, max: SHAPE_MAX, step: 0.05,
+                value: i === 0 ? fieldShapeA : i === 1 ? fieldShapeB : fieldShapeC,
+                set: i === 0 ? setFieldShapeA : i === 1 ? setFieldShapeB : setFieldShapeC,
+                param: ['fieldShapeA', 'fieldShapeB', 'fieldShapeC'][i],
+                min: c.min ?? SHAPE_MIN, max: c.max ?? SHAPE_MAX, step: c.step ?? 0.05,
               }))),
             ].map(({ label, value, set, min, max, step, hint, param }: { label: string; value: number; set: (v: number) => void; min: number; max: number; step: number; hint?: string; param?: string }, i) => (
               <SliderRow key={`${label}-${i}`} label={`${label}:`} title={hint} param={param} value={value} onChange={set} min={min} max={max} step={step} />
