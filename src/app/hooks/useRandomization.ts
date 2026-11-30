@@ -65,7 +65,7 @@ const isSparseContentGradient = (t: GradientType | null) => !!t && SPARSE_CONTEN
 // out as one flat color. Unlike the distortion effects (chromatic/
 // vhs), no slider value makes any of these six behave reasonably on sparse
 // content, so they're excluded outright rather than just count-limited.
-const CONTENT_ERASERS: EffectType[] = ['oil-paint', 'impasto', 'duotone', 'pixelate', 'slit-scan'];
+const CONTENT_ERASERS: EffectType[] = ['oil-paint', 'impasto', 'duotone', 'pixelate', 'slit-scan', 'quad-mosaic'];
 // costOf/resolutionForEffectCost (effect compute-cost weighting and the
 // resolution-scaling curve derived from it) now live in
 // constants/effectCost.ts, shared with EffectsTab.tsx's manual Multi-FX
@@ -824,7 +824,7 @@ export function useRandomization(params: RandomizationParams) {
         : FEELING_LUCKY_GRADIENT_TYPES;
       // Effects during ratings phase: keep gradients legible so ratings are meaningful.
       // Heavy shape-changers mask the gradient entirely; only allow them stacked with a light effect.
-      const SHAPE_CHANGERS: EffectType[] = ['kaleidoscope', 'pixelate', 'triangulate', 'slit-scan', 'halftone', 'posterize', 'dither'];
+      const SHAPE_CHANGERS: EffectType[] = ['kaleidoscope', 'pixelate', 'triangulate', 'slit-scan', 'halftone', 'posterize', 'dither', 'quad-mosaic', 'beads', 'stipple', 'engrave'];
       // When audio is active, prefer effects that visibly react to audio
       const LIGHT_FX: EffectType[] = (audioActive ? AUDIO_EFFECTS : ALL_EFFECTS)
         .filter(e => !SHAPE_CHANGERS.includes(e as EffectType)) as EffectType[];

@@ -15,7 +15,7 @@ import { HueStrip } from './HueStrip';
 import { PointPad } from './PointPad';
 import { Switch } from './Switch';
 import { choice } from './choice';
-import { VHS_LOOKS, CRT_LOOKS } from '../constants/effectLooks';
+import { VHS_LOOKS, CRT_LOOKS, STREAK_LOOKS, STIPPLE_LOOKS, BEADS_LOOKS, QUAD_MOSAIC_LOOKS, ENGRAVE_LOOKS } from '../constants/effectLooks';
 
 export interface EffectsTabProps {
   isMobile: boolean;
@@ -289,6 +289,9 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
   const applyLook = (values: Record<string, number>) => {
     const setters: Record<string, (v: number) => void> = {
       vhsGlitchIntensity: setVhsGlitchIntensity, vhsBleed: setVhsBleed, vhsNoise: setVhsNoise, vhsTracking: setVhsTracking, vhsDropouts: setVhsDropouts,
+      streakAmount: setStreakAmount, streakLength: setStreakLength, streakThreshold: setStreakThreshold, streakTint: setStreakTint, streakAngle: setStreakAngle,
+      stippleSize: setStippleSize, stippleDensity: setStippleDensity, beadsSize: setBeadsSize, beadsGloss: setBeadsGloss,
+      quadSize: setQuadSize, quadDetail: setQuadDetail, engraveSpacing: setEngraveSpacing, engraveAngle: setEngraveAngle,
       crtIntensity: setCrtIntensity, crtScanlineSpacing: setCrtScanlineSpacing, crtCurve: setCrtCurve, crtGlow: setCrtGlow, crtBleed: setCrtBleed, crtFlicker: setCrtFlicker, crtGlass: setCrtGlass, crtMoire: setCrtMoire, crtDrift: setCrtDrift,
     };
     for (const key of Object.keys(values)) setters[key]?.(values[key]);
@@ -437,6 +440,11 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
               )}
               {activeEffects.includes('beads') && (
                 <EffectSection id="beads" label="Beads" isMulti={isMulti} expanded={!collapsedEffects.has('beads')} onToggle={toggleEffectCollapsed}>
+                  <div className="flex flex-wrap gap-1">
+                    {BEADS_LOOKS.map((look) => (
+                      <button key={look.name} onClick={() => applyLook(look.values)} className={choice(false, 'px-1.5 py-0.5 text-[10px]')}>{look.name}</button>
+                    ))}
+                  </div>
                   <SliderRow label="Size:" title="How wide each bead is, in pixels." value={beadsSize} onChange={setBeadsSize} min="6" max="48" step="1" />
                   <SliderRow label="Gloss:" title="How strong the highlight and the dark edge are. Low is flat, high is shiny." value={beadsGloss} onChange={setBeadsGloss} min="0" max="1" step="0.05" />
                 </EffectSection>
@@ -956,6 +964,11 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
               )}
               {activeEffects.includes('engrave') && (
                 <EffectSection id="engrave" label="Engrave" isMulti={isMulti} expanded={!collapsedEffects.has('engrave')} onToggle={toggleEffectCollapsed}>
+                  <div className="flex flex-wrap gap-1">
+                    {ENGRAVE_LOOKS.map((look) => (
+                      <button key={look.name} onClick={() => applyLook(look.values)} className={choice(false, 'px-1.5 py-0.5 text-[10px]')}>{look.name}</button>
+                    ))}
+                  </div>
                   <SliderRow label="Spacing:" title="The gap between lines, in pixels. Wider lines are drawn thicker." value={engraveSpacing} onChange={setEngraveSpacing} min="3" max="24" step="1" />
                   <SliderRow label="Angle:" title="Which way the lines run, in degrees." value={engraveAngle} onChange={setEngraveAngle} min="0" max="180" step="5" />
                 </EffectSection>
@@ -1144,6 +1157,11 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
               )}
               {activeEffects.includes('quad-mosaic') && (
                 <EffectSection id="quad-mosaic" label="Quad Mosaic" isMulti={isMulti} expanded={!collapsedEffects.has('quad-mosaic')} onToggle={toggleEffectCollapsed}>
+                  <div className="flex flex-wrap gap-1">
+                    {QUAD_MOSAIC_LOOKS.map((look) => (
+                      <button key={look.name} onClick={() => applyLook(look.values)} className={choice(false, 'px-1.5 py-0.5 text-[10px]')}>{look.name}</button>
+                    ))}
+                  </div>
                   <SliderRow label="Size:" title="The smallest block, in pixels. Busy areas split down to this size." value={quadSize} onChange={setQuadSize} min="4" max="24" step="1" />
                   <SliderRow label="Detail:" title="How readily blocks split. Low gives a few big flat blocks, high gives many small ones." value={quadDetail} onChange={setQuadDetail} min="0.05" max="1" step="0.05" />
                 </EffectSection>
@@ -1193,12 +1211,22 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
               )}
               {activeEffects.includes('stipple') && (
                 <EffectSection id="stipple" label="Stipple" isMulti={isMulti} expanded={!collapsedEffects.has('stipple')} onToggle={toggleEffectCollapsed}>
+                  <div className="flex flex-wrap gap-1">
+                    {STIPPLE_LOOKS.map((look) => (
+                      <button key={look.name} onClick={() => applyLook(look.values)} className={choice(false, 'px-1.5 py-0.5 text-[10px]')}>{look.name}</button>
+                    ))}
+                  </div>
                   <SliderRow label="Size:" title="How big each dot of dust is, in pixels." value={stippleSize} onChange={setStippleSize} min="2" max="16" step="1" />
                   <SliderRow label="Density:" title="How much dust there is. Low leaves the picture mostly dark." value={stippleDensity} onChange={setStippleDensity} min="0.1" max="1" step="0.05" />
                 </EffectSection>
               )}
               {activeEffects.includes('streak') && (
                 <EffectSection id="streak" label="Streak" isMulti={isMulti} expanded={!collapsedEffects.has('streak')} onToggle={toggleEffectCollapsed}>
+                  <div className="flex flex-wrap gap-1">
+                    {STREAK_LOOKS.map((look) => (
+                      <button key={look.name} onClick={() => applyLook(look.values)} className={choice(false, 'px-1.5 py-0.5 text-[10px]')}>{look.name}</button>
+                    ))}
+                  </div>
                   <SliderRow label="Amount:" title="How strongly the streaks are added over the picture." value={streakAmount} onChange={setStreakAmount} min="0" max="1" step="0.05" />
                   <SliderRow label="Length:" title="How far the bright spots are pulled out sideways." value={streakLength} onChange={setStreakLength} min="0" max="1" step="0.05" />
                   <SliderRow label="Threshold:" title="How bright a spot must be before it streaks. Lower finds more of the picture." value={streakThreshold} onChange={setStreakThreshold} min="0.2" max="0.95" step="0.05" />

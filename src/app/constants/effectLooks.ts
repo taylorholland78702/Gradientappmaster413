@@ -22,3 +22,39 @@ export const CRT_LOOKS: EffectLook[] = [
   { name: 'Rephoto', values: { crtIntensity: 0.55, crtScanlineSpacing: 2, crtCurve: 0.2, crtGlow: 0.35, crtBleed: 0.2, crtFlicker: 0.05, crtGlass: 0.6, crtMoire: 0.5, crtDrift: 0.4 } },
   { name: 'Broken Set', values: { crtIntensity: 0.7, crtScanlineSpacing: 2, crtCurve: 0.5, crtGlow: 0.8, crtBleed: 0.8, crtFlicker: 0.6 } },
 ];
+
+export const STREAK_LOOKS: EffectLook[] = [
+  { name: 'Anamorphic', values: { streakAmount: 0.6, streakLength: 0.8, streakThreshold: 0.6, streakTint: 0.8, streakAngle: 0 } },
+  { name: 'Soft Glow', values: { streakAmount: 0.35, streakLength: 0.4, streakThreshold: 0.55, streakTint: 0, streakAngle: 0 } },
+  { name: 'Vertical Beam', values: { streakAmount: 0.7, streakLength: 0.7, streakThreshold: 0.6, streakTint: 0.5, streakAngle: 90 } },
+  { name: 'Hot Wire', values: { streakAmount: 0.9, streakLength: 1, streakThreshold: 0.45, streakTint: 0.2, streakAngle: 0 } },
+  { name: 'Diagonal', values: { streakAmount: 0.6, streakLength: 0.7, streakThreshold: 0.6, streakTint: 0.6, streakAngle: 45 } },
+];
+
+export const STIPPLE_LOOKS: EffectLook[] = [
+  { name: 'Fine Dust', values: { stippleSize: 2, stippleDensity: 0.8 } },
+  { name: 'Coarse Grit', values: { stippleSize: 8, stippleDensity: 0.5 } },
+  { name: 'Sparse', values: { stippleSize: 4, stippleDensity: 0.25 } },
+  { name: 'Thick Ink', values: { stippleSize: 5, stippleDensity: 1 } },
+];
+
+export const BEADS_LOOKS: EffectLook[] = [
+  { name: 'Glass Beads', values: { beadsSize: 12, beadsGloss: 0.9 } },
+  { name: 'Matte Beads', values: { beadsSize: 18, beadsGloss: 0.15 } },
+  { name: 'Seed Beads', values: { beadsSize: 7, beadsGloss: 0.6 } },
+  { name: 'Big Pearls', values: { beadsSize: 36, beadsGloss: 0.8 } },
+];
+
+export const QUAD_MOSAIC_LOOKS: EffectLook[] = [
+  { name: 'Chunky', values: { quadSize: 14, quadDetail: 0.3 } },
+  { name: 'Fine Grid', values: { quadSize: 4, quadDetail: 0.8 } },
+  { name: 'Balanced', values: { quadSize: 8, quadDetail: 0.5 } },
+  { name: 'Tiles', values: { quadSize: 20, quadDetail: 0.15 } },
+];
+
+export const ENGRAVE_LOOKS: EffectLook[] = [
+  { name: 'Fine Lines', values: { engraveSpacing: 4, engraveAngle: 45 } },
+  { name: 'Bold Lines', values: { engraveSpacing: 14, engraveAngle: 30 } },
+  { name: 'Vertical', values: { engraveSpacing: 8, engraveAngle: 90 } },
+  { name: 'Cross Cut', values: { engraveSpacing: 6, engraveAngle: 135 } },
+];
