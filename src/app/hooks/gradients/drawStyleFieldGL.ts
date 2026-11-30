@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -1527,6 +1527,30 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.15);
 }`;
 
+// A fly-eye array: a grid of round lenses, each magnifying and flipping the colour field behind it, with a dark rim and a bright
+// glint, over a dimmed copy of the same field.
+const LENSES = `
+vec3 baseField(vec2 qq, float t) {
+  return getMappedColor(clamp(0.5 + 0.4 * sin(qq.x * 3.0 + t * 0.3) * cos(qq.y * 2.4 - t * 0.2) + 0.12 * sin(qq.x * 7.0 + qq.y * 5.0), 0.03, 0.97));
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float N = max(floor(1.4 * uA * uScale + 0.5), 2.0);
+  vec2 g = q * N;
+  vec2 id = floor(g);
+  vec2 f = fract(g) - 0.5;
+  float r = length(f);
+  vec3 col = baseField(q, t) * 0.5;
+  if (r < 0.46) {
+    float rr = r / 0.46;
+    vec2 qs = (id + 0.5) / N - f * uB * 1.4 / N;
+    col = baseField(qs, t) * (0.85 + 0.35 * (1.0 - rr));
+    col *= 1.0 - 0.55 * smoothstep(0.82, 1.0, rr);
+    col += vec3(1.0) * smoothstep(0.12, 0.0, length(f - vec2(-0.14, -0.14))) * 0.8;
+  }
+  return col * (1.0 + uBass * 0.1);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1895,6 +1919,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  lenses: LENSES,
   shards: SHARDS,
   ripples: RIPPLES,
   strata: STRATA,

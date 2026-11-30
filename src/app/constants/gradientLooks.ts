@@ -297,6 +297,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Amber Shards', colors: ['#120a02', '#7a4a0a', '#e8a82a', '#fff4d0'], speed: 1.2 },
     { name: 'Rose Shards', colors: ['#14040c', '#7a1a4a', '#ff6aa8', '#ffe8f2'] },
   ],
+  lenses: [
+    { name: 'Fly Eye', colors: ['#080a14', '#2a3a7a', '#6a9aff', '#e8f0ff'] },
+    { name: 'Honey Lens', colors: ['#140a02', '#7a4a0a', '#e8a82a', '#fff4d0'], speed: 1.2 },
+    { name: 'Mint Lens', colors: ['#02100c', '#0a5a44', '#3be8b0', '#e8fff6'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

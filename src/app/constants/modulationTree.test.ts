@@ -25,7 +25,7 @@ describe('audio modulation picker tree', () => {
     const waves = groupedSources('gradient').find(g => g.group === 'Waves');
     expect(waves?.sources.map(s => s.id)).toEqual(['bands', 'lozenges', 'ribbon', 'waves']);
     const glass = groupedSources('gradient').find(g => g.group === 'Glass');
-    expect(glass?.sources.map(s => s.id).sort()).toEqual(['discs', 'glass', 'glassdrops', 'mercury', 'pearlblob']);
+    expect(glass?.sources.map(s => s.id).sort()).toEqual(['discs', 'glass', 'glassdrops', 'lenses', 'mercury', 'pearlblob']);
   });
 
   it('gives every bound setting its own name, and tells Grid apart from the Grid effect', () => {
