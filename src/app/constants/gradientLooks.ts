@@ -257,6 +257,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Candy Cells', colors: ['#f8f0ff', '#ffb8e8', '#b8c8ff', '#c8ffe8'], speed: 1.2 },
     { name: 'Peach Cells', colors: ['#fffaf0', '#ffd8b0', '#ffb8a0', '#d8e8c8'] },
   ],
+  lozenges: [
+    { name: 'Inbtwn', colors: ['#f6f3ff', '#c8c0ff', '#a8d4ff', '#fff0b8'] },
+    { name: 'Membrane', colors: ['#f0f6ff', '#b0c8ff', '#ffe070', '#ffb8d8'], speed: 1.2 },
+    { name: 'Blush', colors: ['#fff4f4', '#ffc8d4', '#ffd8b8', '#d8c8ff'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

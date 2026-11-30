@@ -59,6 +59,7 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   pearlblob: [{ label: 'Morph', hint: 'How much the blob changes shape' }, { label: 'Size', hint: 'How big the blob is' }],
   squircles: [{ label: 'Plates', hint: 'How many nested plates there are' }, { label: 'Depth', hint: 'How deep the bevels are' }],
   softcells: [{ label: 'Cells', hint: 'How many cells fill the frame' }, { label: 'Softness', hint: 'How deep and rounded the bevels are' }],
+  lozenges: [{ label: 'Lozenges', hint: 'How many capsules across the frame' }, { label: 'Pinch', hint: 'How far each row pinches and releases' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],
