@@ -212,6 +212,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Acid Rain', colors: ['#020a04', '#0a5a1a', '#4aff6a', '#f0fff0'], speed: 1.2 },
     { name: 'Mono Rain', colors: ['#050505', '#3a3a3a', '#bdbdbd', '#ffffff'] },
   ],
+  dotrings: [
+    { name: 'Moon Dots', colors: ['#04060f', '#1a2a5a', '#8fa8e8', '#ffffff'] },
+    { name: 'Ember Dots', colors: ['#120400', '#8a2a00', '#ff9a2a', '#fff0d0'], speed: 1.2 },
+    { name: 'Mint Dots', colors: ['#02100c', '#0a5a44', '#3be8b0', '#e8fff6'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
