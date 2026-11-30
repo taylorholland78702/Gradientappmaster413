@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -881,6 +881,42 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.2);
 }`;
 
+// Water drops on a window: round beads of different sizes that act as tiny lenses, each showing a flipped, brighter copy of the
+// colours behind it with a bright glint, over a soft out-of-focus ground. The drops slide slowly downward.
+const GLASSDROPS = `
+vec3 dropLayer(vec2 q, float scale, float t, vec3 base, float size) {
+  vec2 g = q * scale;
+  g.y += t * 0.05 * scale * 0.5;
+  vec2 id = floor(g);
+  vec2 f = fract(g);
+  vec3 col = base;
+  vec2 h = hash22(id + 11.0);
+  float exists = step(0.35, hash21(id + 3.0));
+  vec2 c = 0.25 + 0.5 * h;
+  float rad = (0.12 + 0.2 * hash21(id + 7.0)) * size;
+  vec2 d = (f - c) / rad;
+  float rr = length(d);
+  if (exists > 0.5 && rr < 1.0) {
+    float zz = sqrt(1.0 - rr * rr);
+    vec3 n = vec3(d, zz);
+    float refl = 0.5 + 0.5 * dot(n.xy, vec2(-0.6, 0.8));
+    vec3 lens = getMappedColor(clamp(0.25 + 0.65 * (1.0 - refl) + 0.1 * n.y, 0.0, 0.97)) * (0.55 + 0.7 * zz);
+    float glint = smoothstep(0.82, 1.0, dot(normalize(n), normalize(vec3(-0.45, 0.55, 0.7))));
+    lens += vec3(1.0) * glint * 0.9;
+    lens *= 0.85 + 0.15 * smoothstep(1.0, 0.85, rr);
+    col = mix(lens, base * 0.6, smoothstep(0.88, 1.0, rr) * 0.7);
+  }
+  return col;
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  vec3 base = getMappedColor(clamp(0.1 + 0.35 * fbm(q * 1.4 + vec2(t * 0.03, 0.0)), 0.0, 0.97)) * 0.55;
+  float sc = max(1.3 * uA * uScale, 1.5);
+  vec3 col = dropLayer(q, sc, t, base, uB);
+  col = dropLayer(q + 3.7, sc * 1.7, t * 1.3, col, uB);
+  return col * (1.0 + uBass * 0.15);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1249,6 +1285,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  glassdrops: GLASSDROPS,
   meshweave: MESHWEAVE,
   globemirror: GLOBEMIRROR,
   sprouts: SPROUTS,
