@@ -13,7 +13,9 @@ function hash(x: number, y: number, k: number): number {
 export function applyStipple(P: EffectCtx): void {
   const { ctx, canvas, displayWidth, displayHeight } = P;
   const size = Math.max(2, Math.min(16, Math.round(P.stippleSize ?? 4)));
-  const density = Math.max(0.1, Math.min(1, P.stippleDensity ?? 0.6));
+  // Treble thickens the dust: more dots appear as the highs get louder.
+  const treble = P.isAudioReactive ? Math.min(1, (P.audioTrebleLevel ?? 0) / 5) : 0;
+  const density = Math.max(0.1, Math.min(1, (P.stippleDensity ?? 0.6) + treble * 0.4));
   const cols = Math.max(1, Math.ceil(displayWidth / size));
   const rows = Math.max(1, Math.ceil(displayHeight / size));
   const small = getScratchCanvas('stipple-small', cols, rows);
