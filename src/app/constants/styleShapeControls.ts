@@ -33,6 +33,7 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   automata: [{ label: 'Cells', hint: 'How many blocks across the frame' }, { label: 'Growth', hint: 'How fast the domains spread and merge' }],
   growth: [{ label: 'Branches', hint: 'How densely the veins branch' }, { label: 'Spread', hint: 'How far from the centre the growth reaches' }],
   growthink: [{ label: 'Branches', hint: 'How densely the veins branch' }, { label: 'Spread', hint: 'How far from the centre the growth reaches' }],
+  discs: [{ label: 'Discs', hint: 'How many circles are in the ring' }, { label: 'Spread', hint: 'How far from the centre the circles sit' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],

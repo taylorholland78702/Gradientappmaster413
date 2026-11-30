@@ -286,6 +286,8 @@ export const MODULATABLE_PARAMS: ModulatableParam[] = [
   { key: 'truchetVariation', label: 'Truchet Variation', category: 'Truchet', min: 0.0, max: 1.0 },
   { key: 'corridorScale', label: 'Corridor Scale', category: 'Corridor', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'corridorSpeed', label: 'Corridor Speed', category: 'Corridor', min: 0.0, max: 3.0, target: 'fieldSpeed' },
+  { key: 'discsScale', label: 'Overlap Discs Scale', category: 'Overlap Discs', min: 0.3, max: 3.0, target: 'fieldScale' },
+  { key: 'discsSpeed', label: 'Overlap Discs Speed', category: 'Overlap Discs', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'growthinkScale', label: 'Growth Ink Scale', category: 'Growth Ink', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'growthinkSpeed', label: 'Growth Ink Speed', category: 'Growth Ink', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'growthScale', label: 'Growth Scale', category: 'Growth', min: 0.3, max: 3.0, target: 'fieldScale' },

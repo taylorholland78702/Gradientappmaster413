@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -634,6 +634,29 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 - 0.06 * rad) * (1.0 + uBass * 0.1);
 }`;
 
+// A ring of translucent discs on pale paper that multiply where they cross, so the overlaps go deep and the cluster reads as a
+// bloom. Every disc carries its own soft gradient and the whole ring turns slowly.
+const DISCS = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float n = clamp(floor(7.0 * uA + 0.5), 3.0, 12.0);
+  float R = 1.0 / uScale;
+  float rr = 0.72 * R * uB;
+  vec3 col = mix(vec3(0.93, 0.91, 0.86), getMappedColor(0.95), 0.18);
+  for (int i = 0; i < 12; i++) {
+    float fi = float(i);
+    if (fi >= n) break;
+    float a = TAU * fi / n + t * 0.12;
+    vec2 c = vec2(cos(a), sin(a)) * rr * (1.0 + 0.12 * sin(t * 0.4 + fi * 1.7));
+    float d = length(q - c) / R;
+    float mask = 1.0 - smoothstep(0.96, 1.0, d);
+    vec3 disc = getMappedColor(clamp(0.1 + 0.8 * fi / n, 0.0, 0.97));
+    disc *= 0.6 + 0.5 * (1.0 - d * 0.7) + 0.2 * dot(normalize(q - c + 0.0001), vec2(cos(a), sin(a)));
+    col *= mix(vec3(1.0), clamp(disc, 0.0, 1.0), 0.85 * mask);
+  }
+  return col * (1.0 + uBass * 0.12);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1002,6 +1025,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  discs: DISCS,
   growthink: GROWTHINK,
   growth: GROWTH,
   automata: AUTOMATA,
