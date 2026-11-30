@@ -45,6 +45,7 @@ import { applyFilm } from '../hooks/effects/applyFilm';
 import { applyStreak } from '../hooks/effects/applyStreak';
 import { applyStipple } from '../hooks/effects/applyStipple';
 import { applyBeads } from '../hooks/effects/applyBeads';
+import { applyQuadMosaic } from '../hooks/effects/applyQuadMosaic';
 import { applyOilPaint } from '../hooks/effects/applyOilPaint';
 import { applyPhoto } from '../hooks/effects/applyPhoto';
 import { applyPixelate } from '../hooks/effects/applyPixelate';
@@ -223,6 +224,7 @@ const EFFECT_REGISTRY = {
   pixelate: { drawFn: applyPixelate, label: 'Pixelate', cost: 1, category: ['Pixelate'], audio: false },
   'polar-warp': { drawFn: applyPolarWarp, label: 'Polar Warp', cost: 2, category: ['Polar Warp'], audio: false },
   posterize: { drawFn: applyPosterizeBands, label: 'Posterize', cost: 1, category: ['Posterize', 'Hard Bands'], audio: true },
+  'quad-mosaic': { drawFn: applyQuadMosaic, label: 'Quad Mosaic', cost: 3, category: ['Quad Mosaic'], audio: false },
   shift: { drawFn: applyShift, label: 'Shift', cost: 1, category: ['Shift'], audio: true },
   'slit-scan': { drawFn: applySlitScan, label: 'Slit-Scan', cost: 2, category: ['Slit-Scan'], audio: false },
   'stipple': { drawFn: applyStipple, label: 'Stipple', cost: 2, category: ['Stipple'], audio: false },
