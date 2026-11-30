@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -411,6 +411,30 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col;
 }`;
 
+// Thin lines only: rays out of the centre, nested squares and concentric rings at slightly different spacings, so where they cross
+// they beat against each other into moire. Line width is held to about a pixel at any distance.
+const LINEFIELD = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  q.y += sin(q.x * 2.2 + t * 0.4) * 0.12 * (uB - 0.4);
+  float px = 2.0 / uSize.y;
+  float r = max(length(q), 0.02);
+  float a = atan(q.y, q.x);
+  float n = max(floor(36.0 * uA + 0.5), 6.0);
+  float fa = abs(fract(a / TAU * n) - 0.5);
+  float lineA = smoothstep(0.5 - 1.4 * px / r * n / TAU, 0.5, fa);
+  float f1 = 9.0 * uScale;
+  float fs = abs(fract(max(abs(q.x), abs(q.y)) * f1 - t * 0.15) - 0.5);
+  float lineS = smoothstep(0.5 - 1.4 * px * f1, 0.5, fs);
+  float f2 = f1 * 1.06;
+  float fr = abs(fract(r * f2 - t * 0.15) - 0.5);
+  float lineR = smoothstep(0.5 - 1.4 * px * f2, 0.5, fr);
+  float ink = clamp(lineA * 0.8 + lineS + lineR, 0.0, 1.0);
+  vec3 bg = getMappedColor(0.0) * 0.12;
+  vec3 fg = getMappedColor(clamp(0.35 + 0.45 * r, 0.0, 0.97));
+  return mix(bg, fg, ink) * (1.0 + uBass * 0.4);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -779,6 +803,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  linefield: LINEFIELD,
   shells: SHELLS,
   horizon: HORIZON,
   wormhole: WORMHOLE,
