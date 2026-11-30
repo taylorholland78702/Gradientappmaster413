@@ -157,6 +157,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Indigo Ink', colors: ['#ece8e0', '#1b2a7a', '#3d52c8', '#0a1040'], speed: 1.2 },
     { name: 'Teal Blot', colors: ['#e6ece8', '#0f6a6a', '#27a39a', '#05302e'] },
   ],
+  discs: [
+    { name: 'Olive Bloom', colors: ['#d8d2b8', '#5a5a14', '#c8c040', '#e87aa8'] },
+    { name: 'Rose Bloom', colors: ['#e8dcd8', '#8a1c4a', '#e0527a', '#2a1a8a'], speed: 1.2 },
+    { name: 'Sea Bloom', colors: ['#dce6e4', '#0f5a6a', '#2fb0a4', '#c8e86a'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
