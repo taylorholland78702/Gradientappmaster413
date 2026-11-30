@@ -277,6 +277,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Mint Pebbles', colors: ['#f4fffa', '#b8f0d8', '#c8e0ff', '#fff0d0'], speed: 1.2 },
     { name: 'Lilac Pebbles', colors: ['#f8f4ff', '#d8c8ff', '#ffc8e8', '#c8f0ff'] },
   ],
+  metasplit: [
+    { name: 'Mitosis', colors: ['#04060f', '#1a3a8a', '#4ae0c0', '#f0fff8'] },
+    { name: 'Ember Split', colors: ['#120400', '#8a2a00', '#ff8a2a', '#fff0d0'], speed: 1.2 },
+    { name: 'Pink Split', colors: ['#0c0208', '#7a1a5a', '#ff5ab4', '#ffe8f6'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
