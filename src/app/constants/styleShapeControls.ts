@@ -37,6 +37,7 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   planet: [{ label: 'Tilt', hint: 'How far the rings lean' }, { label: 'Size', hint: 'How big the planet is' }],
   wires: [{ label: 'Wires', hint: 'How many wires run in from the edges' }, { label: 'Rectangles', hint: 'How closely the shrinking rectangles are packed' }],
   isoblocks: [{ label: 'Blocks', hint: 'How many blocks across the frame' }, { label: 'Drift', hint: 'How fast each block moves through the palette' }],
+  colony: [{ label: 'Colonies', hint: 'How many colonies are growing' }, { label: 'Growth', hint: 'How large they get' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],

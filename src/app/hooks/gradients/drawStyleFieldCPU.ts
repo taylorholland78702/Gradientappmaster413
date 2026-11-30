@@ -32,7 +32,7 @@ const FAMILY: Record<StyleFieldId, Family> = {
   'edge-glow': 'glow', curtains: 'glow', eclipse: 'glow', rays: 'glow',
   bokeh: 'glow', vortex: 'glow', spectral: 'glow', embers: 'glow',
   waves: 'bands', ribbon: 'bands', bands: 'bands',
-  smoke: 'field', glass: 'field', mesh: 'field', mercury: 'field', contour: 'field', tunnel: 'field', corridor: 'field', isoblocks: 'field', wires: 'field', planet: 'field', discs: 'field', growthink: 'field', growth: 'field', automata: 'field', orb: 'field', globecheck: 'field', globewire: 'field', globedots: 'field', linefield: 'field', shells: 'field', horizon: 'field', wormhole: 'field', globe: 'field',
+  smoke: 'field', glass: 'field', mesh: 'field', mercury: 'field', contour: 'field', tunnel: 'field', corridor: 'field', colony: 'field', isoblocks: 'field', wires: 'field', planet: 'field', discs: 'field', growthink: 'field', growth: 'field', automata: 'field', orb: 'field', globecheck: 'field', globewire: 'field', globedots: 'field', linefield: 'field', shells: 'field', horizon: 'field', wormhole: 'field', globe: 'field',
   prism: 'field', holographic: 'field',
   drape: 'field', 'flow-mesh': 'field', iridescent: 'field',
 };
@@ -175,6 +175,9 @@ function fieldValue(id: StyleFieldId, x: number, y: number, u: number, v: number
     }
     case 'isoblocks': {
       return ((Math.floor(u * 8) + Math.floor(v * 8)) % 3) / 3;
+    }
+    case 'colony': {
+      return clamp01(0.25 + Math.hypot(u - 0.5, v - 0.5) * 0.4);
     }
     case 'contour': {
       const f = fbm(x * 0.45 + t * 0.02, y * 0.45);
