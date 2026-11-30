@@ -43,6 +43,7 @@ import { applyDatamosh } from '../hooks/effects/applyDatamosh';
 import { applyGlitch } from '../hooks/effects/applyGlitch';
 import { applyFilm } from '../hooks/effects/applyFilm';
 import { applyStreak } from '../hooks/effects/applyStreak';
+import { applyStipple } from '../hooks/effects/applyStipple';
 import { applyOilPaint } from '../hooks/effects/applyOilPaint';
 import { applyPhoto } from '../hooks/effects/applyPhoto';
 import { applyPixelate } from '../hooks/effects/applyPixelate';
@@ -222,6 +223,7 @@ const EFFECT_REGISTRY = {
   posterize: { drawFn: applyPosterizeBands, label: 'Posterize', cost: 1, category: ['Posterize', 'Hard Bands'], audio: true },
   shift: { drawFn: applyShift, label: 'Shift', cost: 1, category: ['Shift'], audio: true },
   'slit-scan': { drawFn: applySlitScan, label: 'Slit-Scan', cost: 2, category: ['Slit-Scan'], audio: false },
+  'stipple': { drawFn: applyStipple, label: 'Stipple', cost: 2, category: ['Stipple'], audio: false },
   'streak': { drawFn: applyStreak, label: 'Streak', cost: 2, category: ['Streak'], audio: false },
   'tile-puzzle': { drawFn: applyTilePuzzle, label: 'Tile Puzzle', cost: 2, category: ['Tile Puzzle'], audio: false },
   triangulate: { drawFn: applyTriangulateWorkerAuto, label: 'Triangulate', cost: 3, category: ['Triangulate'], audio: false },

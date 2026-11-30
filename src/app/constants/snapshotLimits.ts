@@ -84,6 +84,8 @@ export const SNAPSHOT_LIMITS: Record<string, [number, number]> = {
   shapesSides: [1, 14.5],
   slitScanHistory: [12, 174],
   slitScanSpeed: [0, 12],
+  stippleSize: [2, 23.0],
+  stippleDensity: [0.1, 1.45],
   streakAngle: [0, 270.0],
   streakAmount: [0, 1.5],
   streakLength: [0, 1.5],
