@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -1119,6 +1119,35 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.2);
 }`;
 
+// Contour lines on a ball: iso-lines of slowly drifting noise wrapped around the sphere, each band a different step through the
+// palette, with dark between them.
+const GLOBECONTOUR = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float R = 0.74 * uB;
+  float r = length(q) / R;
+  vec3 col;
+  if (r < 1.0) {
+    float z = sqrt(1.0 - r * r);
+    vec3 n = vec3(q / R, z);
+    float lon = atan(n.x, z) + t * 0.18;
+    float lat = asin(clamp(n.y, -1.0, 1.0));
+    float lit = max(dot(n, normalize(vec3(-0.5, -0.55, 0.7))), 0.0);
+    float h = fbm3(vec2(lon * 1.1, lat * 2.2) * uA + vec2(t * 0.04, 0.0));
+    float Nb = 9.0 * max(uScale * 0.5, 0.6);
+    float f = fract(h * Nb);
+    float line = smoothstep(0.3, 0.42, f) * smoothstep(0.7, 0.58, f);
+    vec3 band = getMappedColor(clamp(fract(h * Nb * 0.17) * 0.95, 0.0, 0.97));
+    col = mix(getMappedColor(0.0) * 0.5, band * 1.15, line) * (0.45 + 0.75 * lit);
+
+    col += getMappedColor(0.9) * pow(1.0 - z, 3.0) * 0.22;
+  } else {
+    float halo = exp(-(r - 1.0) * 5.0);
+    col = getMappedColor(0.02) * (0.55 - 0.3 * min(length(q), 1.0)) + getMappedColor(0.8) * halo * 0.3;
+  }
+  return col * (1.0 + uBass * 0.2);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1487,6 +1516,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  globecontour: GLOBECONTOUR,
   globecraters: GLOBECRATERS,
   flowlines: FLOWLINES,
   urchin: URCHIN,
