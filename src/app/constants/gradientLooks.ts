@@ -172,6 +172,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Red Wire', colors: ['#0a0204', '#7a0a1c', '#ff3b4d', '#fff0f0'], speed: 1.3 },
     { name: 'Mono Wire', colors: ['#050505', '#3a3a3a', '#bdbdbd', '#ffffff'] },
   ],
+  isoblocks: [
+    { name: 'Grey Cubes', colors: ['#0a0a0a', '#3a3a3a', '#9a9a9a', '#f2f2f2'] },
+    { name: 'Toy Blocks', colors: ['#14081f', '#e63946', '#ffd60a', '#2f6bff'], speed: 1.2 },
+    { name: 'Sand Cubes', colors: ['#1a1208', '#7a5a2a', '#d8b878', '#fff4dc'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
