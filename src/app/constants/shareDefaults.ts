@@ -217,6 +217,8 @@ export const SHARE_DEFAULTS_V1: Readonly<Record<string, string | number | boolea
   slitScanDirection: "radial",
   slitScanHistory: 60,
   slitScanSpeed: 1,
+  beadsSize: 14,
+  beadsGloss: 0.6,
   stippleSize: 4,
   stippleDensity: 0.6,
   streakAngle: 0,
