@@ -206,6 +206,7 @@ export const MODULATABLE_PARAMS: ModulatableParam[] = [
   { key: 'liquidSpeed', label: 'Liquid Speed', category: 'Liquid', min: 0.0, max: 4.0 },
   { key: 'halftoneMoveSpeed', label: 'Halftone Move Speed', category: 'Halftone', min: 0.0, max: 4.0 },
   { key: 'slitScanSpeed', label: 'Slit Scan Speed', category: 'Slit-Scan', min: 0.0, max: 4.0 },
+  { key: 'streakAngle', label: 'Streak Angle', category: 'Streak', min: 0.0, max: 180.0 },
   { key: 'streakAmount', label: 'Streak Amount', category: 'Streak', min: 0.0, max: 1.0 },
   { key: 'streakLength', label: 'Streak Length', category: 'Streak', min: 0.0, max: 1.0 },
   { key: 'streakThreshold', label: 'Streak Threshold', category: 'Streak', min: 0.2, max: 0.95 },

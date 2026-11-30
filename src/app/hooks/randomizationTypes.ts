@@ -157,6 +157,7 @@ export interface RandomizationParams {
   setSlitScanDirection: (value: SetStateAction<"radial" | "horizontal" | "vertical" | "circular">) => void;
   setSlitScanHistory: (value: SetStateAction<number>) => void;
   setSlitScanSpeed: (value: SetStateAction<number>) => void;
+  setStreakAngle: (value: SetStateAction<number>) => void;
   setStreakAmount: (value: SetStateAction<number>) => void;
   setStreakLength: (value: SetStateAction<number>) => void;
   setStreakThreshold: (value: SetStateAction<number>) => void;
