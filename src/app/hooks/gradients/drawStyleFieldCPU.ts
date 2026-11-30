@@ -32,7 +32,7 @@ const FAMILY: Record<StyleFieldId, Family> = {
   'edge-glow': 'glow', curtains: 'glow', eclipse: 'glow', rays: 'glow',
   bokeh: 'glow', vortex: 'glow', spectral: 'glow', embers: 'glow',
   waves: 'bands', ribbon: 'bands', bands: 'bands',
-  smoke: 'field', glass: 'field', mesh: 'field', mercury: 'field', contour: 'field', tunnel: 'field', corridor: 'field', squircles: 'field', pearlblob: 'field', globecontour: 'field', globecraters: 'field', flowlines: 'field', urchin: 'field', orbits: 'field', dotrings: 'field', curtainrain: 'field', prismfold: 'field', glassdrops: 'field', meshweave: 'field', globemirror: 'field', sprouts: 'field', colony: 'field', isoblocks: 'field', wires: 'field', planet: 'field', discs: 'field', growthink: 'field', growth: 'field', automata: 'field', orb: 'field', globecheck: 'field', globewire: 'field', globedots: 'field', linefield: 'field', shells: 'field', horizon: 'field', wormhole: 'field', globe: 'field',
+  smoke: 'field', glass: 'field', mesh: 'field', mercury: 'field', contour: 'field', tunnel: 'field', corridor: 'field', softcells: 'field', squircles: 'field', pearlblob: 'field', globecontour: 'field', globecraters: 'field', flowlines: 'field', urchin: 'field', orbits: 'field', dotrings: 'field', curtainrain: 'field', prismfold: 'field', glassdrops: 'field', meshweave: 'field', globemirror: 'field', sprouts: 'field', colony: 'field', isoblocks: 'field', wires: 'field', planet: 'field', discs: 'field', growthink: 'field', growth: 'field', automata: 'field', orb: 'field', globecheck: 'field', globewire: 'field', globedots: 'field', linefield: 'field', shells: 'field', horizon: 'field', wormhole: 'field', globe: 'field',
   prism: 'field', holographic: 'field',
   drape: 'field', 'flow-mesh': 'field', iridescent: 'field',
 };
@@ -224,6 +224,9 @@ function fieldValue(id: StyleFieldId, x: number, y: number, u: number, v: number
     }
     case 'squircles': {
       return clamp01(0.3 + (Math.floor(Math.max(Math.abs(u - 0.5), Math.abs(v - 0.5)) * 10) % 4) * 0.15);
+    }
+    case 'softcells': {
+      return clamp01(0.3 + 0.4 * Math.sin(u * 9) * Math.sin(v * 9));
     }
     case 'contour': {
       const f = fbm(x * 0.45 + t * 0.02, y * 0.45);

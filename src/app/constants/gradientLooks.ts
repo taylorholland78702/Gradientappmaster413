@@ -252,6 +252,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Cloud Stack', colors: ['#f4f6ff', '#c0ccff', '#e8c0ff', '#ffe8d0'], speed: 1.2 },
     { name: 'Sand Plates', colors: ['#fff8ee', '#f0d8b0', '#d8c0a0', '#c0d8d0'] },
   ],
+  softcells: [
+    { name: 'Szzl', colors: ['#fff1ee', '#ffb89a', '#ff8fb0', '#9cc4ff'] },
+    { name: 'Candy Cells', colors: ['#f8f0ff', '#ffb8e8', '#b8c8ff', '#c8ffe8'], speed: 1.2 },
+    { name: 'Peach Cells', colors: ['#fffaf0', '#ffd8b0', '#ffb8a0', '#d8e8c8'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
