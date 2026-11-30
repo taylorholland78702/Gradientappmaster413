@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -917,6 +917,27 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.15);
 }`;
 
+// Folded paper: the frame is cut into triangles, each lit as if tilted a different way, so the whole thing reads as a creased sheet.
+// Each facet's tilt drifts slowly, so the creases shimmer.
+const PRISMFOLD = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float N = max(floor(2.2 * uA * uScale + 0.5), 2.0);
+  vec2 g = q * N;
+  vec2 id = floor(g);
+  vec2 f = fract(g);
+  if (mod(id.x + id.y, 2.0) > 0.5) f.x = 1.0 - f.x;
+  float lower = step(f.x + f.y, 1.0);
+  float h = hash21(id + lower * 17.3);
+  float tilt = 0.5 + 0.5 * sin(t * 0.4 * uB + h * TAU);
+  float tone = 0.3 + 0.95 * tilt;
+  float pos = clamp(0.5 + 0.25 * (q.x + q.y) + 0.18 * (h - 0.5), 0.0, 1.0);
+  vec3 col = getMappedColor(clamp(0.1 + 0.82 * pos, 0.0, 0.97)) * tone;
+  float crease = min(abs(f.x + f.y - 1.0) * 0.7071, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)));
+  col *= 0.7 + 0.3 * smoothstep(0.0, 0.05, crease);
+  return col * (1.0 + uBass * 0.2);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1285,6 +1306,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  prismfold: PRISMFOLD,
   glassdrops: GLASSDROPS,
   meshweave: MESHWEAVE,
   globemirror: GLOBEMIRROR,

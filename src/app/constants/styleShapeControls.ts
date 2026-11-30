@@ -48,6 +48,7 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   globemirror: [{ label: 'Tiles', hint: 'How many mirror tiles cover the ball' }, { label: 'Size', hint: 'How big the ball is' }],
   meshweave: [{ label: 'Threads', hint: 'How many threads across the frame' }, { label: 'Wave', hint: 'How far the weave ripples' }],
   glassdrops: [{ label: 'Drops', hint: 'How many drops cover the glass' }, { label: 'Size', hint: 'How big each drop is' }],
+  prismfold: [{ label: 'Folds', hint: 'How many folds across the frame' }, { label: 'Shift', hint: 'How fast the facets tilt' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],
