@@ -206,6 +206,8 @@ export const MODULATABLE_PARAMS: ModulatableParam[] = [
   { key: 'liquidSpeed', label: 'Liquid Speed', category: 'Liquid', min: 0.0, max: 4.0 },
   { key: 'halftoneMoveSpeed', label: 'Halftone Move Speed', category: 'Halftone', min: 0.0, max: 4.0 },
   { key: 'slitScanSpeed', label: 'Slit Scan Speed', category: 'Slit-Scan', min: 0.0, max: 4.0 },
+  { key: 'quadSize', label: 'Quad Mosaic Size', category: 'Quad Mosaic', min: 4.0, max: 24.0 },
+  { key: 'quadDetail', label: 'Quad Mosaic Detail', category: 'Quad Mosaic', min: 0.05, max: 1.0 },
   { key: 'beadsSize', label: 'Beads Size', category: 'Beads', min: 6.0, max: 48.0 },
   { key: 'beadsGloss', label: 'Beads Gloss', category: 'Beads', min: 0.0, max: 1.0 },
   { key: 'stippleSize', label: 'Stipple Size', category: 'Stipple', min: 2.0, max: 16.0 },

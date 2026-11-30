@@ -157,6 +157,8 @@ export interface RandomizationParams {
   setSlitScanDirection: (value: SetStateAction<"radial" | "horizontal" | "vertical" | "circular">) => void;
   setSlitScanHistory: (value: SetStateAction<number>) => void;
   setSlitScanSpeed: (value: SetStateAction<number>) => void;
+  setQuadSize: (value: SetStateAction<number>) => void;
+  setQuadDetail: (value: SetStateAction<number>) => void;
   setBeadsSize: (value: SetStateAction<number>) => void;
   setBeadsGloss: (value: SetStateAction<number>) => void;
   setStippleSize: (value: SetStateAction<number>) => void;
