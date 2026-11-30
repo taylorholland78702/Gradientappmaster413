@@ -10,7 +10,7 @@ import { RANGES, randInRange, randIntInRange } from '../constants/randomizationR
 import { GRADIENT_LOOKS } from '../constants/gradientLooks';
 import { PALETTE_PRESETS, DARK_GROUND_GRADIENTS, startsDark } from '../constants/palettePresets';
 import { paletteFamily, inFamily, generateFamilyPalette } from '../utils/colorFamily';
-import { STYLE_SHAPE_CONTROLS } from '../constants/styleShapeControls';
+import { STYLE_SHAPE_CONTROLS, randomExtraShape } from '../constants/styleShapeControls';
 import { STYLE_FIELD_GRADIENT_TYPES } from '../constants/gradientEffects';
 import { REACTION_DIFFUSION_PATTERNS as RD_PATTERNS } from '../constants/reactionDiffusionPatterns';
 import { MODULATABLE_PARAMS } from '../constants/modulatableParams';
@@ -918,7 +918,7 @@ export function useRandomization(params: RandomizationParams) {
       // Fresh shape sliders for the gradient it landed on (they're kept per gradient).
       const shape = () => Math.round((mood.shape[0] + Math.random() * (mood.shape[1] - mood.shape[0])) * 20) / 20;
       setFieldShapes(finalGradientType && STYLE_SHAPE_CONTROLS[finalGradientType]
-        ? { [finalGradientType]: [shape(), shape()] } : {});
+        ? { [finalGradientType]: STYLE_SHAPE_CONTROLS[finalGradientType]?.[2] ? [shape(), shape(), randomExtraShape(STYLE_SHAPE_CONTROLS[finalGradientType]![2]!)] : [shape(), shape()] } : {});
       // Now and then a styled gradient gets a little twist; most shuffles stay straight.
       setFieldSwirl(finalGradientType && STYLE_SHAPE_CONTROLS[finalGradientType] && Math.random() < mood.swirlChance ? Math.round(Math.random() * 60) / 100 : 0);
       setPaletteStops(null);
@@ -1119,7 +1119,7 @@ export function useRandomization(params: RandomizationParams) {
     // The styled gradients (Bands through Waves): their shared Scale and their two own shape sliders.
     else if (STYLE_FIELD_GRADIENT_TYPES.includes(gradientType)) {
       setFieldScale(rng(0.6, 1.8));
-      setFieldShapes(prev => ({ ...prev, [gradientType]: [Math.round(rng(0.5, 1.6) * 20) / 20, Math.round(rng(0.5, 1.6) * 20) / 20] as [number, number] }));
+      setFieldShapes(prev => ({ ...prev, [gradientType]: [Math.round(rng(0.5, 1.6) * 20) / 20, Math.round(rng(0.5, 1.6) * 20) / 20, ...(STYLE_SHAPE_CONTROLS[gradientType]?.[2] ? [randomExtraShape(STYLE_SHAPE_CONTROLS[gradientType]![2]!)] : [])] }));
     }
     // kaleidoscope's own segment count isn't tied to a gradient type — it's
     // effect-driven above — but was always nudged here too regardless of

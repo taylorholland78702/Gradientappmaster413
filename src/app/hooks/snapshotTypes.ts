@@ -38,7 +38,7 @@ export interface SnapshotValues {
   paletteMode: "linear" | "banded" | "cyclic";
   fieldScale: number;
   fieldSpeed: number;
-  fieldShapes: { [x: string]: [number, number]; };
+  fieldShapes: { [x: string]: number[]; };
   fieldSwirl: number;
   paletteStops: number[];
   paletteBias: number;

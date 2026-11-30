@@ -28,7 +28,7 @@ export interface UseLooksParams {
   setFadeDirection: (value: SetStateAction<number>) => void;
   setFieldContrast: (value: SetStateAction<number>) => void;
   setFieldScale: (value: SetStateAction<number>) => void;
-  setFieldShapes: (value: SetStateAction<Record<string, [number, number]>>) => void;
+  setFieldShapes: (value: SetStateAction<Record<string, number[]>>) => void;
   setFieldSpeed: (value: SetStateAction<number>) => void;
   setFieldSwirl: (value: SetStateAction<number>) => void;
   

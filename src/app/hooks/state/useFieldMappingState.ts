@@ -25,7 +25,7 @@ export function useFieldMappingState() {
   // kept per gradient id as [A, B] so switching away and back keeps them; 1 = original look.
   // How much the plane the styled gradients are drawn on twists around the center, more toward the edges.
   const [fieldSwirl, setFieldSwirl] = useState(0);
-  const [fieldShapes, setFieldShapes] = useState<Record<string, [number, number]>>({});
+  const [fieldShapes, setFieldShapes] = useState<Record<string, number[]>>({});
 
   return {
     fieldContrast,

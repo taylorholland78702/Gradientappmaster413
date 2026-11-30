@@ -151,7 +151,7 @@ export interface RandomizationParams {
   setPaletteBias: (value: SetStateAction<number>) => void;
   setPaletteSharp: (value: SetStateAction<number>) => void;
   applyLookValues: (look: GradientLook, colorsOverride?: ColorRGB[]) => void;
-  setFieldShapes: (value: SetStateAction<Record<string, [number, number]>>) => void;
+  setFieldShapes: (value: SetStateAction<Record<string, number[]>>) => void;
   setFieldSwirl: (value: SetStateAction<number>) => void;
   setSlitScanIntensity: (value: SetStateAction<number>) => void;
   setSlitScanDirection: (value: SetStateAction<"radial" | "horizontal" | "vertical" | "circular">) => void;

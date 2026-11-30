@@ -8,12 +8,18 @@ import type { GradientType } from './gradientEffects';
 export interface ShapeControl {
   label: string;
   hint: string;
+  // A control may have its own range and starting value instead of the shared 0.4-2 multiplier (a Sides slider counts
+  // whole sides). Only the third control of a gradient uses these today.
+  min?: number;
+  max?: number;
+  step?: number;
+  initial?: number;
 }
 
 export const SHAPE_MIN = 0.4;
 export const SHAPE_MAX = 2.0;
 
-export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, ShapeControl]>> = {
+export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, ShapeControl] | [ShapeControl, ShapeControl, ShapeControl]>> = {
   smoke: [{ label: 'Warp', hint: 'How hard the smoke folds over itself' }, { label: 'Density', hint: 'Thicker or thinner smoke' }],
   glass: [{ label: 'Bump', hint: 'Height of the glass surface — deeper refraction' }, { label: 'Shine', hint: 'Strength of the highlights' }],
   mesh: [{ label: 'Softness', hint: 'How far each color blob bleeds into its neighbors' }, { label: 'Drift', hint: 'How far the blobs wander' }],
@@ -33,10 +39,10 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   automata: [{ label: 'Cells', hint: 'How many blocks across the frame' }, { label: 'Growth', hint: 'How fast the domains spread and merge' }],
   growth: [{ label: 'Branches', hint: 'How densely the veins branch' }, { label: 'Spread', hint: 'How far from the centre the growth reaches' }],
   growthink: [{ label: 'Branches', hint: 'How densely the veins branch' }, { label: 'Spread', hint: 'How far from the centre the growth reaches' }],
-  discs: [{ label: 'Discs', hint: 'How many circles are in the ring' }, { label: 'Spread', hint: 'How far from the centre the circles sit' }],
+  discs: [{ label: 'Discs', hint: 'How many circles are in the ring' }, { label: 'Spread', hint: 'How far from the centre the circles sit' }, { label: 'Sides', hint: 'How many sides each disc has. The top setting is a circle', min: 3, max: 13, step: 1, initial: 13 }],
   planet: [{ label: 'Tilt', hint: 'How far the rings lean' }, { label: 'Size', hint: 'How big the planet is' }],
   wires: [{ label: 'Wires', hint: 'How many wires run in from the edges' }, { label: 'Rectangles', hint: 'How closely the shrinking rectangles are packed' }],
-  isoblocks: [{ label: 'Blocks', hint: 'How many blocks across the frame' }, { label: 'Drift', hint: 'How fast each block moves through the palette' }],
+  isoblocks: [{ label: 'Blocks', hint: 'How many blocks across the frame' }, { label: 'Drift', hint: 'How fast each block moves through the palette' }, { label: 'Sides', hint: 'How many faces each block is cut into: 3 is a cube, 4 and 6 give pyramids', min: 3, max: 8, step: 1, initial: 3 }],
   colony: [{ label: 'Colonies', hint: 'How many colonies are growing' }, { label: 'Growth', hint: 'How large they get' }],
   sprouts: [{ label: 'Sprouts', hint: 'How many plants fit across the frame' }, { label: 'Growth', hint: 'How fast the plants grow and wilt' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
@@ -56,3 +62,10 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   embers: [{ label: 'Ember size', hint: 'Size of the glowing sparks' }, { label: 'Density', hint: 'How many sparks' }],
   bands: [{ label: 'Waviness', hint: 'How much the bands undulate' }, { label: 'Softness', hint: 'How soft the edges between bands are' }],
 };
+
+// A random value for a gradient's third control: half the time its starting value, otherwise any step of its range.
+export function randomExtraShape(c: ShapeControl): number {
+  if (Math.random() < 0.5) return c.initial ?? 1;
+  const lo = c.min ?? SHAPE_MIN, hi = c.max ?? SHAPE_MAX, step = c.step ?? 0.05;
+  return Math.round((lo + Math.random() * (hi - lo)) / step) * step;
+}
