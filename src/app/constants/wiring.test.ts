@@ -16,7 +16,6 @@ const NEW_EFFECT_PARAMS: Record<string, string[]> = {
   beads: ['beadsSize', 'beadsGloss'],
   'quad-mosaic': ['quadSize', 'quadDetail'],
   smear: ['smearLength', 'smearDistance', 'smearAngle'],
-  'scan-tear': ['scanTearPeriod', 'scanTearAmount', 'scanTearBand'],
   engrave: ['engraveSpacing', 'engraveAngle', 'engraveFloor'],
 };
 const NEW_GRADIENTS = ['shells', 'linefield', 'globedots', 'globewire', 'globecheck', 'orb', 'automata', 'growth', 'growthink', 'discs', 'planet', 'wires', 'isoblocks', 'colony', 'sprouts'];
@@ -33,6 +32,17 @@ describe('wiring of newer effects', () => {
       }
     });
   }
+});
+
+describe('wiring of the Glitch Tear mode', () => {
+  it('its settings are in share links, limits and audio binding, and the old Scan Tear id is not an effect', () => {
+    expect(ALL_EFFECTS as string[]).not.toContain('scan-tear');
+    for (const key of ['scanTearPeriod', 'scanTearAmount', 'scanTearBand']) {
+      expect(key in SHARE_DEFAULTS_V1, `${key} default`).toBe(true);
+      expect(SNAPSHOT_LIMITS[key], `${key} limit`).toBeTruthy();
+      expect(MODULATABLE_PARAMS.some(p => p.key === key), `${key} modulatable`).toBe(true);
+    }
+  });
 });
 
 describe('wiring of newer gradients', () => {
