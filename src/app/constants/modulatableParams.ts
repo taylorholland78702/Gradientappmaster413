@@ -299,6 +299,8 @@ export const MODULATABLE_PARAMS: ModulatableParam[] = [
   { key: 'truchetVariation', label: 'Truchet Variation', category: 'Truchet', min: 0.0, max: 1.0 },
   { key: 'corridorScale', label: 'Corridor Scale', category: 'Corridor', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'corridorSpeed', label: 'Corridor Speed', category: 'Corridor', min: 0.0, max: 3.0, target: 'fieldSpeed' },
+  { key: 'pearlblobScale', label: 'Pearl Blob Scale', category: 'Pearl Blob', min: 0.3, max: 3.0, target: 'fieldScale' },
+  { key: 'pearlblobSpeed', label: 'Pearl Blob Speed', category: 'Pearl Blob', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'globecontourScale', label: 'Globe Contour Scale', category: 'Globe Contour', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'globecontourSpeed', label: 'Globe Contour Speed', category: 'Globe Contour', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'globecratersScale', label: 'Globe Craters Scale', category: 'Globe Craters', min: 0.3, max: 3.0, target: 'fieldScale' },

@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -1148,6 +1148,47 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.2);
 }`;
 
+// One large soft glass blob on a pale ground: a bean-shaped bevel that slowly changes shape, lit from the upper left, with a dark
+// inner rim and a thin rainbow fringe where the surface tilts.
+const PEARLBLOB = `
+vec3 pearlShade(vec2 g, vec3 base, float fr) {
+  vec3 L = normalize(vec3(-0.5, 0.6, 0.7));
+  vec3 o = vec3(0.0);
+  for (int c = 0; c < 3; c++) {
+    float k = 1.0 + (float(c) - 1.0) * fr * 0.9;
+    vec3 n = normalize(vec3(-g * k * 8.0, 1.0));
+    o[c] = base[c] * (0.8 + 0.4 * dot(n, L));
+  }
+  return o;
+}
+vec3 pastel(vec3 c) { return mix(c, vec3(1.0), 0.38); }
+vec3 paleGround() { return mix(vec3(0.97, 0.96, 0.99), getMappedColor(0.0), 0.12); }
+
+float HF(vec2 q, float t, float morph, float size) {
+  vec2 w = q + morph * vec2(0.11 * sin(q.y * 3.2 + t * 0.3) + 0.06 * sin(q.y * 6.1 - t * 0.5), 0.1 * sin(q.x * 2.7 - t * 0.4) + 0.05 * sin(q.x * 5.3 + t * 0.35));
+  float R = 0.5 * size;
+  float x = clamp(1.0 - dot(w, w) / (R * R), 0.0, 1.0);
+  return (1.0 - (1.0 - x) * (1.0 - x)) * 0.4;
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float size = uB / max(uScale * 0.5, 0.5);
+  vec2 e = vec2(0.006, 0.0);
+  float h = HF(q, t, uA, size);
+  vec2 g = vec2(HF(q + e.xy, t, uA, size) - HF(q - e.xy, t, uA, size), HF(q + e.yx, t, uA, size) - HF(q - e.yx, t, uA, size)) / (2.0 * e.x);
+  vec3 ground = paleGround();
+  float sh = HF(q + vec2(0.05, -0.06), t, uA, size);
+  vec3 col = ground * (1.0 - 0.16 * smoothstep(0.0, 0.25, sh * 2.0));
+  if (h > 0.0) {
+    float pos = 0.5 + 0.5 * sin(q.x * 2.2 + q.y * 1.6 + t * 0.2);
+    vec3 base = pastel(getMappedColor(clamp(0.15 + 0.7 * pos, 0.0, 0.97)));
+    vec3 body = pearlShade(g, base, 1.0);
+    body = mix(base * 0.35, body, smoothstep(0.0, 0.05, h));
+    col = mix(col, body, smoothstep(0.0, 0.01, h));
+  }
+  return col * (1.0 + uBass * 0.06);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1516,6 +1557,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  pearlblob: PEARLBLOB,
   globecontour: GLOBECONTOUR,
   globecraters: GLOBECRATERS,
   flowlines: FLOWLINES,

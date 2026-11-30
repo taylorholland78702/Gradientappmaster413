@@ -242,6 +242,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Warm Relief', colors: ['#0c0402', '#7a1a1a', '#ff8a2a', '#fff0a0'], speed: 1.2 },
     { name: 'Cool Relief', colors: ['#02060c', '#0a3a7a', '#2ad0ff', '#e8fcff'] },
   ],
+  pearlblob: [
+    { name: 'Pearl', colors: ['#fff5f2', '#ffc6d9', '#a9c7ff', '#c9f1e4'] },
+    { name: 'Soap', colors: ['#f4f0ff', '#c6b8ff', '#ffb8e0', '#fff2b0'], speed: 1.2 },
+    { name: 'Mint Glass', colors: ['#f2fffa', '#b0f0d8', '#a8d4ff', '#fff0c0'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
