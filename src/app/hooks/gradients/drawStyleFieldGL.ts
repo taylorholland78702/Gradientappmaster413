@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -578,6 +578,34 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.3);
 }`;
 
+// Branching growth: thin veins traced along the ridges of warped noise, mirrored left to right like an ink blot, and revealed from
+// the centre outward by a front that breathes in and out.
+const GROWTH = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  vec2 m = vec2(abs(q.x), q.y);
+  float sc = 1.3 * uScale * uA;
+  vec2 w = vec2(fbm(m * sc + vec2(t * 0.04, 3.1)), fbm(m * sc + vec2(7.3, -t * 0.035)));
+  float n1 = fbm(m * sc * 1.7 + w * 2.2);
+  float n2 = fbm(m * sc * 3.9 + w * 3.0 + 5.0);
+  float px = 1.6 / uSize.y;
+  float r1 = 1.0 - abs(2.0 * n1 - 1.0);
+  float r2 = 1.0 - abs(2.0 * n2 - 1.0);
+  float wd1 = fwidth(r1) * 1.5 + 0.004;
+  float wd2 = fwidth(r2) * 1.2 + 0.003;
+  float v1 = smoothstep(0.925 - wd1, 0.925 + wd1, r1);
+  float v2 = smoothstep(0.945 - wd2, 0.945 + wd2, r2);
+  float rad = length(m);
+  float front = (0.7 + 1.0 * (0.5 + 0.5 * sin(t * 0.15 - 1.3))) * uB;
+  float reveal = 1.0 - smoothstep(front - 0.25, front, rad);
+  float tip = smoothstep(front - 0.45, front, rad);
+  vec3 bg = getMappedColor(0.0) * 0.12;
+  vec3 vein = getMappedColor(clamp(0.45 + 0.5 * (1.0 - tip), 0.0, 0.97));
+  vec3 col = mix(bg, vein * 1.25, clamp(v1 + 0.8 * v2, 0.0, 1.0) * reveal);
+  col += getMappedColor(0.8) * exp(-abs(rad - front) * 9.0) * 0.18;
+  return col * (1.0 + uBass * 0.35);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -946,6 +974,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  growth: GROWTH,
   automata: AUTOMATA,
   orb: ORB,
   globecheck: GLOBECHECK,
