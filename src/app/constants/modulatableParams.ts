@@ -288,6 +288,8 @@ export const MODULATABLE_PARAMS: ModulatableParam[] = [
   { key: 'truchetVariation', label: 'Truchet Variation', category: 'Truchet', min: 0.0, max: 1.0 },
   { key: 'corridorScale', label: 'Corridor Scale', category: 'Corridor', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'corridorSpeed', label: 'Corridor Speed', category: 'Corridor', min: 0.0, max: 3.0, target: 'fieldSpeed' },
+  { key: 'isoblocksScale', label: 'Isometric Blocks Scale', category: 'Isometric Blocks', min: 0.3, max: 3.0, target: 'fieldScale' },
+  { key: 'isoblocksSpeed', label: 'Isometric Blocks Speed', category: 'Isometric Blocks', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'wiresScale', label: 'Wires Scale', category: 'Wires', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'wiresSpeed', label: 'Wires Speed', category: 'Wires', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'planetScale', label: 'Planet and Ring Scale', category: 'Planet and Ring', min: 0.3, max: 3.0, target: 'fieldScale' },

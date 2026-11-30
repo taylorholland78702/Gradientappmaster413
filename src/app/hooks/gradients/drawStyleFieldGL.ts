@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -720,6 +720,41 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.4);
 }`;
 
+// Tumbling blocks: a hexagon grid where every hexagon is split into three rhombi, lit light, middle and dark, so the grid reads as
+// a field of cubes seen from a corner. Each block drifts through the palette on its own.
+const ISOBLOCKS = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float N = max(floor(4.0 * uA * uScale + 0.5), 2.0);
+  vec2 u = q * N;
+  float W = 1.7320508;
+  float rs = 1.5;
+  vec2 g = vec2(W, 2.0 * rs);
+  vec2 ia = floor(u / g);
+  vec2 ib = floor(u / g - 0.5);
+  float best = 1e20;
+  vec2 pick = u;
+  for (int dy = 0; dy <= 1; dy++) {
+    for (int dx = 0; dx <= 1; dx++) {
+      vec2 d = vec2(float(dx), float(dy));
+      vec2 ca = (ia + d) * g;
+      vec2 cb = (ib + d + 0.5) * g;
+      float da = dot(u - ca, u - ca);
+      float db = dot(u - cb, u - cb);
+      if (da < best) { best = da; pick = ca; }
+      if (db < best) { best = db; pick = cb; }
+    }
+  }
+  vec2 d = u - pick;
+  float ang = atan(d.y, d.x);
+  float face = floor(mod(ang + PI * 0.5 + 0.0001, TAU) / (TAU / 3.0));
+  float h = hash21(pick + 7.0);
+  float base = fract(h + t * 0.03 * uB);
+  float tone = face < 0.5 ? 1.0 : (face < 1.5 ? 0.62 : 0.32);
+  vec3 col = getMappedColor(clamp(0.08 + 0.84 * base, 0.0, 0.97)) * (0.25 + 0.95 * tone);
+  return col * (1.0 + uBass * 0.2);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1088,6 +1123,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  isoblocks: ISOBLOCKS,
   wires: WIRES,
   planet: PLANET,
   discs: DISCS,
