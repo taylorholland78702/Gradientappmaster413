@@ -142,7 +142,7 @@ export const PALETTE_PRESETS: PalettePreset[] = PALETTE_GROUPS.flatMap(g => g.pa
 export const PASTEL_PALETTES: PalettePreset[] = PALETTE_GROUPS.find(g => g.group === 'Pearl')?.palettes ?? [];
 
 // Gradients drawn on a pale ground (paper, pearl, soft pastels): Shuffle gives them the Pearl palettes instead of the library at large.
-export const PALE_GROUND_GRADIENTS = ['pearlblob', 'squircles', 'softcells', 'lozenges', 'discs', 'growthink', 'colony'];
+export const PALE_GROUND_GRADIENTS = ['pearlblob', 'squircles', 'softcells', 'lozenges', 'discs', 'growthink', 'colony', 'scales', 'paperwires', 'pastelmaze'];
 
 export const DARK_GROUND_GRADIENTS = ['eclipse', 'vortex', 'edge-glow', 'curtains', 'rays', 'bokeh', 'embers'];
 
