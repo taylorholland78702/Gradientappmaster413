@@ -117,6 +117,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Hot Petals', colors: ['#2a0010', '#c1121f', '#ff6b6b', '#ffd6a5'] },
     { name: 'Neon Shell', colors: ['#0a0a12', '#6a00f4', '#00e5a0', '#f1ff6e'], speed: 1.2 },
   ],
+  linefield: [
+    { name: 'Blueprint', colors: ['#02061a', '#0b2a7a', '#2f6bff', '#cfe0ff'] },
+    { name: 'Red Ink', colors: ['#12020a', '#7a0a22', '#ff2e4d', '#ffe6ea'], speed: 1.3 },
+    { name: 'Mono Press', colors: ['#0a0a0a', '#3a3a3a', '#bdbdbd', '#ffffff'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
