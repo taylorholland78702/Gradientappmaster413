@@ -66,6 +66,7 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   metasplit: [{ label: 'Split', hint: 'How far each pair pulls apart' }, { label: 'Size', hint: 'How big the blobs are' }],
   strata: [{ label: 'Layers', hint: 'How many layers are stacked' }, { label: 'Waves', hint: 'How far each edge waves' }],
   ripples: [{ label: 'Waves', hint: 'How tightly packed the ripples are' }, { label: 'Depth', hint: 'How steep the crests are' }],
+  shards: [{ label: 'Shards', hint: 'How many shards cover the frame' }, { label: 'Cracks', hint: 'How wide and bright the cracks are' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],

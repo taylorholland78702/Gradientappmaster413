@@ -292,6 +292,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Molten', colors: ['#120400', '#7a2a00', '#e8782a', '#fff0c8'], speed: 1.2 },
     { name: 'Night Lake', colors: ['#04020c', '#2a1a6a', '#8a6ae8', '#f0e8ff'] },
   ],
+  shards: [
+    { name: 'Glass Break', colors: ['#0a0e1a', '#2a4a8a', '#8ac8ff', '#ffffff'] },
+    { name: 'Amber Shards', colors: ['#120a02', '#7a4a0a', '#e8a82a', '#fff4d0'], speed: 1.2 },
+    { name: 'Rose Shards', colors: ['#14040c', '#7a1a4a', '#ff6aa8', '#ffe8f2'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

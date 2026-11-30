@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -1499,6 +1499,34 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.2);
 }`;
 
+// Broken glass: the frame split into irregular flat shards, each lit to its own tone with a sweep of palette colour across the
+// whole, and thin bright cracks where they meet. The shards drift slightly so the cracks shimmer.
+const SHARDS = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float N = max(floor(1.6 * uA * uScale + 0.5), 2.0);
+  vec2 g = q * N;
+  vec2 id = floor(g);
+  float d1 = 1e9, d2 = 1e9;
+  vec2 c1 = id;
+  for (int j = -1; j <= 1; j++) {
+    for (int i = -1; i <= 1; i++) {
+      vec2 c = id + vec2(float(i), float(j));
+      vec2 hh = hash22(c + 6.0);
+      vec2 pt = c + 0.5 + 0.42 * sin(t * 0.25 + hh * 6.2831 + vec2(0.0, 1.5));
+      float d = length(g - pt);
+      if (d < d1) { d2 = d1; d1 = d; c1 = c; }
+      else if (d < d2) { d2 = d; }
+    }
+  }
+  float hsh = hash21(c1 + 2.0);
+  float tone = 0.45 + 0.65 * hsh;
+  vec3 col = getMappedColor(clamp(0.1 + 0.8 * (0.5 * hsh + 0.5 * (0.5 + 0.3 * q.x + 0.2 * q.y)), 0.0, 0.97)) * tone;
+  float crack = 1.0 - smoothstep(0.0, 0.07 * uB, d2 - d1);
+  col = mix(col, vec3(1.0), crack * 0.75);
+  return col * (1.0 + uBass * 0.15);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1867,6 +1895,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  shards: SHARDS,
   ripples: RIPPLES,
   strata: STRATA,
   metasplit: METASPLIT,
