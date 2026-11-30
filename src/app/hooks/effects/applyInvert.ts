@@ -1,4 +1,5 @@
 import type { EffectCtx } from '../canvasDrawTypes';
+import { isFlashReduced } from '../useReduceFlash';
 export function applyInvert(P: EffectCtx): void {
   const {
     invertAmount,
@@ -186,7 +187,14 @@ export function applyInvert(P: EffectCtx): void {
             // (0) and a full invert (1) instead of only ever supporting 100%.
             if (!imageData) return;
             const data = imageData.data;
-            const amt = invertAmount ?? 1;
+            let amt = invertAmount ?? 1;
+            // Strobe flips the whole frame between normal and inverted, from a slow pulse up to about three times a
+            // second (no faster, to stay clear of the usual flashing limit). It is off while Reduce flashing is on.
+            const strobe = Math.max(0, Math.min(1, P.invertStrobe ?? 0));
+            if (strobe > 0 && !isFlashReduced()) {
+              const rate = 0.5 + 2.5 * strobe;
+              if (Math.floor(performance.now() / 1000 * rate * 2) % 2 === 0) amt = 0;
+            }
             for (let i = 0; i < data.length; i += 4) {
               data[i] = data[i] + (255 - 2 * data[i]) * amt;         // Red
               data[i + 1] = data[i + 1] + (255 - 2 * data[i + 1]) * amt; // Green
