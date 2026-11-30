@@ -262,6 +262,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Membrane', colors: ['#f0f6ff', '#b0c8ff', '#ffe070', '#ffb8d8'], speed: 1.2 },
     { name: 'Blush', colors: ['#fff4f4', '#ffc8d4', '#ffd8b8', '#d8c8ff'] },
   ],
+  scales: [
+    { name: 'Fly', colors: ['#fff8f2', '#f0d0c0', '#d0c8e8', '#c0dcd8'] },
+    { name: 'Mermaid', colors: ['#f4fff8', '#b8f0d8', '#b8c8ff', '#ffc8e8'], speed: 1.2 },
+    { name: 'Pearl Mail', colors: ['#f8f6ff', '#d8d0f0', '#f0d0e0', '#d0e8f0'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

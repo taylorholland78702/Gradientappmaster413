@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -1323,6 +1323,48 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return mix(paleGround(), body, smoothstep(0.0, 0.01, h)) * (1.0 + uBass * 0.06);
 }`;
 
+// Overlapping pearly scales: rows of round domes, every other row shifted half a step, each row lapping over the one below.
+// Every scale is its own pastel with a soft bevel and a thin rainbow fringe; the crisp overlaps read as the scale edges.
+const SCALES = `
+vec3 pearlShade(vec2 g, vec3 base, float fr) {
+  vec3 L = normalize(vec3(-0.5, 0.6, 0.7));
+  vec3 o = vec3(0.0);
+  for (int c = 0; c < 3; c++) {
+    float k = 1.0 + (float(c) - 1.0) * fr * 0.9;
+    vec3 n = normalize(vec3(-g * k * 8.0, 1.0));
+    o[c] = base[c] * (0.8 + 0.4 * dot(n, L));
+  }
+  return o;
+}
+vec3 pastel(vec3 c) { return mix(c, vec3(1.0), 0.38); }
+vec3 paleGround() { return mix(vec3(0.97, 0.96, 0.99), getMappedColor(0.0), 0.12); }
+
+float dome(float x) { return 1.0 - (1.0 - x) * (1.0 - x); }
+vec3 topScale(vec2 g) {
+  float jb = floor(g.y * 2.0);
+  for (int dj = 2; dj >= -2; dj--) {
+    float j = jb + float(dj);
+    float off = 0.5 * mod(j, 2.0);
+    float i = floor(g.x - off + 0.5);
+    vec2 c = vec2(i + off, 0.5 * j);
+    float d = length(g - c);
+    if (d < 0.62) return vec3(dome(1.0 - d / 0.62), c);
+  }
+  return vec3(0.0);
+}
+float HF(vec2 g, float depth) { return topScale(g).x * 0.2 * depth; }
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  q.y += t * 0.02;
+  float N = max(floor(1.6 * uA * uScale + 0.5), 2.0);
+  vec2 g = q * N;
+  vec2 e = vec2(0.01, 0.0);
+  vec2 gr = vec2(HF(g + e.xy, uB) - HF(g - e.xy, uB), HF(g + e.yx, uB) - HF(g - e.yx, uB)) / (2.0 * e.x * N);
+  vec3 s = topScale(g);
+  vec3 base = pastel(getMappedColor(clamp(0.1 + 0.8 * fract(s.z * 0.11 + 0.15 * hash21(s.yz) + 0.3 * sin(t * 0.1 + s.y * 0.3)), 0.0, 0.97)));
+  return pearlShade(gr, base, 1.0) * (1.0 + uBass * 0.06);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1691,6 +1733,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  scales: SCALES,
   lozenges: LOZENGES,
   softcells: SOFTCELLS,
   squircles: SQUIRCLES,
