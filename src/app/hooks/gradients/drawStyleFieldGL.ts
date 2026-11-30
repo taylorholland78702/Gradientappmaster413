@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -860,6 +860,27 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.2);
 }`;
 
+// Woven cloth: vertical and horizontal threads that pass over and under each other cell by cell, each thread with its own colour and
+// a round profile, the whole weave rippling gently.
+const MESHWEAVE = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  q += 0.04 * (uB - 0.4) * vec2(sin(q.y * 3.0 + t * 0.4), sin(q.x * 3.0 + t * 0.3));
+  float N = max(floor(3.0 * uA * uScale + 0.5), 3.0);
+  vec2 g = q * N;
+  vec2 id = floor(g);
+  vec2 f = fract(g);
+  float over = mod(id.x + id.y, 2.0);
+  float pv = sin(f.x * PI);
+  float ph = sin(f.y * PI);
+  vec3 cv = getMappedColor(clamp(0.12 + 0.8 * hash21(vec2(id.x, 0.5)), 0.0, 0.97)) * (0.3 + 0.85 * pv);
+  vec3 ch = getMappedColor(clamp(0.12 + 0.8 * hash21(vec2(0.5, id.y)), 0.0, 0.97)) * (0.3 + 0.85 * ph);
+  vec3 col = over > 0.5 ? cv : ch;
+  float edge = over > 0.5 ? min(f.x, 1.0 - f.x) : min(f.y, 1.0 - f.y);
+  col *= 0.5 + 0.5 * smoothstep(0.0, 0.14, edge);
+  return col * (1.0 + uBass * 0.2);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1228,6 +1249,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  meshweave: MESHWEAVE,
   globemirror: GLOBEMIRROR,
   sprouts: SPROUTS,
   colony: COLONY,

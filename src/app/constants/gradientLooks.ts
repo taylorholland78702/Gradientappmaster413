@@ -192,6 +192,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Gold Ball', colors: ['#120a02', '#7a4a0a', '#e8b04a', '#fff4d0'], speed: 1.2 },
     { name: 'Club Blue', colors: ['#02030f', '#1a2aa0', '#3ad0ff', '#e0f8ff'] },
   ],
+  meshweave: [
+    { name: 'Linen', colors: ['#1a1408', '#8a7a52', '#d8c89a', '#fff8e8'] },
+    { name: 'Neon Cloth', colors: ['#080214', '#6a00f4', '#ff2fa0', '#3affd0'], speed: 1.2 },
+    { name: 'Denim', colors: ['#04101e', '#1a3a6a', '#4a7ac0', '#c8dcff'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
