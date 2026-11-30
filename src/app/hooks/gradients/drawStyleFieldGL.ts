@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -435,6 +435,98 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return mix(bg, fg, ink) * (1.0 + uBass * 0.4);
 }`;
 
+// The ball again, but covered in a grid of round dots that follow its longitude and latitude, so they bunch and flatten toward the edge.
+const GLOBEDOTS = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float R = 0.74 * uB;
+  float r = length(q) / R;
+  vec3 col;
+  if (r < 1.0) {
+    float z = sqrt(1.0 - r * r);
+    vec3 n = vec3(q / R, z);
+    float lon = atan(n.x, z) + t * 0.25;
+    float lat = asin(clamp(n.y, -1.0, 1.0));
+    float lit = max(dot(n, normalize(vec3(-0.5, -0.55, 0.7))), 0.0);
+    float N = max(floor(14.0 * uA * uScale + 0.5), 4.0);
+    vec2 g = vec2(lon / TAU * N * 1.0, lat / 3.14159265 * N * 0.5);
+    vec2 f = fract(g) - 0.5;
+    float d = length(vec2(f.x * max(cos(lat), 0.2) * 2.0, f.y * 2.0)) * 0.5;
+    float px = fwidth(d);
+    float dotm = 1.0 - smoothstep(0.32 - px, 0.32 + px, d);
+    float band = clamp(0.5 + lat / 3.14159265 + 0.06 * sin(lon * 2.0), 0.0, 0.97);
+    col = mix(getMappedColor(0.0) * 0.15, getMappedColor(band), dotm);
+    col *= 0.25 + 0.95 * lit;
+    col += getMappedColor(0.9) * pow(1.0 - z, 3.0) * 0.3;
+  } else {
+    float halo = exp(-(r - 1.0) * 5.0);
+    col = getMappedColor(0.02) * (0.55 - 0.3 * min(length(q), 1.0)) + getMappedColor(0.8) * halo * 0.32;
+  }
+  col *= 1.0 + uBass * 0.18;
+  return col;
+}`;
+
+// A wireframe ball: thin lines of longitude and latitude, one pixel wide at any size, lit on the near side.
+const GLOBEWIRE = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float R = 0.74 * uB;
+  float r = length(q) / R;
+  vec3 col;
+  if (r < 1.0) {
+    float z = sqrt(1.0 - r * r);
+    vec3 n = vec3(q / R, z);
+    float lon = atan(n.x, z) + t * 0.25;
+    float lat = asin(clamp(n.y, -1.0, 1.0));
+    float lit = max(dot(n, normalize(vec3(-0.5, -0.55, 0.7))), 0.0);
+    float N = max(floor(12.0 * uA * uScale + 0.5), 3.0);
+    vec2 g = vec2(lon / TAU * N, lat / 3.14159265 * N * 0.5);
+    vec2 d = abs(fract(g) - 0.5);
+    vec2 w = fwidth(g) * 1.4;
+    float lx = smoothstep(0.5 - w.x, 0.5, d.x);
+    float ly = smoothstep(0.5 - w.y, 0.5, d.y);
+    float ink = clamp(lx + ly, 0.0, 1.0);
+    float band = clamp(0.4 + 0.5 * (lat / 3.14159265 + 0.5), 0.0, 0.97);
+    col = mix(getMappedColor(0.0) * 0.1, getMappedColor(band), ink);
+    lit = 0.5 + 0.7 * lit;
+    col *= 0.25 + 0.95 * lit;
+    col += getMappedColor(0.9) * pow(1.0 - z, 3.0) * 0.3;
+  } else {
+    float halo = exp(-(r - 1.0) * 5.0);
+    col = getMappedColor(0.02) * (0.55 - 0.3 * min(length(q), 1.0)) + getMappedColor(0.8) * halo * 0.32;
+  }
+  col *= 1.0 + uBass * 0.18;
+  return col;
+}`;
+
+// An op-art ball: a checkerboard laid on longitude and latitude, so the squares bend with the surface.
+const GLOBECHECK = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float R = 0.74 * uB;
+  float r = length(q) / R;
+  vec3 col;
+  if (r < 1.0) {
+    float z = sqrt(1.0 - r * r);
+    vec3 n = vec3(q / R, z);
+    float lon = atan(n.x, z) + t * 0.25;
+    float lat = asin(clamp(n.y, -1.0, 1.0));
+    float lit = max(dot(n, normalize(vec3(-0.5, -0.55, 0.7))), 0.0);
+    float N = max(floor(8.0 * uA * uScale + 0.5), 2.0);
+    float cx = floor(lon / TAU * N * 2.0);
+    float cy = floor(lat / 3.14159265 * N);
+    float chk = mod(cx + cy, 2.0);
+    col = mix(getMappedColor(0.12), getMappedColor(0.88), chk);
+    col *= 0.25 + 0.95 * lit;
+    col += getMappedColor(0.9) * pow(1.0 - z, 3.0) * 0.3;
+  } else {
+    float halo = exp(-(r - 1.0) * 5.0);
+    col = getMappedColor(0.02) * (0.55 - 0.3 * min(length(q), 1.0)) + getMappedColor(0.8) * halo * 0.32;
+  }
+  col *= 1.0 + uBass * 0.18;
+  return col;
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -803,6 +895,9 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  globecheck: GLOBECHECK,
+  globewire: GLOBEWIRE,
+  globedots: GLOBEDOTS,
   linefield: LINEFIELD,
   shells: SHELLS,
   horizon: HORIZON,
