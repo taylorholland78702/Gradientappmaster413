@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -1019,6 +1019,31 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col;
 }`;
 
+// A starburst of thin spokes, each with its own length and a bead at the tip. The lengths pulse out of step with each other, and
+// a warm core glows at the centre.
+const URCHIN = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float px = 2.0 / uSize.y;
+  float r = length(q);
+  float a = atan(q.y, q.x);
+  float n = max(floor(36.0 * uA + 0.5), 8.0);
+  float k = floor(a / TAU * n + 0.5);
+  float ac = k / n * TAU;
+  float h = hash21(vec2(mod(k, n), 3.3));
+  float L = (0.3 + 0.3 * h) * uB * (1.0 + 0.1 * sin(t * 1.6 + h * 6.0) + uBass * 0.15);
+  vec2 dir = vec2(cos(ac), sin(ac));
+  float along = dot(q, dir);
+  float perp = length(q - dir * along);
+  float line = (1.0 - smoothstep(px, px * 2.4, perp)) * step(0.03, along) * step(along, L);
+  float bead = 1.0 - smoothstep(0.016, 0.02 + px, length(q - dir * L));
+  vec3 col = getMappedColor(0.0) * 0.8;
+  col = mix(col, getMappedColor(clamp(0.35 + 0.4 * along / max(L, 0.01), 0.0, 0.97)), line * 0.9);
+  col = mix(col, getMappedColor(0.92), bead);
+  col += mix(getMappedColor(0.75), vec3(1.0), 0.3) * exp(-r * 9.0) * (1.0 + uBass * 0.5);
+  return col;
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1387,6 +1412,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  urchin: URCHIN,
   orbits: ORBITS,
   dotrings: DOTRINGS,
   curtainrain: CURTAINRAIN,

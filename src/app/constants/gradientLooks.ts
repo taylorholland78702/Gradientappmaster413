@@ -222,6 +222,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Ice Orbit', colors: ['#02060c', '#0a4a7a', '#5ad0ff', '#f0fcff'], speed: 1.2 },
     { name: 'Rose Orbit', colors: ['#0c0208', '#7a1a4a', '#ff5aa0', '#ffe8f2'] },
   ],
+  urchin: [
+    { name: 'Sea Urchin', colors: ['#020c0a', '#0a5a4a', '#3be8b0', '#ff9a2a'] },
+    { name: 'Dandelion', colors: ['#0a0a14', '#4a4a7a', '#c8c8ff', '#ffffff'], speed: 1.2 },
+    { name: 'Fire Burst', colors: ['#0c0200', '#7a1a00', '#ff6a1a', '#ffe8a0'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
