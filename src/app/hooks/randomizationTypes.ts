@@ -157,6 +157,11 @@ export interface RandomizationParams {
   setSlitScanDirection: (value: SetStateAction<"radial" | "horizontal" | "vertical" | "circular">) => void;
   setSlitScanHistory: (value: SetStateAction<number>) => void;
   setSlitScanSpeed: (value: SetStateAction<number>) => void;
+  setCaptionText: (value: SetStateAction<string>) => void;
+  setCaptionSize: (value: SetStateAction<number>) => void;
+  setCaptionPosition: (value: SetStateAction<"top" | "center" | "bottom">) => void;
+  setCaptionSpacing: (value: SetStateAction<number>) => void;
+  setCaptionOpacity: (value: SetStateAction<number>) => void;
   setScanTearPeriod: (value: SetStateAction<number>) => void;
   setScanTearAmount: (value: SetStateAction<number>) => void;
   setScanTearBand: (value: SetStateAction<number>) => void;

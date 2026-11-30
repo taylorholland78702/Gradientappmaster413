@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ALL_EFFECTS } from './effectRegistry';
+import { ALL_EFFECTS, AUDIO_EFFECTS, EFFECT_IDS } from './effectRegistry';
 import { FULL_GRADIENT_TYPES, FEELING_LUCKY_GRADIENT_TYPES, GRADIENT_DISPLAY_NAMES } from './gradientEffects';
 import { GRADIENT_LOOKS } from './gradientLooks';
 import { SHARE_DEFAULTS_V1 } from './shareDefaults';
@@ -32,6 +32,19 @@ describe('wiring of newer effects', () => {
       }
     });
   }
+});
+
+describe('wiring of Caption', () => {
+  it('is an effect Shuffle never picks, and its settings are saved and shared', () => {
+    expect(EFFECT_IDS as string[]).toContain('caption');
+    expect(ALL_EFFECTS as string[]).not.toContain('caption');
+    expect(AUDIO_EFFECTS as string[]).not.toContain('caption');
+    for (const key of ['captionText', 'captionSize', 'captionPosition', 'captionSpacing', 'captionOpacity']) expect(key in SHARE_DEFAULTS_V1, `${key} default`).toBe(true);
+    for (const key of ['captionSize', 'captionSpacing', 'captionOpacity']) {
+      expect(SNAPSHOT_LIMITS[key], `${key} limit`).toBeTruthy();
+      expect(MODULATABLE_PARAMS.some(p => p.key === key), `${key} modulatable`).toBe(true);
+    }
+  });
 });
 
 describe('wiring of the Glitch Tear mode', () => {

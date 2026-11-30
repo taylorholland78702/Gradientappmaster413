@@ -48,6 +48,7 @@ import { applyBeads } from '../hooks/effects/applyBeads';
 import { applyQuadMosaic } from '../hooks/effects/applyQuadMosaic';
 import { applyEngrave } from '../hooks/effects/applyEngrave';
 import { applySmear } from '../hooks/effects/applySmear';
+import { applyCaption } from '../hooks/effects/applyCaption';
 import { applyOilPaint } from '../hooks/effects/applyOilPaint';
 import { applyPhoto } from '../hooks/effects/applyPhoto';
 import { applyPixelate } from '../hooks/effects/applyPixelate';
@@ -159,6 +160,7 @@ const EFFECT_REGISTRY = {
   // classic non-photorealistic-rendering trick — strokes read as painted
   // along the shape rather than a uniform hatch). Same per-cell-shape cost
   // tier as Grid, so Worker-backed like it.
+  'caption': { drawFn: applyCaption, label: 'Caption', cost: 1, category: ['Caption'], audio: false },
   chromatic: { drawFn: applyChromatic, label: 'Chromatic', cost: 2, category: ['Chromatic'], audio: true },
   'chromatic-trails': { drawFn: applyChromaticTrailsWorkerAuto, label: 'Chroma Trails', cost: 3, category: ['Chroma Trails'], audio: false },
   // Full-resolution barrel-distortion remap plus a per-pixel subpixel mask —
@@ -263,14 +265,14 @@ export const EFFECTS_UI_LIST: EffectType[] = EFFECT_IDS;
 // without a button is listed. Exception: 'photo' has a button but is
 // deliberately excluded from this pool — it's a no-op until the user
 // uploads an image, so a random shuffle landing on it would just look
-// broken.
-export const ALL_EFFECTS: EffectType[] = EFFECT_IDS.filter((id) => id !== 'photo');
+// broken. 'caption' is excluded too: its words are the person's own.
+export const ALL_EFFECTS: EffectType[] = EFFECT_IDS.filter((id) => id !== 'photo' && id !== 'caption');
 
 // Same 'photo' exclusion as ALL_EFFECTS above, for the same reason — it's
 // flagged audio:true (it does react once an image is loaded) but a random
 // pick here has no way to know whether one actually has been.
 export const AUDIO_EFFECTS: EffectType[] = EFFECT_IDS.filter(
-  (id) => EFFECT_REGISTRY[id as keyof typeof EFFECT_REGISTRY].audio && id !== 'photo',
+  (id) => EFFECT_REGISTRY[id as keyof typeof EFFECT_REGISTRY].audio && id !== 'photo' && id !== 'caption',
 );
 
 export const EFFECT_LABELS: Record<string, string> = Object.fromEntries(
