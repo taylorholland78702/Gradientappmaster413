@@ -106,6 +106,7 @@ const EFFECT_ONLY_MIGRATIONS: Record<string, string> = {
   'glitch-blocks': 'glitch',
   'row-smear': 'glitch',
   'scan-tear': 'glitch',
+  'streak': 'bloom',
   // Zoom Blur was folded into Blur as a 4th mode (blurType: 'zoom') rather
   // than staying a separate effect — old presets/snapshots that reference
   // it by its old id still activate the (now-merged) Blur effect instead of
@@ -123,6 +124,7 @@ export const EFFECT_MODE_MIGRATIONS: Record<string, Record<string, string>> = {
   'film-burn': { filmMode: 'burn' },
   'row-smear': { glitchMode: 'rows' },
   'scan-tear': { glitchMode: 'tear' },
+  'streak': { bloomMode: 'streak' },
 };
 export const effectModeFields = (ids: string[] | undefined | null): Record<string, string> => {
   const out: Record<string, string> = {};

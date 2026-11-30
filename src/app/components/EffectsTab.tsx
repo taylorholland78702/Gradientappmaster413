@@ -132,6 +132,7 @@ export interface EffectsTabProps {
   slitScanIntensity: number; setSlitScanIntensity: (v: number) => void;
   slitScanHistory: number; setSlitScanHistory: (v: number) => void;
   slitScanSpeed: number; setSlitScanSpeed: (v: number) => void;
+  bloomMode: "glow" | "streak"; setBloomMode: (v: "glow" | "streak") => void;
   captionText: string; setCaptionText: (v: string) => void;
   captionSize: number; setCaptionSize: (v: number) => void;
   captionPosition: "top" | "center" | "bottom"; setCaptionPosition: (v: "top" | "center" | "bottom") => void;
@@ -277,7 +278,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
     vhsGlitchIntensity, setVhsGlitchIntensity, vhsJitterAmount, setVhsJitterAmount, dustCrackleIntensity, setDustCrackleIntensity,
     dustCrackleLength, setDustCrackleLength, dustCrackleColor, setDustCrackleColor,
     waveDistortionStrength, setWaveDistortionStrength, waveDistortionRotation, setWaveDistortionRotation,
-    slitScanIntensity, setSlitScanIntensity, slitScanHistory, setSlitScanHistory, slitScanSpeed, captionText, captionSize, captionPosition, captionSpacing, captionOpacity, scanTearPeriod, scanTearAmount, scanTearBand, smearLength, smearDistance, smearAngle, engraveFloor, engraveSpacing, engraveAngle, quadSize, quadDetail, beadsSize, beadsGloss, stippleSize, stippleDensity, streakAngle, streakAmount, streakLength, streakThreshold, streakTint, invertAmount, setInvertAmount, invertStrobe, pixelShape, chromaticMode, posterizeMode, filmMode, glitchMode, nestedFramesTwist, filmBurnAmount, filmBurnDust, filmBurnScratches, filmBurnFlicker, filmBurnFlash, filmBurnSpeed, moshBlock, moshSmear, moshDrift, moshRefresh, filmStockLook, filmStockHalation, filmStockGrain, filmStockRoll, glitchBlocksCount, glitchBlocksShift, glitchBlocksSplit, glitchBlocksSpeed, tilePuzzleEmpty, tilePuzzleCount, tilePuzzleShuffle, tilePuzzleRotate, tilePuzzleGap, tilePuzzleSpeed, neonStrength, neonGlow, neonDim, polarMode, polarRepeat, polarTwist, polarX, polarY, polarSpeed, crtGlass, crtMoire, crtDrift, crtCurve, crtGlow, crtBleed, crtFlicker, vhsBleed, vhsNoise, vhsTracking, vhsDropouts, hardBandsSteps, hardBandsBlend, rowSmearLength, rowSmearAmount, rowSmearDirection, rowSmearSpeed, nestedFramesCount, nestedFramesShrink, nestedFramesX, nestedFramesY, nestedFramesSpeed, setSlitScanSpeed, setCaptionText, setCaptionSize, setCaptionPosition, setCaptionSpacing, setCaptionOpacity, setScanTearPeriod, setScanTearAmount, setScanTearBand, setSmearLength, setSmearDistance, setSmearAngle, setEngraveFloor, setEngraveSpacing, setEngraveAngle, setQuadSize, setQuadDetail, setBeadsSize, setBeadsGloss, setStippleSize, setStippleDensity, setStreakAngle, setStreakAmount, setStreakLength, setStreakThreshold, setStreakTint, setInvertStrobe, setPixelShape, setChromaticMode, setPosterizeMode, setFilmMode, setGlitchMode, setNestedFramesTwist, setFilmBurnAmount, setFilmBurnDust, setFilmBurnScratches, setFilmBurnFlicker, setFilmBurnFlash, setFilmBurnSpeed, setMoshBlock, setMoshSmear, setMoshDrift, setMoshRefresh, setFilmStockLook, setFilmStockHalation, setFilmStockGrain, setFilmStockRoll, setGlitchBlocksCount, setGlitchBlocksShift, setGlitchBlocksSplit, setGlitchBlocksSpeed, setTilePuzzleEmpty, setTilePuzzleCount, setTilePuzzleShuffle, setTilePuzzleRotate, setTilePuzzleGap, setTilePuzzleSpeed, setNeonStrength, setNeonGlow, setNeonDim, setPolarMode, setPolarRepeat, setPolarTwist, setPolarX, setPolarY, setPolarSpeed, setCrtGlass, setCrtMoire, setCrtDrift, setCrtCurve, setCrtGlow, setCrtBleed, setCrtFlicker, setVhsBleed, setVhsNoise, setVhsTracking, setVhsDropouts, setHardBandsSteps, setHardBandsBlend, setRowSmearLength, setRowSmearAmount, setRowSmearDirection, setRowSmearSpeed, setNestedFramesCount, setNestedFramesShrink, setNestedFramesX, setNestedFramesY, setNestedFramesSpeed, slitScanDirection, setSlitScanDirection,
+    slitScanIntensity, setSlitScanIntensity, slitScanHistory, setSlitScanHistory, slitScanSpeed, bloomMode, captionText, captionSize, captionPosition, captionSpacing, captionOpacity, scanTearPeriod, scanTearAmount, scanTearBand, smearLength, smearDistance, smearAngle, engraveFloor, engraveSpacing, engraveAngle, quadSize, quadDetail, beadsSize, beadsGloss, stippleSize, stippleDensity, streakAngle, streakAmount, streakLength, streakThreshold, streakTint, invertAmount, setInvertAmount, invertStrobe, pixelShape, chromaticMode, posterizeMode, filmMode, glitchMode, nestedFramesTwist, filmBurnAmount, filmBurnDust, filmBurnScratches, filmBurnFlicker, filmBurnFlash, filmBurnSpeed, moshBlock, moshSmear, moshDrift, moshRefresh, filmStockLook, filmStockHalation, filmStockGrain, filmStockRoll, glitchBlocksCount, glitchBlocksShift, glitchBlocksSplit, glitchBlocksSpeed, tilePuzzleEmpty, tilePuzzleCount, tilePuzzleShuffle, tilePuzzleRotate, tilePuzzleGap, tilePuzzleSpeed, neonStrength, neonGlow, neonDim, polarMode, polarRepeat, polarTwist, polarX, polarY, polarSpeed, crtGlass, crtMoire, crtDrift, crtCurve, crtGlow, crtBleed, crtFlicker, vhsBleed, vhsNoise, vhsTracking, vhsDropouts, hardBandsSteps, hardBandsBlend, rowSmearLength, rowSmearAmount, rowSmearDirection, rowSmearSpeed, nestedFramesCount, nestedFramesShrink, nestedFramesX, nestedFramesY, nestedFramesSpeed, setSlitScanSpeed, setBloomMode, setCaptionText, setCaptionSize, setCaptionPosition, setCaptionSpacing, setCaptionOpacity, setScanTearPeriod, setScanTearAmount, setScanTearBand, setSmearLength, setSmearDistance, setSmearAngle, setEngraveFloor, setEngraveSpacing, setEngraveAngle, setQuadSize, setQuadDetail, setBeadsSize, setBeadsGloss, setStippleSize, setStippleDensity, setStreakAngle, setStreakAmount, setStreakLength, setStreakThreshold, setStreakTint, setInvertStrobe, setPixelShape, setChromaticMode, setPosterizeMode, setFilmMode, setGlitchMode, setNestedFramesTwist, setFilmBurnAmount, setFilmBurnDust, setFilmBurnScratches, setFilmBurnFlicker, setFilmBurnFlash, setFilmBurnSpeed, setMoshBlock, setMoshSmear, setMoshDrift, setMoshRefresh, setFilmStockLook, setFilmStockHalation, setFilmStockGrain, setFilmStockRoll, setGlitchBlocksCount, setGlitchBlocksShift, setGlitchBlocksSplit, setGlitchBlocksSpeed, setTilePuzzleEmpty, setTilePuzzleCount, setTilePuzzleShuffle, setTilePuzzleRotate, setTilePuzzleGap, setTilePuzzleSpeed, setNeonStrength, setNeonGlow, setNeonDim, setPolarMode, setPolarRepeat, setPolarTwist, setPolarX, setPolarY, setPolarSpeed, setCrtGlass, setCrtMoire, setCrtDrift, setCrtCurve, setCrtGlow, setCrtBleed, setCrtFlicker, setVhsBleed, setVhsNoise, setVhsTracking, setVhsDropouts, setHardBandsSteps, setHardBandsBlend, setRowSmearLength, setRowSmearAmount, setRowSmearDirection, setRowSmearSpeed, setNestedFramesCount, setNestedFramesShrink, setNestedFramesX, setNestedFramesY, setNestedFramesSpeed, slitScanDirection, setSlitScanDirection,
     ditherLevels, setDitherLevels, ditherScale, setDitherScale, ditherType, setDitherType,
     oilPaintRadius, setOilPaintRadius, oilPaintLevels, setOilPaintLevels,
     impastoStrength, setImpastoStrength, impastoLightAngle, setImpastoLightAngle,
@@ -465,8 +466,44 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
               )}
               {activeEffects.includes('bloom') && (
                 <EffectSection id="bloom" label="Bloom" isMulti={isMulti} expanded={!collapsedEffects.has('bloom')} onToggle={toggleEffectCollapsed}>
-                  <SliderRow label="Intensity:" value={bloomIntensity} onChange={setBloomIntensity} min="0" max="2" step="0.05" />
-                  <SliderRow label="Radius:" value={bloomRadius} onChange={setBloomRadius} min="2" max="40" step="1" />
+                  <div className="flex items-center gap-1">
+                    <div className="flex gap-1 flex-1 min-w-0">
+                      <button
+                        onClick={() => setBloomMode('glow')}
+                        aria-pressed={bloomMode === 'glow'}
+                        className={choice(bloomMode === 'glow', 'flex-1 min-w-0 whitespace-nowrap')}
+                      >
+                        Glow
+                      </button>
+                      <button
+                        onClick={() => setBloomMode('streak')}
+                        aria-pressed={bloomMode === 'streak'}
+                        className={choice(bloomMode === 'streak', 'flex-1 min-w-0 whitespace-nowrap')}
+                      >
+                        Streak
+                      </button>
+                    </div>
+                  </div>
+                  {bloomMode === 'glow' && (
+                    <>
+                      <SliderRow label="Intensity:" value={bloomIntensity} onChange={setBloomIntensity} min="0" max="2" step="0.05" />
+                      <SliderRow label="Radius:" value={bloomRadius} onChange={setBloomRadius} min="2" max="40" step="1" />
+                    </>
+                  )}
+                  {bloomMode === 'streak' && (
+                    <>
+                      <div className="flex flex-wrap gap-1">
+                        {STREAK_LOOKS.map((look) => (
+                          <button key={look.name} onClick={() => applyLook(look.values)} className={choice(false, 'px-1.5 py-0.5 text-[10px]')}>{look.name}</button>
+                        ))}
+                      </div>
+                      <SliderRow label="Amount:" title="How strongly the streaks are added over the picture." value={streakAmount} onChange={setStreakAmount} min="0" max="1" step="0.05" />
+                      <SliderRow label="Length:" title="How far the bright spots are pulled out sideways." value={streakLength} onChange={setStreakLength} min="0" max="1" step="0.05" />
+                      <SliderRow label="Threshold:" title="How bright a spot must be before it streaks. Lower finds more of the picture." value={streakThreshold} onChange={setStreakThreshold} min="0.2" max="0.95" step="0.05" />
+                      <SliderRow label="Tint:" title="From plain white streaks to a cool blue, like an anamorphic lens." value={streakTint} onChange={setStreakTint} min="0" max="1" step="0.05" />
+                      <SliderRow label="Angle:" title="Direction of the streaks in degrees. 0 is sideways, 90 is straight up and down." value={streakAngle} onChange={setStreakAngle} min="0" max="180" step="5" />
+                    </>
+                  )}
                 </EffectSection>
               )}
               {activeEffects.includes('blur') && (
@@ -1307,20 +1344,6 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                   </div>
                   <SliderRow label="Size:" title="How big each dot of dust is, in pixels." value={stippleSize} onChange={setStippleSize} min="2" max="16" step="1" />
                   <SliderRow label="Density:" title="How much dust there is. Low leaves the picture mostly dark." value={stippleDensity} onChange={setStippleDensity} min="0.1" max="1" step="0.05" />
-                </EffectSection>
-              )}
-              {activeEffects.includes('streak') && (
-                <EffectSection id="streak" label="Streak" isMulti={isMulti} expanded={!collapsedEffects.has('streak')} onToggle={toggleEffectCollapsed}>
-                  <div className="flex flex-wrap gap-1">
-                    {STREAK_LOOKS.map((look) => (
-                      <button key={look.name} onClick={() => applyLook(look.values)} className={choice(false, 'px-1.5 py-0.5 text-[10px]')}>{look.name}</button>
-                    ))}
-                  </div>
-                  <SliderRow label="Amount:" title="How strongly the streaks are added over the picture." value={streakAmount} onChange={setStreakAmount} min="0" max="1" step="0.05" />
-                  <SliderRow label="Length:" title="How far the bright spots are pulled out sideways." value={streakLength} onChange={setStreakLength} min="0" max="1" step="0.05" />
-                  <SliderRow label="Threshold:" title="How bright a spot must be before it streaks. Lower finds more of the picture." value={streakThreshold} onChange={setStreakThreshold} min="0.2" max="0.95" step="0.05" />
-                  <SliderRow label="Tint:" title="From plain white streaks to a cool blue, like an anamorphic lens." value={streakTint} onChange={setStreakTint} min="0" max="1" step="0.05" />
-                  <SliderRow label="Angle:" title="Direction of the streaks in degrees. 0 is sideways, 90 is straight up and down." value={streakAngle} onChange={setStreakAngle} min="0" max="180" step="5" />
                 </EffectSection>
               )}
               {activeEffects.includes('tile-puzzle') && (

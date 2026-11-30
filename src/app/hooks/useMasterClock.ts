@@ -214,9 +214,6 @@ export function useMasterClock(p: UseMasterClockParams) {
       if (activeEffectsRef.current.includes('stipple')) {
         drawParamsDirtyRef.current = true;
       }
-      if (activeEffectsRef.current.includes('streak')) {
-        drawParamsDirtyRef.current = true;
-      }
       if (activeEffectsRef.current.includes('invert')) {
         drawParamsDirtyRef.current = true;
       }

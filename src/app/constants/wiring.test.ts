@@ -11,7 +11,6 @@ import lookNames from '../../../api/_lookNames.json';
 // Everything added to the app for Shuffle, saved presets and share links, checked in one place so a new effect or
 // gradient cannot quietly miss one of them.
 const NEW_EFFECT_PARAMS: Record<string, string[]> = {
-  streak: ['streakAmount', 'streakLength', 'streakThreshold', 'streakTint', 'streakAngle'],
   stipple: ['stippleSize', 'stippleDensity'],
   beads: ['beadsSize', 'beadsGloss'],
   'quad-mosaic': ['quadSize', 'quadDetail'],
@@ -41,6 +40,18 @@ describe('wiring of Caption', () => {
     expect(AUDIO_EFFECTS as string[]).not.toContain('caption');
     for (const key of ['captionText', 'captionSize', 'captionPosition', 'captionSpacing', 'captionOpacity']) expect(key in SHARE_DEFAULTS_V1, `${key} default`).toBe(true);
     for (const key of ['captionSize', 'captionSpacing', 'captionOpacity']) {
+      expect(SNAPSHOT_LIMITS[key], `${key} limit`).toBeTruthy();
+      expect(MODULATABLE_PARAMS.some(p => p.key === key), `${key} modulatable`).toBe(true);
+    }
+  });
+});
+
+describe('wiring of the Bloom Streak mode', () => {
+  it('its settings are in share links, limits and audio binding, and the old Streak id is not an effect', () => {
+    expect(ALL_EFFECTS as string[]).not.toContain('streak');
+    expect('bloomMode' in SHARE_DEFAULTS_V1).toBe(true);
+    for (const key of ['streakAmount', 'streakLength', 'streakThreshold', 'streakTint', 'streakAngle']) {
+      expect(key in SHARE_DEFAULTS_V1, `${key} default`).toBe(true);
       expect(SNAPSHOT_LIMITS[key], `${key} limit`).toBeTruthy();
       expect(MODULATABLE_PARAMS.some(p => p.key === key), `${key} modulatable`).toBe(true);
     }
