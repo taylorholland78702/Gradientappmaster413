@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -376,6 +376,38 @@ vec3 shade(vec2 p, vec2 uv, float t) {
     col += getMappedColor(0.8) * exp(-max(sd - 1.0, 0.0) * 3.0) * 0.18;
   }
   col *= 1.0 + uBass * 0.2;
+  return col;
+}`;
+
+// The same shape drawn again and again: each copy a little smaller and shifted along a slowly turning direction, painted back
+// to front, so a flat disc reads as a cone and a lobed one as a rosette or a shell. Every copy carries its own lit gradient.
+const SHELLS = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float count = clamp(floor(16.0 * uA + 0.5), 3.0, 40.0);
+  float R = 1.2 / uScale;
+  float reach = 0.8 * uB;
+  float amp = 0.1 + 0.22 * (0.5 + 0.5 * sin(t * 0.35)) + uBass * 0.1;
+  float twist = sin(t * 0.2) * 0.7;
+  vec2 dir = vec2(cos(t * 0.15), sin(t * 0.15));
+  vec3 col = getMappedColor(0.0) * 0.18;
+  for (int k = 0; k < 40; k++) {
+    if (float(k) >= count) break;
+    float i = float(k);
+    float f = i / max(count - 1.0, 1.0);
+    float s = mix(1.0, 0.1, f);
+    vec2 d = q - dir * f * reach * 0.5;
+    float r = length(d);
+    float ang = atan(d.y, d.x);
+    float edge = R * s * (1.0 + amp * cos(6.0 * (ang + twist * f * 2.0)));
+    if (r < edge) {
+      float u = r / edge;
+      vec3 shell = getMappedColor(clamp(mix(0.1, 0.92, f) + 0.05 * (1.0 - u), 0.0, 0.97));
+      shell *= 0.75 + 0.35 * dot(d / max(edge, 0.001), dir) + 0.25 * (1.0 - u);
+      shell = mix(shell, shell * 0.5, smoothstep(0.82, 1.0, u));
+      col = shell * 1.25;
+    }
+  }
   return col;
 }`;
 
@@ -747,6 +779,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  shells: SHELLS,
   horizon: HORIZON,
   wormhole: WORMHOLE,
   globe: GLOBE,
