@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -1454,6 +1454,24 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.2);
 }`;
 
+// Layered paper-cut landscape: bands of colour stacked from far to near, each with its own wavy edge that casts a soft shadow on
+// the layer behind it.
+const STRATA = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float L = clamp(floor(5.0 * uA + 0.5), 3.0, 9.0);
+  vec3 col = getMappedColor(0.96) * 0.95;
+  for (int k = 0; k < 9; k++) {
+    float fk = float(k);
+    if (fk >= L) break;
+    float yk = -0.6 + fk * (1.5 / L) + 0.1 * uB * sin(q.x * (1.6 + fk * 0.5) + fk * 1.7 + t * 0.15 * (1.0 + fk * 0.2));
+    float sh = (1.0 - smoothstep(0.0, 0.07, yk - q.y)) * step(q.y, yk);
+    col *= 1.0 - 0.38 * sh;
+    if (q.y >= yk) col = getMappedColor(clamp(0.1 + 0.8 * fk / L, 0.0, 0.97)) * (0.9 + 0.15 * fk / L);
+  }
+  return col * (1.0 + uBass * 0.08);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1822,6 +1840,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  strata: STRATA,
   metasplit: METASPLIT,
   pastelmaze: PASTELMAZE,
   paperwires: PAPERWIRES,
