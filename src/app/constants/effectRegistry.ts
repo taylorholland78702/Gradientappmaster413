@@ -47,6 +47,7 @@ import { applyStipple } from '../hooks/effects/applyStipple';
 import { applyBeads } from '../hooks/effects/applyBeads';
 import { applyQuadMosaic } from '../hooks/effects/applyQuadMosaic';
 import { applyEngrave } from '../hooks/effects/applyEngrave';
+import { applySmear } from '../hooks/effects/applySmear';
 import { applyOilPaint } from '../hooks/effects/applyOilPaint';
 import { applyPhoto } from '../hooks/effects/applyPhoto';
 import { applyPixelate } from '../hooks/effects/applyPixelate';
@@ -229,6 +230,7 @@ const EFFECT_REGISTRY = {
   'quad-mosaic': { drawFn: applyQuadMosaic, label: 'Quad Mosaic', cost: 3, category: ['Quad Mosaic'], audio: false },
   shift: { drawFn: applyShift, label: 'Shift', cost: 1, category: ['Shift'], audio: true },
   'slit-scan': { drawFn: applySlitScan, label: 'Slit-Scan', cost: 2, category: ['Slit-Scan'], audio: false },
+  'smear': { drawFn: applySmear, label: 'Smear', cost: 3, category: ['Smear'], audio: false },
   'stipple': { drawFn: applyStipple, label: 'Stipple', cost: 2, category: ['Stipple'], audio: true },
   'streak': { drawFn: applyStreak, label: 'Streak', cost: 2, category: ['Streak'], audio: true },
   'tile-puzzle': { drawFn: applyTilePuzzle, label: 'Tile Puzzle', cost: 2, category: ['Tile Puzzle'], audio: false },
