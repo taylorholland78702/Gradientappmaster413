@@ -137,6 +137,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Candy Check', colors: ['#1a0030', '#7a1fd0', '#ff6fb5', '#ffe0f0'], speed: 1.2 },
     { name: 'Court Check', colors: ['#02140c', '#0f6a3a', '#d6f542', '#fffde0'] },
   ],
+  orb: [
+    { name: 'Moon Orb', colors: ['#05060f', '#2b3a8c', '#9fb4ff', '#ffffff'] },
+    { name: 'Ember Orb', colors: ['#140300', '#9a2600', '#ff8a1f', '#fff0c2'], speed: 1.2 },
+    { name: 'Mint Orb', colors: ['#02110d', '#0b6b4e', '#4ff0b4', '#eafff6'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -527,6 +527,30 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col;
 }`;
 
+// One large soft glowing blob. Its edge slowly breathes and folds as a few sine waves around the rim drift against each other,
+// and a halo bleeds out past it.
+const ORB = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float r = length(q);
+  float a = atan(q.y, q.x);
+  float wob = sin(3.0 * a + t * 0.7) + 0.6 * sin(5.0 * a - t * 0.9) + 0.4 * sin(2.0 * a + t * 0.5);
+  float R = (1.6 / uScale) * (1.0 + 0.16 * uA * wob + uBass * 0.08);
+  float u = r / max(R, 0.05);
+  vec3 col = getMappedColor(0.0) * 0.12;
+  float halo = exp(-max(u - 1.0, 0.0) * (3.0 / max(uB, 0.2)));
+  col += getMappedColor(0.55) * halo * 0.55;
+  if (u < 1.0) {
+    vec2 hl = q - vec2(-0.12, 0.14) * R;
+    float core = 1.0 - clamp(length(hl) / R, 0.0, 1.0);
+    vec3 body = getMappedColor(clamp(0.18 + 0.78 * pow(core, 0.8), 0.0, 0.97));
+    float rim = smoothstep(0.7, 1.0, u);
+    col = mix(body, getMappedColor(0.35) * 0.9, rim * 0.5) * (0.85 + 0.35 * core);
+    col = mix(col, vec3(1.0), pow(core, 6.0) * 0.35);
+  }
+  return col * (1.0 + uBass * 0.25);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -895,6 +919,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  orb: ORB,
   globecheck: GLOBECHECK,
   globewire: GLOBEWIRE,
   globedots: GLOBEDOTS,

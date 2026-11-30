@@ -29,6 +29,7 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   globedots: [{ label: 'Dots', hint: 'How many dots wrap around the ball' }, { label: 'Size', hint: 'How big the ball is' }],
   globewire: [{ label: 'Lines', hint: 'How many lines of longitude and latitude' }, { label: 'Size', hint: 'How big the ball is' }],
   globecheck: [{ label: 'Squares', hint: 'How many squares wrap around the ball' }, { label: 'Size', hint: 'How big the ball is' }],
+  orb: [{ label: 'Morph', hint: 'How much the edge folds and breathes' }, { label: 'Glow', hint: 'How far the halo spreads past the edge' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],

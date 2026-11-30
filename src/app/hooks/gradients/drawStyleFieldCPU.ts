@@ -32,7 +32,7 @@ const FAMILY: Record<StyleFieldId, Family> = {
   'edge-glow': 'glow', curtains: 'glow', eclipse: 'glow', rays: 'glow',
   bokeh: 'glow', vortex: 'glow', spectral: 'glow', embers: 'glow',
   waves: 'bands', ribbon: 'bands', bands: 'bands',
-  smoke: 'field', glass: 'field', mesh: 'field', mercury: 'field', contour: 'field', tunnel: 'field', corridor: 'field', globecheck: 'field', globewire: 'field', globedots: 'field', linefield: 'field', shells: 'field', horizon: 'field', wormhole: 'field', globe: 'field',
+  smoke: 'field', glass: 'field', mesh: 'field', mercury: 'field', contour: 'field', tunnel: 'field', corridor: 'field', orb: 'field', globecheck: 'field', globewire: 'field', globedots: 'field', linefield: 'field', shells: 'field', horizon: 'field', wormhole: 'field', globe: 'field',
   prism: 'field', holographic: 'field',
   drape: 'field', 'flow-mesh': 'field', iridescent: 'field',
 };
@@ -147,6 +147,10 @@ function fieldValue(id: StyleFieldId, x: number, y: number, u: number, v: number
     case 'globecheck': {
       const r = Math.hypot(u - 0.5, v - 0.5) * 2 / 0.74;
       return r >= 1 ? 0.04 : clamp01(0.2 + (1 - r) * 0.6);
+    }
+    case 'orb': {
+      const r = Math.hypot(u - 0.5, v - 0.5) * 2 / 0.55;
+      return r >= 1 ? 0.06 : clamp01(0.2 + (1 - r) * 0.7);
     }
     case 'contour': {
       const f = fbm(x * 0.45 + t * 0.02, y * 0.45);
