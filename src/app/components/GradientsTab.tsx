@@ -430,8 +430,7 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
         {/* Gradient-specific Controls */}
         {/* Grid Controls */}
         {currentFamily && (
-          <div className="w-full flex items-center justify-between gap-2 px-1.5 py-1">
-            <label className="text-[10px] text-white">Mode:</label>
+          <div className="w-full flex items-center px-1.5 py-1">
             {/* Rows of three (two when there are four, so they pair up): three modes sit on one line, six make two even rows. */}
             <div
               className="grid flex-1 gap-1"
