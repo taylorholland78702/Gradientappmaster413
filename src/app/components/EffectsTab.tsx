@@ -15,7 +15,7 @@ import { HueStrip } from './HueStrip';
 import { PointPad } from './PointPad';
 import { Switch } from './Switch';
 import { choice } from './choice';
-import { VHS_LOOKS, CRT_LOOKS, STREAK_LOOKS, STIPPLE_LOOKS, BEADS_LOOKS, QUAD_MOSAIC_LOOKS, ENGRAVE_LOOKS, SMEAR_LOOKS } from '../constants/effectLooks';
+import { VHS_LOOKS, CRT_LOOKS, STREAK_LOOKS, STIPPLE_LOOKS, BEADS_LOOKS, QUAD_MOSAIC_LOOKS, ENGRAVE_LOOKS, SMEAR_LOOKS, SCAN_TEAR_LOOKS } from '../constants/effectLooks';
 
 export interface EffectsTabProps {
   isMobile: boolean;
@@ -132,6 +132,9 @@ export interface EffectsTabProps {
   slitScanIntensity: number; setSlitScanIntensity: (v: number) => void;
   slitScanHistory: number; setSlitScanHistory: (v: number) => void;
   slitScanSpeed: number; setSlitScanSpeed: (v: number) => void;
+  scanTearPeriod: number; setScanTearPeriod: (v: number) => void;
+  scanTearAmount: number; setScanTearAmount: (v: number) => void;
+  scanTearBand: number; setScanTearBand: (v: number) => void;
   smearLength: number; setSmearLength: (v: number) => void;
   smearDistance: number; setSmearDistance: (v: number) => void;
   smearAngle: number; setSmearAngle: (v: number) => void;
@@ -269,7 +272,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
     vhsGlitchIntensity, setVhsGlitchIntensity, vhsJitterAmount, setVhsJitterAmount, dustCrackleIntensity, setDustCrackleIntensity,
     dustCrackleLength, setDustCrackleLength, dustCrackleColor, setDustCrackleColor,
     waveDistortionStrength, setWaveDistortionStrength, waveDistortionRotation, setWaveDistortionRotation,
-    slitScanIntensity, setSlitScanIntensity, slitScanHistory, setSlitScanHistory, slitScanSpeed, smearLength, smearDistance, smearAngle, engraveFloor, engraveSpacing, engraveAngle, quadSize, quadDetail, beadsSize, beadsGloss, stippleSize, stippleDensity, streakAngle, streakAmount, streakLength, streakThreshold, streakTint, invertAmount, setInvertAmount, invertStrobe, pixelShape, chromaticMode, posterizeMode, filmMode, glitchMode, nestedFramesTwist, filmBurnAmount, filmBurnDust, filmBurnScratches, filmBurnFlicker, filmBurnFlash, filmBurnSpeed, moshBlock, moshSmear, moshDrift, moshRefresh, filmStockLook, filmStockHalation, filmStockGrain, filmStockRoll, glitchBlocksCount, glitchBlocksShift, glitchBlocksSplit, glitchBlocksSpeed, tilePuzzleEmpty, tilePuzzleCount, tilePuzzleShuffle, tilePuzzleRotate, tilePuzzleGap, tilePuzzleSpeed, neonStrength, neonGlow, neonDim, polarMode, polarRepeat, polarTwist, polarX, polarY, polarSpeed, crtGlass, crtMoire, crtDrift, crtCurve, crtGlow, crtBleed, crtFlicker, vhsBleed, vhsNoise, vhsTracking, vhsDropouts, hardBandsSteps, hardBandsBlend, rowSmearLength, rowSmearAmount, rowSmearDirection, rowSmearSpeed, nestedFramesCount, nestedFramesShrink, nestedFramesX, nestedFramesY, nestedFramesSpeed, setSlitScanSpeed, setSmearLength, setSmearDistance, setSmearAngle, setEngraveFloor, setEngraveSpacing, setEngraveAngle, setQuadSize, setQuadDetail, setBeadsSize, setBeadsGloss, setStippleSize, setStippleDensity, setStreakAngle, setStreakAmount, setStreakLength, setStreakThreshold, setStreakTint, setInvertStrobe, setPixelShape, setChromaticMode, setPosterizeMode, setFilmMode, setGlitchMode, setNestedFramesTwist, setFilmBurnAmount, setFilmBurnDust, setFilmBurnScratches, setFilmBurnFlicker, setFilmBurnFlash, setFilmBurnSpeed, setMoshBlock, setMoshSmear, setMoshDrift, setMoshRefresh, setFilmStockLook, setFilmStockHalation, setFilmStockGrain, setFilmStockRoll, setGlitchBlocksCount, setGlitchBlocksShift, setGlitchBlocksSplit, setGlitchBlocksSpeed, setTilePuzzleEmpty, setTilePuzzleCount, setTilePuzzleShuffle, setTilePuzzleRotate, setTilePuzzleGap, setTilePuzzleSpeed, setNeonStrength, setNeonGlow, setNeonDim, setPolarMode, setPolarRepeat, setPolarTwist, setPolarX, setPolarY, setPolarSpeed, setCrtGlass, setCrtMoire, setCrtDrift, setCrtCurve, setCrtGlow, setCrtBleed, setCrtFlicker, setVhsBleed, setVhsNoise, setVhsTracking, setVhsDropouts, setHardBandsSteps, setHardBandsBlend, setRowSmearLength, setRowSmearAmount, setRowSmearDirection, setRowSmearSpeed, setNestedFramesCount, setNestedFramesShrink, setNestedFramesX, setNestedFramesY, setNestedFramesSpeed, slitScanDirection, setSlitScanDirection,
+    slitScanIntensity, setSlitScanIntensity, slitScanHistory, setSlitScanHistory, slitScanSpeed, scanTearPeriod, scanTearAmount, scanTearBand, smearLength, smearDistance, smearAngle, engraveFloor, engraveSpacing, engraveAngle, quadSize, quadDetail, beadsSize, beadsGloss, stippleSize, stippleDensity, streakAngle, streakAmount, streakLength, streakThreshold, streakTint, invertAmount, setInvertAmount, invertStrobe, pixelShape, chromaticMode, posterizeMode, filmMode, glitchMode, nestedFramesTwist, filmBurnAmount, filmBurnDust, filmBurnScratches, filmBurnFlicker, filmBurnFlash, filmBurnSpeed, moshBlock, moshSmear, moshDrift, moshRefresh, filmStockLook, filmStockHalation, filmStockGrain, filmStockRoll, glitchBlocksCount, glitchBlocksShift, glitchBlocksSplit, glitchBlocksSpeed, tilePuzzleEmpty, tilePuzzleCount, tilePuzzleShuffle, tilePuzzleRotate, tilePuzzleGap, tilePuzzleSpeed, neonStrength, neonGlow, neonDim, polarMode, polarRepeat, polarTwist, polarX, polarY, polarSpeed, crtGlass, crtMoire, crtDrift, crtCurve, crtGlow, crtBleed, crtFlicker, vhsBleed, vhsNoise, vhsTracking, vhsDropouts, hardBandsSteps, hardBandsBlend, rowSmearLength, rowSmearAmount, rowSmearDirection, rowSmearSpeed, nestedFramesCount, nestedFramesShrink, nestedFramesX, nestedFramesY, nestedFramesSpeed, setSlitScanSpeed, setScanTearPeriod, setScanTearAmount, setScanTearBand, setSmearLength, setSmearDistance, setSmearAngle, setEngraveFloor, setEngraveSpacing, setEngraveAngle, setQuadSize, setQuadDetail, setBeadsSize, setBeadsGloss, setStippleSize, setStippleDensity, setStreakAngle, setStreakAmount, setStreakLength, setStreakThreshold, setStreakTint, setInvertStrobe, setPixelShape, setChromaticMode, setPosterizeMode, setFilmMode, setGlitchMode, setNestedFramesTwist, setFilmBurnAmount, setFilmBurnDust, setFilmBurnScratches, setFilmBurnFlicker, setFilmBurnFlash, setFilmBurnSpeed, setMoshBlock, setMoshSmear, setMoshDrift, setMoshRefresh, setFilmStockLook, setFilmStockHalation, setFilmStockGrain, setFilmStockRoll, setGlitchBlocksCount, setGlitchBlocksShift, setGlitchBlocksSplit, setGlitchBlocksSpeed, setTilePuzzleEmpty, setTilePuzzleCount, setTilePuzzleShuffle, setTilePuzzleRotate, setTilePuzzleGap, setTilePuzzleSpeed, setNeonStrength, setNeonGlow, setNeonDim, setPolarMode, setPolarRepeat, setPolarTwist, setPolarX, setPolarY, setPolarSpeed, setCrtGlass, setCrtMoire, setCrtDrift, setCrtCurve, setCrtGlow, setCrtBleed, setCrtFlicker, setVhsBleed, setVhsNoise, setVhsTracking, setVhsDropouts, setHardBandsSteps, setHardBandsBlend, setRowSmearLength, setRowSmearAmount, setRowSmearDirection, setRowSmearSpeed, setNestedFramesCount, setNestedFramesShrink, setNestedFramesX, setNestedFramesY, setNestedFramesSpeed, slitScanDirection, setSlitScanDirection,
     ditherLevels, setDitherLevels, ditherScale, setDitherScale, ditherType, setDitherType,
     oilPaintRadius, setOilPaintRadius, oilPaintLevels, setOilPaintLevels,
     impastoStrength, setImpastoStrength, impastoLightAngle, setImpastoLightAngle,
@@ -297,6 +300,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
       stippleSize: setStippleSize, stippleDensity: setStippleDensity, beadsSize: setBeadsSize, beadsGloss: setBeadsGloss,
       quadSize: setQuadSize, quadDetail: setQuadDetail, engraveSpacing: setEngraveSpacing, engraveAngle: setEngraveAngle,
       smearLength: setSmearLength, smearDistance: setSmearDistance, smearAngle: setSmearAngle,
+      scanTearPeriod: setScanTearPeriod, scanTearAmount: setScanTearAmount, scanTearBand: setScanTearBand,
       crtIntensity: setCrtIntensity, crtScanlineSpacing: setCrtScanlineSpacing, crtCurve: setCrtCurve, crtGlow: setCrtGlow, crtBleed: setCrtBleed, crtFlicker: setCrtFlicker, crtGlass: setCrtGlass, crtMoire: setCrtMoire, crtDrift: setCrtDrift,
     };
     for (const key of Object.keys(values)) setters[key]?.(values[key]);
@@ -1170,6 +1174,18 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                   </div>
                   <SliderRow label="Size:" title="The smallest block, in pixels. Busy areas split down to this size." value={quadSize} onChange={setQuadSize} min="4" max="24" step="1" />
                   <SliderRow label="Detail:" title="How readily blocks split. Low gives a few big flat blocks, high gives many small ones." value={quadDetail} onChange={setQuadDetail} min="0.05" max="1" step="0.05" />
+                </EffectSection>
+              )}
+              {activeEffects.includes('scan-tear') && (
+                <EffectSection id="scan-tear" label="Scan Tear" isMulti={isMulti} expanded={!collapsedEffects.has('scan-tear')} onToggle={toggleEffectCollapsed}>
+                  <div className="flex flex-wrap gap-1">
+                    {SCAN_TEAR_LOOKS.map((look) => (
+                      <button key={look.name} onClick={() => applyLook(look.values)} className={choice(false, 'px-1.5 py-0.5 text-[10px]')}>{look.name}</button>
+                    ))}
+                  </div>
+                  <SliderRow label="Period:" title="Seconds the tearing takes to build from clean to wrecked before it resets." value={scanTearPeriod} onChange={setScanTearPeriod} min="2" max="30" step="1" />
+                  <SliderRow label="Amount:" title="How far the torn rows can be thrown at the peak." value={scanTearAmount} onChange={setScanTearAmount} min="0.05" max="1" step="0.05" />
+                  <SliderRow label="Band:" title="How tall each torn strip is, in pixels." value={scanTearBand} onChange={setScanTearBand} min="1" max="16" step="1" />
                 </EffectSection>
               )}
               {activeEffects.includes('shift') && (
