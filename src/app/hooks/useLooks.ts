@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState, type MutableRefObject, type SetStateAction } from 'react';
-import { DARK_GROUND_GRADIENTS } from '../constants/palettePresets';
+import { DARK_GROUND_GRADIENTS, PASTEL_PALETTES, PALE_GROUND_GRADIENTS } from '../constants/palettePresets';
 import { LOOK_DEFAULTS } from '../constants/gradientLooks';
 import { PALETTE_PRESETS } from '../constants/palettePresets';
 import { generateFamilyPalette } from '../utils/colorFamily';
@@ -196,7 +196,8 @@ export function useLooks(p: UseLooksParams) {
     const fam = colorFamilyRef.current;
     const anchor = fam.enabled ? (fam.anchor ?? (fam.anchor = paletteFamily(gradientColorsRef.current))) : null;
     const n = gradientColorsRef.current.length;
-    let pool = (dark ? PALETTE_PRESETS.filter(startsDark) : PALETTE_PRESETS);
+    const pale = PALE_GROUND_GRADIENTS.includes(gradientTypeRef.current);
+    let pool = (pale ? PASTEL_PALETTES : dark ? PALETTE_PRESETS.filter(startsDark) : PALETTE_PRESETS);
     if (anchor) pool = pool.filter(p => inFamily(p.colors.map(hexToRgb), anchor));
     const live = gradientColorsRef.current;
     const liveKey = live.map(c => `${Math.round(c.r / 8)},${Math.round(c.g / 8)},${Math.round(c.b / 8)}`).join('|');

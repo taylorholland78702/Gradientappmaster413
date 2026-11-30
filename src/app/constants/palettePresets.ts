@@ -113,6 +113,25 @@ export const PALETTE_GROUPS: PaletteGroup[] = [
       { name: 'Chrome', colors: ['#0a0c10', '#4a5260', '#b8c2d0', '#ffffff'] },
     ],
   },
+  {
+    group: 'Pearl',
+    // Pale, pearly palettes that start light, for the pastel and paper-ground gradients (Pearl, Squircles, Soft Cells, Lozenges,
+    // Discs, Growth Ink, Colony). They are not for the dark-ground gradients.
+    palettes: [
+      { name: 'Pearl', colors: ['#fff5f2', '#ffc6d9', '#a9c7ff', '#c9f1e4'] },
+      { name: 'Soap', colors: ['#f4f0ff', '#c6b8ff', '#ffb8e0', '#fff2b0'] },
+      { name: 'Mint Glass', colors: ['#f2fffa', '#b0f0d8', '#a8d4ff', '#fff0c0'] },
+      { name: 'Peach Milk', colors: ['#fffaf0', '#ffd8b0', '#ffb8a0', '#d8e8c8'] },
+      { name: 'Cloud Pearl', colors: ['#f4f6ff', '#c0ccff', '#e8c0ff', '#ffe8d0'] },
+      { name: 'Blush Pearl', colors: ['#fff4f4', '#ffc8d4', '#ffd8b8', '#d8c8ff'] },
+      { name: 'Lilac Pearl', colors: ['#f8f4ff', '#d8c8ff', '#b8d0ff', '#ffd8f0'] },
+      { name: 'Sorbet Pearl', colors: ['#fffbf2', '#ffd0a8', '#ffb0c8', '#b8e8d0'] },
+      { name: 'Sky Milk', colors: ['#f2f9ff', '#b8dcff', '#d0c8ff', '#fff0d0'] },
+      { name: 'Lemon Ice', colors: ['#fffff0', '#fff0a8', '#c8f0d8', '#b8d8ff'] },
+      { name: 'Opal', colors: ['#f6f9ff', '#c8e8f0', '#e8d0f0', '#fff0e0'] },
+      { name: 'Rose Quartz', colors: ['#fff6f8', '#ffd0dc', '#e8c8e8', '#c8d8f8'] },
+    ],
+  },
 ];
 
 // Flat list, for places that just want every palette.
@@ -120,6 +139,11 @@ export const PALETTE_PRESETS: PalettePreset[] = PALETTE_GROUPS.flatMap(g => g.pa
 
 // The dark-ground gradients (Eclipse, Vortex, Light Beam...) treat a palette's first
 // color as the near-black backdrop, so only palettes that start dark suit them.
+export const PASTEL_PALETTES: PalettePreset[] = PALETTE_GROUPS.find(g => g.group === 'Pearl')?.palettes ?? [];
+
+// Gradients drawn on a pale ground (paper, pearl, soft pastels): Shuffle gives them the Pearl palettes instead of the library at large.
+export const PALE_GROUND_GRADIENTS = ['pearlblob', 'squircles', 'softcells', 'lozenges', 'discs', 'growthink', 'colony', 'scales', 'paperwires', 'pastelmaze'];
+
 export const DARK_GROUND_GRADIENTS = ['eclipse', 'vortex', 'edge-glow', 'curtains', 'rays', 'bokeh', 'embers'];
 
 export function startsDark(p: PalettePreset): boolean {
