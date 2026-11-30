@@ -72,3 +72,10 @@ export const SCAN_TEAR_LOOKS: EffectLook[] = [
   { name: 'Violent', values: { scanTearPeriod: 4, scanTearAmount: 1, scanTearBand: 6 } },
   { name: 'Fine Scan', values: { scanTearPeriod: 10, scanTearAmount: 0.3, scanTearBand: 1 } },
 ];
+
+export const BEVEL_LOOKS: EffectLook[] = [
+  { name: 'Pearl', values: { impastoStrength: 3, impastoLightAngle: 135, impastoFringe: 0.5 } },
+  { name: 'Glass Bead', values: { impastoStrength: 5, impastoLightAngle: 135, impastoFringe: 0.8 } },
+  { name: 'Soft Emboss', values: { impastoStrength: 2, impastoLightAngle: 135, impastoFringe: 0.2 } },
+  { name: 'Prism Edge', values: { impastoStrength: 4, impastoLightAngle: 45, impastoFringe: 1 } },
+]
