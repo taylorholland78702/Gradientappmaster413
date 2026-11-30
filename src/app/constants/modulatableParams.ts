@@ -296,6 +296,8 @@ export const MODULATABLE_PARAMS: ModulatableParam[] = [
   { key: 'truchetVariation', label: 'Truchet Variation', category: 'Truchet', min: 0.0, max: 1.0 },
   { key: 'corridorScale', label: 'Corridor Scale', category: 'Corridor', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'corridorSpeed', label: 'Corridor Speed', category: 'Corridor', min: 0.0, max: 3.0, target: 'fieldSpeed' },
+  { key: 'globecratersScale', label: 'Globe Craters Scale', category: 'Globe Craters', min: 0.3, max: 3.0, target: 'fieldScale' },
+  { key: 'globecratersSpeed', label: 'Globe Craters Speed', category: 'Globe Craters', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'flowlinesScale', label: 'Flow Lines Scale', category: 'Flow Lines', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'flowlinesSpeed', label: 'Flow Lines Speed', category: 'Flow Lines', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'urchinScale', label: 'Urchin Scale', category: 'Urchin', min: 0.3, max: 3.0, target: 'fieldScale' },

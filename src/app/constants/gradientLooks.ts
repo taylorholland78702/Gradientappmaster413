@@ -232,6 +232,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Combed Rust', colors: ['#0c0604', '#5a3a2a', '#c89a7a', '#fff0e0'], speed: 1.2 },
     { name: 'Rainbow Hair', colors: ['#06040c', '#2a5aff', '#ff2a8a', '#ffe02a'] },
   ],
+  globecraters: [
+    { name: 'Moon Line', colors: ['#04050a', '#1a2230', '#8898b8', '#ffffff'] },
+    { name: 'Mars Line', colors: ['#0c0402', '#5a2a14', '#d8784a', '#fff0e0'], speed: 1.2 },
+    { name: 'Ice Line', colors: ['#02080e', '#0a3a5a', '#5ac8e8', '#f0fcff'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

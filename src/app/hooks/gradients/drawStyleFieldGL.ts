@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -1075,6 +1075,50 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.15);
 }`;
 
+// A cratered ball: overlapping ring outlines of different sizes drawn over a dark, lit surface, like a moon seen through
+// a line-art filter.
+const GLOBECRATERS = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float R = 0.74 * uB;
+  float r = length(q) / R;
+  vec3 col;
+  if (r < 1.0) {
+    float z = sqrt(1.0 - r * r);
+    vec3 n = vec3(q / R, z);
+    float lon = atan(n.x, z) + t * 0.18;
+    float lat = asin(clamp(n.y, -1.0, 1.0));
+    float lit = max(dot(n, normalize(vec3(-0.5, -0.55, 0.7))), 0.0);
+    vec3 base = getMappedColor(0.12) * 0.5;
+    float ink = 0.0;
+    for (int L = 0; L < 2; L++) {
+      float fl = float(L);
+      float N = (5.0 + 4.0 * fl) * max(uA * uScale * 0.5, 0.6);
+      vec2 g = vec2(lon / TAU * N * 2.0, lat / PI * N);
+      vec2 id = floor(g);
+      for (int j = -1; j <= 1; j++) {
+        for (int i = -1; i <= 1; i++) {
+          vec2 c = id + vec2(float(i), float(j));
+          float has = step(0.35, hash21(c + fl * 9.0));
+          vec2 cc = c + 0.5 + (hash22(c + 2.0 + fl) - 0.5) * 0.6;
+          vec2 d = g - cc;
+          d.x *= max(cos(lat), 0.2) * 2.0;
+          float rad = (0.18 + 0.3 * hash21(c + 5.0 + fl)) * (1.0 - 0.3 * fl);
+          float ring = 1.0 - smoothstep(0.02, 0.06, abs(length(d) - rad));
+          ink = max(ink, ring * has);
+        }
+      }
+    }
+    col = mix(base, getMappedColor(0.97) * 1.2, ink) * (0.3 + 0.95 * lit);
+
+    col += getMappedColor(0.9) * pow(1.0 - z, 3.0) * 0.22;
+  } else {
+    float halo = exp(-(r - 1.0) * 5.0);
+    col = getMappedColor(0.02) * (0.55 - 0.3 * min(length(q), 1.0)) + getMappedColor(0.8) * halo * 0.3;
+  }
+  return col * (1.0 + uBass * 0.2);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1443,6 +1487,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  globecraters: GLOBECRATERS,
   flowlines: FLOWLINES,
   urchin: URCHIN,
   orbits: ORBITS,

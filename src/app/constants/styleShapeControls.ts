@@ -54,6 +54,7 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   orbits: [{ label: 'Rings', hint: 'How many rings of dots orbit the core' }, { label: 'Spacing', hint: 'How far apart the rings sit' }],
   urchin: [{ label: 'Spokes', hint: 'How many spokes the burst has' }, { label: 'Length', hint: 'How far the spokes reach' }],
   flowlines: [{ label: 'Density', hint: 'How many strokes cover the frame' }, { label: 'Curl', hint: 'How tightly the strokes swirl' }],
+  globecraters: [{ label: 'Craters', hint: 'How many craters cover the ball' }, { label: 'Size', hint: 'How big the ball is' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],
