@@ -182,7 +182,7 @@ export interface RandomizationParams {
   setChromaticMode: (value: SetStateAction<"shift" | "radial">) => void;
   setPosterizeMode: (value: SetStateAction<"levels" | "palette">) => void;
   setFilmMode: (value: SetStateAction<"stock" | "burn">) => void;
-  setGlitchMode: (value: SetStateAction<"blocks" | "rows">) => void;
+  setGlitchMode: (value: SetStateAction<"blocks" | "rows" | "tear">) => void;
   setNestedFramesTwist: (value: SetStateAction<number>) => void;
   setFilmBurnAmount: (value: SetStateAction<number>) => void;
   setFilmBurnDust: (value: SetStateAction<number>) => void;

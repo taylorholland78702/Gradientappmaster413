@@ -196,9 +196,6 @@ export function useMasterClock(p: UseMasterClockParams) {
       if (activeEffectsRef.current.includes('slit-scan')) {
         drawParamsDirtyRef.current = true;
       }
-      if (activeEffectsRef.current.includes('scan-tear')) {
-        drawParamsDirtyRef.current = true;
-      }
       if (activeEffectsRef.current.includes('smear')) {
         drawParamsDirtyRef.current = true;
       }

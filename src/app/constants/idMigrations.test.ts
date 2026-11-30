@@ -90,6 +90,8 @@ describe('effects that became modes of another: glitch', () => {
     expect(migrateIds(['glitch-blocks'])).toEqual(['glitch']);
     expect(migrateIds(['row-smear'])).toEqual(['glitch']);
     expect(effectModeFields(['row-smear'])).toEqual({ glitchMode: 'rows' });
+    expect(effectModeFields(['scan-tear'])).toEqual({ glitchMode: 'tear' });
+    expect(migrateIds(['scan-tear'])).toEqual(['glitch']);
     expect(effectModeFields(['glitch-blocks'])).toEqual({});
   });
 });

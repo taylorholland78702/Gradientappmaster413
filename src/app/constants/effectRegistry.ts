@@ -48,7 +48,6 @@ import { applyBeads } from '../hooks/effects/applyBeads';
 import { applyQuadMosaic } from '../hooks/effects/applyQuadMosaic';
 import { applyEngrave } from '../hooks/effects/applyEngrave';
 import { applySmear } from '../hooks/effects/applySmear';
-import { applyScanTear } from '../hooks/effects/applyScanTear';
 import { applyOilPaint } from '../hooks/effects/applyOilPaint';
 import { applyPhoto } from '../hooks/effects/applyPhoto';
 import { applyPixelate } from '../hooks/effects/applyPixelate';
@@ -187,7 +186,7 @@ const EFFECT_REGISTRY = {
   // ever deepens texture, never reintroduces color.
   'film': { drawFn: applyFilm, label: 'Film', cost: 3, category: ['Film Stock', 'Film Burn'], audio: false },
   gesso: { drawFn: applyGesso, label: 'Gesso', cost: 1, category: ['Gesso'], audio: true },
-  'glitch': { drawFn: applyGlitch, label: 'Glitch', cost: 2, category: ['Glitch Blocks', 'Row Smear'], audio: false },
+  'glitch': { drawFn: applyGlitch, label: 'Glitch', cost: 2, category: ['Glitch Blocks', 'Row Smear', 'Scan Tear'], audio: false },
   grain: { drawFn: applyGrain, label: 'Grain', cost: 2, category: ['Grain'], audio: true },
   'grid-effect': { drawFn: applyGridEffectWorkerAuto, label: 'Grid', cost: 3, category: ['Grid', 'Grid Effect'], audio: false },
   // CMYK mode (halftoneCMYK, ~40% of shuffles) draws 4 full rotated dot
@@ -229,7 +228,6 @@ const EFFECT_REGISTRY = {
   'polar-warp': { drawFn: applyPolarWarp, label: 'Polar Warp', cost: 2, category: ['Polar Warp'], audio: false },
   posterize: { drawFn: applyPosterizeBands, label: 'Posterize', cost: 1, category: ['Posterize', 'Hard Bands'], audio: true },
   'quad-mosaic': { drawFn: applyQuadMosaic, label: 'Quad Mosaic', cost: 3, category: ['Quad Mosaic'], audio: false },
-  'scan-tear': { drawFn: applyScanTear, label: 'Scan Tear', cost: 2, category: ['Scan Tear'], audio: false },
   shift: { drawFn: applyShift, label: 'Shift', cost: 1, category: ['Shift'], audio: true },
   'slit-scan': { drawFn: applySlitScan, label: 'Slit-Scan', cost: 2, category: ['Slit-Scan'], audio: false },
   'smear': { drawFn: applySmear, label: 'Smear', cost: 3, category: ['Smear'], audio: false },

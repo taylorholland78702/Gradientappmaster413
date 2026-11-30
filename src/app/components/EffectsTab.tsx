@@ -158,7 +158,7 @@ export interface EffectsTabProps {
   chromaticMode: "shift" | "radial"; setChromaticMode: (v: "shift" | "radial") => void;
   posterizeMode: "levels" | "palette"; setPosterizeMode: (v: "levels" | "palette") => void;
   filmMode: "stock" | "burn"; setFilmMode: (v: "stock" | "burn") => void;
-  glitchMode: "blocks" | "rows"; setGlitchMode: (v: "blocks" | "rows") => void;
+  glitchMode: "blocks" | "rows" | "tear"; setGlitchMode: (v: "blocks" | "rows" | "tear") => void;
   nestedFramesTwist: number; setNestedFramesTwist: (v: number) => void;
   filmBurnAmount: number; setFilmBurnAmount: (v: number) => void;
   filmBurnDust: number; setFilmBurnDust: (v: number) => void;
@@ -821,6 +821,13 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                       >
                         Rows
                       </button>
+                      <button
+                        onClick={() => setGlitchMode('tear')}
+                        aria-pressed={glitchMode === 'tear'}
+                        className={choice(glitchMode === 'tear', 'flex-1 min-w-0 whitespace-nowrap')}
+                      >
+                        Tear
+                      </button>
                     </div>
                   </div>
                   {glitchMode === 'blocks' && (
@@ -829,6 +836,18 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                       <SliderRow label="Shift:" title="How far a block can jump, as a share of the width." value={glitchBlocksShift} onChange={setGlitchBlocksShift} min="0" max="50" step="1" />
                       <SliderRow label="Split:" title="How far the colour channels are pulled apart." value={glitchBlocksSplit} onChange={setGlitchBlocksSplit} min="0" max="30" step="1" />
                       <SliderRow label="Blocks Speed:" title="How often the blocks change. Zero freezes them." value={glitchBlocksSpeed} onChange={setGlitchBlocksSpeed} min="0" max="3" step="0.1" />
+                    </>
+                  )}
+                  {glitchMode === 'tear' && (
+                    <>
+                      <div className="flex flex-wrap gap-1">
+                        {SCAN_TEAR_LOOKS.map((look) => (
+                          <button key={look.name} onClick={() => applyLook(look.values)} className={choice(false, 'px-1.5 py-0.5 text-[10px]')}>{look.name}</button>
+                        ))}
+                      </div>
+                      <SliderRow label="Period:" title="Seconds the tearing takes to build from clean to wrecked before it resets." value={scanTearPeriod} onChange={setScanTearPeriod} min="2" max="30" step="1" />
+                      <SliderRow label="Amount:" title="How far the torn rows can be thrown at the peak." value={scanTearAmount} onChange={setScanTearAmount} min="0.05" max="1" step="0.05" />
+                      <SliderRow label="Band:" title="How tall each torn strip is, in pixels." value={scanTearBand} onChange={setScanTearBand} min="1" max="16" step="1" />
                     </>
                   )}
                   {glitchMode === 'rows' && (
@@ -1174,18 +1193,6 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                   </div>
                   <SliderRow label="Size:" title="The smallest block, in pixels. Busy areas split down to this size." value={quadSize} onChange={setQuadSize} min="4" max="24" step="1" />
                   <SliderRow label="Detail:" title="How readily blocks split. Low gives a few big flat blocks, high gives many small ones." value={quadDetail} onChange={setQuadDetail} min="0.05" max="1" step="0.05" />
-                </EffectSection>
-              )}
-              {activeEffects.includes('scan-tear') && (
-                <EffectSection id="scan-tear" label="Scan Tear" isMulti={isMulti} expanded={!collapsedEffects.has('scan-tear')} onToggle={toggleEffectCollapsed}>
-                  <div className="flex flex-wrap gap-1">
-                    {SCAN_TEAR_LOOKS.map((look) => (
-                      <button key={look.name} onClick={() => applyLook(look.values)} className={choice(false, 'px-1.5 py-0.5 text-[10px]')}>{look.name}</button>
-                    ))}
-                  </div>
-                  <SliderRow label="Period:" title="Seconds the tearing takes to build from clean to wrecked before it resets." value={scanTearPeriod} onChange={setScanTearPeriod} min="2" max="30" step="1" />
-                  <SliderRow label="Amount:" title="How far the torn rows can be thrown at the peak." value={scanTearAmount} onChange={setScanTearAmount} min="0.05" max="1" step="0.05" />
-                  <SliderRow label="Band:" title="How tall each torn strip is, in pixels." value={scanTearBand} onChange={setScanTearBand} min="1" max="16" step="1" />
                 </EffectSection>
               )}
               {activeEffects.includes('shift') && (

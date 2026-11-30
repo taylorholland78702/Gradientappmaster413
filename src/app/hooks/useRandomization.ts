@@ -386,7 +386,7 @@ export function useRandomization(params: RandomizationParams) {
     setFilmMode((['stock', 'burn'] as const)[Math.floor(Math.random() * 2)]);
 
     // Glitch effect
-    setGlitchMode((['blocks', 'rows'] as const)[Math.floor(Math.random() * 2)]);
+    setGlitchMode((['blocks', 'rows', 'tear'] as const)[Math.floor(Math.random() * 3)]);
 
     // Nested Frames effect
     setNestedFramesTwist(Math.random() * 30);
@@ -1072,7 +1072,7 @@ export function useRandomization(params: RandomizationParams) {
       else if (eff === 'neon-edges') { setNeonStrength(rng(1, 3.5)); setNeonGlow(Math.round(rng(2, 14))); setNeonDim(rng(0.6, 1)); }
       else if (eff === 'tile-puzzle') { setTilePuzzleEmpty(Math.random() < 0.3 ? 'on' : 'off'); setTilePuzzleCount(Math.round(rng(3, 7))); setTilePuzzleShuffle(rng(0.3, 0.9)); setTilePuzzleRotate(rng(0, 0.5)); setTilePuzzleGap(Math.round(rng(0, 5))); setTilePuzzleSpeed(rng(0.5, 2)); }
       else if (eff === 'datamosh') { setMoshBlock(Math.round(rng(12, 52))); setMoshSmear(rng(0.4, 0.9)); setMoshDrift(rng(0.2, 0.8)); setMoshRefresh(rng(1, 6)); }
-      else if (eff === 'glitch') { setGlitchMode((['blocks', 'rows'] as const)[Math.floor(Math.random() * 2)]); setGlitchBlocksCount(Math.round(rng(6, 26))); setGlitchBlocksShift(Math.round(rng(8, 38))); setGlitchBlocksSplit(Math.round(rng(0, 15))); setGlitchBlocksSpeed(rng(0.5, 2)); setRowSmearLength(Math.round(rng(15, 70))); setRowSmearAmount(rng(0.3, 0.8)); setRowSmearDirection(Math.random() < 0.7 ? 'horizontal' : 'vertical'); setRowSmearSpeed(rng(0.5, 2)); }
+      else if (eff === 'glitch') { setGlitchMode((['blocks', 'rows', 'tear'] as const)[Math.floor(Math.random() * 3)]); setScanTearPeriod(Math.round(4 + Math.random() * 14)); setScanTearAmount(Math.round((0.25 + Math.random() * 0.6) * 20) / 20); setScanTearBand(Math.round(1 + Math.random() * 7)); setGlitchBlocksCount(Math.round(rng(6, 26))); setGlitchBlocksShift(Math.round(rng(8, 38))); setGlitchBlocksSplit(Math.round(rng(0, 15))); setGlitchBlocksSpeed(rng(0.5, 2)); setRowSmearLength(Math.round(rng(15, 70))); setRowSmearAmount(rng(0.3, 0.8)); setRowSmearDirection(Math.random() < 0.7 ? 'horizontal' : 'vertical'); setRowSmearSpeed(rng(0.5, 2)); }
       else if (eff === 'film') { setFilmMode((['stock', 'burn'] as const)[Math.floor(Math.random() * 2)]); setFilmStockLook((['warm', 'cool', 'faded', 'punchy'] as const)[Math.floor(Math.random() * 4)]); setFilmStockHalation(rng(0, 0.7)); setFilmStockGrain(rng(0, 0.6)); setFilmStockRoll(rng(0.2, 0.9)); setFilmBurnAmount(rng(0.2, 0.8)); setFilmBurnDust(rng(0, 0.7)); setFilmBurnScratches(rng(0, 0.6)); setFilmBurnFlicker(rng(0, 0.3)); setFilmBurnFlash(0); setFilmBurnSpeed(rng(0.5, 2)); }
       else if (eff === 'invert') { setInvertStrobe(0); }
       else if (eff === 'streak') { setStreakAmount(Math.round(rng(0.3, 0.9) * 20) / 20); setStreakLength(Math.round(rng(0.3, 0.9) * 20) / 20); setStreakThreshold(Math.round(rng(0.45, 0.8) * 20) / 20); setStreakTint(Math.round(rng(0, 1) * 20) / 20); setStreakAngle(Math.random() < 0.7 ? 0 : Math.round(Math.random() * 36) * 5); }
@@ -1081,7 +1081,6 @@ export function useRandomization(params: RandomizationParams) {
       else if (eff === 'quad-mosaic') { setQuadSize(Math.round(4 + Math.random() * 14)); setQuadDetail(Math.round((0.25 + Math.random() * 0.65) * 20) / 20); }
       else if (eff === 'engrave') { setEngraveSpacing(Math.round(4 + Math.random() * 12)); setEngraveAngle(Math.round(Math.random() * 36) * 5); setEngraveFloor(Math.random() < 0.5 ? 0 : Math.round(Math.random() * 10) / 20); }
       else if (eff === 'smear') { setSmearLength(Math.round((0.4 + Math.random() * 0.5) * 20) / 20); setSmearDistance(Math.round(3 + Math.random() * 10)); setSmearAngle(Math.round(Math.random() * 72) * 5); }
-      else if (eff === 'scan-tear') { setScanTearPeriod(Math.round(4 + Math.random() * 14)); setScanTearAmount(Math.round((0.25 + Math.random() * 0.6) * 20) / 20); setScanTearBand(Math.round(1 + Math.random() * 7)); }
       else if (eff === 'slit-scan') { setSlitScanIntensity(rng(0, 1)); setSlitScanHistory(Math.round(rng(12, 120))); setSlitScanSpeed(rng(0.5, 2)); }
     }
 
