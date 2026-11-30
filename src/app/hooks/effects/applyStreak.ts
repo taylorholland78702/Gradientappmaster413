@@ -5,9 +5,11 @@ import type { EffectCtx } from '../canvasDrawTypes';
 // cool and add them back over the picture.
 export function applyStreak(P: EffectCtx): void {
   const { ctx, canvas, displayWidth, displayHeight } = P;
-  const amount = Math.max(0, Math.min(1, P.streakAmount ?? 0.6));
+  // Bass pushes the streaks brighter and a little longer, so they flare on a kick.
+  const bass = P.isAudioReactive ? Math.min(1, (P.audioSubBassLevel ?? 0) / 5) : 0;
+  const amount = Math.max(0, Math.min(1, (P.streakAmount ?? 0.6) + bass * 0.45));
   if (amount <= 0) return;
-  const length = Math.max(0, Math.min(1, P.streakLength ?? 0.6));
+  const length = Math.max(0, Math.min(1, (P.streakLength ?? 0.6) + bass * 0.25));
   const threshold = Math.max(0.2, Math.min(0.95, P.streakThreshold ?? 0.6));
   const tint = Math.max(0, Math.min(1, P.streakTint ?? 0.5));
   const rad = ((P.streakAngle ?? 0) * Math.PI) / 180;
