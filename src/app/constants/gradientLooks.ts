@@ -147,6 +147,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Acid Cells', colors: ['#04100a', '#10b981', '#d9f99d', '#f0abfc'], speed: 1.3 },
     { name: 'Mono Cells', colors: ['#050505', '#4a4a4a', '#bdbdbd', '#ffffff'] },
   ],
+  growth: [
+    { name: 'Mycelium', colors: ['#07060a', '#4a3a2a', '#d8c8a8', '#fffaf0'] },
+    { name: 'Ink Bloom', colors: ['#02061a', '#1b2a7a', '#7ea0ff', '#ffffff'], speed: 1.2 },
+    { name: 'Neon Root', colors: ['#050010', '#6a00f4', '#ff2fa0', '#ffe0f6'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
