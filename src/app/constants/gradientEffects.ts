@@ -10,7 +10,7 @@ export interface ColorRGB {
   b: number;
 }
 
-export type GradientType = 'angle' | 'attractor' | 'bands' | 'bokeh' | 'caustics' | 'contour' | 'corridor' | 'sprouts' | 'colony' | 'isoblocks' | 'wires' | 'planet' | 'discs' | 'growthink' | 'growth' | 'automata' | 'orb' | 'globecheck' | 'globewire' | 'globedots' | 'linefield' | 'shells' | 'horizon' | 'wormhole' | 'globe' | 'curtains' | 'drape' | 'eclipse' | 'edge-glow' | 'embers' | 'fireworks' | 'flow-mesh' | 'glass' | 'grid' | 'holographic' | 'iridescent' | 'julia' | 'lava-lamp' | 'lightning' | 'marble' | 'mercury' | 'mesh' | 'metaballs' | 'noise' | 'particles' | 'prism' | 'radial' | 'radial-burst' | 'rays' | 'reaction-diffusion' | 'ribbon' | 'shapes' | 'smoke' | 'spectral' | 'tiling' | 'topographic' | 'truchet' | 'tunnel' | 'voronoi' | 'vortex' | 'waves' | 'windmill';
+export type GradientType = 'angle' | 'attractor' | 'bands' | 'bokeh' | 'caustics' | 'contour' | 'corridor' | 'globemirror' | 'sprouts' | 'colony' | 'isoblocks' | 'wires' | 'planet' | 'discs' | 'growthink' | 'growth' | 'automata' | 'orb' | 'globecheck' | 'globewire' | 'globedots' | 'linefield' | 'shells' | 'horizon' | 'wormhole' | 'globe' | 'curtains' | 'drape' | 'eclipse' | 'edge-glow' | 'embers' | 'fireworks' | 'flow-mesh' | 'glass' | 'grid' | 'holographic' | 'iridescent' | 'julia' | 'lava-lamp' | 'lightning' | 'marble' | 'mercury' | 'mesh' | 'metaballs' | 'noise' | 'particles' | 'prism' | 'radial' | 'radial-burst' | 'rays' | 'reaction-diffusion' | 'ribbon' | 'shapes' | 'smoke' | 'spectral' | 'tiling' | 'topographic' | 'truchet' | 'tunnel' | 'voronoi' | 'vortex' | 'waves' | 'windmill';
 
 // 'grid-effect' (not 'grid') deliberately — GradientType already uses 'grid'
 // for an unrelated gradient pattern, and sharing the same id string between
@@ -155,6 +155,7 @@ export const GRADIENT_DISPLAY_NAMES: Record<string, string> = {
   caustics: 'Caustics',
   contour: 'Contour',
   corridor: 'Corridor',
+  globemirror: 'Globe Mirror',
   sprouts: 'Sprouts',
   colony: 'Colony',
   isoblocks: 'Isometric Blocks',
@@ -214,18 +215,18 @@ export const GRADIENT_DISPLAY_NAMES: Record<string, string> = {
 
 // Full gradient type list for UI — alphabetical by id (matches display-name
 // order, since none of these ids and their labels disagree on sort position).
-export const FULL_GRADIENT_TYPES: GradientType[] = ['angle', 'attractor', 'automata', 'bands', 'bokeh', 'caustics', 'colony', 'contour', 'corridor', 'curtains', 'discs', 'drape', 'eclipse', 'edge-glow', 'embers', 'flow-mesh', 'glass', 'globe', 'globecheck', 'globedots', 'globewire', 'grid', 'growth', 'growthink', 'holographic', 'horizon', 'iridescent', 'isoblocks', 'julia', 'lava-lamp', 'linefield', 'marble', 'mercury', 'mesh', 'metaballs', 'noise', 'orb', 'particles', 'planet', 'prism', 'radial', 'radial-burst', 'rays', 'reaction-diffusion', 'ribbon', 'shapes', 'shells', 'smoke', 'spectral', 'sprouts', 'tiling', 'topographic', 'truchet', 'tunnel', 'voronoi', 'vortex', 'waves', 'windmill', 'wires', 'wormhole'];
+export const FULL_GRADIENT_TYPES: GradientType[] = ['angle', 'attractor', 'automata', 'bands', 'bokeh', 'caustics', 'colony', 'contour', 'corridor', 'curtains', 'discs', 'drape', 'eclipse', 'edge-glow', 'embers', 'flow-mesh', 'glass', 'globe', 'globecheck', 'globedots', 'globemirror', 'globewire', 'grid', 'growth', 'growthink', 'holographic', 'horizon', 'iridescent', 'isoblocks', 'julia', 'lava-lamp', 'linefield', 'marble', 'mercury', 'mesh', 'metaballs', 'noise', 'orb', 'particles', 'planet', 'prism', 'radial', 'radial-burst', 'rays', 'reaction-diffusion', 'ribbon', 'shapes', 'shells', 'smoke', 'spectral', 'sprouts', 'tiling', 'topographic', 'truchet', 'tunnel', 'voronoi', 'vortex', 'waves', 'windmill', 'wires', 'wormhole'];
 
 // The styled-field gradients (drawStyleFieldGL.ts) — they share one Scale and
 // one Speed control instead of per-gradient sliders, so the Gradient tab keys
 // that shared panel off this list.
-export const STYLE_FIELD_GRADIENT_TYPES: GradientType[] = ['automata', 'bands', 'bokeh', 'colony', 'contour', 'corridor', 'curtains', 'discs', 'drape', 'eclipse', 'edge-glow', 'embers', 'flow-mesh', 'glass', 'globe', 'globecheck', 'globedots', 'globewire', 'growth', 'growthink', 'holographic', 'horizon', 'iridescent', 'isoblocks', 'linefield', 'mercury', 'mesh', 'orb', 'planet', 'prism', 'rays', 'ribbon', 'shells', 'smoke', 'spectral', 'sprouts', 'tunnel', 'vortex', 'waves', 'wires', 'wormhole'];
+export const STYLE_FIELD_GRADIENT_TYPES: GradientType[] = ['automata', 'bands', 'bokeh', 'colony', 'contour', 'corridor', 'curtains', 'discs', 'drape', 'eclipse', 'edge-glow', 'embers', 'flow-mesh', 'glass', 'globe', 'globecheck', 'globedots', 'globemirror', 'globewire', 'growth', 'growthink', 'holographic', 'horizon', 'iridescent', 'isoblocks', 'linefield', 'mercury', 'mesh', 'orb', 'planet', 'prism', 'rays', 'ribbon', 'shells', 'smoke', 'spectral', 'sprouts', 'tunnel', 'vortex', 'waves', 'wires', 'wormhole'];
 
 // Gradient types for Randomize (excludes freeform and mesh)
-export const FEELING_LUCKY_GRADIENT_TYPES: GradientType[] = ['angle', 'attractor', 'automata', 'bands', 'bokeh', 'caustics', 'colony', 'contour', 'corridor', 'curtains', 'discs', 'drape', 'eclipse', 'edge-glow', 'embers', 'flow-mesh', 'glass', 'globe', 'globecheck', 'globedots', 'globewire', 'grid', 'growth', 'growthink', 'holographic', 'horizon', 'iridescent', 'isoblocks', 'julia', 'lava-lamp', 'linefield', 'marble', 'mercury', 'mesh', 'metaballs', 'noise', 'orb', 'particles', 'planet', 'prism', 'radial', 'radial-burst', 'rays', 'reaction-diffusion', 'ribbon', 'shapes', 'shells', 'smoke', 'spectral', 'sprouts', 'tiling', 'topographic', 'truchet', 'tunnel', 'voronoi', 'vortex', 'waves', 'windmill', 'wires', 'wormhole'];
+export const FEELING_LUCKY_GRADIENT_TYPES: GradientType[] = ['angle', 'attractor', 'automata', 'bands', 'bokeh', 'caustics', 'colony', 'contour', 'corridor', 'curtains', 'discs', 'drape', 'eclipse', 'edge-glow', 'embers', 'flow-mesh', 'glass', 'globe', 'globecheck', 'globedots', 'globemirror', 'globewire', 'grid', 'growth', 'growthink', 'holographic', 'horizon', 'iridescent', 'isoblocks', 'julia', 'lava-lamp', 'linefield', 'marble', 'mercury', 'mesh', 'metaballs', 'noise', 'orb', 'particles', 'planet', 'prism', 'radial', 'radial-burst', 'rays', 'reaction-diffusion', 'ribbon', 'shapes', 'shells', 'smoke', 'spectral', 'sprouts', 'tiling', 'topographic', 'truchet', 'tunnel', 'voronoi', 'vortex', 'waves', 'windmill', 'wires', 'wormhole'];
 
 // Gradients that pulse/react visibly with audio
-export const AUDIO_GRADIENTS: GradientType[] = ['angle', 'attractor', 'automata', 'bands', 'bokeh', 'caustics', 'colony', 'contour', 'corridor', 'curtains', 'discs', 'drape', 'eclipse', 'edge-glow', 'embers', 'flow-mesh', 'glass', 'globe', 'globecheck', 'globedots', 'globewire', 'grid', 'growth', 'growthink', 'holographic', 'horizon', 'iridescent', 'isoblocks', 'julia', 'lava-lamp', 'linefield', 'marble', 'mercury', 'mesh', 'metaballs', 'noise', 'orb', 'particles', 'planet', 'prism', 'radial', 'radial-burst', 'rays', 'reaction-diffusion', 'ribbon', 'shapes', 'shells', 'smoke', 'spectral', 'sprouts', 'topographic', 'truchet', 'tunnel', 'voronoi', 'vortex', 'waves', 'windmill', 'wires', 'wormhole'];
+export const AUDIO_GRADIENTS: GradientType[] = ['angle', 'attractor', 'automata', 'bands', 'bokeh', 'caustics', 'colony', 'contour', 'corridor', 'curtains', 'discs', 'drape', 'eclipse', 'edge-glow', 'embers', 'flow-mesh', 'glass', 'globe', 'globecheck', 'globedots', 'globemirror', 'globewire', 'grid', 'growth', 'growthink', 'holographic', 'horizon', 'iridescent', 'isoblocks', 'julia', 'lava-lamp', 'linefield', 'marble', 'mercury', 'mesh', 'metaballs', 'noise', 'orb', 'particles', 'planet', 'prism', 'radial', 'radial-burst', 'rays', 'reaction-diffusion', 'ribbon', 'shapes', 'shells', 'smoke', 'spectral', 'sprouts', 'topographic', 'truchet', 'tunnel', 'voronoi', 'vortex', 'waves', 'windmill', 'wires', 'wormhole'];
 
 // Gradient types where click-drag should not move the gradient's center.
 // Doesn't cover Particles' 'flow-field' mode (formerly the standalone Flow
@@ -248,7 +249,7 @@ export const GRADIENT_FAMILIES: GradientFamily[] = [
   { id: 'contour', label: 'Contour', members: [{ type: 'contour', label: 'Shaded' }, { type: 'topographic', label: 'Lines' }, { type: 'automata', label: 'Cells' }] },
   { id: 'iridescent', label: 'Iridescent', members: [{ type: 'iridescent', label: 'Oil' }, { type: 'holographic', label: 'Foil' }] },
   { id: 'ring', label: 'Ring', members: [{ type: 'eclipse', label: 'Eclipse' }, { type: 'vortex', label: 'Vortex' }, { type: 'shells', label: 'Shells' }] },
-  { id: 'globe', label: 'Globe', members: [{ type: 'globe', label: 'Bands' }, { type: 'globedots', label: 'Dots' }, { type: 'globewire', label: 'Wire' }, { type: 'globecheck', label: 'Check' }, { type: 'planet', label: 'Planet' }] },
+  { id: 'globe', label: 'Globe', members: [{ type: 'globe', label: 'Bands' }, { type: 'globedots', label: 'Dots' }, { type: 'globewire', label: 'Wire' }, { type: 'globecheck', label: 'Check' }, { type: 'planet', label: 'Planet' }, { type: 'globemirror', label: 'Mirror' }] },
   { id: 'mesh', label: 'Mesh', members: [{ type: 'mesh', label: 'Soft' }, { type: 'flow-mesh', label: 'Flow' }, { type: 'drape', label: 'Silk' }, { type: 'growth', label: 'Growth' }, { type: 'growthink', label: 'Ink' }] },
   { id: 'waves', label: 'Waves', members: [{ type: 'waves', label: 'Waves' }, { type: 'ribbon', label: 'Ribbon' }, { type: 'bands', label: 'Bands' }] },
   { id: 'burst', label: 'Burst', members: [{ type: 'radial-burst', label: 'Burst' }, { type: 'rays', label: 'Rays' }] },

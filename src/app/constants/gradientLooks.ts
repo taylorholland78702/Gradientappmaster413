@@ -187,6 +187,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Pixel Reds', colors: ['#0a0a3a', '#7a1c1c', '#e84a3a', '#fff0d8'], speed: 1.2 },
     { name: 'Night Garden', colors: ['#05060f', '#4a1a8a', '#c05aff', '#ffe8ff'] },
   ],
+  globemirror: [
+    { name: 'Silver Disco', colors: ['#04050c', '#3a4468', '#b8c4e8', '#ffffff'] },
+    { name: 'Gold Ball', colors: ['#120a02', '#7a4a0a', '#e8b04a', '#fff4d0'], speed: 1.2 },
+    { name: 'Club Blue', colors: ['#02030f', '#1a2aa0', '#3ad0ff', '#e0f8ff'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
