@@ -50,6 +50,7 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   glassdrops: [{ label: 'Drops', hint: 'How many drops cover the glass' }, { label: 'Size', hint: 'How big each drop is' }],
   prismfold: [{ label: 'Folds', hint: 'How many folds across the frame' }, { label: 'Shift', hint: 'How fast the facets tilt' }],
   curtainrain: [{ label: 'Columns', hint: 'How many columns of rain' }, { label: 'Fall', hint: 'How fast the rain falls' }],
+  dotrings: [{ label: 'Rings', hint: 'How many rings of dots' }, { label: 'Dot size', hint: 'How big the dots swell' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],
