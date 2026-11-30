@@ -186,6 +186,45 @@ export function applyPixelate(P: EffectCtx): void {
             // Audio makes pixels SMALLER on beat (more detail = louder signal)
             const audioPixelReduction = isFirstEffect ? Math.floor(audioModulation * pixelSize * 0.85) : 0;
             const pxSize = Math.max(1, pixelSize - audioPixelReduction);
+            const shape = P.pixelShape ?? 'square';
+            if (shape !== 'square' && pxSize >= 10) {
+              // Diamond and hex cells: each cell takes the colour at its centre. Below 10px the cells are too many to
+              // draw one by one every frame, so those sizes stay square.
+              const img = P.getDisplayImageData();
+              const w = img.width, h = img.height, data = img.data;
+              const at = (x: number, y: number): string => {
+                const i = (Math.max(0, Math.min(h - 1, Math.round(y))) * w + Math.max(0, Math.min(w - 1, Math.round(x)))) * 4;
+                return `rgb(${data[i]},${data[i + 1]},${data[i + 2]})`;
+              };
+              ctx.save();
+              ctx.lineWidth = 1;
+              if (shape === 'diamond') {
+                const half = pxSize / 2;
+                for (let j = 0, cy = 0; cy < displayHeight + half; j++, cy += half) {
+                  for (let cx = (j % 2) * half; cx < displayWidth + pxSize; cx += pxSize) {
+                    const c = at(cx, cy);
+                    ctx.fillStyle = c; ctx.strokeStyle = c;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - half, cy); ctx.lineTo(cx, cy - half); ctx.lineTo(cx + half, cy); ctx.lineTo(cx, cy + half);
+                    ctx.closePath(); ctx.fill(); ctx.stroke();
+                  }
+                }
+              } else {
+                const hexW = pxSize, hexH = pxSize * 1.1547, rowStep = hexH * 0.75;
+                for (let j = 0, cy = 0; cy < displayHeight + hexH; j++, cy += rowStep) {
+                  for (let cx = (j % 2) * (hexW / 2); cx < displayWidth + hexW; cx += hexW) {
+                    const c = at(cx, cy);
+                    ctx.fillStyle = c; ctx.strokeStyle = c;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy - hexH / 2); ctx.lineTo(cx + hexW / 2, cy - hexH / 4); ctx.lineTo(cx + hexW / 2, cy + hexH / 4);
+                    ctx.lineTo(cx, cy + hexH / 2); ctx.lineTo(cx - hexW / 2, cy + hexH / 4); ctx.lineTo(cx - hexW / 2, cy - hexH / 4);
+                    ctx.closePath(); ctx.fill(); ctx.stroke();
+                  }
+                }
+              }
+              ctx.restore();
+              return;
+            }
             const pxTmp = getScratchCanvas('pixelate', Math.max(1, Math.floor(displayWidth / pxSize)), Math.max(1, Math.floor(displayHeight / pxSize)));
             const pxCtx = pxTmp.getContext('2d');
             if (pxCtx) {
