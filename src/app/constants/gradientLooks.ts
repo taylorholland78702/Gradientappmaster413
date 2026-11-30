@@ -197,6 +197,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Neon Cloth', colors: ['#080214', '#6a00f4', '#ff2fa0', '#3affd0'], speed: 1.2 },
     { name: 'Denim', colors: ['#04101e', '#1a3a6a', '#4a7ac0', '#c8dcff'] },
   ],
+  glassdrops: [
+    { name: 'Rain Glass', colors: ['#05080f', '#2a4468', '#7aa8d0', '#e8f4ff'] },
+    { name: 'Dew', colors: ['#041208', '#1a5a3a', '#6ad0a0', '#f0fff8'], speed: 1.1 },
+    { name: 'Night Window', colors: ['#0a0214', '#4a1a8a', '#ff5ab4', '#ffe8f4'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
