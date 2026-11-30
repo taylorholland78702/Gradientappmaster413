@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -1223,6 +1223,65 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return pearlShade(g, base, 1.0) * (1.0 + uBass * 0.06);
 }`;
 
+// A field of rounded organic cells on a pale ground, each its own pastel with a soft bevel, drifting a little so they nudge each
+// other. Overlaps merge into the taller cell.
+const SOFTCELLS = `
+vec3 pearlShade(vec2 g, vec3 base, float fr) {
+  vec3 L = normalize(vec3(-0.5, 0.6, 0.7));
+  vec3 o = vec3(0.0);
+  for (int c = 0; c < 3; c++) {
+    float k = 1.0 + (float(c) - 1.0) * fr * 0.9;
+    vec3 n = normalize(vec3(-g * k * 8.0, 1.0));
+    o[c] = base[c] * (0.8 + 0.4 * dot(n, L));
+  }
+  return o;
+}
+vec3 pastel(vec3 c) { return mix(c, vec3(1.0), 0.38); }
+vec3 paleGround() { return mix(vec3(0.97, 0.96, 0.99), getMappedColor(0.0), 0.12); }
+
+float cellRad(vec2 c) { return 0.62 + 0.4 * hash21(c + 9.0); }
+float dome(float x) { return 1.0 - (1.0 - x) * (1.0 - x); }
+vec2 cellPos(vec2 c, float t) {
+  vec2 hh = hash22(c + 3.0);
+  return c + 0.5 + (hh - 0.5) * 0.7 + 0.22 * vec2(sin(t * 0.4 + hh.x * 6.0), cos(t * 0.35 + hh.y * 6.0));
+}
+float HF(vec2 q, float t, float N, float depth) {
+  vec2 g = q * N;
+  vec2 id = floor(g);
+  float f = 0.0;
+  for (int j = -1; j <= 1; j++) {
+    for (int i = -1; i <= 1; i++) {
+      vec2 c = id + vec2(float(i), float(j));
+      float d = length(g - cellPos(c, t));
+      float rad = cellRad(c);
+      f = max(f, dome(clamp(1.0 - d / rad, 0.0, 1.0)));
+    }
+  }
+  return f * 0.25 * depth;
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float N = max(floor(0.9 * uA * uScale + 0.5), 2.0);
+  vec2 e = vec2(0.004, 0.0);
+  float h = HF(q, t, N, uB);
+  vec2 g = vec2(HF(q + e.xy, t, N, uB) - HF(q - e.xy, t, N, uB), HF(q + e.yx, t, N, uB) - HF(q - e.yx, t, N, uB)) / (2.0 * e.x);
+  vec2 gp = q * N;
+  vec2 id = floor(gp);
+  float best = 0.0;
+  vec2 bc = id;
+  for (int j = -1; j <= 1; j++) {
+    for (int i = -1; i <= 1; i++) {
+      vec2 c = id + vec2(float(i), float(j));
+      float v = dome(clamp(1.0 - length(gp - cellPos(c, t)) / cellRad(c), 0.0, 1.0));
+      if (v > best) { best = v; bc = c; }
+    }
+  }
+  vec3 ground = paleGround();
+  vec3 base = pastel(getMappedColor(clamp(0.1 + 0.8 * hash21(bc + 1.7), 0.0, 0.97)));
+  vec3 body = pearlShade(g, base, 1.0);
+  return mix(ground, body, smoothstep(0.0, 0.03, h)) * (1.0 + uBass * 0.06);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1591,6 +1650,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  softcells: SOFTCELLS,
   squircles: SQUIRCLES,
   pearlblob: PEARLBLOB,
   globecontour: GLOBECONTOUR,

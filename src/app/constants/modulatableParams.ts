@@ -300,6 +300,8 @@ export const MODULATABLE_PARAMS: ModulatableParam[] = [
   { key: 'truchetVariation', label: 'Truchet Variation', category: 'Truchet', min: 0.0, max: 1.0 },
   { key: 'corridorScale', label: 'Corridor Scale', category: 'Corridor', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'corridorSpeed', label: 'Corridor Speed', category: 'Corridor', min: 0.0, max: 3.0, target: 'fieldSpeed' },
+  { key: 'softcellsScale', label: 'Soft Cells Scale', category: 'Soft Cells', min: 0.3, max: 3.0, target: 'fieldScale' },
+  { key: 'softcellsSpeed', label: 'Soft Cells Speed', category: 'Soft Cells', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'squirclesScale', label: 'Squircles Scale', category: 'Squircles', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'squirclesSpeed', label: 'Squircles Speed', category: 'Squircles', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'pearlblobScale', label: 'Pearl Blob Scale', category: 'Pearl Blob', min: 0.3, max: 3.0, target: 'fieldScale' },
