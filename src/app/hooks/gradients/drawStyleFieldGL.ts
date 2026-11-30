@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -1365,6 +1365,29 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return pearlShade(gr, base, 1.0) * (1.0 + uBass * 0.06);
 }`;
 
+// Fine radial lines in rainbow pastels on a pale ground. Two sets of rays turn slowly against each other so they beat into
+// moire, and the lines bow gently as they run out from the centre.
+const PAPERWIRES = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float px = 2.0 / uSize.y;
+  float r = max(length(q), 0.02);
+  float a = atan(q.y, q.x) + 0.06 * uB * sin(r * 5.0 - t * 0.5);
+  float n = max(floor(70.0 * uA + 0.5), 20.0);
+  vec3 col = mix(vec3(0.97, 0.96, 0.99), getMappedColor(0.0), 0.1);
+  for (int k = 0; k < 2; k++) {
+    float fk = float(k);
+    float nn = n + fk * 3.0;
+    float ak = a + fk * t * 0.02 * (fk * 2.0 - 1.0 + 0.0);
+    float f = abs(fract(ak / TAU * nn) - 0.5);
+    float w = 1.2 * px / r * nn / TAU;
+    float line = 1.0 - smoothstep(0.0, w, 0.5 - f);
+    vec3 lc = mix(getMappedColor(clamp(fract(ak / TAU + r * 0.4 + t * 0.03 + fk * 0.2) * 0.95, 0.0, 0.97)), vec3(0.45), 0.1);
+    col = mix(col, lc, line * 0.75);
+  }
+  return col * (1.0 + uBass * 0.05);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1733,6 +1756,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  paperwires: PAPERWIRES,
   scales: SCALES,
   lozenges: LOZENGES,
   softcells: SOFTCELLS,
