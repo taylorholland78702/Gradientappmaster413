@@ -18,7 +18,7 @@ const NEW_EFFECT_PARAMS: Record<string, string[]> = {
   smear: ['smearLength', 'smearDistance', 'smearAngle'],
   engrave: ['engraveSpacing', 'engraveAngle', 'engraveFloor'],
 };
-const NEW_GRADIENTS = ['shells', 'linefield', 'globedots', 'globewire', 'globecheck', 'orb', 'automata', 'growth', 'growthink', 'discs', 'planet', 'wires', 'isoblocks', 'colony', 'sprouts', 'globemirror', 'meshweave', 'glassdrops', 'prismfold', 'curtainrain', 'dotrings', 'orbits', 'urchin'];
+const NEW_GRADIENTS = ['shells', 'linefield', 'globedots', 'globewire', 'globecheck', 'orb', 'automata', 'growth', 'growthink', 'discs', 'planet', 'wires', 'isoblocks', 'colony', 'sprouts', 'globemirror', 'meshweave', 'glassdrops', 'prismfold', 'curtainrain', 'dotrings', 'orbits', 'urchin', 'flowlines'];
 
 describe('wiring of newer effects', () => {
   for (const [id, params] of Object.entries(NEW_EFFECT_PARAMS)) {
@@ -57,6 +57,6 @@ describe('wiring of newer gradients', () => {
   }
   it('full-frame gradients are not filed as dark-ground', () => {
     for (const id of ['discs', 'growthink', 'colony', 'meshweave', 'glassdrops', 'prismfold']) expect(gradientKind(id)).toBe('smooth');
-    for (const id of ['automata', 'isoblocks', 'sprouts']) expect(gradientKind(id)).toBe('pattern');
+    for (const id of ['automata', 'isoblocks', 'sprouts', 'flowlines']) expect(gradientKind(id)).toBe('pattern');
   });
 });

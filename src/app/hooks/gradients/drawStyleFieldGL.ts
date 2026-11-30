@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -1044,6 +1044,37 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col;
 }`;
 
+// A field of short hairline strokes, each leaning the way a slowly drifting noise field points at its spot, so the whole
+// surface reads as combed or windswept. Colour follows the stroke direction.
+const FLOWLINES = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float S = max(floor(14.0 * uA * uScale + 0.5), 8.0);
+  vec2 g = q * S;
+  vec2 ci = floor(g);
+  vec3 col = getMappedColor(0.0) * 0.6;
+  float best = 0.0;
+  for (int j = -1; j <= 1; j++) {
+    for (int i = -1; i <= 1; i++) {
+      vec2 c = ci + vec2(float(i), float(j));
+      vec2 hh = hash22(c + 4.1);
+      vec2 cc = c + 0.5 + (hh - 0.5) * 0.7;
+      float ang = (fbm3(cc / S * 1.3 * uB + vec2(t * 0.03, 0.0)) - 0.5) * TAU * 2.2;
+      vec2 dir = vec2(cos(ang), sin(ang));
+      vec2 pg = g - cc;
+      float along = dot(pg, dir);
+      float perp = abs(dot(pg, vec2(-dir.y, dir.x)));
+      float hl = 1.15;
+      float line = (1.0 - smoothstep(0.05, 0.11, perp)) * (1.0 - smoothstep(hl * 0.55, hl, abs(along)));
+      if (line > best) {
+        best = line;
+        col = mix(getMappedColor(0.0) * 0.6, getMappedColor(clamp(0.15 + 0.8 * fract(ang / TAU + 0.5) , 0.0, 0.97)) * (0.7 + 0.5 * hh.x), line);
+      }
+    }
+  }
+  return col * (1.0 + uBass * 0.15);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1412,6 +1443,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  flowlines: FLOWLINES,
   urchin: URCHIN,
   orbits: ORBITS,
   dotrings: DOTRINGS,
