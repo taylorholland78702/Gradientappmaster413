@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -1430,6 +1430,127 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return mix(ground, body, smoothstep(0.1, 0.5, h / (0.2 * max(uB, 0.1)))) * (1.0 + uBass * 0.06);
 }`;
 
+// Blobs that divide: pairs of metaballs pull apart and rejoin, with a stretching neck between them as they separate, glowing
+// against a dark ground.
+const METASPLIT = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float f = 0.0;
+  for (int i = 0; i < 3; i++) {
+    float fi = float(i);
+    vec2 base = vec2(cos(fi * 2.1 + t * 0.1), sin(fi * 2.7 + t * 0.13)) * 0.5;
+    float sep = (0.1 + 0.22 * (0.5 + 0.5 * sin(t * 0.5 + fi * 2.0))) * uA;
+    vec2 dir = vec2(cos(t * 0.2 + fi), sin(t * 0.2 + fi));
+    float r = 0.13 * uB;
+    vec2 d1 = q - (base + dir * sep);
+    vec2 d2 = q - (base - dir * sep);
+    f += r * r / max(dot(d1, d1), 1e-4) + r * r / max(dot(d2, d2), 1e-4);
+  }
+  vec3 col = getMappedColor(0.0) * 0.8 + getMappedColor(0.55) * smoothstep(0.2, 1.0, f) * 0.35;
+  float body = smoothstep(0.9, 1.1, f);
+  vec3 inner = getMappedColor(clamp(0.3 + 0.6 * min((f - 1.0) * 0.4, 1.0), 0.0, 0.97));
+  col = mix(col, inner, body);
+  col += getMappedColor(0.9) * exp(-abs(f - 1.0) * 6.0) * 0.35;
+  return col * (1.0 + uBass * 0.2);
+}`;
+
+// Layered paper-cut landscape: bands of colour stacked from far to near, each with its own wavy edge that casts a soft shadow on
+// the layer behind it.
+const STRATA = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float L = clamp(floor(5.0 * uA + 0.5), 3.0, 9.0);
+  vec3 col = getMappedColor(0.96) * 0.95;
+  for (int k = 0; k < 9; k++) {
+    float fk = float(k);
+    if (fk >= L) break;
+    float yk = -0.6 + fk * (1.5 / L) + 0.1 * uB * sin(q.x * (1.6 + fk * 0.5) + fk * 1.7 + t * 0.15 * (1.0 + fk * 0.2));
+    float sh = (1.0 - smoothstep(0.0, 0.07, yk - q.y)) * step(q.y, yk);
+    col *= 1.0 - 0.38 * sh;
+    if (q.y >= yk) col = getMappedColor(clamp(0.1 + 0.8 * fk / L, 0.0, 0.97)) * (0.9 + 0.15 * fk / L);
+  }
+  return col * (1.0 + uBass * 0.08);
+}`;
+
+// Water ripples from two sources that interfere: expanding rings that fade with distance, lit from one side so each crest
+// catches a highlight, over a dark pool.
+const RIPPLES = `
+float hf(vec2 q, float t, float k) {
+  float h = 0.0;
+  for (int i = 0; i < 2; i++) {
+    vec2 c = vec2((float(i) * 2.0 - 1.0) * 0.35, 0.05 * sin(t * 0.2 + float(i)));
+    float r = length(q - c);
+    h += sin(k * r - t * 2.0) * exp(-r * 1.4);
+  }
+  return h * 0.05;
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float k = 10.0 + 14.0 * uA;
+  vec2 e = vec2(0.005, 0.0);
+  float h = hf(q, t, k);
+  vec2 g = vec2(hf(q + e.xy, t, k) - hf(q - e.xy, t, k), hf(q + e.yx, t, k) - hf(q - e.yx, t, k)) / (2.0 * e.x);
+  vec3 n = normalize(vec3(-g * uB * 1.2, 1.0));
+  vec3 L = normalize(vec3(-0.5, -0.6, 0.65));
+  float lit = max(dot(n, L), 0.0);
+  float spec = pow(max(dot(n, normalize(L + vec3(0.0, 0.0, 1.0))), 0.0), 40.0);
+  vec3 base = getMappedColor(clamp(0.3 + 4.0 * h, 0.05, 0.9));
+  vec3 col = base * (0.3 + 0.9 * lit) + getMappedColor(0.97) * spec * 0.7;
+  return col * (1.0 + uBass * 0.2);
+}`;
+
+// Broken glass: the frame split into irregular flat shards, each lit to its own tone with a sweep of palette colour across the
+// whole, and thin bright cracks where they meet. The shards drift slightly so the cracks shimmer.
+const SHARDS = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float N = max(floor(1.6 * uA * uScale + 0.5), 2.0);
+  vec2 g = q * N;
+  vec2 id = floor(g);
+  float d1 = 1e9, d2 = 1e9;
+  vec2 c1 = id;
+  for (int j = -1; j <= 1; j++) {
+    for (int i = -1; i <= 1; i++) {
+      vec2 c = id + vec2(float(i), float(j));
+      vec2 hh = hash22(c + 6.0);
+      vec2 pt = c + 0.5 + 0.42 * sin(t * 0.25 + hh * 6.2831 + vec2(0.0, 1.5));
+      float d = length(g - pt);
+      if (d < d1) { d2 = d1; d1 = d; c1 = c; }
+      else if (d < d2) { d2 = d; }
+    }
+  }
+  float hsh = hash21(c1 + 2.0);
+  float tone = 0.45 + 0.65 * hsh;
+  vec3 col = getMappedColor(clamp(0.1 + 0.8 * (0.5 * hsh + 0.5 * (0.5 + 0.3 * q.x + 0.2 * q.y)), 0.0, 0.97)) * tone;
+  float crack = 1.0 - smoothstep(0.0, 0.07 * uB, d2 - d1);
+  col = mix(col, vec3(1.0), crack * 0.75);
+  return col * (1.0 + uBass * 0.15);
+}`;
+
+// A fly-eye array: a grid of round lenses, each magnifying and flipping the colour field behind it, with a dark rim and a bright
+// glint, over a dimmed copy of the same field.
+const LENSES = `
+vec3 baseField(vec2 qq, float t) {
+  return getMappedColor(clamp(0.5 + 0.4 * sin(qq.x * 3.0 + t * 0.3) * cos(qq.y * 2.4 - t * 0.2) + 0.12 * sin(qq.x * 7.0 + qq.y * 5.0), 0.03, 0.97));
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float N = max(floor(1.4 * uA * uScale + 0.5), 2.0);
+  vec2 g = q * N;
+  vec2 id = floor(g);
+  vec2 f = fract(g) - 0.5;
+  float r = length(f);
+  vec3 col = baseField(q, t) * 0.5;
+  if (r < 0.46) {
+    float rr = r / 0.46;
+    vec2 qs = (id + 0.5) / N - f * uB * 1.4 / N;
+    col = baseField(qs, t) * (0.85 + 0.35 * (1.0 - rr));
+    col *= 1.0 - 0.55 * smoothstep(0.82, 1.0, rr);
+    col += vec3(1.0) * smoothstep(0.12, 0.0, length(f - vec2(-0.14, -0.14))) * 0.8;
+  }
+  return col * (1.0 + uBass * 0.1);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1798,6 +1919,11 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  lenses: LENSES,
+  shards: SHARDS,
+  ripples: RIPPLES,
+  strata: STRATA,
+  metasplit: METASPLIT,
   pastelmaze: PASTELMAZE,
   paperwires: PAPERWIRES,
   scales: SCALES,

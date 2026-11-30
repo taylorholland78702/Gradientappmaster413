@@ -277,6 +277,31 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Mint Pebbles', colors: ['#f4fffa', '#b8f0d8', '#c8e0ff', '#fff0d0'], speed: 1.2 },
     { name: 'Lilac Pebbles', colors: ['#f8f4ff', '#d8c8ff', '#ffc8e8', '#c8f0ff'] },
   ],
+  metasplit: [
+    { name: 'Mitosis', colors: ['#04060f', '#1a3a8a', '#4ae0c0', '#f0fff8'] },
+    { name: 'Ember Split', colors: ['#120400', '#8a2a00', '#ff8a2a', '#fff0d0'], speed: 1.2 },
+    { name: 'Pink Split', colors: ['#0c0208', '#7a1a5a', '#ff5ab4', '#ffe8f6'] },
+  ],
+  strata: [
+    { name: 'Dusk Hills', colors: ['#2b1055', '#c33764', '#ff7b54', '#ffd479'] },
+    { name: 'Paper Sea', colors: ['#e8f4ff', '#9ac8f0', '#4a8ac0', '#1a3a6a'], speed: 1.2 },
+    { name: 'Desert Cut', colors: ['#fff0d0', '#f0b878', '#c8784a', '#5a2a2a'] },
+  ],
+  ripples: [
+    { name: 'Still Pool', colors: ['#02060f', '#0a2a5a', '#3a8ad0', '#e8f8ff'] },
+    { name: 'Molten', colors: ['#120400', '#7a2a00', '#e8782a', '#fff0c8'], speed: 1.2 },
+    { name: 'Night Lake', colors: ['#04020c', '#2a1a6a', '#8a6ae8', '#f0e8ff'] },
+  ],
+  shards: [
+    { name: 'Glass Break', colors: ['#0a0e1a', '#2a4a8a', '#8ac8ff', '#ffffff'] },
+    { name: 'Amber Shards', colors: ['#120a02', '#7a4a0a', '#e8a82a', '#fff4d0'], speed: 1.2 },
+    { name: 'Rose Shards', colors: ['#14040c', '#7a1a4a', '#ff6aa8', '#ffe8f2'] },
+  ],
+  lenses: [
+    { name: 'Fly Eye', colors: ['#080a14', '#2a3a7a', '#6a9aff', '#e8f0ff'] },
+    { name: 'Honey Lens', colors: ['#140a02', '#7a4a0a', '#e8a82a', '#fff4d0'], speed: 1.2 },
+    { name: 'Mint Lens', colors: ['#02100c', '#0a5a44', '#3be8b0', '#e8fff6'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
