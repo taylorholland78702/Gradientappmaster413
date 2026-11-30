@@ -142,6 +142,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Ember Orb', colors: ['#140300', '#9a2600', '#ff8a1f', '#fff0c2'], speed: 1.2 },
     { name: 'Mint Orb', colors: ['#02110d', '#0b6b4e', '#4ff0b4', '#eafff6'] },
   ],
+  automata: [
+    { name: 'Primary Cells', colors: ['#05060f', '#e63946', '#ffd60a', '#2f6bff'] },
+    { name: 'Acid Cells', colors: ['#04100a', '#10b981', '#d9f99d', '#f0abfc'], speed: 1.3 },
+    { name: 'Mono Cells', colors: ['#050505', '#4a4a4a', '#bdbdbd', '#ffffff'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -551,6 +551,33 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.25);
 }`;
 
+// Blocky colour domains in hard steps. Each block takes its colour from slowly drifting noise sampled at the block's centre, so the
+// domains grow, merge and split like a cellular automaton (it is not a stepped simulation, which keeps it stateless), with a bright
+// outline wherever neighbouring blocks differ.
+const AUTOMATA = `
+float autoIdx(vec2 c, float N, float t, float spd) {
+  vec2 cc = (c + 0.5) / N;
+  float f = fbm(cc * 2.4 + vec2(t * 0.05, -t * 0.04)) + 0.12 * sin(t * 0.25 + cc.x * 5.0);
+  return floor(fract(f * 3.0 - t * 0.1 * spd) * 4.0);
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float N = max(floor(9.0 * uA * uScale + 0.5), 6.0);
+  vec2 c = floor(q * N);
+  vec2 f = fract(q * N);
+  float spd = uB;
+  float k = autoIdx(c, N, t, spd);
+  vec3 col = getMappedColor(clamp(0.08 + k * 0.28, 0.0, 0.97));
+  float edge = 0.0;
+  float w = 0.16;
+  if (autoIdx(c + vec2(-1.0, 0.0), N, t, spd) != k) edge = max(edge, 1.0 - smoothstep(0.0, w, f.x));
+  if (autoIdx(c + vec2(1.0, 0.0), N, t, spd) != k) edge = max(edge, 1.0 - smoothstep(0.0, w, 1.0 - f.x));
+  if (autoIdx(c + vec2(0.0, -1.0), N, t, spd) != k) edge = max(edge, 1.0 - smoothstep(0.0, w, f.y));
+  if (autoIdx(c + vec2(0.0, 1.0), N, t, spd) != k) edge = max(edge, 1.0 - smoothstep(0.0, w, 1.0 - f.y));
+  col = mix(col, mix(getMappedColor(0.93), vec3(1.0), 0.35), edge * 0.85);
+  return col * (1.0 + uBass * 0.3);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -919,6 +946,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  automata: AUTOMATA,
   orb: ORB,
   globecheck: GLOBECHECK,
   globewire: GLOBEWIRE,
