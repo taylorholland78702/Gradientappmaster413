@@ -33,6 +33,15 @@ describe('wiring of newer effects', () => {
   }
 });
 
+describe('wiring of the Impasto Bevel mode', () => {
+  it('its settings are in share links, limits and audio binding', () => {
+    expect('impastoMode' in SHARE_DEFAULTS_V1).toBe(true);
+    expect('impastoFringe' in SHARE_DEFAULTS_V1).toBe(true);
+    expect(SNAPSHOT_LIMITS.impastoFringe).toBeTruthy();
+    expect(MODULATABLE_PARAMS.some(p => p.key === 'impastoFringe')).toBe(true);
+  });
+});
+
 describe('wiring of Caption', () => {
   it('is an effect Shuffle never picks, and its settings are saved and shared', () => {
     expect(EFFECT_IDS as string[]).toContain('caption');

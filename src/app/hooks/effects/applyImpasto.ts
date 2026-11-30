@@ -1,8 +1,10 @@
 import { effectSpeedsLive } from '../../constants/effectSpeeds';
 import { impastoPixels } from './impastoPixels';
+import { bevelPixels } from './bevelPixels';
 import { getDownscaleWorkingSize, captureDownscaledSource } from '../../utils/downscaleCapture';
 import type { EffectCtx } from '../canvasDrawTypes';
 
+// Impasto has two modes: Paint (raised brushwork) and Bevel (a smooth embossed, glass-bead surface with a rainbow fringe).
 // Impasto's Sobel pass is O(width*height) (cheap per-pixel, no radius
 // scan), so it could run at full display resolution, but capping keeps its
 // cost bounded and predictable regardless of actual window size — see
@@ -23,6 +25,7 @@ export function applyImpasto(P: EffectCtx): void {
   // brushwork itself changing shape.
   impastoTime += 0.15 * effectSpeedsLive.impasto;
   const litAngle = impastoLightAngle + impastoTime;
-  impastoPixels(src.data, w, h, impastoStrength, litAngle);
+  if (P.impastoMode === 'bevel') bevelPixels(src.data, w, h, impastoStrength, litAngle, P.impastoFringe ?? 0.5);
+  else impastoPixels(src.data, w, h, impastoStrength, litAngle);
   putLowResImageData(src);
 }
