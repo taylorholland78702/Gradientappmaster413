@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -1472,6 +1472,33 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.08);
 }`;
 
+// Water ripples from two sources that interfere: expanding rings that fade with distance, lit from one side so each crest
+// catches a highlight, over a dark pool.
+const RIPPLES = `
+float hf(vec2 q, float t, float k) {
+  float h = 0.0;
+  for (int i = 0; i < 2; i++) {
+    vec2 c = vec2((float(i) * 2.0 - 1.0) * 0.35, 0.05 * sin(t * 0.2 + float(i)));
+    float r = length(q - c);
+    h += sin(k * r - t * 2.0) * exp(-r * 1.4);
+  }
+  return h * 0.05;
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float k = 10.0 + 14.0 * uA;
+  vec2 e = vec2(0.005, 0.0);
+  float h = hf(q, t, k);
+  vec2 g = vec2(hf(q + e.xy, t, k) - hf(q - e.xy, t, k), hf(q + e.yx, t, k) - hf(q - e.yx, t, k)) / (2.0 * e.x);
+  vec3 n = normalize(vec3(-g * uB * 1.2, 1.0));
+  vec3 L = normalize(vec3(-0.5, -0.6, 0.65));
+  float lit = max(dot(n, L), 0.0);
+  float spec = pow(max(dot(n, normalize(L + vec3(0.0, 0.0, 1.0))), 0.0), 40.0);
+  vec3 base = getMappedColor(clamp(0.3 + 4.0 * h, 0.05, 0.9));
+  vec3 col = base * (0.3 + 0.9 * lit) + getMappedColor(0.97) * spec * 0.7;
+  return col * (1.0 + uBass * 0.2);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1840,6 +1867,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  ripples: RIPPLES,
   strata: STRATA,
   metasplit: METASPLIT,
   pastelmaze: PASTELMAZE,

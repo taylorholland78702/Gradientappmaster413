@@ -287,6 +287,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Paper Sea', colors: ['#e8f4ff', '#9ac8f0', '#4a8ac0', '#1a3a6a'], speed: 1.2 },
     { name: 'Desert Cut', colors: ['#fff0d0', '#f0b878', '#c8784a', '#5a2a2a'] },
   ],
+  ripples: [
+    { name: 'Still Pool', colors: ['#02060f', '#0a2a5a', '#3a8ad0', '#e8f8ff'] },
+    { name: 'Molten', colors: ['#120400', '#7a2a00', '#e8782a', '#fff0c8'], speed: 1.2 },
+    { name: 'Night Lake', colors: ['#04020c', '#2a1a6a', '#8a6ae8', '#f0e8ff'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
