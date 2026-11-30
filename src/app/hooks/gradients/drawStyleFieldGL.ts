@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -938,6 +938,31 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.2);
 }`;
 
+// Pixel rain: columns of falling drops, each with its own speed and a fading tail, over a dark ground that is a little lighter at
+// the foot. Quantised to a coarse grid so it reads as pixel art.
+const CURTAINRAIN = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  float N = max(floor(18.0 * uA * uScale + 0.5), 6.0);
+  float M = N * uSize.y / uSize.x;
+  vec2 pc = vec2(floor(uv.x * N), floor((1.0 - uv.y) * M));
+  float col_h = hash21(vec2(pc.x, 7.7));
+  float live = step(0.35, col_h);
+  float speed = (0.12 + 0.3 * hash21(vec2(pc.x, 1.9))) * uB;
+  float tail = 0.12 + 0.3 * hash21(vec2(pc.x, 4.4));
+  float head = fract(hash21(vec2(pc.x, 2.2)) * 13.7 - t * speed);
+  float yq = pc.y / M;
+  float d = mod(yq - head + 1.0, 1.0);
+  vec3 col = getMappedColor(0.03) * 0.7 + getMappedColor(0.2) * uv.y * 0.25;
+  if (live > 0.5 && d < tail) {
+    float k = 1.0 - d / tail;
+    vec3 drop = getMappedColor(clamp(0.45 + 0.5 * k, 0.0, 0.97)) * (0.25 + 0.9 * k);
+    if (d < 1.0 / M) drop = mix(getMappedColor(0.97), vec3(1.0), 0.6);
+    col = drop;
+  }
+  if (yq < 1.5 / M) col += getMappedColor(0.55) * 0.15;
+  return col * (1.0 + uBass * 0.3);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1306,6 +1331,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  curtainrain: CURTAINRAIN,
   prismfold: PRISMFOLD,
   glassdrops: GLASSDROPS,
   meshweave: MESHWEAVE,

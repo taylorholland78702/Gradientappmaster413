@@ -207,6 +207,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Neon Origami', colors: ['#080218', '#7a1af0', '#ff3aa8', '#3affe0'], speed: 1.2 },
     { name: 'Slate Fold', colors: ['#0a0e14', '#2a3a4a', '#6a8aa8', '#e8f0f8'] },
   ],
+  curtainrain: [
+    { name: 'Night Rain', colors: ['#04060f', '#12306a', '#4a9aff', '#ffffff'] },
+    { name: 'Acid Rain', colors: ['#020a04', '#0a5a1a', '#4aff6a', '#f0fff0'], speed: 1.2 },
+    { name: 'Mono Rain', colors: ['#050505', '#3a3a3a', '#bdbdbd', '#ffffff'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
