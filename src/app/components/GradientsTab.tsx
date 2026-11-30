@@ -430,8 +430,7 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
         {/* Gradient-specific Controls */}
         {/* Grid Controls */}
         {currentFamily && (
-          <div className="w-full flex items-center justify-between gap-2 px-1.5 py-1">
-            <label className="text-[10px] text-white">Mode:</label>
+          <div className="w-full flex items-center px-1.5 py-1">
             {/* The same grid every row of tabs in the app uses: rows of three, a 2x2 for four. */}
             <TabGrid
               ariaLabel={`${currentFamily.label} mode`}
