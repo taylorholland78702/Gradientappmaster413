@@ -267,6 +267,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Mermaid', colors: ['#f4fff8', '#b8f0d8', '#b8c8ff', '#ffc8e8'], speed: 1.2 },
     { name: 'Pearl Mail', colors: ['#f8f6ff', '#d8d0f0', '#f0d0e0', '#d0e8f0'] },
   ],
+  paperwires: [
+    { name: 'Entrama', colors: ['#fcf8ff', '#ff9ac8', '#9ac8ff', '#ffe89a'] },
+    { name: 'Cool Paper', colors: ['#f6faff', '#9ad0ff', '#c8a8ff', '#a8ffe0'], speed: 1.2 },
+    { name: 'Warm Paper', colors: ['#fffaf4', '#ffb89a', '#ff9aa8', '#ffe0a0'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
