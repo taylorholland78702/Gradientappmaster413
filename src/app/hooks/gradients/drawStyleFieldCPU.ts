@@ -32,7 +32,7 @@ const FAMILY: Record<StyleFieldId, Family> = {
   'edge-glow': 'glow', curtains: 'glow', eclipse: 'glow', rays: 'glow',
   bokeh: 'glow', vortex: 'glow', spectral: 'glow', embers: 'glow',
   waves: 'bands', ribbon: 'bands', bands: 'bands',
-  smoke: 'field', glass: 'field', mesh: 'field', mercury: 'field', contour: 'field', tunnel: 'field', corridor: 'field', horizon: 'field', wormhole: 'field', globe: 'field',
+  smoke: 'field', glass: 'field', mesh: 'field', mercury: 'field', contour: 'field', tunnel: 'field', corridor: 'field', shells: 'field', horizon: 'field', wormhole: 'field', globe: 'field',
   prism: 'field', holographic: 'field',
   drape: 'field', 'flow-mesh': 'field', iridescent: 'field',
 };
@@ -127,6 +127,10 @@ function fieldValue(id: StyleFieldId, x: number, y: number, u: number, v: number
     }
     case 'horizon': {
       return clamp01(v < 0.4 ? 0.55 - (0.4 - v) * 0.6 : 0.15 + (v - 0.4) * 0.5);
+    }
+    case 'shells': {
+      const r = Math.hypot(u - 0.5, v - 0.5) * 2 / 1.2;
+      return r >= 1 ? 0.05 : clamp01(1 - r * 0.8);
     }
     case 'contour': {
       const f = fbm(x * 0.45 + t * 0.02, y * 0.45);

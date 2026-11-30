@@ -24,6 +24,7 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   globe: [{ label: 'Bands', hint: 'How many stripes wrap around the ball' }, { label: 'Size', hint: 'How big the ball is' }],
   wormhole: [{ label: 'Arms', hint: 'How many spiral arms' }, { label: 'Twist', hint: 'How tightly the arms wind' }],
   horizon: [{ label: 'Grid', hint: 'How dense the floor grid is' }, { label: 'Sun', hint: 'How big the sun is and how high it sits' }],
+  shells: [{ label: 'Shells', hint: 'How many copies are stacked' }, { label: 'Reach', hint: 'How far the stack travels, from a flat rosette to a deep cone' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],
