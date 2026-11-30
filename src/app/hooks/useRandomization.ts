@@ -108,7 +108,7 @@ export function useRandomization(params: RandomizationParams) {
     setTopographicScale, setTopographicBands, setTopographicLineWidth,
     setFieldContrast, setPaletteMode, setPaletteBands, setInvertAmount, setFieldScale, setFieldSpeed,
     setPaletteStops, setPaletteBias, setPaletteSharp, applyLookValues, setFieldShapes, setFieldSwirl,
-    setSlitScanIntensity, setSlitScanDirection, setSlitScanHistory, setSlitScanSpeed, setSmearLength, setSmearDistance, setSmearAngle, setEngraveFloor, setEngraveSpacing, setEngraveAngle, setQuadSize, setQuadDetail, setBeadsSize, setBeadsGloss, setStippleSize, setStippleDensity, setStreakAngle, setStreakAmount, setStreakLength, setStreakThreshold, setStreakTint, setInvertStrobe, setPixelShape, setChromaticMode, setPosterizeMode, setFilmMode, setGlitchMode, setNestedFramesTwist, setFilmBurnAmount, setFilmBurnDust, setFilmBurnScratches, setFilmBurnFlicker, setFilmBurnFlash, setFilmBurnSpeed, setMoshBlock, setMoshSmear, setMoshDrift, setMoshRefresh, setFilmStockLook, setFilmStockHalation, setFilmStockGrain, setFilmStockRoll, setGlitchBlocksCount, setGlitchBlocksShift, setGlitchBlocksSplit, setGlitchBlocksSpeed, setTilePuzzleEmpty, setTilePuzzleCount, setTilePuzzleShuffle, setTilePuzzleRotate, setTilePuzzleGap, setTilePuzzleSpeed, setNeonStrength, setNeonGlow, setNeonDim, setPolarMode, setPolarRepeat, setPolarTwist, setPolarX, setPolarY, setPolarSpeed, setCrtGlass, setCrtMoire, setCrtDrift, setCrtCurve, setCrtGlow, setCrtBleed, setCrtFlicker, setVhsBleed, setVhsNoise, setVhsTracking, setVhsDropouts, setHardBandsSteps, setHardBandsBlend, setRowSmearLength, setRowSmearAmount, setRowSmearDirection, setRowSmearSpeed, setNestedFramesCount, setNestedFramesShrink, setNestedFramesX, setNestedFramesY, setNestedFramesSpeed,
+    setSlitScanIntensity, setSlitScanDirection, setSlitScanHistory, setSlitScanSpeed, setScanTearPeriod, setScanTearAmount, setScanTearBand, setSmearLength, setSmearDistance, setSmearAngle, setEngraveFloor, setEngraveSpacing, setEngraveAngle, setQuadSize, setQuadDetail, setBeadsSize, setBeadsGloss, setStippleSize, setStippleDensity, setStreakAngle, setStreakAmount, setStreakLength, setStreakThreshold, setStreakTint, setInvertStrobe, setPixelShape, setChromaticMode, setPosterizeMode, setFilmMode, setGlitchMode, setNestedFramesTwist, setFilmBurnAmount, setFilmBurnDust, setFilmBurnScratches, setFilmBurnFlicker, setFilmBurnFlash, setFilmBurnSpeed, setMoshBlock, setMoshSmear, setMoshDrift, setMoshRefresh, setFilmStockLook, setFilmStockHalation, setFilmStockGrain, setFilmStockRoll, setGlitchBlocksCount, setGlitchBlocksShift, setGlitchBlocksSplit, setGlitchBlocksSpeed, setTilePuzzleEmpty, setTilePuzzleCount, setTilePuzzleShuffle, setTilePuzzleRotate, setTilePuzzleGap, setTilePuzzleSpeed, setNeonStrength, setNeonGlow, setNeonDim, setPolarMode, setPolarRepeat, setPolarTwist, setPolarX, setPolarY, setPolarSpeed, setCrtGlass, setCrtMoire, setCrtDrift, setCrtCurve, setCrtGlow, setCrtBleed, setCrtFlicker, setVhsBleed, setVhsNoise, setVhsTracking, setVhsDropouts, setHardBandsSteps, setHardBandsBlend, setRowSmearLength, setRowSmearAmount, setRowSmearDirection, setRowSmearSpeed, setNestedFramesCount, setNestedFramesShrink, setNestedFramesX, setNestedFramesY, setNestedFramesSpeed,
     setCrtSpeed, setDitherSpeed, setDadaSpeed, setAsciiSpeed, setImpastoSpeed, setGridEffectSpeed, setLiquidSpeed,
     setOilPaintRadius, setOilPaintLevels, setImpastoStrength, setImpastoLightAngle,
     setDadaPanels, setDadaChaos,
@@ -331,6 +331,11 @@ export function useRandomization(params: RandomizationParams) {
     setSlitScanDirection((['horizontal', 'vertical', 'radial', 'circular'] as const)[Math.floor(Math.random() * 4)]);
     setSlitScanHistory(Math.floor(Math.random() * 109) + 12);            // 12–120
     setSlitScanSpeed(0.5 + Math.random() * 1.5);                                  // 0.5–2
+
+    // Scan Tear effect
+    setScanTearPeriod(Math.round(4 + Math.random() * 14));
+    setScanTearAmount(Math.round((0.25 + Math.random() * 0.6) * 20) / 20);
+    setScanTearBand(Math.round(1 + Math.random() * 7));
 
     // Smear effect
     setSmearLength(Math.round((0.4 + Math.random() * 0.5) * 20) / 20);
@@ -1076,6 +1081,7 @@ export function useRandomization(params: RandomizationParams) {
       else if (eff === 'quad-mosaic') { setQuadSize(Math.round(4 + Math.random() * 14)); setQuadDetail(Math.round((0.25 + Math.random() * 0.65) * 20) / 20); }
       else if (eff === 'engrave') { setEngraveSpacing(Math.round(4 + Math.random() * 12)); setEngraveAngle(Math.round(Math.random() * 36) * 5); setEngraveFloor(Math.random() < 0.5 ? 0 : Math.round(Math.random() * 10) / 20); }
       else if (eff === 'smear') { setSmearLength(Math.round((0.4 + Math.random() * 0.5) * 20) / 20); setSmearDistance(Math.round(3 + Math.random() * 10)); setSmearAngle(Math.round(Math.random() * 72) * 5); }
+      else if (eff === 'scan-tear') { setScanTearPeriod(Math.round(4 + Math.random() * 14)); setScanTearAmount(Math.round((0.25 + Math.random() * 0.6) * 20) / 20); setScanTearBand(Math.round(1 + Math.random() * 7)); }
       else if (eff === 'slit-scan') { setSlitScanIntensity(rng(0, 1)); setSlitScanHistory(Math.round(rng(12, 120))); setSlitScanSpeed(rng(0.5, 2)); }
     }
 

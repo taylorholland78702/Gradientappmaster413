@@ -65,3 +65,10 @@ export const SMEAR_LOOKS: EffectLook[] = [
   { name: 'Short Drag', values: { smearLength: 0.5, smearDistance: 4, smearAngle: 45 } },
   { name: 'Long Haul', values: { smearLength: 0.96, smearDistance: 12, smearAngle: 180 } },
 ];
+
+export const SCAN_TEAR_LOOKS: EffectLook[] = [
+  { name: 'Slow Build', values: { scanTearPeriod: 20, scanTearAmount: 0.4, scanTearBand: 3 } },
+  { name: 'Static Tear', values: { scanTearPeriod: 6, scanTearAmount: 0.5, scanTearBand: 2 } },
+  { name: 'Violent', values: { scanTearPeriod: 4, scanTearAmount: 1, scanTearBand: 6 } },
+  { name: 'Fine Scan', values: { scanTearPeriod: 10, scanTearAmount: 0.3, scanTearBand: 1 } },
+];

@@ -16,6 +16,7 @@ const NEW_EFFECT_PARAMS: Record<string, string[]> = {
   beads: ['beadsSize', 'beadsGloss'],
   'quad-mosaic': ['quadSize', 'quadDetail'],
   smear: ['smearLength', 'smearDistance', 'smearAngle'],
+  'scan-tear': ['scanTearPeriod', 'scanTearAmount', 'scanTearBand'],
   engrave: ['engraveSpacing', 'engraveAngle', 'engraveFloor'],
 };
 const NEW_GRADIENTS = ['shells', 'linefield', 'globedots', 'globewire', 'globecheck', 'orb', 'automata', 'growth', 'growthink', 'discs', 'planet', 'wires', 'isoblocks', 'colony'];
