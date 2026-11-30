@@ -8,7 +8,7 @@ import { pickRandomEmojiSet } from '../constants/emojiPicker';
 import { hslToRgb, rgbToHsl, hexToRgb } from '../utils/color';
 import { RANGES, randInRange, randIntInRange } from '../constants/randomizationRanges';
 import { GRADIENT_LOOKS } from '../constants/gradientLooks';
-import { PALETTE_PRESETS, DARK_GROUND_GRADIENTS, startsDark } from '../constants/palettePresets';
+import { PALETTE_PRESETS, DARK_GROUND_GRADIENTS, PASTEL_PALETTES, PALE_GROUND_GRADIENTS, startsDark } from '../constants/palettePresets';
 import { paletteFamily, inFamily, generateFamilyPalette } from '../utils/colorFamily';
 import { STYLE_SHAPE_CONTROLS, randomExtraShape } from '../constants/styleShapeControls';
 import { STYLE_FIELD_GRADIENT_TYPES } from '../constants/gradientEffects';
@@ -939,13 +939,15 @@ export function useRandomization(params: RandomizationParams) {
       // a fresh palette is generated when nothing curated fits.
       const looks = finalGradientType ? GRADIENT_LOOKS[finalGradientType] : undefined;
       const dark = !!finalGradientType && DARK_GROUND_GRADIENTS.includes(finalGradientType);
+      const pale = !!finalGradientType && PALE_GROUND_GRADIENTS.includes(finalGradientType);
+      const libraryFor = () => (pale ? PASTEL_PALETTES : dark ? PALETTE_PRESETS.filter(startsDark) : PALETTE_PRESETS);
       const fam = colorFamilyRef?.current;
       const anchor = fam?.enabled ? (fam.anchor ?? (fam.anchor = paletteFamily(gradientColors))) : null;
       const roll = Math.random();
       let lookSeeded = false;
       if (anchor) {
         const okLooks = (looks ?? []).filter(l => inFamily(l.colors.map(hexToRgb), anchor));
-        const okPalettes = (dark ? PALETTE_PRESETS.filter(startsDark) : PALETTE_PRESETS).filter(p => inFamily(p.colors.map(hexToRgb), anchor));
+        const okPalettes = libraryFor().filter(p => inFamily(p.colors.map(hexToRgb), anchor));
         if (okLooks.length && roll < 0.6) {
           const look = pickWeighted(okLooks, l => shuffleHistory.weight('palette', `${finalGradientType}:${l.name}`) * learnedWeight('palette', `${finalGradientType}:${l.name}`));
           shuffleHistory.record('palette', `${finalGradientType}:${look.name}`);
@@ -972,7 +974,7 @@ export function useRandomization(params: RandomizationParams) {
         applyLookValues(varyLook(look, lookVariation(mood.strength)), adjustColorArrayLength(lookColors, gradientColors.length));
         lookSeeded = true;
       } else if (roll < (looks?.length ? 0.85 : 0.5)) {
-        const pool = dark ? PALETTE_PRESETS.filter(startsDark) : PALETTE_PRESETS;
+        const pool = libraryFor();
         const palette = pickPalette(pool, p => p.colors.map(hexToRgb), finalGradientType, shuffleHistory, Math.random, 2, n => learnedWeight('palette', n));
         if (palette) { shuffleHistory.record('palette', palette.name); chosenPalette = palette.name; }
         if (palette) setTargetColors(adjustColorArrayLength(palette.colors.map(hexToRgb), gradientColors.length));
