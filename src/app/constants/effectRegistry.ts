@@ -42,7 +42,6 @@ import { applyTilePuzzle } from '../hooks/effects/applyTilePuzzle';
 import { applyDatamosh } from '../hooks/effects/applyDatamosh';
 import { applyGlitch } from '../hooks/effects/applyGlitch';
 import { applyFilm } from '../hooks/effects/applyFilm';
-import { applyStreak } from '../hooks/effects/applyStreak';
 import { applyStipple } from '../hooks/effects/applyStipple';
 import { applyBeads } from '../hooks/effects/applyBeads';
 import { applyQuadMosaic } from '../hooks/effects/applyQuadMosaic';
@@ -154,7 +153,7 @@ const EFFECT_REGISTRY = {
   // the ImageData-based generative effects.
   'aura-glow': { drawFn: applyAuraGlow, label: 'Aura Glow', cost: 2, category: ['Aura Glow'], audio: true },
   'beads': { drawFn: applyBeads, label: 'Beads', cost: 2, category: ['Beads'], audio: false },
-  bloom: { drawFn: applyBloom, label: 'Bloom', cost: 1, category: ['Bloom'], audio: true },
+  bloom: { drawFn: applyBloom, label: 'Bloom', cost: 1, category: ['Bloom', 'Streak'], audio: true },
   blur: { drawFn: applyBlurAuto, label: 'Blur', cost: 2, category: ['Blur'], audio: true },
   // Rotated, elongated daubs following the local brightness contour (a
   // classic non-photorealistic-rendering trick — strokes read as painted
@@ -234,7 +233,6 @@ const EFFECT_REGISTRY = {
   'slit-scan': { drawFn: applySlitScan, label: 'Slit-Scan', cost: 2, category: ['Slit-Scan'], audio: false },
   'smear': { drawFn: applySmear, label: 'Smear', cost: 3, category: ['Smear'], audio: false },
   'stipple': { drawFn: applyStipple, label: 'Stipple', cost: 2, category: ['Stipple'], audio: true },
-  'streak': { drawFn: applyStreak, label: 'Streak', cost: 2, category: ['Streak'], audio: true },
   'tile-puzzle': { drawFn: applyTilePuzzle, label: 'Tile Puzzle', cost: 2, category: ['Tile Puzzle'], audio: false },
   triangulate: { drawFn: applyTriangulateWorkerAuto, label: 'Triangulate', cost: 3, category: ['Triangulate'], audio: false },
   vhs: { drawFn: applyVhs, label: 'VHS', cost: 2, category: ['VHS'], audio: true },

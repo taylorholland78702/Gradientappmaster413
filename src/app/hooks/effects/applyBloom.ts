@@ -1,7 +1,11 @@
 import { getScratchCanvas } from '../../utils/scratchCanvas';
 import type { EffectCtx } from '../canvasDrawTypes';
+import { applyStreak } from './applyStreak';
 
+// Bloom is two light-spill effects in one: Glow (a soft halo) and Streak (bright spots pulled out into long flares, like an
+// anamorphic lens). Each keeps its own settings.
 export function applyBloom(P: EffectCtx): void {
+  if (P.bloomMode === 'streak') { applyStreak(P); return; }
   const {
     activeEffects,
     addGradientStops,
