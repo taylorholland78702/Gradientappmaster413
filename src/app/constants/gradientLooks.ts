@@ -322,6 +322,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Neon Ring', colors: ['#030308', '#2a6aff', '#ff3ab0', '#ffe82a'], speed: 1.2 },
     { name: 'Frost Ring', colors: ['#02060c', '#2a6aa8', '#8ad0ff', '#f0fcff'] },
   ],
+  chains: [
+    { name: 'Chain Link', colors: ['#fff8f8', '#ff2ab0', '#2a6aff', '#2aff8a'] },
+    { name: 'Hot Chain', colors: ['#fffaf4', '#ff3a2a', '#ffb02a', '#2a2aff'], speed: 1.2 },
+    { name: 'Cool Chain', colors: ['#f8fcff', '#2ab0ff', '#8a2aff', '#2affc8'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
