@@ -207,6 +207,8 @@ export const MODULATABLE_PARAMS: ModulatableParam[] = [
   { key: 'liquidSpeed', label: 'Liquid Speed', category: 'Liquid', min: 0.0, max: 4.0 },
   { key: 'halftoneMoveSpeed', label: 'Halftone Move Speed', category: 'Halftone', min: 0.0, max: 4.0 },
   { key: 'slitScanSpeed', label: 'Slit Scan Speed', category: 'Slit-Scan', min: 0.0, max: 4.0 },
+  { key: 'posterWidth', label: 'Poster Frame Width', category: 'Poster Frame', min: 0.02, max: 0.12 },
+  { key: 'posterBevel', label: 'Poster Frame Bevel', category: 'Poster Frame', min: 0.0, max: 1.0 },
   { key: 'floorHorizon', label: 'Floor Horizon', category: 'Floor', min: 0.35, max: 0.9 },
   { key: 'floorFade', label: 'Floor Reach', category: 'Floor', min: 0.1, max: 1.0 },
   { key: 'thinFilmStrength', label: 'Thin Film Strength', category: 'Thin Film', min: 0.1, max: 1.0 },
