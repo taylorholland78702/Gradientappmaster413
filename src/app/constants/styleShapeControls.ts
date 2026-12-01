@@ -88,6 +88,7 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   cloth: [{ label: 'Folds', hint: 'How many folds cross the frame' }, { label: 'Gloss', hint: 'How glossy the cloth is' }],
   glassblob: [{ label: 'Lumps', hint: 'How lumpy the glass is' }, { label: 'Wobble', hint: 'How much the blob wobbles and swells' }],
   bubblering: [{ label: 'Thickness', hint: 'How thick the ring is' }, { label: 'Radius', hint: 'How wide the ring is' }],
+  crumple: [{ label: 'Creases', hint: 'How fine and busy the creases are' }, { label: 'Depth', hint: 'How deep the creases are pressed' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],
