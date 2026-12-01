@@ -357,6 +357,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Indigo Mandala', colors: ['#04040e', '#1a2a6a', '#5a8ae8', '#e8f0ff'], speed: 1.2 },
     { name: 'Jade Mandala', colors: ['#020a08', '#0a5a44', '#4ad8a0', '#eafff4'] },
   ],
+  slice: [
+    { name: 'Paper Slice', colors: ['#050505', '#6a6a6a', '#d8d8d8', '#ffffff'] },
+    { name: 'Blood Slice', colors: ['#060102', '#6a0a1a', '#e83a4a', '#fff0f0'], speed: 1.2 },
+    { name: 'Mint Slice', colors: ['#020806', '#1a6a5a', '#6ae8c8', '#f4fffb'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

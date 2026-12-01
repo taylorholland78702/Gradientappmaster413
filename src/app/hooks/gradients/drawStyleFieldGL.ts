@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -1934,6 +1934,44 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col;
 }`;
 
+// A bright disc cut by straight lines into shards. The shards slide apart along the cuts and glide back together, the cut lines
+// turning slowly, on a near-black ground. Each point is moved back by its own shard's offset and kept only if it lands in that shard.
+const SLICE = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float cuts = 2.0 + floor(uA * 2.0 + 0.5);
+  float gap = (0.03 + 0.2 * uB) * (0.55 + 0.45 * sin(t * 0.7)) * (1.0 + uBass * 0.3);
+  vec3 col = getMappedColor(0.0) * 0.18;
+  float R = 0.62;
+  vec2 d = vec2(0.0);
+  float id = 0.0;
+  for (int i = 0; i < 4; i++) {
+    float fi = float(i);
+    float th = t * (0.09 + 0.03 * fi) + fi * 1.7;
+    vec2 nrm = vec2(cos(th), sin(th));
+    float off = 0.18 * sin(t * 0.31 + fi * 2.3);
+    float on = step(fi, cuts - 0.5);
+    float sd = dot(q, nrm) - off;
+    float sg = sd > 0.0 ? 1.0 : -1.0;
+    d += on * sg * nrm * gap * (0.6 + 0.4 * sin(t * 0.5 + fi * 1.3));
+    id += on * (sd > 0.0 ? exp2(fi) : 0.0);
+  }
+  vec2 pp = q - d;
+  float id2 = 0.0;
+  for (int i = 0; i < 4; i++) {
+    float fi = float(i);
+    float th = t * (0.09 + 0.03 * fi) + fi * 1.7;
+    vec2 nrm = vec2(cos(th), sin(th));
+    float off = 0.18 * sin(t * 0.31 + fi * 2.3);
+    float on = step(fi, cuts - 0.5);
+    id2 += on * (dot(pp, nrm) - off > 0.0 ? exp2(fi) : 0.0);
+  }
+  float inside = step(abs(id - id2), 0.5) * smoothstep(R, R - 0.01, length(pp));
+  vec3 sc = getMappedColor(clamp(0.72 + 0.04 * mod(id, 5.0) + 0.2 * (1.0 - length(pp) / R), 0.0, 0.97));
+  col = mix(col, sc, inside);
+  return col;
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -2302,6 +2340,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  slice: SLICE,
   dotmandala: DOTMANDALA,
   rosecurves: ROSECURVES,
   specring: SPECRING,
