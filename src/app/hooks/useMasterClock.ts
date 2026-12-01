@@ -204,6 +204,12 @@ export function useMasterClock(p: UseMasterClockParams) {
       if (activeEffectsRef.current.includes('slit-scan')) {
         drawParamsDirtyRef.current = true;
       }
+      if (activeEffectsRef.current.includes('heat-halo')) {
+        drawParamsDirtyRef.current = true;
+      }
+      if (activeEffectsRef.current.includes('annotate')) {
+        drawParamsDirtyRef.current = true;
+      }
       if (activeEffectsRef.current.includes('caption')) {
         drawParamsDirtyRef.current = true;
       }

@@ -108,7 +108,7 @@ export function useRandomization(params: RandomizationParams) {
     setTopographicScale, setTopographicBands, setTopographicLineWidth,
     setFieldContrast, setPaletteMode, setPaletteBands, setInvertAmount, setFieldScale, setFieldSpeed,
     setPaletteStops, setPaletteBias, setPaletteSharp, applyLookValues, setFieldShapes, setFieldSwirl,
-    setSlitScanIntensity, setSlitScanDirection, setSlitScanHistory, setSlitScanSpeed, setStippleMode, setCaptionReveal, setImpastoMode, setImpastoFringe, setBloomMode, setCaptionText, setCaptionSize, setCaptionPosition, setCaptionSpacing, setCaptionOpacity, setScanTearPeriod, setScanTearAmount, setScanTearBand, setSmearLength, setSmearDistance, setSmearAngle, setEngraveFloor, setEngraveSpacing, setEngraveAngle, setQuadSize, setQuadDetail, setBeadsSize, setBeadsGloss, setStippleSize, setStippleDensity, setStreakAngle, setStreakAmount, setStreakLength, setStreakThreshold, setStreakTint, setInvertStrobe, setPixelShape, setChromaticMode, setPosterizeMode, setFilmMode, setGlitchMode, setNestedFramesTwist, setFilmBurnAmount, setFilmBurnDust, setFilmBurnScratches, setFilmBurnFlicker, setFilmBurnFlash, setFilmBurnSpeed, setMoshBlock, setMoshSmear, setMoshDrift, setMoshRefresh, setFilmStockLook, setFilmStockHalation, setFilmStockGrain, setFilmStockRoll, setGlitchBlocksCount, setGlitchBlocksShift, setGlitchBlocksSplit, setGlitchBlocksSpeed, setTilePuzzleEmpty, setTilePuzzleCount, setTilePuzzleShuffle, setTilePuzzleRotate, setTilePuzzleGap, setTilePuzzleSpeed, setNeonStrength, setNeonGlow, setNeonDim, setPolarMode, setPolarRepeat, setPolarTwist, setPolarX, setPolarY, setPolarSpeed, setCrtGlass, setCrtMoire, setCrtDrift, setCrtCurve, setCrtGlow, setCrtBleed, setCrtFlicker, setVhsBleed, setVhsNoise, setVhsTracking, setVhsDropouts, setHardBandsSteps, setHardBandsBlend, setRowSmearLength, setRowSmearAmount, setRowSmearDirection, setRowSmearSpeed, setNestedFramesCount, setNestedFramesShrink, setNestedFramesX, setNestedFramesY, setNestedFramesSpeed,
+    setSlitScanIntensity, setSlitScanDirection, setSlitScanHistory, setSlitScanSpeed, setHeatHaloMode, setHeatHaloSize, setHeatHaloGlow, setAnnotateMode, setAnnotateCount, setAnnotateSize, setStippleMode, setCaptionReveal, setImpastoMode, setImpastoFringe, setBloomMode, setCaptionText, setCaptionSize, setCaptionPosition, setCaptionSpacing, setCaptionOpacity, setScanTearPeriod, setScanTearAmount, setScanTearBand, setSmearLength, setSmearDistance, setSmearAngle, setEngraveFloor, setEngraveSpacing, setEngraveAngle, setQuadSize, setQuadDetail, setBeadsSize, setBeadsGloss, setStippleSize, setStippleDensity, setStreakAngle, setStreakAmount, setStreakLength, setStreakThreshold, setStreakTint, setInvertStrobe, setPixelShape, setChromaticMode, setPosterizeMode, setFilmMode, setGlitchMode, setNestedFramesTwist, setFilmBurnAmount, setFilmBurnDust, setFilmBurnScratches, setFilmBurnFlicker, setFilmBurnFlash, setFilmBurnSpeed, setMoshBlock, setMoshSmear, setMoshDrift, setMoshRefresh, setFilmStockLook, setFilmStockHalation, setFilmStockGrain, setFilmStockRoll, setGlitchBlocksCount, setGlitchBlocksShift, setGlitchBlocksSplit, setGlitchBlocksSpeed, setTilePuzzleEmpty, setTilePuzzleCount, setTilePuzzleShuffle, setTilePuzzleRotate, setTilePuzzleGap, setTilePuzzleSpeed, setNeonStrength, setNeonGlow, setNeonDim, setPolarMode, setPolarRepeat, setPolarTwist, setPolarX, setPolarY, setPolarSpeed, setCrtGlass, setCrtMoire, setCrtDrift, setCrtCurve, setCrtGlow, setCrtBleed, setCrtFlicker, setVhsBleed, setVhsNoise, setVhsTracking, setVhsDropouts, setHardBandsSteps, setHardBandsBlend, setRowSmearLength, setRowSmearAmount, setRowSmearDirection, setRowSmearSpeed, setNestedFramesCount, setNestedFramesShrink, setNestedFramesX, setNestedFramesY, setNestedFramesSpeed,
     setCrtSpeed, setDitherSpeed, setDadaSpeed, setAsciiSpeed, setImpastoSpeed, setGridEffectSpeed, setLiquidSpeed,
     setOilPaintRadius, setOilPaintLevels, setImpastoStrength, setImpastoLightAngle,
     setDadaPanels, setDadaChaos,
@@ -331,6 +331,16 @@ export function useRandomization(params: RandomizationParams) {
     setSlitScanDirection((['horizontal', 'vertical', 'radial', 'circular'] as const)[Math.floor(Math.random() * 4)]);
     setSlitScanHistory(Math.floor(Math.random() * 109) + 12);            // 12–120
     setSlitScanSpeed(0.5 + Math.random() * 1.5);                                  // 0.5–2
+
+    // Heat Halo effect
+    setHeatHaloMode(Math.random() < 0.25 ? 'mirror' : 'glow');
+    setHeatHaloSize(Math.round(14 + Math.random() * 46));
+    setHeatHaloGlow(Math.round((0.5 + Math.random() * 0.8) * 20) / 20);
+
+    // Annotate effect
+    setAnnotateMode((['boxes', 'path', 'guides', 'marks'] as const)[Math.floor(Math.random() * 4)]);
+    setAnnotateCount(Math.round(3 + Math.random() * 6));
+    setAnnotateSize(Math.round((0.6 + Math.random() * 1.0) * 20) / 20);
 
     // Stipple effect
     setStippleMode(Math.random() < 0.3 ? 'sparks' : 'dust');
@@ -856,7 +866,7 @@ export function useRandomization(params: RandomizationParams) {
         : FEELING_LUCKY_GRADIENT_TYPES;
       // Effects during ratings phase: keep gradients legible so ratings are meaningful.
       // Heavy shape-changers mask the gradient entirely; only allow them stacked with a light effect.
-      const SHAPE_CHANGERS: EffectType[] = ['kaleidoscope', 'pixelate', 'triangulate', 'slit-scan', 'halftone', 'posterize', 'dither', 'quad-mosaic', 'beads', 'stipple', 'engrave'];
+      const SHAPE_CHANGERS: EffectType[] = ['kaleidoscope', 'pixelate', 'triangulate', 'slit-scan', 'halftone', 'posterize', 'dither', 'quad-mosaic', 'beads', 'stipple', 'engrave', 'heat-halo'];
       // When audio is active, favour effects that visibly react to audio on their own (70% of shuffles). Every other effect
       // stays reachable the rest of the time, since any effect's sliders can be bound to the music.
       const LIGHT_FX: EffectType[] = (audioActive && Math.random() < 0.7 ? AUDIO_EFFECTS : ALL_EFFECTS)
@@ -1103,6 +1113,8 @@ export function useRandomization(params: RandomizationParams) {
       else if (eff === 'engrave') { setEngraveSpacing(Math.round(4 + Math.random() * 12)); setEngraveAngle(Math.round(Math.random() * 36) * 5); setEngraveFloor(Math.random() < 0.5 ? 0 : Math.round(Math.random() * 10) / 20); }
       else if (eff === 'smear') { setSmearLength(Math.round((0.4 + Math.random() * 0.5) * 20) / 20); setSmearDistance(Math.round(3 + Math.random() * 10)); setSmearAngle(Math.round(Math.random() * 72) * 5); }
       else if (eff === 'caption') { setCaptionSize(16); setCaptionPosition('bottom'); setCaptionSpacing(0.5); setCaptionOpacity(0.85); setCaptionReveal('static'); }
+      else if (eff === 'annotate') { setAnnotateMode((['boxes', 'path', 'guides', 'marks'] as const)[Math.floor(Math.random() * 4)]); setAnnotateCount(Math.round(3 + Math.random() * 6)); setAnnotateSize(Math.round((0.6 + Math.random() * 1.0) * 20) / 20); }
+      else if (eff === 'heat-halo') { setHeatHaloMode(Math.random() < 0.25 ? 'mirror' : 'glow'); setHeatHaloSize(Math.round(14 + Math.random() * 46)); setHeatHaloGlow(Math.round((0.5 + Math.random() * 0.8) * 20) / 20); }
       else if (eff === 'slit-scan') { setSlitScanIntensity(rng(0, 1)); setSlitScanHistory(Math.round(rng(12, 120))); setSlitScanSpeed(rng(0.5, 2)); }
     }
 

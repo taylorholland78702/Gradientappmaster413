@@ -48,6 +48,8 @@ import { applyQuadMosaic } from '../hooks/effects/applyQuadMosaic';
 import { applyEngrave } from '../hooks/effects/applyEngrave';
 import { applySmear } from '../hooks/effects/applySmear';
 import { applyCaption } from '../hooks/effects/applyCaption';
+import { applyAnnotate } from '../hooks/effects/applyAnnotate';
+import { applyHeatHalo } from '../hooks/effects/applyHeatHalo';
 import { applyOilPaint } from '../hooks/effects/applyOilPaint';
 import { applyPhoto } from '../hooks/effects/applyPhoto';
 import { applyPixelate } from '../hooks/effects/applyPixelate';
@@ -146,6 +148,7 @@ function applyMirrorAuto(P: EffectCtx): void {
 // Alphabetical by id — this order is what both the Effects-tab button grid
 // and ALL_EFFECTS iterate in, so keep new entries sorted in.
 const EFFECT_REGISTRY = {
+  'annotate': { drawFn: applyAnnotate, label: 'Annotate', cost: 2, category: ['Annotate'], audio: false },
   ascii: { drawFn: applyAscii, label: 'ASCII', cost: 2, category: ['ASCII'], audio: false },
   // Generative overlay (a few drifting native-radial-gradient light
   // sources, doesn't sample the frame beneath it) — no per-pixel loop at
@@ -202,6 +205,7 @@ const EFFECT_REGISTRY = {
   // one-frame-stale handoff can race the idle-skip optimization) — its
   // working resolution is capped the same way for the same reason.
   'engrave': { drawFn: applyEngrave, label: 'Engrave', cost: 3, category: ['Engrave'], audio: false },
+  'heat-halo': { drawFn: applyHeatHalo, label: 'Heat Halo', cost: 2, category: ['Heat Halo'], audio: false },
   impasto: { drawFn: applyImpasto, label: 'Impasto', cost: 4, category: ['Impasto'], audio: false },
   invert: { drawFn: applyInvert, label: 'Invert', cost: 1, category: ['Invert'], audio: false },
   kaleidoscope: { drawFn: applyKaleidoscope, label: 'Kaleido', cost: 1, category: ['Kaleidoscope'], audio: true },

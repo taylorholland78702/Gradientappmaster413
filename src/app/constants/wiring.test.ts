@@ -12,6 +12,8 @@ import lookNames from '../../../api/_lookNames.json';
 // gradient cannot quietly miss one of them.
 const NEW_EFFECT_PARAMS: Record<string, string[]> = {
   stipple: ['stippleSize', 'stippleDensity'],
+  'heat-halo': ['heatHaloSize', 'heatHaloGlow'],
+  annotate: ['annotateCount', 'annotateSize'],
   beads: ['beadsSize', 'beadsGloss'],
   'quad-mosaic': ['quadSize', 'quadDetail'],
   smear: ['smearLength', 'smearDistance', 'smearAngle'],
