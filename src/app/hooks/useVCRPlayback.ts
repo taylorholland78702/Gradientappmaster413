@@ -3,6 +3,7 @@ import { videoEncoderCandidates, instagramEncoderCandidates, recordTarget, recor
 import { centerCrop } from '../constants/exportOptions';
 import { isTouchPlatform } from '../utils/touchPlatform';
 import { Muxer, ArrayBufferTarget } from 'mp4-muxer';
+import { renderStats, assessPictureRate, choppyAdvice } from '../utils/pictureRate';
 
 export interface ColorRGB {
   r: number;
@@ -114,6 +115,8 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
   const isCapturingRef = useRef(false);
   const captureRafRef = useRef<number | null>(null);
   const lastFrameTimeRef = useRef(0);
+  // Real redraws counted from the moment a take starts, to tell afterwards whether the picture was drawn fast enough.
+  const takePictureRef = useRef<{ draws: number; at: number } | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const audioRecorderRef = useRef<MediaRecorder | null>(null);
 
@@ -352,6 +355,7 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
     encoder.configure(config);
     videoEncoderRef.current = encoder;
 
+    takePictureRef.current = { draws: renderStats.draws, at: performance.now() };
     isCapturingRef.current = true;
     lastFrameTimeRef.current = 0;
     recordingStartTimestampRef.current = 0;
@@ -420,6 +424,14 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
       return;
     }
 
+    // How fast the picture was really drawn during the take (before encoding makes the machine busy with other work).
+    const startPic = takePictureRef.current;
+    takePictureRef.current = null;
+    const seconds = startPic ? (performance.now() - startPic.at) / 1000 : 0;
+    const drawsPerSecond = startPic && seconds > 1 ? (renderStats.draws - startPic.draws) / seconds : null;
+    const rateNote = drawsPerSecond !== null && assessPictureRate(drawsPerSecond) === 'choppy' ? choppyAdvice(drawsPerSecond) : undefined;
+    if (drawsPerSecond !== null) console.info(`Take: ${drawsPerSecond.toFixed(1)} picture redraws per second over ${seconds.toFixed(1)} s`);
+
     const finalize = async (audioBlob: Blob | null) => {
       setIsEncoding(true);
       setEncodingProgress(0);
@@ -453,7 +465,7 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
 
         muxer.finalize();
         const { buffer } = muxer.target as ArrayBufferTarget;
-        deliverVideo(new Blob([buffer], { type: 'video/mp4' }), audioNote);
+        deliverVideo(new Blob([buffer], { type: 'video/mp4' }), [audioNote, rateNote].filter(Boolean).join(' ') || undefined);
       } catch (err) {
         console.error('WebCodecs export failed:', err);
         setVideoResult({ kind: 'error', message: `The video could not be saved (${err instanceof Error ? err.message : 'unknown error'}).` });
