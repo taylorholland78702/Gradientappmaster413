@@ -84,6 +84,8 @@ export const SNAPSHOT_LIMITS: Record<string, [number, number]> = {
   shapesSides: [1, 14.5],
   slitScanHistory: [12, 174],
   slitScanSpeed: [0, 12],
+  annotateCount: [1, 17.5],
+  annotateSize: [0.4, 2.8],
   impastoFringe: [0, 1.5],
   captionSize: [8, 68.0],
   captionSpacing: [0, 1.5],
