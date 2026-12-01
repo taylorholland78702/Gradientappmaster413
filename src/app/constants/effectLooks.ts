@@ -115,3 +115,10 @@ export const POSTER_FRAME_LOOKS: EffectLook[] = [
   { name: 'Wide', values: { posterWidth: 0.1, posterBevel: 0.8 } },
   { name: 'Flat', values: { posterWidth: 0.06, posterBevel: 0 } },
 ];
+
+export const GLOSS_LOOKS: EffectLook[] = [
+  { name: 'Wet Look', values: { glossShine: 1.2, glossSmooth: 0.6 } },
+  { name: 'Soft Sheen', values: { glossShine: 0.6, glossSmooth: 1.4 } },
+  { name: 'Hard Plastic', values: { glossShine: 1.5, glossSmooth: 0.3 } },
+  { name: 'Faint', values: { glossShine: 0.35, glossSmooth: 1 } },
+];

@@ -204,6 +204,9 @@ export function useMasterClock(p: UseMasterClockParams) {
       if (activeEffectsRef.current.includes('slit-scan')) {
         drawParamsDirtyRef.current = true;
       }
+      if (activeEffectsRef.current.includes('gloss')) {
+        drawParamsDirtyRef.current = true;
+      }
       if (activeEffectsRef.current.includes('poster-frame')) {
         drawParamsDirtyRef.current = true;
       }
