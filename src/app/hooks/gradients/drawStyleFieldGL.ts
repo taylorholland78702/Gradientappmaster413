@@ -18,13 +18,14 @@
 // degrade rather than a blank canvas.
 import { FULLSCREEN_VERT_SRC, JS_MOD_GLSL, colorMappingGLSL, linkProgram, drawFieldFullscreen, setColorUniforms, detectFieldGLSupport, DITHER_GLSL, setSizeUniform, getSharedFieldGL } from './glShared';
 import type { DrawCtx } from '../canvasDrawTypes';
+import { audioSpectrum } from '../../utils/audioSpectrum';
 
 export type StyleFieldId =
   | 'smoke' | 'glass' | 'mesh' | 'mercury' | 'contour' | 'tunnel'
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -46,6 +47,9 @@ uniform float uTreble;
 // gradient's original look, and what each one does is specific to the gradient.
 uniform float uA;
 uniform float uB;
+uniform float uSpec[32];   // live spectrum, 0-1 per band (low to high); a stand-in animation when no sound is arriving
+uniform float uWave[64];   // live waveform, -1 to 1
+uniform float uSpecOn;     // 1 while sound is arriving
 uniform float uC; // a third shape control, for the few gradients that have one (Sides)
 uniform float uSwirl; // twist of the drawing plane about the center (0 = none)
 float gTime = 0.0;    // the time the current sample is being drawn at (set in main)
@@ -1743,6 +1747,231 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.15);
 }`;
 
+// The sound as bars: low notes on the left to high on the right, each bar a step on the palette with a glowing round top and a
+// faint reflection. Draws the live sound when there is some, and a moving stand-in when there is not.
+const SPECBARS = `
+// The live sound, or a moving stand-in when none is arriving, so these look alive on their own.
+float specAt(float x, float t) {
+  float i = clamp(x, 0.0, 1.0) * 31.0;
+  int i0 = int(floor(i));
+  float live = mix(uSpec[i0], uSpec[min(i0 + 1, 31)], fract(i));
+  float demo = (0.5 + 0.5 * sin(x * 9.0 + t * 1.1)) * (0.55 + 0.45 * sin(x * 23.0 - t * 1.7)) * (1.0 - 0.55 * x) * 0.9 + 0.08;
+  return mix(demo, live, uSpecOn);
+}
+float waveAt(float x, float t) {
+  float i = clamp(x, 0.0, 1.0) * 63.0;
+  int i0 = int(floor(i));
+  float live = mix(uWave[i0], uWave[min(i0 + 1, 63)], fract(i));
+  float demo = 0.5 * sin(x * 18.0 + t * 2.0) * sin(x * 3.0 - t * 0.6) + 0.25 * sin(x * 41.0 - t * 3.1);
+  return mix(demo, live, uSpecOn);
+}
+
+vec3 shade(vec2 p, vec2 uv, float t) {
+  float n = clamp(floor(24.0 * uA + 0.5), 6.0, 32.0);
+  float idx = floor(uv.x * n);
+  float fx = fract(uv.x * n);
+  float v = 0.0;
+  for (int k = 0; k < 4; k++) v += specAt((idx + (float(k) + 0.5) / 4.0) / n, t) * 0.25;
+  float h = clamp(v * 0.8 * uB, 0.02, 0.95);
+  float y = 1.0 - uv.y;
+  vec3 col = getMappedColor(0.0) * 0.35;
+  float gap = smoothstep(0.0, 0.1, fx) * smoothstep(0.0, 0.1, 1.0 - fx);
+  vec3 bc = getMappedColor(clamp(0.1 + 0.85 * (idx / n), 0.0, 0.97));
+  float yb = 0.12;
+  if (y > yb && y < yb + h) {
+    float k = (y - yb) / h;
+    col = mix(col, bc * (0.45 + 0.7 * k), gap);
+    col += bc * smoothstep(0.9, 1.0, k) * 0.5 * gap;
+  } else if (y < yb && y > yb - h * 0.45) {
+    float k = (yb - y) / (h * 0.45);
+    col = mix(col, bc * 0.3 * (1.0 - k), gap * (1.0 - k));
+  }
+  col += bc * exp(-abs(y - (yb + h)) * 30.0) * 0.35 * gap * step(yb, y);
+  return col * (1.0 + uBass * 0.1);
+}`;
+
+// An oscilloscope: the waveform drawn as a glowing line across the frame, with fainter echoes above and below. Draws the live
+// sound, or a moving stand-in when there is none.
+const SPECSCOPE = `
+// The live sound, or a moving stand-in when none is arriving, so these look alive on their own.
+float specAt(float x, float t) {
+  float i = clamp(x, 0.0, 1.0) * 31.0;
+  int i0 = int(floor(i));
+  float live = mix(uSpec[i0], uSpec[min(i0 + 1, 31)], fract(i));
+  float demo = (0.5 + 0.5 * sin(x * 9.0 + t * 1.1)) * (0.55 + 0.45 * sin(x * 23.0 - t * 1.7)) * (1.0 - 0.55 * x) * 0.9 + 0.08;
+  return mix(demo, live, uSpecOn);
+}
+float waveAt(float x, float t) {
+  float i = clamp(x, 0.0, 1.0) * 63.0;
+  int i0 = int(floor(i));
+  float live = mix(uWave[i0], uWave[min(i0 + 1, 63)], fract(i));
+  float demo = 0.5 * sin(x * 18.0 + t * 2.0) * sin(x * 3.0 - t * 0.6) + 0.25 * sin(x * 41.0 - t * 3.1);
+  return mix(demo, live, uSpecOn);
+}
+
+vec3 shade(vec2 p, vec2 uv, float t) {
+  float lines = clamp(floor(2.0 * uA + 0.5), 1.0, 5.0);
+  vec3 col = getMappedColor(0.0) * 0.3;
+  float grid = (1.0 - smoothstep(0.0, 0.004, abs(fract(uv.y * 8.0) - 0.5) - 0.495)) * 0.0;
+  float gx = 1.0 - smoothstep(0.0, 0.0025, abs(uv.y - 0.5));
+  col += getMappedColor(0.35) * gx * 0.25;
+  for (int k = 0; k < 5; k++) {
+    float fk = float(k);
+    if (fk >= lines) break;
+    float off = (fk - (lines - 1.0) * 0.5) * 0.12;
+    float sh = fk * 0.045;
+    float yy = 0.5 + off + waveAt(uv.x - sh, t) * 0.32 * uB;
+    float dy = waveAt(uv.x - sh + 0.01, t) - waveAt(uv.x - sh - 0.01, t);
+    float d = abs(uv.y - yy) / sqrt(1.0 + pow(dy * 0.32 * uB * 25.0, 2.0));
+    float a = 1.0 - fk / (lines + 1.0);
+    vec3 lc = getMappedColor(clamp(0.2 + 0.7 * (fk / max(lines - 1.0, 1.0)) * 0.6 + 0.3 * uv.x, 0.0, 0.97));
+    col += lc * (exp(-d * 260.0) * 1.1 + exp(-d * 45.0) * 0.28) * a;
+  }
+  return col * (1.0 + uBass * 0.1);
+}`;
+
+// The sound as a ring: low notes at the top, mirrored down both sides, each spoke as long as its band is loud, around a core that
+// swells with the overall level. Draws the live sound, or a moving stand-in when there is none.
+const SPECRING = `
+// The live sound, or a moving stand-in when none is arriving, so these look alive on their own.
+float specAt(float x, float t) {
+  float i = clamp(x, 0.0, 1.0) * 31.0;
+  int i0 = int(floor(i));
+  float live = mix(uSpec[i0], uSpec[min(i0 + 1, 31)], fract(i));
+  float demo = (0.5 + 0.5 * sin(x * 9.0 + t * 1.1)) * (0.55 + 0.45 * sin(x * 23.0 - t * 1.7)) * (1.0 - 0.55 * x) * 0.9 + 0.08;
+  return mix(demo, live, uSpecOn);
+}
+float waveAt(float x, float t) {
+  float i = clamp(x, 0.0, 1.0) * 63.0;
+  int i0 = int(floor(i));
+  float live = mix(uWave[i0], uWave[min(i0 + 1, 63)], fract(i));
+  float demo = 0.5 * sin(x * 18.0 + t * 2.0) * sin(x * 3.0 - t * 0.6) + 0.25 * sin(x * 41.0 - t * 3.1);
+  return mix(demo, live, uSpecOn);
+}
+
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float r = length(q);
+  float a = atan(q.x, q.y);
+  float m = abs(a) / 3.14159265;
+  float n = clamp(floor(48.0 * uA + 0.5), 12.0, 96.0);
+  float cell = floor(m * n);
+  float v = specAt((cell + 0.5) / n, t);
+  float fa = fract(m * n);
+  float R0 = 0.28 * uB;
+  float len = v * 0.42 * uB;
+  float inBar = smoothstep(0.0, 0.18, fa) * smoothstep(0.0, 0.18, 1.0 - fa);
+  vec3 col = getMappedColor(0.0) * 0.3;
+  vec3 bc = getMappedColor(clamp(0.1 + 0.85 * ((cell + 0.5) / n), 0.0, 0.97));
+  float edge = R0 + len;
+  if (r > R0 && r < edge) col = mix(col, bc * (0.5 + 0.7 * (r - R0) / max(len, 0.01)), inBar);
+  col += bc * exp(-abs(r - edge) * 26.0) * 0.4 * inBar * step(R0, r);
+  float lvl = 0.0; for (int i = 0; i < 32; i += 4) lvl += specAt((float(i) + 0.5) / 32.0, t) * 0.125;
+  col += getMappedColor(0.85) * exp(-max(r - R0 * 0.9, 0.0) * 12.0) * (0.25 + 0.5 * lvl) * step(r, R0);
+  return col * (1.0 + uBass * 0.1);
+}`;
+
+// Rose curves (r = cos(k*theta)): three glowing petal outlines stacked on a dark ground, their petal count drifting slowly so the
+// flower keeps opening and re-folding, with a bright bead travelling along each outline.
+const ROSECURVES = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float r = length(q);
+  float a = atan(q.y, q.x);
+  float k0 = 1.0 + floor(3.0 * uA + 0.5);
+  float w = 14.0 + 70.0 * (1.0 - uB);
+  vec3 col = getMappedColor(0.0) * 0.25;
+  for (int i = 0; i < 3; i++) {
+    float fi = float(i);
+    float kf = k0 + fi;
+    float morph = smoothstep(-0.6, 0.6, sin(t * 0.22 + fi * 2.1));
+    float dir = mod(fi, 2.0) < 0.5 ? 1.0 : -1.0;
+    float spin = t * (0.18 + 0.07 * fi) * dir;
+    float R = (0.8 - 0.16 * fi) * (1.0 + uBass * 0.06);
+    float c1 = abs(cos(kf * (a + spin)));
+    float c2 = abs(cos((kf + 1.0) * (a + spin)));
+    float s1 = kf * abs(sin(kf * (a + spin)));
+    float s2 = (kf + 1.0) * abs(sin((kf + 1.0) * (a + spin)));
+    float rc = mix(c1, c2, morph) * R;
+    float drc = mix(s1, s2, morph) * R;
+    float slope = min(drc * drc / max(r * r, 0.04), 9.0);
+    float d = abs(r - rc) / sqrt(1.0 + slope);
+    float line = exp(-d * w);
+    float halo = exp(-d * w * 0.22) * 0.12;
+    float bead = pow(0.5 + 0.5 * cos(a * 2.0 - t * (1.2 + 0.3 * fi)), 20.0);
+    vec3 c = getMappedColor(clamp(0.2 + 0.3 * fi + 0.35 * rc / R, 0.0, 0.97));
+    col += c * (line * (0.55 + 0.9 * bead) + halo) * smoothstep(0.02, 0.16, r);
+  }
+  return col;
+}`;
+
+// A mandala built from rings of round beads: each ring holds more beads than the one inside it, neighbouring rings turn in
+// opposite directions, and the beads swell and shrink in a wave moving outward from the centre.
+const DOTMANDALA = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float s = 0.055 + 0.11 * (1.0 - uA);
+  float r = length(q);
+  float a = atan(q.y, q.x);
+  float ring = floor(r / s + 0.5);
+  vec3 col = getMappedColor(0.0) * 0.35;
+  if (ring < 14.0) {
+    float n = ring < 0.5 ? 1.0 : 6.0 * ring;
+    float dir = mod(ring, 2.0) < 0.5 ? 1.0 : -1.0;
+    float spin = t * (0.22 + 0.01 * ring) * dir;
+    float step_ = 6.2831853 / n;
+    float ac = (floor((a + spin) / step_ + 0.5)) * step_ - spin;
+    vec2 c = ring < 0.5 ? vec2(0.0) : ring * s * vec2(cos(ac), sin(ac));
+    float wave = 0.5 + 0.5 * sin(ring * 0.7 - t * 1.3 + uBass * 3.0);
+    float br = s * (0.2 + 0.2 * uB) * (0.75 + 0.45 * wave);
+    float d = length(q - c);
+    float bead = smoothstep(br, br - 0.012, d);
+    float lit = 1.0 - clamp(d / max(br, 0.001), 0.0, 1.0) * 0.5;
+    vec3 bc = getMappedColor(clamp(0.18 + 0.78 * ring / 14.0 + 0.1 * wave, 0.0, 0.97));
+    col = mix(col, bc * (0.6 + 0.7 * lit), bead);
+    col += bc * exp(-max(d - br, 0.0) * 40.0) * 0.12;
+  }
+  return col;
+}`;
+
+// A bright disc cut by straight lines into shards. The shards slide apart along the cuts and glide back together, the cut lines
+// turning slowly, on a near-black ground. Each point is moved back by its own shard's offset and kept only if it lands in that shard.
+const SLICE = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float cuts = 2.0 + floor(uA * 2.0 + 0.5);
+  float gap = (0.03 + 0.2 * uB) * (0.55 + 0.45 * sin(t * 0.7)) * (1.0 + uBass * 0.3);
+  vec3 col = getMappedColor(0.0) * 0.18;
+  float R = 0.62;
+  vec2 d = vec2(0.0);
+  float id = 0.0;
+  for (int i = 0; i < 4; i++) {
+    float fi = float(i);
+    float th = t * (0.09 + 0.03 * fi) + fi * 1.7;
+    vec2 nrm = vec2(cos(th), sin(th));
+    float off = 0.18 * sin(t * 0.31 + fi * 2.3);
+    float on = step(fi, cuts - 0.5);
+    float sd = dot(q, nrm) - off;
+    float sg = sd > 0.0 ? 1.0 : -1.0;
+    d += on * sg * nrm * gap * (0.6 + 0.4 * sin(t * 0.5 + fi * 1.3));
+    id += on * (sd > 0.0 ? exp2(fi) : 0.0);
+  }
+  vec2 pp = q - d;
+  float id2 = 0.0;
+  for (int i = 0; i < 4; i++) {
+    float fi = float(i);
+    float th = t * (0.09 + 0.03 * fi) + fi * 1.7;
+    vec2 nrm = vec2(cos(th), sin(th));
+    float off = 0.18 * sin(t * 0.31 + fi * 2.3);
+    float on = step(fi, cuts - 0.5);
+    id2 += on * (dot(pp, nrm) - off > 0.0 ? exp2(fi) : 0.0);
+  }
+  float inside = step(abs(id - id2), 0.5) * smoothstep(R, R - 0.01, length(pp));
+  vec3 sc = getMappedColor(clamp(0.72 + 0.04 * mod(id, 5.0) + 0.2 * (1.0 - length(pp) / R), 0.0, 0.97));
+  col = mix(col, sc, inside);
+  return col;
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -2111,6 +2340,12 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  slice: SLICE,
+  dotmandala: DOTMANDALA,
+  rosecurves: ROSECURVES,
+  specring: SPECRING,
+  specscope: SPECSCOPE,
+  specbars: SPECBARS,
   gradstripes: GRADSTRIPES,
   chains: CHAINS,
   orbsring: ORBSRING,
@@ -2224,6 +2459,9 @@ export function drawStyleFieldGL(id: StyleFieldId, P: DrawCtx): CanvasGradient |
   gl.uniform1f(gl.getUniformLocation(program, 'uB'), fieldShapeB ?? 1);
   gl.uniform1f(gl.getUniformLocation(program, 'uC'), fieldShapeC ?? 1);
   gl.uniform1f(gl.getUniformLocation(program, 'uSwirl'), fieldSwirl ?? 0);
+  gl.uniform1fv(gl.getUniformLocation(program, 'uSpec'), audioSpectrum.bands);
+  gl.uniform1fv(gl.getUniformLocation(program, 'uWave'), audioSpectrum.wave);
+  gl.uniform1f(gl.getUniformLocation(program, 'uSpecOn'), audioSpectrum.active ? 1 : 0);
   gl.uniform1f(gl.getUniformLocation(program, 'uSeed'), (structuralSeed ?? 0) % 97);
   gl.uniform1f(gl.getUniformLocation(program, 'uBass'), audio ? Math.min(1, audioSubBassLevel / 5) : 0);
   gl.uniform1f(gl.getUniformLocation(program, 'uMids'), audio ? Math.min(1, audioMidsLevel / 5) : 0);

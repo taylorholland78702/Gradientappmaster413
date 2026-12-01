@@ -32,6 +32,7 @@ import { getPostGradientOverlayStage } from './gradients/glPostGradientOverlay';
 import { STYLE_FIELD_GRADIENT_TYPES } from '../constants/gradientEffects';
 import { detectWaveGLSupport, getWaveGLStage } from './effects/applyWaveGL';
 import { detectMirrorGLSupport, getMirrorGLStage } from './effects/applyMirrorGL';
+import { audioMotion } from '../utils/audioMotion';
 
 // Phase-3 pilot: which gradients (given their live params) can lead a
 // GL-pipeline run. The field-shader gradients that share glShared.ts's
@@ -271,7 +272,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     // Read animated values from refs (updated every frame without React state changes)
     const gradientColors = gradientColorsRef.current;
     const gradientAngle = gradientAngleRef.current;
-    const zoom = zoomRef.current;
+    const zoom = zoomRef.current * audioMotion.zoom;
     // These 12 anim-time clocks used to be read directly from React state
     // (via `params`, destructured from the props this hook was called
     // with). Each ticks via its own ~60fps setInterval/RAF-loop setState in

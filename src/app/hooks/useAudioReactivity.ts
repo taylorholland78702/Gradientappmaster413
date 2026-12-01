@@ -876,6 +876,7 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
 
   return {
     // State
+    analyserVersion,
     isAudioEnabled, setIsAudioEnabled,
     audioFile, setAudioFile,
     audioFileName, setAudioFileName,

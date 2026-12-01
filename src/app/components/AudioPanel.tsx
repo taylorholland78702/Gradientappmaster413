@@ -7,6 +7,8 @@ import { BandMeter } from './BandMeter';
 import { AmountScrub } from './AmountScrub';
 import { choice } from './choice';
 import { Switch } from './Switch';
+import { ChoiceChips } from './choice';
+import { MOTION_LEVELS, motionSettings, setMotionSettings, audioMotion, type MotionLevel } from '../utils/audioMotion';
 import { TAB_AUDIO_ID } from '../constants/audioInput';
 import { useLearn, BAND_LABELS as LEARN_LABELS, BAND_COLORS, NEW_BINDING_AMOUNT } from './LearnContext';
 import { randomBindings } from '../utils/randomBindings';
@@ -283,6 +285,10 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
                 which now force both true regardless of what a saved
                 snapshot/preset says). */}
 
+            {/* Motion: the simple way. Whenever sound is arriving the picture moves with it, with no other switch to set. The faders and
+                FX below are the finer controls on top of this. */}
+            <MotionControls />
+
             {/* Four bands. The bar is both the live level and the gain: drag it to set how hard the band reacts. */}
             <div className="flex gap-2.5 items-start overflow-hidden">
               {BANDS.map(b => (
@@ -484,3 +490,34 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
 };
 
 export const AudioPanel = React.memo(AudioPanelInner);
+
+
+// Motion level and tempo lock, with a live readout of what the engine hears.
+function MotionControls() {
+  const [level, setLevel] = useState<MotionLevel>(motionSettings.level);
+  const [lock, setLock] = useState(motionSettings.tempoLock);
+  const [, tick] = useState(0);
+  useEffect(() => { const id = window.setInterval(() => tick(n => n + 1), 250); return () => window.clearInterval(id); }, []);
+  const m = audioMotion;
+  const readout = level === 'off' ? 'Motion is off.'
+    : !m.active ? 'Waiting for sound.'
+    : lock && m.locked ? `${Math.round(m.bpm)} BPM, locked to the beat`
+    : lock && m.bpm > 0 ? `${Math.round(m.bpm)} BPM, still finding the beat`
+    : lock ? 'Listening for the tempo' : 'Moving with the energy';
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-[10px] text-wav-text-2 font-medium" title="Whenever sound is playing, the picture swells on the beat and speeds up with the energy">Motion</span>
+      <ChoiceChips
+        ariaLabel="Motion"
+        options={MOTION_LEVELS.map(l => ({ id: l.id, label: l.label, title: l.id === 'off' ? 'No audio motion' : `${l.label} motion` }))}
+        value={level}
+        onChange={(v: MotionLevel) => { setLevel(v); setMotionSettings({ level: v }); }}
+      />
+      <div className="flex items-center justify-between gap-2">
+        <label className="text-[10px] text-wav-text-2" title="Finds the tempo and keeps the motion in time with it, even between hits">Tempo lock</label>
+        <Switch on={lock} onChange={(v: boolean) => { setLock(v); setMotionSettings({ tempoLock: v }); }} label="Tempo lock" />
+      </div>
+      <p className="text-[10px] text-wav-text-3">{readout}</p>
+    </div>
+  );
+}
