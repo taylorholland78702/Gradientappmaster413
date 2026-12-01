@@ -1,5 +1,6 @@
 import { ChoiceChips, choice } from './choice';
 import { AudioMeter } from './AudioMeter';
+import { PictureRate } from './PictureRate';
 import { embedSnippet, type EmbedKind } from '../utils/shareExport';
 import { AUDIO_OFFSETS_MS } from '../utils/videoEncoding';
 import { wallpaperTarget, VIDEO_SIZES, VIDEO_TARGETS, TAKE_LENGTHS, INSTAGRAM_VIDEO, estimateTakeMegabytes, videoTargetById, type VideoSize, type VideoTargetId, type TakeLength } from '../constants/exportOptions';
@@ -41,6 +42,7 @@ export function ExportPopout({
             {target.w} × {target.h} · H.264 · {INSTAGRAM_VIDEO.videoBitrate / 1_000_000} Mbps · 30 fps. The middle of the picture is what is recorded.
           </p>
         )}
+        <PictureRate />
         <AudioMeter hasSource={audioHasSource} getAnalyser={getAudioAnalyser} />
         <span className="text-[10px] text-wav-text-2 pt-1" title="Stops the take by itself so every clip is the same length">Stop after</span>
         <ChoiceChips
