@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -1871,6 +1871,40 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.1);
 }`;
 
+// Rose curves (r = cos(k*theta)): three glowing petal outlines stacked on a dark ground, their petal count drifting slowly so the
+// flower keeps opening and re-folding, with a bright bead travelling along each outline.
+const ROSECURVES = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float r = length(q);
+  float a = atan(q.y, q.x);
+  float k0 = 1.0 + floor(3.0 * uA + 0.5);
+  float w = 14.0 + 70.0 * (1.0 - uB);
+  vec3 col = getMappedColor(0.0) * 0.25;
+  for (int i = 0; i < 3; i++) {
+    float fi = float(i);
+    float kf = k0 + fi;
+    float morph = smoothstep(-0.6, 0.6, sin(t * 0.22 + fi * 2.1));
+    float dir = mod(fi, 2.0) < 0.5 ? 1.0 : -1.0;
+    float spin = t * (0.18 + 0.07 * fi) * dir;
+    float R = (0.8 - 0.16 * fi) * (1.0 + uBass * 0.06);
+    float c1 = abs(cos(kf * (a + spin)));
+    float c2 = abs(cos((kf + 1.0) * (a + spin)));
+    float s1 = kf * abs(sin(kf * (a + spin)));
+    float s2 = (kf + 1.0) * abs(sin((kf + 1.0) * (a + spin)));
+    float rc = mix(c1, c2, morph) * R;
+    float drc = mix(s1, s2, morph) * R;
+    float slope = min(drc * drc / max(r * r, 0.04), 9.0);
+    float d = abs(r - rc) / sqrt(1.0 + slope);
+    float line = exp(-d * w);
+    float halo = exp(-d * w * 0.22) * 0.12;
+    float bead = pow(0.5 + 0.5 * cos(a * 2.0 - t * (1.2 + 0.3 * fi)), 20.0);
+    vec3 c = getMappedColor(clamp(0.2 + 0.3 * fi + 0.35 * rc / R, 0.0, 0.97));
+    col += c * (line * (0.55 + 0.9 * bead) + halo) * smoothstep(0.02, 0.16, r);
+  }
+  return col;
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -2239,6 +2273,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  rosecurves: ROSECURVES,
   specring: SPECRING,
   specscope: SPECSCOPE,
   specbars: SPECBARS,
