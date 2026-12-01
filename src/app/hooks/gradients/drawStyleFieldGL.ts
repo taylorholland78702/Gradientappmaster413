@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -1617,6 +1617,37 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.15);
 }`;
 
+// A neat grid of mirror balls on black, each its own colour: small flat facets, each lit by which way it faces, with the odd one
+// flashing white as it catches the light.
+const DISCOBALLS = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float N = max(floor(1.4 * uA * uScale + 0.5), 2.0);
+  vec2 g = q * N;
+  vec2 id = floor(g);
+  vec2 d = fract(g) - 0.5;
+  float R = 0.42 * uB;
+  float h = hash21(id + 4.0);
+  vec3 col = getMappedColor(0.0) * 0.25;
+  float r = length(d) / R;
+  if (r < 1.0) {
+    float z = sqrt(1.0 - r * r);
+    vec3 n = vec3(d / R, z);
+    float lon = atan(n.x, z) + t * 0.3 * (0.5 + h);
+    float lat = asin(clamp(n.y, -1.0, 1.0));
+    vec2 fg = vec2(lon / 6.2831 * 14.0, lat / 3.14159 * 7.0);
+    vec2 fi = floor(fg);
+    float fh = hash21(fi + id * 7.0);
+    vec3 base = getMappedColor(clamp(0.1 + 0.8 * fract(h + 0.25 * fh), 0.0, 0.97));
+    float lit = max(dot(n, normalize(vec3(-0.45, 0.55, 0.7))), 0.0);
+    col = base * (0.25 + 0.95 * lit * (0.6 + 0.4 * fh));
+    col += vec3(1.0) * smoothstep(0.94, 1.0, 0.5 + 0.5 * sin(t * 1.7 + fh * 40.0 + h * 9.0)) * 0.8 * z;
+    vec2 ff = fract(fg);
+    col *= mix(0.2, 1.0, smoothstep(0.0, 0.1, min(min(ff.x, 1.0 - ff.x), min(ff.y, 1.0 - ff.y))));
+  }
+  return col * (1.0 + uBass * 0.15);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -1985,6 +2016,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  discoballs: DISCOBALLS,
   bubbles: BUBBLES,
   capsules: CAPSULES,
   lenses: LENSES,
