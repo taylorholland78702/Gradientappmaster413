@@ -407,6 +407,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Gold Foil', colors: ['#0c0804', '#6a4a1a', '#e8b84a', '#fff6dc'], speed: 1.2 },
     { name: 'Violet Crush', colors: ['#08040c', '#4a2a6a', '#b88ae8', '#f8f0ff'] },
   ],
+  wiresheets: [
+    { name: 'Glass Paper', colors: ['#eceaf0', '#c8a84a', '#5a8ae0', '#1a1a2a'] },
+    { name: 'Rose Vellum', colors: ['#f4eae8', '#e87a9a', '#7a5ac8', '#2a1018'], speed: 1.2 },
+    { name: 'Mint Acetate', colors: ['#e8f0ec', '#4ac8a0', '#4a7ae0', '#0a1a18'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
