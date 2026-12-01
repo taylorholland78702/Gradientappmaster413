@@ -84,6 +84,7 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   particlering: [{ label: 'Streaks', hint: 'How much dust streaks away from the ring' }, { label: 'Radius', hint: 'How big the ring is' }],
   inkplume: [{ label: 'Cloud', hint: 'How large the folds of ink are' }, { label: 'Warp', hint: 'How much the ink is folded and twisted' }],
   inkblots: [{ label: 'Blots', hint: 'How large the blots are' }, { label: 'Fuzz', hint: 'How ragged and hairy the edges are' }],
+  satin: [{ label: 'Folds', hint: 'How many folds cross the frame' }, { label: 'Sheen', hint: 'How strong the rainbow sheen is' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],
