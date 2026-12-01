@@ -47,3 +47,34 @@ export function centerCrop(srcW: number, srcH: number, ratio: number): { x: numb
   if (ratio > 0) { if (srcW / srcH > ratio) w = srcH * ratio; else h = srcW / ratio; }
   return { x: (srcW - w) / 2, y: (srcH - h) / 2, w, h };
 }
+
+// Instagram outputs for Record Video. Instagram re-encodes everything it is given and shows at most 1080 pixels across, so the
+// useful sizes are exactly these: a square and a 4:5 portrait (the tallest feed shape), 1080 wide. Larger files only get
+// scaled down again and lose detail to its recompression, which is hardest on the smooth gradients and fine grain this app makes.
+export type VideoTargetId = 'screen' | 'ig-square' | 'ig-portrait';
+export interface VideoTarget { id: VideoTargetId; label: string; w: number; h: number; title: string }
+export const VIDEO_TARGETS: VideoTarget[] = [
+  { id: 'screen', label: 'Screen', w: 0, h: 0, title: 'The shape of this window, recorded at 4K (8K on a computer that can)' },
+  { id: 'ig-square', label: 'Square', w: 1080, h: 1080, title: 'Instagram square, 1080 x 1080 (1:1)' },
+  { id: 'ig-portrait', label: '4:5', w: 1080, h: 1350, title: 'Instagram portrait, 1080 x 1350 (4:5), the tallest shape the feed shows uncropped' },
+];
+export const videoTargetById = (id: string | null | undefined): VideoTarget =>
+  VIDEO_TARGETS.find(t => t.id === id) ?? VIDEO_TARGETS[0];
+
+// What an Instagram take is encoded with: H.264 (High profile) in an MP4 at 30 fps, 12 Mbps video and 192 kbps AAC.
+// 12 Mbps is a little over Instagram's own target, so its re-encode starts from a clean source without a huge upload;
+// it works out at about 1.5 MB per second of video.
+export const INSTAGRAM_VIDEO = { fps: 30, videoBitrate: 12_000_000, audioBitrate: 192_000 } as const;
+export const estimateTakeMegabytes = (seconds: number, withAudio = true): number =>
+  Math.round(((INSTAGRAM_VIDEO.videoBitrate + (withAudio ? INSTAGRAM_VIDEO.audioBitrate : 0)) * seconds) / 8 / 1_000_000);
+
+// Auto-stop choices for a take started from the Save popout (0 = until you press Record again).
+export const TAKE_LENGTHS = [0, 15, 30, 60, 90] as const;
+export type TakeLength = typeof TAKE_LENGTHS[number];
+
+// The render multiplier at which the centered crop of a cssW x cssH canvas, shaped w x h, is at least w x h pixels, so the
+// crop is only ever scaled down into the output and never up.
+export function targetMultiplier(cssW: number, cssH: number, w: number, h: number): number {
+  const crop = centerCrop(cssW, cssH, w / h);
+  return Math.max(w / crop.w, h / crop.h);
+}

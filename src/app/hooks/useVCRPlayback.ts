@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef, type RefObject } from 'react';
-import { videoEncoderCandidates, videoCodecKind, VIDEO_FPS } from '../utils/videoEncoding';
+import { videoEncoderCandidates, instagramEncoderCandidates, recordTarget, videoCodecKind, VIDEO_FPS } from '../utils/videoEncoding';
+import { centerCrop } from '../constants/exportOptions';
 import { isTouchPlatform } from '../utils/touchPlatform';
 import { Muxer, ArrayBufferTarget } from 'mp4-muxer';
 
@@ -303,13 +304,24 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
     encoderStatsRef.current = { framesIn: 0, chunksOut: 0, sawDecoderConfig: false };
     hasAudioTrackRef.current = hasAudioTrack;
 
+    // With an output target the frame sent to the encoder is the centred crop of the canvas, scaled into an exact-size frame.
+    const tgt = recordTarget.current;
+    let outCanvas: HTMLCanvasElement | null = null;
+    let outCtx: CanvasRenderingContext2D | null = null;
+    if (tgt) {
+      outCanvas = document.createElement('canvas');
+      outCanvas.width = tgt.w;
+      outCanvas.height = tgt.h;
+      outCtx = outCanvas.getContext('2d');
+      if (outCtx) { outCtx.imageSmoothingEnabled = true; outCtx.imageSmoothingQuality = 'high'; }
+    }
     const target = new ArrayBufferTarget();
     const muxer = new Muxer({
       target,
       video: {
         codec: videoCodecKind(config.codec),
-        width: canvas.width,
-        height: canvas.height,
+        width: tgt ? tgt.w : canvas.width,
+        height: tgt ? tgt.h : canvas.height,
       },
       ...(hasAudioTrack ? { audio: { codec: 'aac' as const, numberOfChannels: AUDIO_CHANNELS, sampleRate: AUDIO_SAMPLE_RATE } } : {}),
       fastStart: 'in-memory',
@@ -358,7 +370,13 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
         // A phone's encoder can fall behind a big canvas; skip a frame rather than let the queue grow until it fails.
         if (encoder.encodeQueueSize <= 6) {
           // Safari's encoder passes the frame's duration through as-is, and the mp4 writer rejects chunks without one.
-          const frame = new VideoFrame(canvas, { timestamp: frameTimestampUs, duration: Math.round(FRAME_INTERVAL_MS * 1000) });
+          let source: HTMLCanvasElement = canvas;
+          if (tgt && outCanvas && outCtx) {
+            const crop = centerCrop(canvas.width, canvas.height, tgt.w / tgt.h);
+            outCtx.drawImage(canvas, crop.x, crop.y, crop.w, crop.h, 0, 0, tgt.w, tgt.h);
+            source = outCanvas;
+          }
+          const frame = new VideoFrame(source, { timestamp: frameTimestampUs, duration: Math.round(FRAME_INTERVAL_MS * 1000) });
           // Keyframe every 2 seconds so the file is seekable without being too big.
           encoder.encode(frame, { keyFrame: videoFrameIndexRef.current % (CAPTURE_FPS * 2) === 0 });
           frame.close();
@@ -614,7 +632,9 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
 
     if (typeof VideoEncoder !== 'undefined' && canvas) {
       // Same ladder the Record button probed when it chose the take's size (desktop first, then what phones can do).
-      const candidates = videoEncoderCandidates(canvas.width, canvas.height, CAPTURE_FPS);
+      // A take aimed at Instagram is encoded at exactly its output size; otherwise the whole canvas, as before.
+      const tgt = recordTarget.current;
+      const candidates = tgt ? instagramEncoderCandidates(tgt.w, tgt.h) : videoEncoderCandidates(canvas.width, canvas.height, CAPTURE_FPS);
       for (const config of candidates) {
         try {
           const support = await VideoEncoder.isConfigSupported(config);

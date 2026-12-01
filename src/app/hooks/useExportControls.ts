@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  type ExportSize, type ExportAspect, type VideoSize, EXPORT_SIZES, EXPORT_ASPECTS, VIDEO_SIZES,
-  EXPORT_MAX_EDGE, EXPORT_MAX_PIXELS, wallpaperTarget,
+  type ExportSize, type ExportAspect, type VideoSize, type VideoTargetId, type TakeLength, EXPORT_SIZES, EXPORT_ASPECTS, VIDEO_SIZES,
+  EXPORT_MAX_EDGE, EXPORT_MAX_PIXELS, wallpaperTarget, VIDEO_TARGETS, videoTargetById, TAKE_LENGTHS, targetMultiplier,
 } from '../constants/exportOptions';
 import { exportRender } from './useCanvasDraw';
-import { videoEncoderCandidates, pickVideoMultiplier, VIDEO_FPS, PHONE_VIDEO_MAX_EDGE, VIDEO_MAX_EDGE, VIDEO_STANDARD_EDGE } from '../utils/videoEncoding';
+import { videoEncoderCandidates, instagramEncoderCandidates, pickVideoMultiplier, recordTarget, VIDEO_FPS, PHONE_VIDEO_MAX_EDGE, VIDEO_MAX_EDGE, VIDEO_STANDARD_EDGE } from '../utils/videoEncoding';
 import { isTouchPlatform } from '../utils/touchPlatform';
 import { shareParam } from '../utils/shareLink';
 import { shuffleLearning } from '../utils/shuffleLearning';
@@ -31,6 +31,15 @@ export function useExportControls({
     try { const v = localStorage.getItem('videoSize'); return VIDEO_SIZES.some(o => o.id === v) ? (v as VideoSize) : '4k'; } catch { return '4k'; }
   });
   const setVideoSize = (v: VideoSize) => { setVideoSizeState(v); try { localStorage.setItem('videoSize', v); } catch { /* not saved */ } };
+  // Where a take is aimed: the screen's own shape (the default) or an Instagram size. The setting and the auto-stop length are remembered.
+  const [videoTarget, setVideoTargetState] = useState<VideoTargetId>(() => {
+    try { return videoTargetById(localStorage.getItem('videoTarget')).id; } catch { return 'screen'; }
+  });
+  const setVideoTarget = (v: VideoTargetId) => { setVideoTargetState(v); try { localStorage.setItem('videoTarget', v); } catch { /* not saved */ } };
+  const [takeLength, setTakeLengthState] = useState<TakeLength>(() => {
+    try { const n = Number(localStorage.getItem('takeLength')); return (TAKE_LENGTHS as readonly number[]).includes(n) ? (n as TakeLength) : 0; } catch { return 0; }
+  });
+  const setTakeLength = (v: TakeLength) => { setTakeLengthState(v); try { localStorage.setItem('takeLength', String(v)); } catch { /* not saved */ } };
   const [exportAspect, setExportAspectState] = useState<ExportAspect>(() => {
     try { const v = localStorage.getItem('exportAspect'); return EXPORT_ASPECTS.some(o => o.id === v) ? (v as ExportAspect) : 'screen'; } catch { return 'screen'; }
   });
@@ -153,6 +162,8 @@ export function useExportControls({
     {
       const cssW = canvas.clientWidth || canvas.width, cssH = canvas.clientHeight || canvas.height;
       // 4K where the device's encoder takes it; phones step down to the biggest size theirs can really do.
+      const target = videoTargetById(videoTarget);
+      const aimed = target.id !== 'screen' && typeof VideoEncoder !== 'undefined';
       const supports = typeof VideoEncoder !== 'undefined'
         ? async (w: number, h: number) => {
             for (const config of videoEncoderCandidates(w, h, VIDEO_FPS)) {
@@ -161,7 +172,25 @@ export function useExportControls({
             return false;
           }
         : null;
-      const mult = await pickVideoMultiplier(cssW, cssH, supports, isTouchPlatform() ? PHONE_VIDEO_MAX_EDGE : videoSize === '8k' ? VIDEO_MAX_EDGE : VIDEO_STANDARD_EDGE);
+      let mult: number;
+      if (aimed) {
+        // Instagram size: render so the centred crop is at least the output size, and tell the recorder to crop and scale to it.
+        // If the device cannot encode that exact size, fall back to a normal take rather than a broken one.
+        let ok = false;
+        for (const config of instagramEncoderCandidates(target.w, target.h)) {
+          try { if ((await VideoEncoder.isConfigSupported(config)).supported) { ok = true; break; } } catch { /* next */ }
+        }
+        if (ok) {
+          recordTarget.current = { w: target.w, h: target.h };
+          mult = Math.min(targetMultiplier(cssW, cssH, target.w, target.h), EXPORT_MAX_EDGE / Math.max(cssW, cssH));
+        } else {
+          recordTarget.current = null;
+          mult = await pickVideoMultiplier(cssW, cssH, supports, isTouchPlatform() ? PHONE_VIDEO_MAX_EDGE : videoSize === '8k' ? VIDEO_MAX_EDGE : VIDEO_STANDARD_EDGE);
+        }
+      } else {
+        recordTarget.current = null;
+        mult = await pickVideoMultiplier(cssW, cssH, supports, isTouchPlatform() ? PHONE_VIDEO_MAX_EDGE : videoSize === '8k' ? VIDEO_MAX_EDGE : VIDEO_STANDARD_EDGE);
+      }
       exportRender.multiplier = mult;
       drawParamsDirtyRef.current = true;
       sized = true;
@@ -178,6 +207,7 @@ export function useExportControls({
       if (take && !isRecordingNowRef.current) {
         videoTakeRef.current = null;
         if (take.sized) { exportRender.multiplier = 0; drawParamsDirtyRef.current = true; }
+        recordTarget.current = null;
       }
     }, 6000);
   };
@@ -187,10 +217,18 @@ export function useExportControls({
     const take = videoTakeRef.current;
     videoTakeRef.current = null;
     if (take.sized) { exportRender.multiplier = 0; drawParamsDirtyRef.current = true; }
+    recordTarget.current = null;
   }, [isRecording]);
+  // A take with a length set stops itself. It counts from the moment recording really begins, and only for takes started here.
+  useEffect(() => {
+    if (!isRecording || !takeLength || !videoTakeRef.current) return;
+    const id = window.setTimeout(() => { if (isRecordingNowRef.current) toggleVCRRecording(); }, takeLength * 1000);
+    return () => window.clearTimeout(id);
+  }, [isRecording, takeLength]);
 
   return {
     exportSize, setExportSize, exportAspect, setExportAspect, videoSize, setVideoSize,
+    videoTarget, setVideoTarget, takeLength, setTakeLength,
     copiedKey, copyText, currentPlayerUrl,
     savePreview, setSavePreview, exportAsPNG, saveWallpaper,
     startVideoTake,
