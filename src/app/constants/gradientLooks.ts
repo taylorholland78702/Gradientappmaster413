@@ -347,6 +347,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Ice Ring', colors: ['#02060c', '#0a4a8a', '#3ac8ff', '#f0fcff'], speed: 1.2 },
     { name: 'Violet Ring', colors: ['#06020c', '#5a1aa8', '#ff3ab0', '#ffe0f6'] },
   ],
+  rosecurves: [
+    { name: 'Rose Garden', colors: ['#0a0206', '#8a1a3a', '#ff5a7a', '#fff0e8'] },
+    { name: 'Sea Rose', colors: ['#020a0c', '#0a5a6a', '#3ad8d0', '#eafffb'], speed: 1.2 },
+    { name: 'Gold Rose', colors: ['#0a0602', '#8a5a0a', '#ffc03a', '#fff8dc'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
