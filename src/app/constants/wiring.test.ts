@@ -99,3 +99,9 @@ describe('wiring of the Caption reveal row', () => {
     expect(SHARE_DEFAULTS_V1.captionReveal).toBe('static');
   });
 });
+
+describe('wiring of the Stipple Sparks mode', () => {
+  it('defaults to Dust so existing links are unchanged', () => {
+    expect(SHARE_DEFAULTS_V1.stippleMode).toBe('dust');
+  });
+});

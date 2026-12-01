@@ -10,6 +10,46 @@ function hash(x: number, y: number, k: number): number {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
+// Sparks: instead of even dust, tiny points glitter along the brightest edges of the picture, each twinkling on its own beat,
+// with the odd one flaring into a small cross. The picture itself fades to near black behind them.
+function drawSparks(ctx: CanvasRenderingContext2D, data: Uint8ClampedArray, cols: number, rows: number, size: number, density: number, W: number, H: number): void {
+  const lumAt = (x: number, y: number) => {
+    const xx = Math.min(cols - 1, Math.max(0, x)), yy = Math.min(rows - 1, Math.max(0, y));
+    const i = (yy * cols + xx) * 4;
+    return (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
+  };
+  const now = performance.now() / 1000;
+  ctx.save();
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'lighter';
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const lum = lumAt(x, y);
+      const edge = Math.min(1, (Math.abs(lumAt(x + 1, y) - lumAt(x - 1, y)) + Math.abs(lumAt(x, y + 1) - lumAt(x, y - 1))) * 3);
+      // bright edges glitter most; bright flat areas still get a few
+      const p = (edge * 0.75 + lum * lum * 0.25) * density * 0.9;
+      if (hash(x, y, 3) >= p) continue;
+      const tw = 0.5 + 0.5 * Math.sin(now * (1.5 + hash(x, y, 5) * 4) + hash(x, y, 9) * 6.283);
+      const a = Math.pow(tw, 2.2);
+      if (a < 0.03) continue;
+      const i = (y * cols + x) * 4;
+      const cx = x * size + hash(x, y, 7) * size, cy = y * size + hash(x, y, 13) * size;
+      const r = Math.max(1, size * 0.3) * (0.6 + 0.8 * a);
+      const mix = 0.1 + 0.5 * a; // flares toward white, but keeps the picture's colour
+      const R = Math.round(data[i] + (255 - data[i]) * mix), G = Math.round(data[i + 1] + (255 - data[i + 1]) * mix), B = Math.round(data[i + 2] + (255 - data[i + 2]) * mix);
+      ctx.fillStyle = `rgba(${R},${G},${B},${0.25 + 0.75 * a})`;
+      ctx.fillRect(cx - r / 2, cy - r / 2, r, r);
+      if (a > 0.9 && hash(x, y, 11) < 0.07) {
+        const arm = size * 1.3 * a;
+        ctx.fillRect(cx - arm, cy - 0.5, arm * 2, 1);
+        ctx.fillRect(cx - 0.5, cy - arm, 1, arm * 2);
+      }
+    }
+  }
+  ctx.restore();
+}
+
 export function applyStipple(P: EffectCtx): void {
   const { ctx, canvas, displayWidth, displayHeight } = P;
   const size = Math.max(2, Math.min(16, Math.round(P.stippleSize ?? 4)));
@@ -24,6 +64,7 @@ export function applyStipple(P: EffectCtx): void {
   sCtx.clearRect(0, 0, cols, rows);
   sCtx.drawImage(canvas, 0, 0, displayWidth, displayHeight, 0, 0, cols, rows);
   const data = sCtx.getImageData(0, 0, cols, rows).data;
+  if (P.stippleMode === 'sparks') { drawSparks(ctx, data, cols, rows, size, density, displayWidth, displayHeight); return; }
   ctx.save();
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, displayWidth, displayHeight);
