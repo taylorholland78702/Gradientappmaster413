@@ -1,4 +1,5 @@
 import { TAB_AUDIO_ID } from '../constants/audioInput';
+import { tabLayer, attachTabLayerVideo, detachTabLayerVideo } from '../utils/tabLayer';
 import { useState, useEffect, useCallback, useRef, type ChangeEvent } from 'react';
 
 // Standalone/mirror Display windows (?display=1) have no UI to show a mic
@@ -345,8 +346,16 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
     try {
       const shared = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: RAW_AUDIO });
       const tracks = shared.getAudioTracks();
-      shared.getVideoTracks().forEach(t => t.stop());
+      // The picture is kept only when a Tab picture layout is chosen (utils/tabLayer.ts); otherwise only the sound is used.
+      const pictureTracks = shared.getVideoTracks();
+      if (tabLayer.layout !== 'off' && pictureTracks.length > 0) {
+        attachTabLayerVideo(new MediaStream(pictureTracks));
+        pictureTracks[0].addEventListener('ended', () => detachTabLayerVideo());
+      } else {
+        pictureTracks.forEach(t => t.stop());
+      }
       if (tracks.length === 0) {
+        detachTabLayerVideo();
         setMicError('No audio was shared. Pick a browser tab (or the whole screen) and tick the option to share its audio.');
         return;
       }
@@ -359,6 +368,8 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
       setMicError('Could not capture tab audio in this browser. Try Chrome or Edge on a computer.');
     }
   };
+
+  tabLayer.share = () => { void startTabAudio(); };
 
   const startMicVisualization = async (deviceId?: string) => {
     if (deviceId === TAB_AUDIO_ID) return startTabAudio();
@@ -399,6 +410,7 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
   };
 
   const stopMicVisualization = () => {
+    detachTabLayerVideo();
     if (streamRef.current) {
       streamRef.current.getTracks().forEach(track => track.stop());
       streamRef.current = null;
