@@ -397,6 +397,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Rose Glass', colors: ['#0c0508', '#6a2a40', '#e88aa8', '#fff0f4'], speed: 1.2 },
     { name: 'Lime Glass', colors: ['#060a04', '#3a5a1a', '#a8d84a', '#f8ffe8'] },
   ],
+  bubblering: [
+    { name: 'Soap Ring', colors: ['#05060a', '#3a4a6a', '#8aa0c8', '#f0f6ff'] },
+    { name: 'Sunset Bubble', colors: ['#0a0406', '#6a2a2a', '#e8905a', '#fff2e0'], speed: 1.2 },
+    { name: 'Mint Bubble', colors: ['#040a08', '#1a5a4a', '#5ad8b0', '#effff8'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
