@@ -10,6 +10,7 @@ import { Switch } from './Switch';
 import { ChoiceChips } from './choice';
 import { MOTION_LEVELS, motionSettings, setMotionSettings, audioMotion, type MotionLevel } from '../utils/audioMotion';
 import { TAB_AUDIO_ID } from '../constants/audioInput';
+import { TabPictureControls } from './TabPictureControls';
 import { useLearn, BAND_LABELS as LEARN_LABELS, BAND_COLORS, NEW_BINDING_AMOUNT } from './LearnContext';
 import { randomBindings } from '../utils/randomBindings';
 
@@ -288,6 +289,9 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
             {/* Motion: the simple way. Whenever sound is arriving the picture moves with it, with no other switch to set. The faders and
                 FX below are the finer controls on top of this. */}
             <MotionControls />
+
+            {/* The shared tab's picture, as a layer over the artwork and in recordings. */}
+            <TabPictureControls tabInput={selectedAudioDeviceId === TAB_AUDIO_ID} />
 
             {/* Four bands. The bar is both the live level and the gain: drag it to set how hard the band reacts. */}
             <div className="flex gap-2.5 items-start overflow-hidden">
