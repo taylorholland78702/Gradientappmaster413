@@ -857,8 +857,9 @@ export function useRandomization(params: RandomizationParams) {
       // Effects during ratings phase: keep gradients legible so ratings are meaningful.
       // Heavy shape-changers mask the gradient entirely; only allow them stacked with a light effect.
       const SHAPE_CHANGERS: EffectType[] = ['kaleidoscope', 'pixelate', 'triangulate', 'slit-scan', 'halftone', 'posterize', 'dither', 'quad-mosaic', 'beads', 'stipple', 'engrave'];
-      // When audio is active, prefer effects that visibly react to audio
-      const LIGHT_FX: EffectType[] = (audioActive ? AUDIO_EFFECTS : ALL_EFFECTS)
+      // When audio is active, favour effects that visibly react to audio on their own (70% of shuffles). Every other effect
+      // stays reachable the rest of the time, since any effect's sliders can be bound to the music.
+      const LIGHT_FX: EffectType[] = (audioActive && Math.random() < 0.7 ? AUDIO_EFFECTS : ALL_EFFECTS)
         .filter(e => !SHAPE_CHANGERS.includes(e as EffectType)) as EffectType[];
       // The cost budget (see EFFECT_COST): a couple of heavy effects stop a stack early, light ones fill it out,
       // which bounds per-frame compute instead of just effect count. Average EFFECT_COST is about 2, so reaching
