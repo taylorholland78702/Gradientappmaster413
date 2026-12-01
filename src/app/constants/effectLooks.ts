@@ -101,3 +101,10 @@ export const THIN_FILM_LOOKS: EffectLook[] = [
   { name: 'Fine Bands', values: { thinFilmStrength: 0.6, thinFilmScale: 2.4 } },
   { name: 'Wide Bands', values: { thinFilmStrength: 0.7, thinFilmScale: 0.5 } },
 ];
+
+export const FLOOR_LOOKS: EffectLook[] = [
+  { name: 'Low Pool', values: { floorHorizon: 0.78, floorFade: 0.5 } },
+  { name: 'Mid Floor', values: { floorHorizon: 0.62, floorFade: 0.7 } },
+  { name: 'High Floor', values: { floorHorizon: 0.5, floorFade: 0.9 } },
+  { name: 'Short Glow', values: { floorHorizon: 0.68, floorFade: 0.3 } },
+];

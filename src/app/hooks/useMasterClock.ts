@@ -204,6 +204,9 @@ export function useMasterClock(p: UseMasterClockParams) {
       if (activeEffectsRef.current.includes('slit-scan')) {
         drawParamsDirtyRef.current = true;
       }
+      if (activeEffectsRef.current.includes('floor')) {
+        drawParamsDirtyRef.current = true;
+      }
       if (activeEffectsRef.current.includes('thin-film')) {
         drawParamsDirtyRef.current = true;
       }
