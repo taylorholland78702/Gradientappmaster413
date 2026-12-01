@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -2103,6 +2103,31 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.12);
 }`;
 
+// Glossy cloth: sharp creases (the noise folded over on itself) read as a heavy silk, lit from one side with a broad sheen, a hard highlight
+// along each crease and a lighter rim where a fold turns away.
+const CLOTH = `
+float hC(vec2 q, float t) {
+  vec2 w = vec2(fbm3(q + vec2(0.0, t * 0.05)), fbm3(q + vec2(3.3, 1.7 - t * 0.04)));
+  float f = fbm3(q + (w - 0.5) * 2.2 + vec2(t * 0.025, 0.0));
+  return 1.0 - abs(2.0 * f - 1.0);
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  vec2 z = q * (0.9 + 0.9 * uA);
+  float e = 0.012;
+  float h = hC(z, t), hx = hC(z + vec2(e, 0.0), t), hy = hC(z + vec2(0.0, e), t);
+  vec3 n = normalize(vec3(-(hx - h) / e * 0.55, -(hy - h) / e * 0.55, 1.0));
+  vec3 L = normalize(vec3(-0.5, 0.55, 0.65));
+  float diff = clamp(dot(n, L) * 0.5 + 0.5, 0.0, 1.0);
+  float s1 = pow(clamp(dot(reflect(-L, n), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 14.0);
+  float s2 = pow(clamp(dot(reflect(-L, n), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 90.0);
+  float rim = pow(1.0 - n.z, 2.0);
+  vec3 col = getMappedColor(clamp(0.05 + 0.8 * pow(diff, 1.4), 0.0, 0.97)) * (0.35 + 0.8 * diff);
+  float gloss = 0.4 + 0.5 * uB;
+  col += getMappedColor(0.85) * (s1 * 0.5 + s2 * 1.1) * gloss + getMappedColor(0.7) * rim * 0.35 * gloss;
+  return col * (1.0 + uBass * 0.1);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -2471,6 +2496,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  cloth: CLOTH,
   satin: SATIN,
   inkblots: INKBLOTS,
   inkplume: INKPLUME,

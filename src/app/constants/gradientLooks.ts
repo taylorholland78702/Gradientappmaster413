@@ -387,6 +387,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Warm Satin', colors: ['#140608', '#8a2a2a', '#e8905a', '#fff0dc'], speed: 1.2 },
     { name: 'Mint Satin', colors: ['#04100e', '#1a6a5a', '#6ae0c0', '#effff8'] },
   ],
+  cloth: [
+    { name: 'Magenta Silk', colors: ['#12020c', '#7a0a4a', '#e82a8a', '#ffd8ee'] },
+    { name: 'Oxblood', colors: ['#0c0204', '#5a0a14', '#c8283a', '#ffc8c0'], speed: 1.2 },
+    { name: 'Midnight Silk', colors: ['#02040c', '#0a1a5a', '#2a5ad8', '#d8e4ff'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
