@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -1905,6 +1905,35 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col;
 }`;
 
+// A mandala built from rings of round beads: each ring holds more beads than the one inside it, neighbouring rings turn in
+// opposite directions, and the beads swell and shrink in a wave moving outward from the centre.
+const DOTMANDALA = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float s = 0.055 + 0.11 * (1.0 - uA);
+  float r = length(q);
+  float a = atan(q.y, q.x);
+  float ring = floor(r / s + 0.5);
+  vec3 col = getMappedColor(0.0) * 0.35;
+  if (ring < 14.0) {
+    float n = ring < 0.5 ? 1.0 : 6.0 * ring;
+    float dir = mod(ring, 2.0) < 0.5 ? 1.0 : -1.0;
+    float spin = t * (0.22 + 0.01 * ring) * dir;
+    float step_ = 6.2831853 / n;
+    float ac = (floor((a + spin) / step_ + 0.5)) * step_ - spin;
+    vec2 c = ring < 0.5 ? vec2(0.0) : ring * s * vec2(cos(ac), sin(ac));
+    float wave = 0.5 + 0.5 * sin(ring * 0.7 - t * 1.3 + uBass * 3.0);
+    float br = s * (0.2 + 0.2 * uB) * (0.75 + 0.45 * wave);
+    float d = length(q - c);
+    float bead = smoothstep(br, br - 0.012, d);
+    float lit = 1.0 - clamp(d / max(br, 0.001), 0.0, 1.0) * 0.5;
+    vec3 bc = getMappedColor(clamp(0.18 + 0.78 * ring / 14.0 + 0.1 * wave, 0.0, 0.97));
+    col = mix(col, bc * (0.6 + 0.7 * lit), bead);
+    col += bc * exp(-max(d - br, 0.0) * 40.0) * 0.12;
+  }
+  return col;
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -2273,6 +2302,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  dotmandala: DOTMANDALA,
   rosecurves: ROSECURVES,
   specring: SPECRING,
   specscope: SPECSCOPE,

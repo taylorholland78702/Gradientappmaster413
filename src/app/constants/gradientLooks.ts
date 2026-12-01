@@ -352,6 +352,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Sea Rose', colors: ['#020a0c', '#0a5a6a', '#3ad8d0', '#eafffb'], speed: 1.2 },
     { name: 'Gold Rose', colors: ['#0a0602', '#8a5a0a', '#ffc03a', '#fff8dc'] },
   ],
+  dotmandala: [
+    { name: 'Earth Mandala', colors: ['#0c0604', '#5a2a14', '#c8782a', '#f6e0b0'] },
+    { name: 'Indigo Mandala', colors: ['#04040e', '#1a2a6a', '#5a8ae8', '#e8f0ff'], speed: 1.2 },
+    { name: 'Jade Mandala', colors: ['#020a08', '#0a5a44', '#4ad8a0', '#eafff4'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
