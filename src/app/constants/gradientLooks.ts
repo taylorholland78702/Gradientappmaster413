@@ -382,6 +382,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Wine Blot', colors: ['#efe6e4', '#a84a5a', '#5a1426', '#1c0409'], speed: 1.2 },
     { name: 'Green Blot', colors: ['#e8eee4', '#5a8a5a', '#1a4a26', '#041004'] },
   ],
+  satin: [
+    { name: 'Silk Oil', colors: ['#0a0a14', '#3a3a7a', '#8a8ad8', '#f4f4ff'] },
+    { name: 'Warm Satin', colors: ['#140608', '#8a2a2a', '#e8905a', '#fff0dc'], speed: 1.2 },
+    { name: 'Mint Satin', colors: ['#04100e', '#1a6a5a', '#6ae0c0', '#effff8'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

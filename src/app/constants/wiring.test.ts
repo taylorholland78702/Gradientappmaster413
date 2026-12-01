@@ -19,7 +19,7 @@ const NEW_EFFECT_PARAMS: Record<string, string[]> = {
   smear: ['smearLength', 'smearDistance', 'smearAngle'],
   engrave: ['engraveSpacing', 'engraveAngle', 'engraveFloor'],
 };
-const NEW_GRADIENTS = ['shells', 'linefield', 'globedots', 'globewire', 'globecheck', 'orb', 'automata', 'growth', 'growthink', 'discs', 'planet', 'wires', 'isoblocks', 'colony', 'sprouts', 'globemirror', 'meshweave', 'glassdrops', 'prismfold', 'curtainrain', 'dotrings', 'orbits', 'urchin', 'flowlines', 'globecraters', 'globecontour', 'pearlblob', 'squircles', 'softcells', 'lozenges', 'scales', 'paperwires', 'pastelmaze', 'metasplit', 'strata', 'ripples', 'shards', 'lenses', 'capsules', 'bubbles', 'discoballs', 'orbsring', 'chains', 'gradstripes', 'specbars', 'specscope', 'specring', 'rosecurves', 'dotmandala', 'slice', 'beams', 'particlering', 'inkplume', 'inkblots'];
+const NEW_GRADIENTS = ['shells', 'linefield', 'globedots', 'globewire', 'globecheck', 'orb', 'automata', 'growth', 'growthink', 'discs', 'planet', 'wires', 'isoblocks', 'colony', 'sprouts', 'globemirror', 'meshweave', 'glassdrops', 'prismfold', 'curtainrain', 'dotrings', 'orbits', 'urchin', 'flowlines', 'globecraters', 'globecontour', 'pearlblob', 'squircles', 'softcells', 'lozenges', 'scales', 'paperwires', 'pastelmaze', 'metasplit', 'strata', 'ripples', 'shards', 'lenses', 'capsules', 'bubbles', 'discoballs', 'orbsring', 'chains', 'gradstripes', 'specbars', 'specscope', 'specring', 'rosecurves', 'dotmandala', 'slice', 'beams', 'particlering', 'inkplume', 'inkblots', 'satin'];
 
 describe('wiring of newer effects', () => {
   for (const [id, params] of Object.entries(NEW_EFFECT_PARAMS)) {

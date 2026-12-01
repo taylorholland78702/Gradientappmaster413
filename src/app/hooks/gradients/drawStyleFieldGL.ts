@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -2073,6 +2073,36 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return mix(paper, ink, clamp(blot + speck * 0.9 + fringe, 0.0, 1.0));
 }`;
 
+// Liquid satin: warped noise is read as a folded surface; its slope gives a highlight and a rainbow sheen that slides over the folds
+// (thin-film colour from the angle to the surface), the look of oil on silk.
+const SATIN = `
+// Thin-film colour: a rainbow that depends on one number (the angle to the surface, or the film's thickness).
+vec3 filmCol(float x) { return 0.5 + 0.5 * cos(TAU * (x + vec3(0.0, 0.33, 0.67))); }
+mat3 rotX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, -s, 0.0, s, c); }
+mat3 rotY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0.0, s, 0.0, 1.0, 0.0, -s, 0.0, c); }
+
+float hS(vec2 q, float t) {
+  vec2 w = vec2(fbm3(q + vec2(0.0, t * 0.06)), fbm3(q + vec2(4.1, 2.3 - t * 0.05)));
+  return fbm3(q + (w - 0.5) * (1.6 + 0.8 * uB) + vec2(t * 0.03, 0.0));
+}
+
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  vec2 z = q * (0.6 + 0.7 * uA);
+  float e = 0.012;
+  float h = hS(z, t), hx = hS(z + vec2(e, 0.0), t), hy = hS(z + vec2(0.0, e), t);
+  vec3 n = normalize(vec3(-(hx - h) / e * 0.5, -(hy - h) / e * 0.5, 1.0));
+  float ndv = n.z;
+  vec3 L = normalize(vec3(-0.4, 0.6, 0.7));
+  float diff = clamp(dot(n, L), 0.0, 1.0);
+  float spec = pow(clamp(dot(reflect(-L, n), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 40.0);
+  vec3 base = getMappedColor(clamp(0.08 + 0.85 * diff, 0.0, 0.97)) * (0.4 + 0.75 * diff);
+  vec3 film = filmCol(ndv * 1.5 + h * 1.2 + t * 0.04);
+  float k = clamp((0.25 + 0.3 * uB) * (0.4 + 1.6 * (1.0 - ndv)), 0.0, 0.92);
+  vec3 col = mix(base, film * (0.55 + 0.7 * diff), k) + vec3(1.0) * spec * 0.7;
+  return col * (1.0 + uBass * 0.12);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -2441,6 +2471,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  satin: SATIN,
   inkblots: INKBLOTS,
   inkplume: INKPLUME,
   particlering: PARTICLERING,
