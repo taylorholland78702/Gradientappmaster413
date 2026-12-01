@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -2128,6 +2128,57 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.1);
 }`;
 
+// A wobbling glass blob in a small photo studio: a lumpy sphere found by ray marching, shown by bending the studio through it with a little
+// less bend for red than blue (so edges fringe), mirror reflections at glancing angles and a thin rainbow film at the rim.
+const GLASSBLOB = `
+// Thin-film colour: a rainbow that depends on one number (the angle to the surface, or the film's thickness).
+vec3 filmCol(float x) { return 0.5 + 0.5 * cos(TAU * (x + vec3(0.0, 0.33, 0.67))); }
+mat3 rotX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, -s, 0.0, s, c); }
+mat3 rotY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0.0, s, 0.0, 1.0, 0.0, -s, 0.0, c); }
+
+// A small photo studio to reflect and refract: a dark room that brightens upward, two soft light boxes and a dark floor.
+vec3 studioEnv(vec3 d) {
+  float up = d.y * 0.5 + 0.5;
+  vec3 col = mix(getMappedColor(0.08) * 0.9, getMappedColor(0.5) * 1.15, pow(up, 1.3));
+  float b1 = smoothstep(0.55, 0.85, dot(d, normalize(vec3(-0.6, 0.5, -0.6))));
+  float b2 = smoothstep(0.7, 0.95, dot(d, normalize(vec3(0.7, 0.2, 0.5))));
+  col += vec3(1.0) * b1 * 2.4 + getMappedColor(0.9) * b2 * 1.8;
+  return col * mix(0.35, 1.0, smoothstep(-0.25, 0.1, d.y));
+}
+
+float mapB(vec3 p, float t) {
+  p = rotY(t * 0.2) * rotX(0.3) * p;
+  vec3 q = p * (1.2 + 0.5 * uA);
+  float d = sin(q.x * 2.1 + t * 0.7) * sin(q.y * 2.3 - t * 0.6) * sin(q.z * 2.0 + t * 0.5) + 0.5 * sin(q.x * 3.7 - t) * sin(q.y * 3.1 + t * 0.8) * sin(q.z * 3.3);
+  return length(p) - 0.66 - uB * 0.17 * (1.0 + uBass * 0.5) * d;
+}
+vec3 nrmB(vec3 p, float t) {
+  vec2 e = vec2(0.003, 0.0);
+  return normalize(vec3(mapB(p + e.xyy, t) - mapB(p - e.xyy, t), mapB(p + e.yxy, t) - mapB(p - e.yxy, t), mapB(p + e.yyx, t) - mapB(p - e.yyx, t)));
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0; q.y = -q.y;
+  vec3 ro = vec3(0.0, 0.0, -3.0), rd = normalize(vec3(q, 2.4));
+  vec3 bg = mix(getMappedColor(0.0) * 0.55, getMappedColor(0.25) * 0.45, clamp(1.0 - length(q) * 0.55, 0.0, 1.0));
+  float tt = 0.0; bool hit = false;
+  for (int i = 0; i < 56; i++) {
+    float d = mapB(ro + rd * tt, t);
+    if (d < 0.002) { hit = true; break; }
+    tt += d * 0.9;
+    if (tt > 6.0) break;
+  }
+  if (!hit) return bg;
+  vec3 pos = ro + rd * tt, n = nrmB(pos, t);
+  float ndv = clamp(dot(n, -rd), 0.0, 1.0);
+  vec3 tr = vec3(studioEnv(refract(rd, n, 1.0 / 1.42)).r, studioEnv(refract(rd, n, 1.0 / 1.45)).g, studioEnv(refract(rd, n, 1.0 / 1.48)).b);
+  vec3 rf = studioEnv(reflect(rd, n));
+  float fres = pow(1.0 - ndv, 3.0) * 0.9 + 0.04;
+  vec3 film = filmCol(ndv * 1.8 + 0.3 * sin(pos.x * 3.0 + t * 0.3) + uB * 0.2);
+  float spec = pow(clamp(dot(reflect(rd, n), normalize(vec3(-0.5, 0.6, -0.6))), 0.0, 1.0), 60.0);
+  vec3 col = mix(tr * 1.15, rf, fres) + film * pow(1.0 - ndv, 2.0) * 0.6 + vec3(1.0) * spec * 1.4;
+  return col;
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -2496,6 +2547,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  glassblob: GLASSBLOB,
   cloth: CLOTH,
   satin: SATIN,
   inkblots: INKBLOTS,
