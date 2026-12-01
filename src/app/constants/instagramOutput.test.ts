@@ -46,3 +46,20 @@ describe('Instagram video outputs', () => {
     expect([...TAKE_LENGTHS].slice(1)).toEqual([...TAKE_LENGTHS].slice(1).sort((a, b) => a - b));
   });
 });
+
+import { audioShiftPlan, AUDIO_OFFSETS_MS } from '../utils/videoEncoding';
+describe('audio sync offset', () => {
+  it('delaying adds leading silence, advancing drops leading frames, zero leaves it alone', () => {
+    expect(audioShiftPlan(48000, 48000, 0)).toEqual({ pad: 0, skip: 0, outFrames: 48000 });
+    expect(audioShiftPlan(48000, 48000, 100)).toEqual({ pad: 4800, skip: 0, outFrames: 52800 });
+    expect(audioShiftPlan(48000, 48000, -100)).toEqual({ pad: 0, skip: 4800, outFrames: 43200 });
+  });
+  it('never drops more than there is', () => {
+    expect(audioShiftPlan(1000, 48000, -300).outFrames).toBe(0);
+  });
+  it('offers zero and a few steps each way', () => {
+    expect(AUDIO_OFFSETS_MS).toContain(0);
+    expect(AUDIO_OFFSETS_MS.some(n => n < 0)).toBe(true);
+    expect(AUDIO_OFFSETS_MS.some(n => n > 0)).toBe(true);
+  });
+});

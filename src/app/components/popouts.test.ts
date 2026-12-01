@@ -13,7 +13,7 @@ const exportProps = (over: Partial<Parameters<typeof ExportPopout>[0]> = {}) => 
   copiedKey: null, copyText: noop, currentPlayerUrl: () => 'http://x/?display=1',
   saveWallpaper: noop,
   videoSize: '4k' as const, setVideoSize: noop,
-  videoTarget: 'screen' as const, setVideoTarget: noop, takeLength: 0 as const, setTakeLength: noop,
+  videoTarget: 'screen' as const, setVideoTarget: noop, takeLength: 0 as const, setTakeLength: noop, audioOffset: 0, setAudioOffset: noop,
   ...over,
 });
 
