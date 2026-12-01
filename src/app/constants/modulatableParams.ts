@@ -300,6 +300,8 @@ export const MODULATABLE_PARAMS: ModulatableParam[] = [
   { key: 'truchetVariation', label: 'Truchet Variation', category: 'Truchet', min: 0.0, max: 1.0 },
   { key: 'corridorScale', label: 'Corridor Scale', category: 'Corridor', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'corridorSpeed', label: 'Corridor Speed', category: 'Corridor', min: 0.0, max: 3.0, target: 'fieldSpeed' },
+  { key: 'sliceScale', label: 'Slice Scale', category: 'Slice', min: 0.3, max: 3.0, target: 'fieldScale' },
+  { key: 'sliceSpeed', label: 'Slice Speed', category: 'Slice', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'dotmandalaScale', label: 'Dot Mandala Scale', category: 'Dot Mandala', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'dotmandalaSpeed', label: 'Dot Mandala Speed', category: 'Dot Mandala', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'rosecurvesScale', label: 'Rose Curves Scale', category: 'Rose Curves', min: 0.3, max: 3.0, target: 'fieldScale' },
