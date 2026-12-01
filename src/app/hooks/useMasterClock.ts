@@ -2,6 +2,7 @@ import { liveSpeed } from '../constants/liveSpeeds';
 import { useEffect, type MutableRefObject, type SetStateAction } from 'react';
 import { IS_DISPLAY_MODE, IS_STANDALONE_DISPLAY } from '../constants/displayMode';
 import type { ColorRGB, GradientType, EffectType } from '../constants/gradientEffects';
+import { renderStats } from '../utils/pictureRate';
 
 // The master animation clock: one requestAnimationFrame loop that advances rotation, zoom, color easing and every self-animating gradient's time. Moved out of InteractiveGradient unchanged.
 export interface UseMasterClockParams {
@@ -139,6 +140,7 @@ export function useMasterClock(p: UseMasterClockParams) {
         // permanently freezing the canvas until a full page reload.
         try {
           drawRef.current();
+          renderStats.draws++;
         } catch (err) {
           console.error('Draw failed, will retry next frame:', err);
         }
