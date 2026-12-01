@@ -87,3 +87,10 @@ export const ANNOTATE_LOOKS: EffectLook[] = [
   { name: 'Large', values: { annotateCount: 4, annotateSize: 1.8 } },
   { name: 'Fine', values: { annotateCount: 12, annotateSize: 0.5 } },
 ];
+
+export const HEAT_HALO_LOOKS: EffectLook[] = [
+  { name: 'Thermal', values: { heatHaloSize: 30, heatHaloGlow: 0.8 } },
+  { name: 'Soft Bloom', values: { heatHaloSize: 60, heatHaloGlow: 0.6 } },
+  { name: 'Tight Core', values: { heatHaloSize: 12, heatHaloGlow: 1.1 } },
+  { name: 'Deep Colour', values: { heatHaloSize: 40, heatHaloGlow: 1.4 } },
+];
