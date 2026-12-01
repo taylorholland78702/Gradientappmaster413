@@ -4,7 +4,6 @@ import {
   EXPORT_MAX_EDGE, EXPORT_MAX_PIXELS, wallpaperTarget, VIDEO_TARGETS, videoTargetById, TAKE_LENGTHS, targetMultiplier,
 } from '../constants/exportOptions';
 import { exportRender } from './useCanvasDraw';
-import { setTabLayerRatio } from '../utils/tabLayer';
 import { videoEncoderCandidates, instagramEncoderCandidates, pickVideoMultiplier, recordTarget, recordAudioOffset, AUDIO_OFFSETS_MS, VIDEO_FPS, PHONE_VIDEO_MAX_EDGE, VIDEO_MAX_EDGE, VIDEO_STANDARD_EDGE } from '../utils/videoEncoding';
 import { isTouchPlatform } from '../utils/touchPlatform';
 import { shareParam } from '../utils/shareLink';
@@ -36,7 +35,6 @@ export function useExportControls({
   const [videoTarget, setVideoTargetState] = useState<VideoTargetId>(() => {
     try { return videoTargetById(localStorage.getItem('videoTarget')).id; } catch { return 'screen'; }
   });
-  useEffect(() => { const t = videoTargetById(videoTarget); setTabLayerRatio(t.h > 0 ? t.w / t.h : 0); }, [videoTarget]);
   const setVideoTarget = (v: VideoTargetId) => { setVideoTargetState(v); try { localStorage.setItem('videoTarget', v); } catch { /* not saved */ } };
   const [takeLength, setTakeLengthState] = useState<TakeLength>(() => {
     try { const n = Number(localStorage.getItem('takeLength')); return (TAKE_LENGTHS as readonly number[]).includes(n) ? (n as TakeLength) : 0; } catch { return 0; }

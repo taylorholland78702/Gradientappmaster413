@@ -14,7 +14,6 @@ import {
 import { pickRandomEmojiSet, splitGraphemes, EMOJI_PICKER_CATEGORIES } from '../constants/emojiPicker';
 import { GRADIENT_DRAW_FNS } from './gradients/_registry';
 import { EFFECT_DRAW_FNS } from './effects/_registry';
-import { drawTabLayer } from '../utils/tabLayer';
 import { runGLEffectChain, type GLEffectStage } from './effects/glEffectPipeline';
 import { detectLiquidGLSupport, getLiquidGLStage } from './effects/applyLiquidGL';
 import { detectBlurGLSupport, getBlurZoomGLStage, getBlurRadialGLStage } from './effects/applyBlurGL';
@@ -874,9 +873,6 @@ export function useCanvasDraw(params: CanvasDrawParams) {
         switchSnapshotRef.current = null;
       }
     }
-
-    // The shared tab's picture, when one is chosen, goes on last so it is in recordings too.
-    drawTabLayer(ctx, canvas, displayWidth, displayHeight);
 
     }; // end drawRef.current assignment
   // isMobile isn't part of drawParams (InteractiveGradient.tsx's big memo) —
