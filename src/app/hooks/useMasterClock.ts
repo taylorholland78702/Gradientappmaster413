@@ -3,6 +3,7 @@ import { useEffect, type MutableRefObject, type SetStateAction } from 'react';
 import { IS_DISPLAY_MODE, IS_STANDALONE_DISPLAY } from '../constants/displayMode';
 import type { ColorRGB, GradientType, EffectType } from '../constants/gradientEffects';
 import { audioMotion } from '../utils/audioMotion';
+import { audioSpectrum } from '../utils/audioSpectrum';
 import { renderStats } from '../utils/pictureRate';
 
 // The master animation clock: one requestAnimationFrame loop that advances rotation, zoom, color easing and every self-animating gradient's time. Moved out of InteractiveGradient unchanged.
@@ -132,7 +133,7 @@ export function useMasterClock(p: UseMasterClockParams) {
       // target, so without this they'd only ever get the handful of draw calls needed
       // for colors/angle/zoom to converge and then freeze solid — the sim being alive
       // under the hood is meaningless if this loop stops calling draw() at all.
-      const isAnimating = isAutoModeRef.current || isVCRPlayingRef.current || isAudioActiveRef.current || audioMotion.active
+      const isAnimating = isAutoModeRef.current || isVCRPlayingRef.current || isAudioActiveRef.current || audioMotion.active || audioSpectrum.active
         || gradientTypeRef.current === 'reaction-diffusion' || gradientTypeRef.current === 'fireworks' || gradientTypeRef.current === 'lightning';
       const hasConverged = maxColorDiff < 0.5 && angleDiff < 0.05 && zoomDiff < 0.001;
 

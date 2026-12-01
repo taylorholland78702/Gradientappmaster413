@@ -332,6 +332,21 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Violet Knots', colors: ['#08020f', '#6a1aa8', '#ff2a8a', '#ffd0a0'], speed: 1.2 },
     { name: 'Sea Knots', colors: ['#02080c', '#0a4a7a', '#2ab0c8', '#f0ffd0'] },
   ],
+  specbars: [
+    { name: 'Equalizer', colors: ['#04060c', '#1a8a4a', '#ffd02a', '#ff2a3a'] },
+    { name: 'Neon Bars', colors: ['#030308', '#2a2aff', '#ff2ab0', '#2affe0'], speed: 1.2 },
+    { name: 'Mono Bars', colors: ['#050505', '#4a4a4a', '#b8b8b8', '#ffffff'] },
+  ],
+  specscope: [
+    { name: 'Phosphor', colors: ['#010a04', '#0a6a2a', '#3aff6a', '#e8fff0'] },
+    { name: 'Cyan Scope', colors: ['#02060c', '#0a4a7a', '#2ad0ff', '#f0fcff'], speed: 1.2 },
+    { name: 'Hot Scope', colors: ['#0a0204', '#7a1a0a', '#ff7a2a', '#fff0c8'] },
+  ],
+  specring: [
+    { name: 'Sun Ring', colors: ['#080204', '#a8280a', '#ffa02a', '#fff0c0'] },
+    { name: 'Ice Ring', colors: ['#02060c', '#0a4a8a', '#3ac8ff', '#f0fcff'], speed: 1.2 },
+    { name: 'Violet Ring', colors: ['#06020c', '#5a1aa8', '#ff3ab0', '#ffe0f6'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

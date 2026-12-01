@@ -178,6 +178,7 @@ import { formatAutoShuffleInterval } from '../utils/autoShuffle';
 import { EffectSection } from './EffectSection';
 import { EMOJI_PICKER_CATEGORIES, pickRandomEmojiSet, splitGraphemes } from '../constants/emojiPicker';
 import { IS_DISPLAY_MODE } from '../constants/displayMode';
+import { useAudioSpectrum } from '../hooks/useAudioSpectrum';
 import { useAudioMotion } from '../hooks/useAudioMotion';
 
 // Re-exported so existing importers keep working.
@@ -511,6 +512,8 @@ export function InteractiveGradient() {
     startMicVisualization,
     stopMicVisualization,
   } = audio;
+  // The live spectrum and waveform for the Spectrum gradients (utils/audioSpectrum.ts).
+  useAudioSpectrum({ analyserRef, isAudioEnabled, analyserVersion: audio.analyserVersion });
   // The simpler audio motion: whenever sound is arriving the picture moves with it (utils/audioEngine.ts, utils/audioMotion.ts).
   useAudioMotion({ analyserRef, isAudioEnabled, analyserVersion: audio.analyserVersion });
 
