@@ -84,6 +84,8 @@ export const SNAPSHOT_LIMITS: Record<string, [number, number]> = {
   shapesSides: [1, 14.5],
   slitScanHistory: [12, 174],
   slitScanSpeed: [0, 12],
+  glossShine: [0.2, 2.15],
+  glossSmooth: [0.3, 2.85],
   posterWidth: [0.02, 0.17],
   posterBevel: [0, 1.5],
   floorHorizon: [0.35, 1.175],
