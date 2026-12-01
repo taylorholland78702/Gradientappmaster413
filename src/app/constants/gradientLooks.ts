@@ -362,6 +362,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Blood Slice', colors: ['#060102', '#6a0a1a', '#e83a4a', '#fff0f0'], speed: 1.2 },
     { name: 'Mint Slice', colors: ['#020806', '#1a6a5a', '#6ae8c8', '#f4fffb'] },
   ],
+  beams: [
+    { name: 'Searchlights', colors: ['#020306', '#2a4a8a', '#6aa8ff', '#f4f8ff'] },
+    { name: 'Stage Lights', colors: ['#060204', '#8a1a3a', '#ff5a7a', '#fff0e8'], speed: 1.2 },
+    { name: 'Gold Beams', colors: ['#060402', '#8a5a0a', '#ffc03a', '#fff8dc'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
