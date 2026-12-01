@@ -48,6 +48,7 @@ import { applyQuadMosaic } from '../hooks/effects/applyQuadMosaic';
 import { applyEngrave } from '../hooks/effects/applyEngrave';
 import { applySmear } from '../hooks/effects/applySmear';
 import { applyCaption } from '../hooks/effects/applyCaption';
+import { applyAnnotate } from '../hooks/effects/applyAnnotate';
 import { applyOilPaint } from '../hooks/effects/applyOilPaint';
 import { applyPhoto } from '../hooks/effects/applyPhoto';
 import { applyPixelate } from '../hooks/effects/applyPixelate';
@@ -146,6 +147,7 @@ function applyMirrorAuto(P: EffectCtx): void {
 // Alphabetical by id — this order is what both the Effects-tab button grid
 // and ALL_EFFECTS iterate in, so keep new entries sorted in.
 const EFFECT_REGISTRY = {
+  'annotate': { drawFn: applyAnnotate, label: 'Annotate', cost: 2, category: ['Annotate'], audio: false },
   ascii: { drawFn: applyAscii, label: 'ASCII', cost: 2, category: ['ASCII'], audio: false },
   // Generative overlay (a few drifting native-radial-gradient light
   // sources, doesn't sample the frame beneath it) — no per-pixel loop at

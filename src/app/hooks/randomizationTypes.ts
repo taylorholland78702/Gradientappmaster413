@@ -157,6 +157,9 @@ export interface RandomizationParams {
   setSlitScanDirection: (value: SetStateAction<"radial" | "horizontal" | "vertical" | "circular">) => void;
   setSlitScanHistory: (value: SetStateAction<number>) => void;
   setSlitScanSpeed: (value: SetStateAction<number>) => void;
+  setAnnotateMode: (value: SetStateAction<"boxes" | "path" | "guides" | "marks">) => void;
+  setAnnotateCount: (value: SetStateAction<number>) => void;
+  setAnnotateSize: (value: SetStateAction<number>) => void;
   setStippleMode: (value: SetStateAction<"dust" | "sparks">) => void;
   setCaptionReveal: (value: SetStateAction<"static" | "type" | "fade" | "scroll">) => void;
   setImpastoMode: (value: SetStateAction<"paint" | "bevel">) => void;

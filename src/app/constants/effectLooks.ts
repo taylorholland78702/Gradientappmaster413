@@ -80,3 +80,10 @@ export const BEVEL_LOOKS: EffectLook[] = [
   { name: 'Soft Emboss', values: { impastoStrength: 2, impastoLightAngle: 135, impastoFringe: 0.2 } },
   { name: 'Prism Edge', values: { impastoStrength: 4, impastoLightAngle: 45, impastoFringe: 1 } },
 ]
+
+export const ANNOTATE_LOOKS: EffectLook[] = [
+  { name: 'Sparse', values: { annotateCount: 3, annotateSize: 1.3 } },
+  { name: 'Dense', values: { annotateCount: 10, annotateSize: 0.7 } },
+  { name: 'Large', values: { annotateCount: 4, annotateSize: 1.8 } },
+  { name: 'Fine', values: { annotateCount: 12, annotateSize: 0.5 } },
+];

@@ -207,6 +207,8 @@ export const MODULATABLE_PARAMS: ModulatableParam[] = [
   { key: 'liquidSpeed', label: 'Liquid Speed', category: 'Liquid', min: 0.0, max: 4.0 },
   { key: 'halftoneMoveSpeed', label: 'Halftone Move Speed', category: 'Halftone', min: 0.0, max: 4.0 },
   { key: 'slitScanSpeed', label: 'Slit Scan Speed', category: 'Slit-Scan', min: 0.0, max: 4.0 },
+  { key: 'annotateCount', label: 'Annotate Points', category: 'Annotate', min: 1.0, max: 12.0 },
+  { key: 'annotateSize', label: 'Annotate Size', category: 'Annotate', min: 0.4, max: 2.0 },
   { key: 'impastoFringe', label: 'Impasto Fringe', category: 'Impasto', min: 0.0, max: 1.0 },
   { key: 'captionSize', label: 'Caption Size', category: 'Caption', min: 8.0, max: 48.0 },
   { key: 'captionSpacing', label: 'Caption Spacing', category: 'Caption', min: 0.0, max: 1.0 },
