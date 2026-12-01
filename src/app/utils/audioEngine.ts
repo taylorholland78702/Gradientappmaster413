@@ -13,6 +13,7 @@ export interface AudioEngineState {
   beatPhase: number;     // 0-1 within the current beat (0 = on the beat)
   barPhase: number;      // 0-1 within a four-beat bar
   beat: number;          // counts up on each beat (for "once per beat" triggers)
+  presence: number;      // 0-1, 1 whenever sound is playing at all (however quiet), easing out after it stops
 }
 
 const DB_FLOOR = -100, DB_CEIL = -30;
@@ -22,19 +23,21 @@ const MIN_BPM = 70, MAX_BPM = 180;
 const HIT_DECAY_MS = 90;
 const REFRACTORY_MS = 90;
 
-export interface AudioEngineOptions { startBin?: number; endBin?: number }
+export interface AudioEngineOptions { startBin?: number; endBin?: number; sampleRate?: number }
 
 export function createAudioEngine(opts: AudioEngineOptions = {}) {
   let prev: Float32Array | null = null;
   // auto-gain on loudness: a slow peak and a slow floor
-  let peak = 0.2, floor = 0.0, loud = 0;
+  let peak = 0.2, floor = 0.0, loud = 0, presence = 0;
   // onset detection
-  const fluxHist: number[] = [];       // recent flux values (about the last 1.5 s)
+  // Onsets are found per band (low = kick and bass, mid = snare and keys, high = hats), each against its own recent history, so a
+  // kick is judged against other kicks and a loud hat cannot hide it.
+  const bands = [0, 1, 2].map(() => ({ hist: [] as number[], lastOnset: -1e9 }));
   let lastOnsetMs = -1e9, hit = 0, lastMs = 0;
   // fixed-rate onset curve for tempo
   const curve = new Float32Array(ENV_RATE * ENV_SECONDS);
   const lowCurve = new Float32Array(ENV_RATE * ENV_SECONDS); // the same, from the lowest quarter only: where the kick is, which is where the beat falls
-  let fluxMax = 1e-3, lowMax = 1e-3;
+
   let curveHead = 0, curveCount = 0, curveClock = 0;
   // tempo and phase
   let bpm = 0, confidence = 0, nextTempoAt = 0;
@@ -55,7 +58,7 @@ export function createAudioEngine(opts: AudioEngineOptions = {}) {
     const n = Math.min(curveCount, curve.length);
     if (n < ENV_RATE * 3) return;
     const x = new Float32Array(n);
-    for (let i = 0; i < n; i++) { const k = (curveHead - n + 1 + i + curve.length) % curve.length; x[i] = curve[k] / fluxMax + lowCurve[k] / lowMax; }
+    for (let i = 0; i < n; i++) { const k = (curveHead - n + 1 + i + curve.length) % curve.length; x[i] = curve[k] + lowCurve[k]; }
     let mean = 0; for (let i = 0; i < n; i++) mean += x[i]; mean /= n;
     for (let i = 0; i < n; i++) x[i] -= mean;
     const minLag = Math.floor((60 / MAX_BPM) * ENV_RATE), maxLag = Math.ceil((60 / MIN_BPM) * ENV_RATE);
@@ -101,8 +104,8 @@ export function createAudioEngine(opts: AudioEngineOptions = {}) {
       const step = 1000 / ENV_RATE;
       const periodCells = beatPeriodMs / step;
       let lowSum = 0; const raw = new Float32Array(n);
-      for (let i = 0; i < n; i++) { const k = (curveHead - n + 1 + i + curve.length) % curve.length; lowSum += lowCurve[k]; raw[i] = lowCurve[k] / lowMax; }
-      if (lowSum < 1e-6) for (let i = 0; i < n; i++) raw[i] = curve[(curveHead - n + 1 + i + curve.length) % curve.length] / fluxMax;
+      for (let i = 0; i < n; i++) { const k = (curveHead - n + 1 + i + curve.length) % curve.length; lowSum += lowCurve[k]; raw[i] = lowCurve[k] * lowCurve[k]; }  // squared, so the louder kick outweighs a quieter bass note
+      if (lowSum < 1e-6) for (let i = 0; i < n; i++) raw[i] = curve[(curveHead - n + 1 + i + curve.length) % curve.length];
       let bestOff = 0, bestSum = -1;
       for (let off = 0; off < periodCells; off += 0.5) {
         let sum = 0; for (let k = off; k < n; k += periodCells) { const j = Math.round(k); sum += raw[j] + 0.5 * (raw[j - 1] ?? 0) + 0.5 * (raw[j + 1] ?? 0); }
@@ -142,33 +145,47 @@ export function createAudioEngine(opts: AudioEngineOptions = {}) {
       level += m * (i < lo + (hi - lo) * 0.25 ? 2 : 1);
     }
     level /= (hi - lo) * 1.25;
-    // spectral flux: only increases count
-    let flux = 0, lowFlux = 0;
-    const lowEnd = Math.max(2, Math.floor(cur.length * 0.25));
-    if (prev && prev.length === cur.length) for (let i = 0; i < cur.length; i++) { const d = cur[i] - prev[i]; if (d > 0) { flux += d * (i < lowEnd ? 2 : 1); if (i < lowEnd) lowFlux += d; } }
-    prev = cur; flux /= cur.length * 1.25; lowFlux /= lowEnd;
-    fluxMax = Math.max(flux, fluxMax * Math.exp(-dt / 20000)); lowMax = Math.max(lowFlux, lowMax * Math.exp(-dt / 20000));
+    // spectral flux per band: only increases count
+    const nyq = (opts.sampleRate ?? 44100) / 2, binHz = nyq / spectrumDb.length;
+    const lowEnd = Math.max(lo + 2, Math.min(hi, Math.round(250 / binHz)));
+    const midEnd = Math.max(lowEnd + 2, Math.min(hi, Math.round(2500 / binHz)));
+    const highEnd = Math.max(midEnd + 2, Math.min(hi, Math.round(10000 / binHz)));
+    const edges = [lo, lowEnd, midEnd, highEnd];
+    const flux = [0, 0, 0];
+    if (prev && prev.length === cur.length) for (let b = 0; b < 3; b++) {
+      for (let i = edges[b]; i < edges[b + 1]; i++) { const d = cur[i - lo] - prev[i - lo]; if (d > 0) flux[b] += d; }
+      flux[b] /= Math.max(1, edges[b + 1] - edges[b]);
+    }
+    prev = cur;
 
-    // auto-gain: the floor follows quiet slowly, the peak follows loud and decays slowly
-    // the peak jumps up to loud and eases down over a few seconds; the floor drops to quiet at once and rises slowly
+    // auto-gain: the peak jumps up to loud and eases down over a few seconds; the floor drops to quiet at once and rises slowly
     peak = level > peak ? level : peak - (peak - Math.max(level, floor + 0.05)) * (1 - Math.exp(-dt / 3500));
     floor = level < floor ? level : floor + (level - floor) * (1 - Math.exp(-dt / 4000));
     const span = Math.max(0.02, peak - floor);
     const norm = Math.max(0, Math.min(1, (level - floor) / span));
     // quick to rise, slower to fall, so a kick lifts the energy at once and it relaxes between hits
     loud += (norm - loud) * (1 - Math.exp(-dt / (norm > loud ? 35 : 170)));
+    // silent when the level has been squeezed flat, or at once when the signal is truly empty (a paused file reads as -100 dB)
+    const silent = peak - floor < 0.02 || level < 0.003;
+    presence += ((silent ? 0 : 1) - presence) * (1 - Math.exp(-dt / (silent ? 700 : 120)));
 
-    // onset: flux well above its recent average
-    fluxHist.push(flux); if (fluxHist.length > 90) fluxHist.shift();
-    let m = 0; for (const f of fluxHist) m += f; m /= fluxHist.length;
-    let v = 0; for (const f of fluxHist) v += (f - m) * (f - m); const sd = Math.sqrt(v / fluxHist.length);
-    const thr = m + Math.max(1.4 * sd, 0.004);
-    const silent = peak - floor < 0.02;
-    const onset = !silent && flux > thr && nowMs - lastOnsetMs > REFRACTORY_MS;
-    const strength = onset ? Math.min(1, (flux - thr) / (thr + 1e-6) + 0.4) : 0;
+    // onset per band: flux well above that band's own recent average
+    const weight = [1, 0.8, 0.65];
+    const strengths = [0, 0, 0];
+    for (let b = 0; b < 3; b++) {
+      const st = bands[b]; st.hist.push(flux[b]); if (st.hist.length > 90) st.hist.shift();
+      let m = 0; for (const f of st.hist) m += f; m /= st.hist.length;
+      let v = 0; for (const f of st.hist) v += (f - m) * (f - m); const sd = Math.sqrt(v / st.hist.length);
+      const thr = m + Math.max(1.4 * sd, 0.004);
+      if (!silent && flux[b] > thr && nowMs - st.lastOnset > REFRACTORY_MS) {
+        st.lastOnset = nowMs; strengths[b] = Math.min(1, (flux[b] - thr) / (thr + 1e-6) + 0.4);
+      }
+    }
+    const strength = Math.max(strengths[0] * weight[0], strengths[1] * weight[1], strengths[2] * weight[2]);
+    const onset = strength > 0;
     if (onset) { lastOnsetMs = nowMs; hit = Math.max(hit, strength); onOnset(nowMs, strength); }
     hit *= Math.exp(-dt / HIT_DECAY_MS);
-    pushCurve(nowMs, onset ? Math.max(0.05 * fluxMax, flux) : 0, lowFlux > 0.5 * lowMax && onset ? lowFlux : 0);
+    pushCurve(nowMs, strengths[0] + 0.5 * strengths[1] + 0.3 * strengths[2], strengths[0]);
     if (nowMs >= nextTempoAt) { estimateTempo(nowMs); nextTempoAt = nowMs + 400; }
 
     let beatPhase = 0, barPhase = 0;
@@ -179,8 +196,8 @@ export function createAudioEngine(opts: AudioEngineOptions = {}) {
       if (idx !== lastBeatIdx) { beatCount += 1; lastBeatIdx = idx; }
       barPhase = (((idx % 4) + 4) % 4 + beatPhase) / 4;
     }
-    return { energy: silent ? 0 : loud, hit: silent ? 0 : hit, bpm: locked ? bpm : 0, confidence, beatPhase, barPhase, beat: beatCount };
+    return { energy: silent ? 0 : loud, hit: silent ? 0 : hit, bpm: locked ? bpm : 0, confidence, beatPhase, barPhase, beat: beatCount, presence };
   }
 
-  return { update, reset() { prev = null; peak = 0.2; floor = 0; loud = 0; fluxHist.length = 0; curve.fill(0); lowCurve.fill(0); fluxMax = 1e-3; lowMax = 1e-3; curveCount = 0; curveClock = 0; bpm = 0; confidence = 0; locked = false; hit = 0; beatCount = 0; lastBeatIdx = -1; } };
+  return { update, reset() { prev = null; peak = 0.2; floor = 0; loud = 0; presence = 0; for (const b of bands) { b.hist.length = 0; b.lastOnset = -1e9; } lastOnsetMs = -1e9; curve.fill(0); lowCurve.fill(0); curveCount = 0; curveClock = 0; bpm = 0; confidence = 0; locked = false; hit = 0; beatCount = 0; lastBeatIdx = -1; } };
 }
