@@ -300,6 +300,8 @@ export const MODULATABLE_PARAMS: ModulatableParam[] = [
   { key: 'truchetVariation', label: 'Truchet Variation', category: 'Truchet', min: 0.0, max: 1.0 },
   { key: 'corridorScale', label: 'Corridor Scale', category: 'Corridor', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'corridorSpeed', label: 'Corridor Speed', category: 'Corridor', min: 0.0, max: 3.0, target: 'fieldSpeed' },
+  { key: 'capsulesScale', label: 'Capsules Scale', category: 'Capsules', min: 0.3, max: 3.0, target: 'fieldScale' },
+  { key: 'capsulesSpeed', label: 'Capsules Speed', category: 'Capsules', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'lensesScale', label: 'Lenses Scale', category: 'Lenses', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'lensesSpeed', label: 'Lenses Speed', category: 'Lenses', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'shardsScale', label: 'Shards Scale', category: 'Shards', min: 0.3, max: 3.0, target: 'fieldScale' },
