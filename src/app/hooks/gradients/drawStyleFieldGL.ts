@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -2000,6 +2000,43 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col;
 }`;
 
+// A glowing ring with fine dust streaking outward from it: three layers of streaks, each slot around the ring sending out its own
+// particle that travels away and fades, plus a scatter of grains thickest near the ring.
+const PARTICLERING = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float r = length(q);
+  float a = atan(q.y, q.x);
+  float R0 = 0.28 + 0.16 * uB;
+  float dens = clamp(0.35 + 0.35 * uA, 0.2, 1.0);
+  vec3 col = getMappedColor(0.0) * 0.12;
+  float d = r - R0;
+  col += getMappedColor(0.75) * exp(-abs(d) * 90.0) * 1.1;
+  col += getMappedColor(0.55) * exp(-abs(d) * 14.0) * (d > 0.0 ? 0.35 : 0.12) * (1.0 + uBass * 0.5);
+  for (int L = 0; L < 3; L++) {
+    float fl = float(L);
+    float n = 90.0 + 60.0 * fl;
+    float u = a / TAU * n;
+    float slot = floor(u);
+    float across = abs(fract(u) - 0.5) * 2.0;
+    float h = hash21(vec2(slot, fl + 3.0));
+    float h2 = hash21(vec2(slot + 11.0, fl));
+    if (h < dens) {
+      float life = fract(h2 + t * (0.12 + 0.1 * h) * (0.6 + 0.3 * fl));
+      float rp = R0 + 0.02 + life * (0.75 - 0.1 * fl);
+      float len = (0.02 + 0.10 * h) * (0.4 + life);
+      float along = (r - rp) / len;
+      float trail = smoothstep(-1.0, 0.0, along) * step(along, 0.0);
+      float head = smoothstep(0.35, 0.0, abs(along)) ;
+      float side = smoothstep(0.55, 0.0, across);
+      col += getMappedColor(clamp(0.45 + 0.5 * h2, 0.0, 0.97)) * (trail * 0.7 + head * 0.6) * side * (1.0 - life * 0.8);
+    }
+  }
+  float grain = step(0.985, hash21(floor(q * 220.0 + floor(t * 2.0))));
+  col += getMappedColor(0.9) * grain * exp(-abs(d) * 3.0) * 0.6;
+  return col;
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -2368,6 +2405,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  particlering: PARTICLERING,
   beams: BEAMS,
   slice: SLICE,
   dotmandala: DOTMANDALA,

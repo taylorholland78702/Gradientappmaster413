@@ -367,6 +367,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Stage Lights', colors: ['#060204', '#8a1a3a', '#ff5a7a', '#fff0e8'], speed: 1.2 },
     { name: 'Gold Beams', colors: ['#060402', '#8a5a0a', '#ffc03a', '#fff8dc'] },
   ],
+  particlering: [
+    { name: 'Ember Ring', colors: ['#050302', '#8a3a0a', '#ff9a1a', '#fff0b8'] },
+    { name: 'Ice Ring', colors: ['#02060a', '#1a4a8a', '#5ac8ff', '#f0fcff'], speed: 1.2 },
+    { name: 'Ash Ring', colors: ['#050505', '#4a4a4a', '#b8b8b8', '#ffffff'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
