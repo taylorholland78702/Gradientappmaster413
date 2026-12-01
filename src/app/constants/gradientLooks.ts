@@ -327,6 +327,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Hot Chain', colors: ['#fffaf4', '#ff3a2a', '#ffb02a', '#2a2aff'], speed: 1.2 },
     { name: 'Cool Chain', colors: ['#f8fcff', '#2ab0ff', '#8a2aff', '#2affc8'] },
   ],
+  gradstripes: [
+    { name: 'One Thousand Knots', colors: ['#12020c', '#a8123a', '#ff5a3a', '#ffc83a'] },
+    { name: 'Violet Knots', colors: ['#08020f', '#6a1aa8', '#ff2a8a', '#ffd0a0'], speed: 1.2 },
+    { name: 'Sea Knots', colors: ['#02080c', '#0a4a7a', '#2ab0c8', '#f0ffd0'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

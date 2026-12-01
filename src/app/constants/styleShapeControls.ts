@@ -73,6 +73,7 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   discoballs: [{ label: 'Balls', hint: 'How many balls across the frame' }, { label: 'Size', hint: 'How big each ball is' }],
   orbsring: [{ label: 'Rings', hint: 'How many spheres each ring holds' }, { label: 'Size', hint: 'How big the spheres are' }],
   chains: [{ label: 'Links', hint: 'How many links across the frame' }, { label: 'Loop', hint: 'How wide each loop is' }],
+  gradstripes: [{ label: 'Bands', hint: 'How many bands fill the frame' }, { label: 'Drift', hint: 'How fast the bands shift' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],
