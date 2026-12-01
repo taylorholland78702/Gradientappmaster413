@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { motionFromEngine, motionGain, MOTION_LEVELS, NEUTRAL_MOTION, audioMotion, LOCK_CONFIDENCE } from './audioMotion';
+import { motionFromEngine, motionGain, MOTION_LEVELS, NEUTRAL_MOTION, audioMotion, LOCK_CONFIDENCE, motionSettings } from './audioMotion';
 import { liveSpeed } from '../constants/liveSpeeds';
 import type { AudioEngineState } from './audioEngine';
 
@@ -72,5 +72,12 @@ describe('audio motion', () => {
     expect(liveSpeed(undefined, 'metaballSpeed', 0.8)).toBeCloseTo(2);
     audioMotion.speed = before;
     expect(NEUTRAL_MOTION.speed).toBe(1);
+  });
+});
+
+describe('motion defaults', () => {
+  it('starts on Strong with Tempo lock on (until the person saves a choice)', () => {
+    expect(motionSettings.level).toBe('strong');
+    expect(motionSettings.tempoLock).toBe(true);
   });
 });
