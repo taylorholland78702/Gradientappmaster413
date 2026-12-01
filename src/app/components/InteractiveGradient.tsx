@@ -178,6 +178,7 @@ import { formatAutoShuffleInterval } from '../utils/autoShuffle';
 import { EffectSection } from './EffectSection';
 import { EMOJI_PICKER_CATEGORIES, pickRandomEmojiSet, splitGraphemes } from '../constants/emojiPicker';
 import { IS_DISPLAY_MODE } from '../constants/displayMode';
+import { useAudioSpectrum } from '../hooks/useAudioSpectrum';
 
 // Re-exported so existing importers keep working.
 export { EMOJI_PICKER_CATEGORIES, pickRandomEmojiSet, splitGraphemes, EffectSection };
@@ -510,6 +511,8 @@ export function InteractiveGradient() {
     startMicVisualization,
     stopMicVisualization,
   } = audio;
+  // The live spectrum and waveform for the Spectrum gradients (utils/audioSpectrum.ts).
+  useAudioSpectrum({ analyserRef, isAudioEnabled, analyserVersion: audio.analyserVersion });
 
   // AudioPanel exposes one "Reaction Smoothing" control (matching Brik's
   // single slider) rather than three separate per-band ones — the

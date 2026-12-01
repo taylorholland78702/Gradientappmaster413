@@ -23,7 +23,7 @@ describe('audio modulation picker tree', () => {
 
   it('groups merged gradients under their family', () => {
     const waves = groupedSources('gradient').find(g => g.group === 'Waves');
-    expect(waves?.sources.map(s => s.id)).toEqual(['bands', 'lozenges', 'ribbon', 'waves']);
+    expect(waves?.sources.map(s => s.id)).toEqual(['bands', 'lozenges', 'ribbon', 'specbars', 'specscope', 'waves']);
     const glass = groupedSources('gradient').find(g => g.group === 'Glass');
     expect(glass?.sources.map(s => s.id).sort()).toEqual(['discs', 'glass', 'glassdrops', 'lenses', 'mercury', 'pearlblob']);
   });
