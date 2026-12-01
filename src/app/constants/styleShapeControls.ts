@@ -68,6 +68,7 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   ripples: [{ label: 'Waves', hint: 'How tightly packed the ripples are' }, { label: 'Depth', hint: 'How steep the crests are' }],
   shards: [{ label: 'Shards', hint: 'How many shards cover the frame' }, { label: 'Cracks', hint: 'How wide and bright the cracks are' }],
   lenses: [{ label: 'Lenses', hint: 'How many lenses fill the frame' }, { label: 'Power', hint: 'How strongly each lens magnifies' }],
+  capsules: [{ label: 'Pills', hint: 'How many pills across the frame' }, { label: 'Spin', hint: 'How fast the pills turn' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],
