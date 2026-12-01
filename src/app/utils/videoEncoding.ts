@@ -90,3 +90,17 @@ export function instagramEncoderCandidates(width: number, height: number): Video
     { ...b, width, height, framerate: fps } as VideoEncoderConfig,
   ]);
 }
+
+// Audio sync. The picture follows the sound a moment late (the analyser listens to a window of sound, smooths it, and the frame
+// is drawn after that), so in a recording the visual hit lands after the beat. The fix is to delay the soundtrack in the file
+// by that much. Positive = soundtrack later, negative = earlier. Set from the Save popout; read when the take is muxed.
+export const AUDIO_OFFSETS_MS = [-100, 0, 100, 200, 300] as const;
+export const recordAudioOffset: { ms: number } = { ms: 0 };
+
+/** How to shift `total` audio frames by offsetMs: leading silence to add (later) or leading frames to drop (earlier). */
+export function audioShiftPlan(total: number, sampleRate: number, offsetMs: number): { pad: number; skip: number; outFrames: number } {
+  const n = Math.round((Math.abs(offsetMs) / 1000) * sampleRate);
+  const pad = offsetMs > 0 ? n : 0;
+  const skip = offsetMs < 0 ? Math.min(n, total) : 0;
+  return { pad, skip, outFrames: Math.max(0, total + pad - skip) };
+}

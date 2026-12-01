@@ -4,7 +4,7 @@ import {
   EXPORT_MAX_EDGE, EXPORT_MAX_PIXELS, wallpaperTarget, VIDEO_TARGETS, videoTargetById, TAKE_LENGTHS, targetMultiplier,
 } from '../constants/exportOptions';
 import { exportRender } from './useCanvasDraw';
-import { videoEncoderCandidates, instagramEncoderCandidates, pickVideoMultiplier, recordTarget, VIDEO_FPS, PHONE_VIDEO_MAX_EDGE, VIDEO_MAX_EDGE, VIDEO_STANDARD_EDGE } from '../utils/videoEncoding';
+import { videoEncoderCandidates, instagramEncoderCandidates, pickVideoMultiplier, recordTarget, recordAudioOffset, AUDIO_OFFSETS_MS, VIDEO_FPS, PHONE_VIDEO_MAX_EDGE, VIDEO_MAX_EDGE, VIDEO_STANDARD_EDGE } from '../utils/videoEncoding';
 import { isTouchPlatform } from '../utils/touchPlatform';
 import { shareParam } from '../utils/shareLink';
 import { shuffleLearning } from '../utils/shuffleLearning';
@@ -40,6 +40,11 @@ export function useExportControls({
     try { const n = Number(localStorage.getItem('takeLength')); return (TAKE_LENGTHS as readonly number[]).includes(n) ? (n as TakeLength) : 0; } catch { return 0; }
   });
   const setTakeLength = (v: TakeLength) => { setTakeLengthState(v); try { localStorage.setItem('takeLength', String(v)); } catch { /* not saved */ } };
+  // How far to delay the soundtrack so it lines up with the picture (see utils/videoEncoding.ts). Remembered.
+  const [audioOffset, setAudioOffsetState] = useState<number>(() => {
+    try { const n = Number(localStorage.getItem('audioOffsetMs')); const v = (AUDIO_OFFSETS_MS as readonly number[]).includes(n) ? n : 0; recordAudioOffset.ms = v; return v; } catch { return 0; }
+  });
+  const setAudioOffset = (v: number) => { recordAudioOffset.ms = v; setAudioOffsetState(v); try { localStorage.setItem('audioOffsetMs', String(v)); } catch { /* not saved */ } };
   const [exportAspect, setExportAspectState] = useState<ExportAspect>(() => {
     try { const v = localStorage.getItem('exportAspect'); return EXPORT_ASPECTS.some(o => o.id === v) ? (v as ExportAspect) : 'screen'; } catch { return 'screen'; }
   });
@@ -228,7 +233,7 @@ export function useExportControls({
 
   return {
     exportSize, setExportSize, exportAspect, setExportAspect, videoSize, setVideoSize,
-    videoTarget, setVideoTarget, takeLength, setTakeLength,
+    videoTarget, setVideoTarget, takeLength, setTakeLength, audioOffset, setAudioOffset,
     copiedKey, copyText, currentPlayerUrl,
     savePreview, setSavePreview, exportAsPNG, saveWallpaper,
     startVideoTake,

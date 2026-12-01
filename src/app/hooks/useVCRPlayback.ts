@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef, type RefObject } from 'react';
-import { videoEncoderCandidates, instagramEncoderCandidates, recordTarget, videoCodecKind, VIDEO_FPS } from '../utils/videoEncoding';
+import { videoEncoderCandidates, instagramEncoderCandidates, recordTarget, recordAudioOffset, audioShiftPlan, videoCodecKind, VIDEO_FPS } from '../utils/videoEncoding';
 import { centerCrop } from '../constants/exportOptions';
 import { isTouchPlatform } from '../utils/touchPlatform';
 import { Muxer, ArrayBufferTarget } from 'mp4-muxer';
@@ -269,12 +269,19 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
       });
 
       const CHUNK_FRAMES = 4096;
+      // Audio sync: shift the soundtrack against the picture by adding leading silence or dropping leading frames.
+      const plan = audioShiftPlan(audioBuffer.length, sampleRate, recordAudioOffset.ms);
       let frameOffset = 0;
-      while (frameOffset < audioBuffer.length) {
-        const frames = Math.min(CHUNK_FRAMES, audioBuffer.length - frameOffset);
+      while (frameOffset < plan.outFrames) {
+        const frames = Math.min(CHUNK_FRAMES, plan.outFrames - frameOffset);
         const planar = new Float32Array(frames * numberOfChannels);
         for (let ch = 0; ch < numberOfChannels; ch++) {
-          planar.set(audioBuffer.getChannelData(Math.min(ch, audioBuffer.numberOfChannels - 1)).subarray(frameOffset, frameOffset + frames), ch * frames);
+          const src = audioBuffer.getChannelData(Math.min(ch, audioBuffer.numberOfChannels - 1));
+          const plane = planar.subarray(ch * frames, (ch + 1) * frames);
+          // output frame i reads source frame i - pad + skip; before the start of the source it is silence
+          const from = frameOffset - plan.pad + plan.skip;
+          if (from >= 0) plane.set(src.subarray(from, from + frames));
+          else { const lead = Math.min(frames, -from); if (lead < frames) plane.set(src.subarray(0, frames - lead), lead); }
         }
         const audioData = new AudioData({
           format: 'f32-planar',

@@ -1,10 +1,11 @@
 import { ChoiceChips, choice } from './choice';
 import { embedSnippet, type EmbedKind } from '../utils/shareExport';
+import { AUDIO_OFFSETS_MS } from '../utils/videoEncoding';
 import { wallpaperTarget, VIDEO_SIZES, VIDEO_TARGETS, TAKE_LENGTHS, INSTAGRAM_VIDEO, estimateTakeMegabytes, videoTargetById, type VideoSize, type VideoTargetId, type TakeLength } from '../constants/exportOptions';
 
 // The "Save & share" popout: one Save PNG button (an 8K image shaped like this screen) and the embed snippets.
 export function ExportPopout({
-  isMobile, closePopover, copiedKey, copyText, currentPlayerUrl, saveWallpaper, videoSize, setVideoSize, videoTarget, setVideoTarget, takeLength, setTakeLength,
+  isMobile, closePopover, copiedKey, copyText, currentPlayerUrl, saveWallpaper, videoSize, setVideoSize, videoTarget, setVideoTarget, takeLength, setTakeLength, audioOffset, setAudioOffset,
 }: {
   isMobile: boolean;
   closePopover: () => void;
@@ -13,6 +14,7 @@ export function ExportPopout({
   videoSize: VideoSize; setVideoSize: (v: VideoSize) => void;
   videoTarget: VideoTargetId; setVideoTarget: (v: VideoTargetId) => void;
   takeLength: TakeLength; setTakeLength: (v: TakeLength) => void;
+  audioOffset: number; setAudioOffset: (v: number) => void;
 }) {
   const png = wallpaperTarget(window.screen.width, window.screen.height);
   const target = videoTargetById(videoTarget);
@@ -43,6 +45,13 @@ export function ExportPopout({
           options={TAKE_LENGTHS.map(n => ({ id: n, label: n === 0 ? 'Manual' : `${n}s`, title: n === 0 ? 'Records until you press Record again' : `Stops by itself after ${n} seconds` }))}
           value={takeLength}
           onChange={setTakeLength}
+        />
+        <span className="text-[10px] text-wav-text-2 pt-1" title="Delays the sound in the file so it lines up with the picture. The picture follows the sound a moment late, so a little delay makes beats land on the hit">Audio sync</span>
+        <ChoiceChips
+          ariaLabel="Audio sync"
+          options={AUDIO_OFFSETS_MS.map(n => ({ id: n, label: n === 0 ? '0' : `${n > 0 ? '+' : '−'}${Math.abs(n)}`, title: n === 0 ? 'Sound and picture as recorded' : `${n > 0 ? 'Sound later' : 'Sound earlier'} by ${Math.abs(n)} ms` }))}
+          value={audioOffset}
+          onChange={setAudioOffset}
         />
         {aimed && takeLength > 0 && (
           <p className="text-[10px] text-wav-text-3">About {estimateTakeMegabytes(takeLength)} MB for {takeLength} seconds with sound.</p>
