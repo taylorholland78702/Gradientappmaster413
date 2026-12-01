@@ -1,11 +1,12 @@
 import { ChoiceChips, choice } from './choice';
+import { AudioMeter } from './AudioMeter';
 import { embedSnippet, type EmbedKind } from '../utils/shareExport';
 import { AUDIO_OFFSETS_MS } from '../utils/videoEncoding';
 import { wallpaperTarget, VIDEO_SIZES, VIDEO_TARGETS, TAKE_LENGTHS, INSTAGRAM_VIDEO, estimateTakeMegabytes, videoTargetById, type VideoSize, type VideoTargetId, type TakeLength } from '../constants/exportOptions';
 
 // The "Save & share" popout: one Save PNG button (an 8K image shaped like this screen) and the embed snippets.
 export function ExportPopout({
-  isMobile, closePopover, copiedKey, copyText, currentPlayerUrl, saveWallpaper, videoSize, setVideoSize, videoTarget, setVideoTarget, takeLength, setTakeLength, audioOffset, setAudioOffset,
+  isMobile, closePopover, copiedKey, copyText, currentPlayerUrl, saveWallpaper, videoSize, setVideoSize, videoTarget, setVideoTarget, takeLength, setTakeLength, audioOffset, setAudioOffset, audioHasSource, getAudioAnalyser,
 }: {
   isMobile: boolean;
   closePopover: () => void;
@@ -15,6 +16,7 @@ export function ExportPopout({
   videoTarget: VideoTargetId; setVideoTarget: (v: VideoTargetId) => void;
   takeLength: TakeLength; setTakeLength: (v: TakeLength) => void;
   audioOffset: number; setAudioOffset: (v: number) => void;
+  audioHasSource: boolean; getAudioAnalyser: () => AnalyserNode | null;
 }) {
   const png = wallpaperTarget(window.screen.width, window.screen.height);
   const target = videoTargetById(videoTarget);
@@ -39,6 +41,7 @@ export function ExportPopout({
             {target.w} × {target.h} · H.264 · {INSTAGRAM_VIDEO.videoBitrate / 1_000_000} Mbps · 30 fps. The middle of the picture is what is recorded.
           </p>
         )}
+        <AudioMeter hasSource={audioHasSource} getAnalyser={getAudioAnalyser} />
         <span className="text-[10px] text-wav-text-2 pt-1" title="Stops the take by itself so every clip is the same length">Stop after</span>
         <ChoiceChips
           ariaLabel="Stop after"

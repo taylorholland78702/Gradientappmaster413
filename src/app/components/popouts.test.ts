@@ -13,7 +13,7 @@ const exportProps = (over: Partial<Parameters<typeof ExportPopout>[0]> = {}) => 
   copiedKey: null, copyText: noop, currentPlayerUrl: () => 'http://x/?display=1',
   saveWallpaper: noop,
   videoSize: '4k' as const, setVideoSize: noop,
-  videoTarget: 'screen' as const, setVideoTarget: noop, takeLength: 0 as const, setTakeLength: noop, audioOffset: 0, setAudioOffset: noop,
+  videoTarget: 'screen' as const, setVideoTarget: noop, takeLength: 0 as const, setTakeLength: noop, audioOffset: 0, setAudioOffset: noop, audioHasSource: false, getAudioAnalyser: () => null,
   ...over,
 });
 
@@ -36,6 +36,12 @@ describe('ExportPopout', () => {
       expect(html).toContain('1080 × 1350');
       expect(html).toContain('About 46 MB');
     }
+  });
+
+  it('shows a sound meter and warns when there is no source', () => {
+    const none = renderToStaticMarkup(createElement(ExportPopout, exportProps({ audioHasSource: false })));
+    expect(none).toContain('aria-label="Sound level"');
+    expect(none).toContain('No sound source');
   });
 
   it('hides the 4K / 8K choice once an Instagram shape is picked, since that size is fixed', () => {
