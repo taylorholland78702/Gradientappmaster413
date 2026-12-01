@@ -372,6 +372,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Ice Ring', colors: ['#02060a', '#1a4a8a', '#5ac8ff', '#f0fcff'], speed: 1.2 },
     { name: 'Ash Ring', colors: ['#050505', '#4a4a4a', '#b8b8b8', '#ffffff'] },
   ],
+  inkplume: [
+    { name: 'Black Ink', colors: ['#f1eee8', '#6a6a6a', '#262626', '#050505'] },
+    { name: 'Blue Ink', colors: ['#ecedf0', '#5a6aa8', '#1a2a78', '#050a28'], speed: 1.2 },
+    { name: 'Sepia Ink', colors: ['#f0e8d8', '#a8845a', '#5a3a1a', '#1a0c04'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

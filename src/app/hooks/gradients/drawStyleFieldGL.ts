@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -2037,6 +2037,24 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col;
 }`;
 
+// Ink released into water, seen from the side: black filaments and clouds rising from the bottom of a pale page. The flow is warped
+// noise that drifts upward; a ridged copy of the noise draws the fine threads inside the cloud.
+const INKPLUME = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  vec3 paper = getMappedColor(0.0);
+  vec3 ink = getMappedColor(0.97);
+  float sc = 1.0 + 1.4 * uA;
+  vec2 w = vec2(fbm(q * sc + vec2(0.0, -t * 0.12)), fbm(q * sc + vec2(5.2, 1.3 - t * 0.1)));
+  vec2 z = q * sc + (w - 0.5) * (1.6 + 1.2 * uB);
+  float n = fbm(z + vec2(0.0, -t * 0.08));
+  float ridge = 1.0 - abs(2.0 * fbm(z * 2.1 + 3.1) - 1.0);
+  float mass = smoothstep(-0.9, 0.9, q.y) * (1.0 - 0.45 * abs(q.x));
+  float d = smoothstep(0.32, 0.78, n + 0.55 * mass - 0.2) * (0.5 + 0.9 * pow(ridge, 3.0));
+  float haze = smoothstep(0.3, 0.9, n + 0.4 * mass) * 0.14;
+  return mix(paper, ink, clamp(d + haze, 0.0, 1.0));
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -2405,6 +2423,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  inkplume: INKPLUME,
   particlering: PARTICLERING,
   beams: BEAMS,
   slice: SLICE,
