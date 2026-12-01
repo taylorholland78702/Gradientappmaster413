@@ -108,3 +108,10 @@ export const FLOOR_LOOKS: EffectLook[] = [
   { name: 'High Floor', values: { floorHorizon: 0.5, floorFade: 0.9 } },
   { name: 'Short Glow', values: { floorHorizon: 0.68, floorFade: 0.3 } },
 ];
+
+export const POSTER_FRAME_LOOKS: EffectLook[] = [
+  { name: 'Thin', values: { posterWidth: 0.025, posterBevel: 0.5 } },
+  { name: 'Classic', values: { posterWidth: 0.05, posterBevel: 0.7 } },
+  { name: 'Wide', values: { posterWidth: 0.1, posterBevel: 0.8 } },
+  { name: 'Flat', values: { posterWidth: 0.06, posterBevel: 0 } },
+];

@@ -52,6 +52,7 @@ import { applyAnnotate } from '../hooks/effects/applyAnnotate';
 import { applyHeatHalo } from '../hooks/effects/applyHeatHalo';
 import { applyThinFilm } from '../hooks/effects/applyThinFilm';
 import { applyFloor } from '../hooks/effects/applyFloor';
+import { applyPosterFrame } from '../hooks/effects/applyPosterFrame';
 import { applyOilPaint } from '../hooks/effects/applyOilPaint';
 import { applyPhoto } from '../hooks/effects/applyPhoto';
 import { applyPixelate } from '../hooks/effects/applyPixelate';
@@ -210,6 +211,7 @@ const EFFECT_REGISTRY = {
   'heat-halo': { drawFn: applyHeatHalo, label: 'Heat Halo', cost: 2, category: ['Heat Halo'], audio: false },
   'thin-film': { drawFn: applyThinFilm, label: 'Thin Film', cost: 2, category: ['Thin Film'], audio: false },
   'floor': { drawFn: applyFloor, label: 'Floor', cost: 2, category: ['Floor'], audio: false },
+  'poster-frame': { drawFn: applyPosterFrame, label: 'Poster Frame', cost: 1, category: ['Poster Frame'], audio: false },
   impasto: { drawFn: applyImpasto, label: 'Impasto', cost: 4, category: ['Impasto'], audio: false },
   invert: { drawFn: applyInvert, label: 'Invert', cost: 1, category: ['Invert'], audio: false },
   kaleidoscope: { drawFn: applyKaleidoscope, label: 'Kaleido', cost: 1, category: ['Kaleidoscope'], audio: true },
