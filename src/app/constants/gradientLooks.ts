@@ -392,6 +392,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Oxblood', colors: ['#0c0204', '#5a0a14', '#c8283a', '#ffc8c0'], speed: 1.2 },
     { name: 'Midnight Silk', colors: ['#02040c', '#0a1a5a', '#2a5ad8', '#d8e4ff'] },
   ],
+  glassblob: [
+    { name: 'Studio Glass', colors: ['#06070c', '#2a3a5a', '#8aa8d8', '#f4f8ff'] },
+    { name: 'Rose Glass', colors: ['#0c0508', '#6a2a40', '#e88aa8', '#fff0f4'], speed: 1.2 },
+    { name: 'Lime Glass', colors: ['#060a04', '#3a5a1a', '#a8d84a', '#f8ffe8'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
