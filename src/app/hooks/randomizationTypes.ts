@@ -157,6 +157,9 @@ export interface RandomizationParams {
   setSlitScanDirection: (value: SetStateAction<"radial" | "horizontal" | "vertical" | "circular">) => void;
   setSlitScanHistory: (value: SetStateAction<number>) => void;
   setSlitScanSpeed: (value: SetStateAction<number>) => void;
+  setThinFilmMode: (value: SetStateAction<"edges" | "full">) => void;
+  setThinFilmStrength: (value: SetStateAction<number>) => void;
+  setThinFilmScale: (value: SetStateAction<number>) => void;
   setHeatHaloMode: (value: SetStateAction<"glow" | "mirror">) => void;
   setHeatHaloSize: (value: SetStateAction<number>) => void;
   setHeatHaloGlow: (value: SetStateAction<number>) => void;

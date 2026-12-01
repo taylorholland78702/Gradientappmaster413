@@ -84,6 +84,8 @@ export const SNAPSHOT_LIMITS: Record<string, [number, number]> = {
   shapesSides: [1, 14.5],
   slitScanHistory: [12, 174],
   slitScanSpeed: [0, 12],
+  thinFilmStrength: [0.1, 1.45],
+  thinFilmScale: [0.4, 4.3],
   heatHaloSize: [6, 117.0],
   heatHaloGlow: [0.2, 2.15],
   annotateCount: [1, 17.5],

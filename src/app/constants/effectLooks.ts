@@ -94,3 +94,10 @@ export const HEAT_HALO_LOOKS: EffectLook[] = [
   { name: 'Tight Core', values: { heatHaloSize: 12, heatHaloGlow: 1.1 } },
   { name: 'Deep Colour', values: { heatHaloSize: 40, heatHaloGlow: 1.4 } },
 ];
+
+export const THIN_FILM_LOOKS: EffectLook[] = [
+  { name: 'Subtle', values: { thinFilmStrength: 0.35, thinFilmScale: 1 } },
+  { name: 'Strong', values: { thinFilmStrength: 0.9, thinFilmScale: 1 } },
+  { name: 'Fine Bands', values: { thinFilmStrength: 0.6, thinFilmScale: 2.4 } },
+  { name: 'Wide Bands', values: { thinFilmStrength: 0.7, thinFilmScale: 0.5 } },
+];
