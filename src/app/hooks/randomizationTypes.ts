@@ -157,6 +157,9 @@ export interface RandomizationParams {
   setSlitScanDirection: (value: SetStateAction<"radial" | "horizontal" | "vertical" | "circular">) => void;
   setSlitScanHistory: (value: SetStateAction<number>) => void;
   setSlitScanSpeed: (value: SetStateAction<number>) => void;
+  setFloorMode: (value: SetStateAction<"sharp" | "soft">) => void;
+  setFloorHorizon: (value: SetStateAction<number>) => void;
+  setFloorFade: (value: SetStateAction<number>) => void;
   setThinFilmMode: (value: SetStateAction<"edges" | "full">) => void;
   setThinFilmStrength: (value: SetStateAction<number>) => void;
   setThinFilmScale: (value: SetStateAction<number>) => void;
