@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'wiresheets';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -2290,6 +2290,30 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col;
 }`;
 
+// Layers of translucent folded sheets on a pale ground: each is a region of warped noise filled with a see-through colour, with a bright edge
+// where it ends and thin dark wire lines running along its contours.
+const WIRESHEETS = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float sc = 1.0 + 1.2 * uA;
+  vec3 col = getMappedColor(0.0);
+  vec3 ink = getMappedColor(0.97) * 0.45;
+  for (int i = 0; i < 4; i++) {
+    float fi = float(i);
+    vec2 z = q * sc * (1.0 + 0.15 * fi) + vec2(fi * 3.7, fi * 1.9) + vec2(t * 0.04 * (1.0 + fi * 0.3), -t * 0.03);
+    vec2 w = vec2(fbm3(z + vec2(0.0, t * 0.05)), fbm3(z + vec2(5.2, 1.3)));
+    float h = fbm3(z + (w - 0.5) * 2.0 * uB);
+    float m = smoothstep(0.48, 0.52, h);
+    float edge = smoothstep(0.035, 0.0, abs(h - 0.5));
+    vec3 sheet = getMappedColor(clamp(0.25 + 0.2 * fi, 0.0, 0.97));
+    col = mix(col, mix(col, sheet, 0.6), m);
+    col = mix(col, mix(sheet, vec3(1.0), 0.7), edge * 0.85);
+    float wl = smoothstep(0.02, 0.0, abs(fract(h * 18.0) - 0.5) - 0.47);
+    col = mix(col, ink, wl * m * 0.8);
+  }
+  return col;
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -2658,6 +2682,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  wiresheets: WIRESHEETS,
   crumple: CRUMPLE,
   bubblering: BUBBLERING,
   glassblob: GLASSBLOB,

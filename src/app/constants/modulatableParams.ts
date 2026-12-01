@@ -304,6 +304,8 @@ export const MODULATABLE_PARAMS: ModulatableParam[] = [
   { key: 'truchetVariation', label: 'Truchet Variation', category: 'Truchet', min: 0.0, max: 1.0 },
   { key: 'corridorScale', label: 'Corridor Scale', category: 'Corridor', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'corridorSpeed', label: 'Corridor Speed', category: 'Corridor', min: 0.0, max: 3.0, target: 'fieldSpeed' },
+  { key: 'wiresheetsScale', label: 'Wire Sheets Scale', category: 'Wire Sheets', min: 0.3, max: 3.0, target: 'fieldScale' },
+  { key: 'wiresheetsSpeed', label: 'Wire Sheets Speed', category: 'Wire Sheets', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'crumpleScale', label: 'Crumple Scale', category: 'Crumple', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'crumpleSpeed', label: 'Crumple Speed', category: 'Crumple', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'bubbleringScale', label: 'Bubble Ring Scale', category: 'Bubble Ring', min: 0.3, max: 3.0, target: 'fieldScale' },
