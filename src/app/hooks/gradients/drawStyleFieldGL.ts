@@ -24,7 +24,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -1648,6 +1648,48 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.15);
 }`;
 
+// Glossy spheres laid out in concentric rings, each ring turning its own way. Ring by ring the spheres grow toward the edge, and a
+// slow pulse runs outward through them.
+const ORBSRING = `
+// A glossy ball seen from the front: the palette runs across its surface like a rainbow, lit from the upper left with a glint.
+vec3 glossBall(vec2 d, float r, float ang, float shift) {
+  vec2 u = d / r;
+  float z = sqrt(max(1.0 - dot(u, u), 0.0));
+  vec3 n = vec3(u, z);
+  float v = 0.5 + 0.5 * dot(u, vec2(cos(ang), sin(ang)));
+  vec3 base = getMappedColor(clamp(0.06 + 0.88 * fract(v * 0.9 + shift), 0.0, 0.97));
+  float lit = max(dot(n, normalize(vec3(-0.45, 0.55, 0.7))), 0.0);
+  vec3 col = base * (0.35 + 0.85 * lit);
+  col += vec3(1.0) * pow(max(dot(n, normalize(vec3(-0.45, 0.55, 0.7) + vec3(0.0, 0.0, 1.0))), 0.0), 60.0) * 0.8;
+  col += getMappedColor(0.9) * pow(1.0 - z, 3.0) * 0.25;
+  return col;
+}
+
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float sp = 0.34 / max(uScale, 0.4);
+  float r = length(q);
+  float a = atan(q.y, q.x);
+  vec3 col = getMappedColor(0.0) * 0.25;
+  float k0 = floor(r / sp);
+  for (int j = -1; j <= 1; j++) {
+    float k = k0 + float(j);
+    if (k < 0.0) continue;
+    float rk = (k + 0.5) * sp;
+    float n = max(floor(5.0 + 4.0 * k * uA), 5.0);
+    float dir = mod(k, 2.0) * 2.0 - 1.0;
+    float ph = a / 6.2831 * n + dir * t * 0.12 * (1.0 + 0.1 * k) + k * 0.3;
+    float c = floor(ph + 0.5);
+    float ang = (c - dir * t * 0.12 * (1.0 + 0.1 * k) - k * 0.3) / n * 6.2831;
+    vec2 cp = vec2(cos(ang), sin(ang)) * rk;
+    float pulse = 0.5 + 0.5 * sin(k * 0.8 - t * 1.4);
+    float R = sp * (0.26 + 0.2 * pulse) * uB;
+    vec2 d = q - cp;
+    if (length(d) < R) col = glossBall(d, R, ang + 1.5708, k * 0.09);
+  }
+  return col * (1.0 + uBass * 0.15);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -2016,6 +2058,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  orbsring: ORBSRING,
   discoballs: DISCOBALLS,
   bubbles: BUBBLES,
   capsules: CAPSULES,

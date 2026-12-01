@@ -317,6 +317,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Gold Balls', colors: ['#080400', '#a86a0a', '#ffc02a', '#fff4c8'], speed: 1.2 },
     { name: 'Mono Balls', colors: ['#050505', '#3a3a3a', '#b0b0b0', '#ffffff'] },
   ],
+  orbsring: [
+    { name: 'Pearl Ring', colors: ['#04040a', '#c8506a', '#6ac0b0', '#fff0f0'] },
+    { name: 'Neon Ring', colors: ['#030308', '#2a6aff', '#ff3ab0', '#ffe82a'], speed: 1.2 },
+    { name: 'Frost Ring', colors: ['#02060c', '#2a6aa8', '#8ad0ff', '#f0fcff'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

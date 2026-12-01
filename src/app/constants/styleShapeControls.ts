@@ -71,6 +71,7 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   capsules: [{ label: 'Pills', hint: 'How many pills across the frame' }, { label: 'Spin', hint: 'How fast the pills turn' }],
   bubbles: [{ label: 'Bubbles', hint: 'How many bubbles across the frame' }, { label: 'Roll', hint: 'How fast the size waves roll' }],
   discoballs: [{ label: 'Balls', hint: 'How many balls across the frame' }, { label: 'Size', hint: 'How big each ball is' }],
+  orbsring: [{ label: 'Rings', hint: 'How many spheres each ring holds' }, { label: 'Size', hint: 'How big the spheres are' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],
