@@ -38,6 +38,12 @@ export interface UseAudioReactivityParams {
   reduceFlash?: boolean;
 }
 
+// Capture the sound as it is. The browser's default for a microphone is echo cancellation, noise suppression and automatic gain,
+// all meant for a voice call: they flatten a song's dynamics, duck sustained notes as 'noise' and pump the level, which blunts
+// the visual reaction and spoils a soundtrack recorded into a clip. Ask for none of them (browsers that ignore a constraint
+// just keep their behaviour).
+export const RAW_AUDIO: MediaTrackConstraints = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+
 export function useAudioReactivity(params: UseAudioReactivityParams) {
   const { zoomBeatEnabled } = params;
   const reduceFlashRef = useRef(params.reduceFlash ?? false);
@@ -337,7 +343,7 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
   const startTabAudio = async () => {
     setMicError(null);
     try {
-      const shared = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+      const shared = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: RAW_AUDIO });
       const tracks = shared.getAudioTracks();
       shared.getVideoTracks().forEach(t => t.stop());
       if (tracks.length === 0) {
@@ -359,7 +365,7 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
     setMicError(null);
     try {
       const constraints: MediaStreamConstraints = {
-        audio: deviceId && deviceId !== 'default' ? { deviceId: { exact: deviceId } } : true,
+        audio: deviceId && deviceId !== 'default' ? { ...RAW_AUDIO, deviceId: { exact: deviceId } } : RAW_AUDIO,
       };
       const stream = await navigator.mediaDevices.getUserMedia(constraints);
 
