@@ -4,6 +4,7 @@ import { IS_DISPLAY_MODE } from '../constants/displayMode';
 import { IS_STANDALONE_DISPLAY } from '../constants/displayMode';
 import { STYLE_FIELD_GRADIENT_TYPES } from '../constants/gradientEffects';
 import type { EffectType, GradientType } from '../constants/gradientEffects';
+import { audioMotion } from '../utils/audioMotion';
 
 // The per-gradient animation clocks (one interval each) and the mirror that copies their values into animValuesRef for the render loop. Moved out of InteractiveGradient unchanged.
 export interface UseAnimClocksParams {
@@ -115,7 +116,7 @@ export function useAnimClocks(p: UseAnimClocksParams) {
       if (!STYLE_FIELD_GRADIENT_TYPES.includes(gradientTypeRef.current as GradientType)) return;
       if (!isAutoModeRef.current && !isVCRPlayingRef.current && !isMicActiveRef.current) return;
       const av = animValuesRef.current;
-      av.fieldAnimTime += dt * (rotationDirectionRef.current === 'clockwise' ? 1 : -1) * vcrPlaybackSpeedRef.current * av.fieldSpeedLive;
+      av.fieldAnimTime += dt * (rotationDirectionRef.current === 'clockwise' ? 1 : -1) * vcrPlaybackSpeedRef.current * av.fieldSpeedLive * audioMotion.speed;
     }, 16);
     return () => clearInterval(id);
   }, []);

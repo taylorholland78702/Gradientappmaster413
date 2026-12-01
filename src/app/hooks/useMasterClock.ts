@@ -2,7 +2,9 @@ import { liveSpeed } from '../constants/liveSpeeds';
 import { useEffect, type MutableRefObject, type SetStateAction } from 'react';
 import { IS_DISPLAY_MODE, IS_STANDALONE_DISPLAY } from '../constants/displayMode';
 import type { ColorRGB, GradientType, EffectType } from '../constants/gradientEffects';
+import { audioMotion } from '../utils/audioMotion';
 import { audioSpectrum } from '../utils/audioSpectrum';
+import { renderStats } from '../utils/pictureRate';
 
 // The master animation clock: one requestAnimationFrame loop that advances rotation, zoom, color easing and every self-animating gradient's time. Moved out of InteractiveGradient unchanged.
 export interface UseMasterClockParams {
@@ -78,7 +80,7 @@ export function useMasterClock(p: UseMasterClockParams) {
       // logic below in the same frame rather than lagging by one.
       analyzeAudioRef.current?.();
 
-      const spd = vcrPlaybackSpeedRef.current;
+      const spd = vcrPlaybackSpeedRef.current * audioMotion.speed;
       // Rotate Direction also steers the gradients that turn on a clock of their own (Tiling, Voronoi): -1 plays them backward.
       const dirSign = rotationDirectionRef.current === 'clockwise' ? 1 : -1;
       // The active gradient's Speed as last drawn (slider plus any audio binding), else the saved slider.
@@ -116,6 +118,8 @@ export function useMasterClock(p: UseMasterClockParams) {
       const angleDiff = Math.abs(targetAngleRef.current - gradientAngleRef.current);
       const angleSpd = Math.min(1, 0.1 * spd * fadeMultiplier * dtScale);
       gradientAngleRef.current += (targetAngleRef.current - gradientAngleRef.current) * angleSpd;
+      // the tempo-locked turn: extra rotation straight onto the angle, so it carries on whatever the angle is easing toward
+      if (audioMotion.turn) { const dAng = audioMotion.turn * (dtScale / 60); targetAngleRef.current += dAng; gradientAngleRef.current += dAng; }
 
       const zoomSpd = Math.min(1, (isAutoModeRef.current ? 0.1 : 0.3) * spd * fadeMultiplier * dtScale);
       const zoomDiff = Math.abs(targetZoomRef.current - zoomRef.current);
@@ -129,7 +133,7 @@ export function useMasterClock(p: UseMasterClockParams) {
       // target, so without this they'd only ever get the handful of draw calls needed
       // for colors/angle/zoom to converge and then freeze solid — the sim being alive
       // under the hood is meaningless if this loop stops calling draw() at all.
-      const isAnimating = isAutoModeRef.current || isVCRPlayingRef.current || isAudioActiveRef.current || audioSpectrum.active
+      const isAnimating = isAutoModeRef.current || isVCRPlayingRef.current || isAudioActiveRef.current || audioMotion.active || audioSpectrum.active
         || gradientTypeRef.current === 'reaction-diffusion' || gradientTypeRef.current === 'fireworks' || gradientTypeRef.current === 'lightning';
       const hasConverged = maxColorDiff < 0.5 && angleDiff < 0.05 && zoomDiff < 0.001;
 
@@ -140,6 +144,7 @@ export function useMasterClock(p: UseMasterClockParams) {
         // permanently freezing the canvas until a full page reload.
         try {
           drawRef.current();
+          renderStats.draws++;
         } catch (err) {
           console.error('Draw failed, will retry next frame:', err);
         }
