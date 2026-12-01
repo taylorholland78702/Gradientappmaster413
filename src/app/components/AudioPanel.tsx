@@ -291,7 +291,7 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
             <MotionControls />
 
             {/* The shared tab's picture, as a layer over the artwork and in recordings. */}
-            <TabPictureControls tabInput={selectedAudioDeviceId === TAB_AUDIO_ID} />
+            <TabPictureControls />
 
             {/* Four bands. The bar is both the live level and the gain: drag it to set how hard the band reacts. */}
             <div className="flex gap-2.5 items-start overflow-hidden">
