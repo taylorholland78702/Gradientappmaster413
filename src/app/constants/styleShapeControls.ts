@@ -80,6 +80,7 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   rosecurves: [{ label: 'Petals', hint: 'How many petals the flowers have' }, { label: 'Glow', hint: 'How soft and wide the glow around the lines is' }],
   dotmandala: [{ label: 'Rings', hint: 'How big the rings are, so how many fit' }, { label: 'Beads', hint: 'How large the beads are' }],
   slice: [{ label: 'Cuts', hint: 'How many cuts slice the shape' }, { label: 'Gap', hint: 'How far the shards slide apart' }],
+  beams: [{ label: 'Sources', hint: 'How many points of light there are' }, { label: 'Spread', hint: 'How wide each cone of light opens' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],

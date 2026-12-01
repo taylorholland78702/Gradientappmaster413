@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -1972,6 +1972,34 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col;
 }`;
 
+// Points of light drifting on black, each throwing a soft cone across the frame that slowly turns; one of them is a thin flat beam.
+// The light fades with distance from its source, and every source has a small bright core.
+const BEAMS = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float n = clamp(floor(1.5 + 2.0 * uA), 2.0, 6.0);
+  float spread = 0.07 + 0.22 * uB;
+  vec3 col = getMappedColor(0.0) * 0.2;
+  for (int i = 0; i < 6; i++) {
+    float fi = float(i);
+    if (fi >= n) break;
+    vec2 src = vec2(cos(t * (0.17 + 0.05 * fi) + fi * 2.4) * (0.55 + 0.2 * sin(fi * 3.1)), sin(t * (0.13 + 0.04 * fi) + fi * 1.3) * 0.5);
+    float aim = t * (0.21 + 0.06 * fi) * (mod(fi, 2.0) < 0.5 ? 1.0 : -1.0) + fi * 1.9;
+    vec2 v = q - src;
+    float r = length(v);
+    float ang = atan(v.y, v.x);
+    float da = atan(sin(ang - aim), cos(ang - aim));
+    float w = spread * (fi == 1.0 ? 0.18 : 1.0);
+    float cone = exp(-(da * da) / (w * w));
+    float I = cone * exp(-r * 1.1);
+    vec3 c = getMappedColor(clamp(0.25 + 0.6 * fract(fi * 0.37 + 0.2 * r), 0.0, 0.97));
+    col += c * I * (0.9 + uBass * 0.6);
+    col += c * exp(-r * r * 40.0) * 0.25;
+    col += getMappedColor(0.97) * exp(-r * r * 1600.0) * 1.2;
+  }
+  return col;
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -2340,6 +2368,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  beams: BEAMS,
   slice: SLICE,
   dotmandala: DOTMANDALA,
   rosecurves: ROSECURVES,
