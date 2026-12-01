@@ -382,6 +382,36 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Wine Blot', colors: ['#efe6e4', '#a84a5a', '#5a1426', '#1c0409'], speed: 1.2 },
     { name: 'Green Blot', colors: ['#e8eee4', '#5a8a5a', '#1a4a26', '#041004'] },
   ],
+  satin: [
+    { name: 'Silk Oil', colors: ['#0a0a14', '#3a3a7a', '#8a8ad8', '#f4f4ff'] },
+    { name: 'Warm Satin', colors: ['#140608', '#8a2a2a', '#e8905a', '#fff0dc'], speed: 1.2 },
+    { name: 'Mint Satin', colors: ['#04100e', '#1a6a5a', '#6ae0c0', '#effff8'] },
+  ],
+  cloth: [
+    { name: 'Magenta Silk', colors: ['#12020c', '#7a0a4a', '#e82a8a', '#ffd8ee'] },
+    { name: 'Oxblood', colors: ['#0c0204', '#5a0a14', '#c8283a', '#ffc8c0'], speed: 1.2 },
+    { name: 'Midnight Silk', colors: ['#02040c', '#0a1a5a', '#2a5ad8', '#d8e4ff'] },
+  ],
+  glassblob: [
+    { name: 'Studio Glass', colors: ['#06070c', '#2a3a5a', '#8aa8d8', '#f4f8ff'] },
+    { name: 'Rose Glass', colors: ['#0c0508', '#6a2a40', '#e88aa8', '#fff0f4'], speed: 1.2 },
+    { name: 'Lime Glass', colors: ['#060a04', '#3a5a1a', '#a8d84a', '#f8ffe8'] },
+  ],
+  bubblering: [
+    { name: 'Soap Ring', colors: ['#05060a', '#3a4a6a', '#8aa0c8', '#f0f6ff'] },
+    { name: 'Sunset Bubble', colors: ['#0a0406', '#6a2a2a', '#e8905a', '#fff2e0'], speed: 1.2 },
+    { name: 'Mint Bubble', colors: ['#040a08', '#1a5a4a', '#5ad8b0', '#effff8'] },
+  ],
+  crumple: [
+    { name: 'Ice Lump', colors: ['#05070c', '#2a4a6a', '#8ad0e8', '#f4fcff'] },
+    { name: 'Gold Foil', colors: ['#0c0804', '#6a4a1a', '#e8b84a', '#fff6dc'], speed: 1.2 },
+    { name: 'Violet Crush', colors: ['#08040c', '#4a2a6a', '#b88ae8', '#f8f0ff'] },
+  ],
+  wiresheets: [
+    { name: 'Glass Paper', colors: ['#eceaf0', '#c8a84a', '#5a8ae0', '#1a1a2a'] },
+    { name: 'Rose Vellum', colors: ['#f4eae8', '#e87a9a', '#7a5ac8', '#2a1018'], speed: 1.2 },
+    { name: 'Mint Acetate', colors: ['#e8f0ec', '#4ac8a0', '#4a7ae0', '#0a1a18'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

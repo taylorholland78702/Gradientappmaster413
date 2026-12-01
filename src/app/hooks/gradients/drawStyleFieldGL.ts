@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'wiresheets';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -2073,6 +2073,247 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return mix(paper, ink, clamp(blot + speck * 0.9 + fringe, 0.0, 1.0));
 }`;
 
+// Liquid satin: warped noise is read as a folded surface; its slope gives a highlight and a rainbow sheen that slides over the folds
+// (thin-film colour from the angle to the surface), the look of oil on silk.
+const SATIN = `
+// Thin-film colour: a rainbow that depends on one number (the angle to the surface, or the film's thickness).
+vec3 filmCol(float x) { return 0.5 + 0.5 * cos(TAU * (x + vec3(0.0, 0.33, 0.67))); }
+mat3 rotX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, -s, 0.0, s, c); }
+mat3 rotY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0.0, s, 0.0, 1.0, 0.0, -s, 0.0, c); }
+
+float hS(vec2 q, float t) {
+  vec2 w = vec2(fbm3(q + vec2(0.0, t * 0.06)), fbm3(q + vec2(4.1, 2.3 - t * 0.05)));
+  return fbm3(q + (w - 0.5) * (1.6 + 0.8 * uB) + vec2(t * 0.03, 0.0));
+}
+
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  vec2 z = q * (0.6 + 0.7 * uA);
+  float e = 0.012;
+  float h = hS(z, t), hx = hS(z + vec2(e, 0.0), t), hy = hS(z + vec2(0.0, e), t);
+  vec3 n = normalize(vec3(-(hx - h) / e * 0.5, -(hy - h) / e * 0.5, 1.0));
+  float ndv = n.z;
+  vec3 L = normalize(vec3(-0.4, 0.6, 0.7));
+  float diff = clamp(dot(n, L), 0.0, 1.0);
+  float spec = pow(clamp(dot(reflect(-L, n), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 40.0);
+  vec3 base = getMappedColor(clamp(0.08 + 0.85 * diff, 0.0, 0.97)) * (0.4 + 0.75 * diff);
+  vec3 film = filmCol(ndv * 1.5 + h * 1.2 + t * 0.04);
+  float k = clamp((0.25 + 0.3 * uB) * (0.4 + 1.6 * (1.0 - ndv)), 0.0, 0.92);
+  vec3 col = mix(base, film * (0.55 + 0.7 * diff), k) + vec3(1.0) * spec * 0.7;
+  return col * (1.0 + uBass * 0.12);
+}`;
+
+// Glossy cloth: sharp creases (the noise folded over on itself) read as a heavy silk, lit from one side with a broad sheen, a hard highlight
+// along each crease and a lighter rim where a fold turns away.
+const CLOTH = `
+float hC(vec2 q, float t) {
+  vec2 w = vec2(fbm3(q + vec2(0.0, t * 0.05)), fbm3(q + vec2(3.3, 1.7 - t * 0.04)));
+  float f = fbm3(q + (w - 0.5) * 2.2 + vec2(t * 0.025, 0.0));
+  return 1.0 - abs(2.0 * f - 1.0);
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  vec2 z = q * (0.9 + 0.9 * uA);
+  float e = 0.012;
+  float h = hC(z, t), hx = hC(z + vec2(e, 0.0), t), hy = hC(z + vec2(0.0, e), t);
+  vec3 n = normalize(vec3(-(hx - h) / e * 0.55, -(hy - h) / e * 0.55, 1.0));
+  vec3 L = normalize(vec3(-0.5, 0.55, 0.65));
+  float diff = clamp(dot(n, L) * 0.5 + 0.5, 0.0, 1.0);
+  float s1 = pow(clamp(dot(reflect(-L, n), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 14.0);
+  float s2 = pow(clamp(dot(reflect(-L, n), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 90.0);
+  float rim = pow(1.0 - n.z, 2.0);
+  vec3 col = getMappedColor(clamp(0.05 + 0.8 * pow(diff, 1.4), 0.0, 0.97)) * (0.35 + 0.8 * diff);
+  float gloss = 0.4 + 0.5 * uB;
+  col += getMappedColor(0.85) * (s1 * 0.5 + s2 * 1.1) * gloss + getMappedColor(0.7) * rim * 0.35 * gloss;
+  return col * (1.0 + uBass * 0.1);
+}`;
+
+// A wobbling glass blob in a small photo studio: a lumpy sphere found by ray marching, shown by bending the studio through it with a little
+// less bend for red than blue (so edges fringe), mirror reflections at glancing angles and a thin rainbow film at the rim.
+const GLASSBLOB = `
+// Thin-film colour: a rainbow that depends on one number (the angle to the surface, or the film's thickness).
+vec3 filmCol(float x) { return 0.5 + 0.5 * cos(TAU * (x + vec3(0.0, 0.33, 0.67))); }
+mat3 rotX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, -s, 0.0, s, c); }
+mat3 rotY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0.0, s, 0.0, 1.0, 0.0, -s, 0.0, c); }
+
+// A small photo studio to reflect and refract: a dark room that brightens upward, two soft light boxes and a dark floor.
+vec3 studioEnv(vec3 d) {
+  float up = d.y * 0.5 + 0.5;
+  vec3 col = mix(getMappedColor(0.08) * 0.9, getMappedColor(0.5) * 1.15, pow(up, 1.3));
+  float b1 = smoothstep(0.55, 0.85, dot(d, normalize(vec3(-0.6, 0.5, -0.6))));
+  float b2 = smoothstep(0.7, 0.95, dot(d, normalize(vec3(0.7, 0.2, 0.5))));
+  col += vec3(1.0) * b1 * 2.4 + getMappedColor(0.9) * b2 * 1.8;
+  return col * mix(0.35, 1.0, smoothstep(-0.25, 0.1, d.y));
+}
+
+float mapB(vec3 p, float t) {
+  p = rotY(t * 0.2) * rotX(0.3) * p;
+  vec3 q = p * (1.2 + 0.5 * uA);
+  float d = sin(q.x * 2.1 + t * 0.7) * sin(q.y * 2.3 - t * 0.6) * sin(q.z * 2.0 + t * 0.5) + 0.5 * sin(q.x * 3.7 - t) * sin(q.y * 3.1 + t * 0.8) * sin(q.z * 3.3);
+  return length(p) - 0.66 - uB * 0.17 * (1.0 + uBass * 0.5) * d;
+}
+vec3 nrmB(vec3 p, float t) {
+  vec2 e = vec2(0.003, 0.0);
+  return normalize(vec3(mapB(p + e.xyy, t) - mapB(p - e.xyy, t), mapB(p + e.yxy, t) - mapB(p - e.yxy, t), mapB(p + e.yyx, t) - mapB(p - e.yyx, t)));
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0; q.y = -q.y;
+  vec3 ro = vec3(0.0, 0.0, -3.0), rd = normalize(vec3(q, 2.4));
+  vec3 bg = mix(getMappedColor(0.0) * 0.55, getMappedColor(0.25) * 0.45, clamp(1.0 - length(q) * 0.55, 0.0, 1.0));
+  float tt = 0.0; bool hit = false;
+  for (int i = 0; i < 56; i++) {
+    float d = mapB(ro + rd * tt, t);
+    if (d < 0.002) { hit = true; break; }
+    tt += d * 0.9;
+    if (tt > 6.0) break;
+  }
+  if (!hit) return bg;
+  vec3 pos = ro + rd * tt, n = nrmB(pos, t);
+  float ndv = clamp(dot(n, -rd), 0.0, 1.0);
+  vec3 tr = vec3(studioEnv(refract(rd, n, 1.0 / 1.42)).r, studioEnv(refract(rd, n, 1.0 / 1.45)).g, studioEnv(refract(rd, n, 1.0 / 1.48)).b);
+  vec3 rf = studioEnv(reflect(rd, n));
+  float fres = pow(1.0 - ndv, 3.0) * 0.9 + 0.04;
+  vec3 film = filmCol(ndv * 1.8 + 0.3 * sin(pos.x * 3.0 + t * 0.3) + uB * 0.2);
+  float spec = pow(clamp(dot(reflect(rd, n), normalize(vec3(-0.5, 0.6, -0.6))), 0.0, 1.0), 60.0);
+  vec3 col = mix(tr * 1.15, rf, fres) + film * pow(1.0 - ndv, 2.0) * 0.6 + vec3(1.0) * spec * 1.4;
+  return col;
+}`;
+
+// A soap-film ring: a torus that bends and tumbles, almost clear, with mirror reflections of a small studio at glancing angles and a rainbow
+// film that changes with the angle, in front of a dark room.
+const BUBBLERING = `
+// Thin-film colour: a rainbow that depends on one number (the angle to the surface, or the film's thickness).
+vec3 filmCol(float x) { return 0.5 + 0.5 * cos(TAU * (x + vec3(0.0, 0.33, 0.67))); }
+mat3 rotX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, -s, 0.0, s, c); }
+mat3 rotY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0.0, s, 0.0, 1.0, 0.0, -s, 0.0, c); }
+
+// A small photo studio to reflect and refract: a dark room that brightens upward, two soft light boxes and a dark floor.
+vec3 studioEnv(vec3 d) {
+  float up = d.y * 0.5 + 0.5;
+  vec3 col = mix(getMappedColor(0.08) * 0.9, getMappedColor(0.5) * 1.15, pow(up, 1.3));
+  float b1 = smoothstep(0.55, 0.85, dot(d, normalize(vec3(-0.6, 0.5, -0.6))));
+  float b2 = smoothstep(0.7, 0.95, dot(d, normalize(vec3(0.7, 0.2, 0.5))));
+  col += vec3(1.0) * b1 * 2.4 + getMappedColor(0.9) * b2 * 1.8;
+  return col * mix(0.35, 1.0, smoothstep(-0.25, 0.1, d.y));
+}
+
+float mapR(vec3 p, float t) {
+  p = rotX(0.9 + 0.2 * sin(t * 0.3)) * rotY(t * 0.25) * p;
+  float ang = atan(p.z, p.x);
+  p.y += 0.12 * sin(ang * 3.0 + t * 0.8);
+  vec2 q2 = vec2(length(p.xz) - (0.5 + 0.2 * uB), p.y);
+  return length(q2) - (0.16 + 0.1 * uA);
+}
+vec3 nrmR(vec3 p, float t) {
+  vec2 e = vec2(0.003, 0.0);
+  return normalize(vec3(mapR(p + e.xyy, t) - mapR(p - e.xyy, t), mapR(p + e.yxy, t) - mapR(p - e.yxy, t), mapR(p + e.yyx, t) - mapR(p - e.yyx, t)));
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0; q.y = -q.y;
+  vec3 ro = vec3(0.0, 0.0, -3.0), rd = normalize(vec3(q, 2.4));
+  vec3 bg = mix(getMappedColor(0.0) * 0.5, getMappedColor(0.2) * 0.4, clamp(1.0 - length(q) * 0.5, 0.0, 1.0));
+  float tt = 0.0; bool hit = false;
+  for (int i = 0; i < 56; i++) {
+    float d = mapR(ro + rd * tt, t);
+    if (d < 0.002) { hit = true; break; }
+    tt += d * 0.9;
+    if (tt > 6.0) break;
+  }
+  if (!hit) return bg;
+  vec3 pos = ro + rd * tt, n = nrmR(pos, t);
+  float ndv = clamp(dot(n, -rd), 0.0, 1.0);
+  vec3 rf = studioEnv(reflect(rd, n));
+  float fres = pow(1.0 - ndv, 2.5) * 0.9 + 0.05;
+  vec3 film = filmCol(ndv * 2.2 + 0.4 * sin(pos.y * 4.0 + t * 0.4));
+  vec3 inside = bg * 0.8 + studioEnv(refract(rd, n, 1.0 / 1.33)) * 0.12;
+  return inside + rf * fres * 1.1 + film * pow(1.0 - ndv, 1.5) * 0.85;
+}`;
+
+// A crumpled glass-and-foil lump: a soft cube-sphere with creased noise pressed into it, shown by bending a small studio through it
+// (a little less for red than blue), mirror reflections at the edges and tiny bright glints on the creases.
+const CRUMPLE = `
+// Thin-film colour: a rainbow that depends on one number (the angle to the surface, or the film's thickness).
+vec3 filmCol(float x) { return 0.5 + 0.5 * cos(TAU * (x + vec3(0.0, 0.33, 0.67))); }
+mat3 rotX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, -s, 0.0, s, c); }
+mat3 rotY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0.0, s, 0.0, 1.0, 0.0, -s, 0.0, c); }
+
+float h31(vec3 p) { p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float vn3(vec3 x) {
+  vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h31(i), h31(i + vec3(1, 0, 0)), f.x), mix(h31(i + vec3(0, 1, 0)), h31(i + vec3(1, 1, 0)), f.x), f.y),
+             mix(mix(h31(i + vec3(0, 0, 1)), h31(i + vec3(1, 0, 1)), f.x), mix(h31(i + vec3(0, 1, 1)), h31(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
+
+// A small photo studio to reflect and refract: a dark room that brightens upward, two soft light boxes and a dark floor.
+vec3 studioEnv(vec3 d) {
+  float up = d.y * 0.5 + 0.5;
+  vec3 col = mix(getMappedColor(0.08) * 0.9, getMappedColor(0.5) * 1.15, pow(up, 1.3));
+  float b1 = smoothstep(0.55, 0.85, dot(d, normalize(vec3(-0.6, 0.5, -0.6))));
+  float b2 = smoothstep(0.7, 0.95, dot(d, normalize(vec3(0.7, 0.2, 0.5))));
+  col += vec3(1.0) * b1 * 2.4 + getMappedColor(0.9) * b2 * 1.8;
+  return col * mix(0.35, 1.0, smoothstep(-0.25, 0.1, d.y));
+}
+
+float sdBox(vec3 p, vec3 b) { vec3 d = abs(p) - b; return length(max(d, 0.0)) + min(max(d.x, max(d.y, d.z)), 0.0); }
+float mapC(vec3 p, float t) {
+  p = rotY(t * 0.15) * rotX(0.4) * p;
+  float base = mix(length(p) - 0.62, sdBox(p, vec3(0.46)) - 0.05, 0.6);
+  float ridge = 0.0, a = 0.5;
+  vec3 q = p * (2.2 + 1.4 * uA);
+  for (int i = 0; i < 3; i++) { ridge += a * (1.0 - abs(2.0 * vn3(q + float(i) * 7.0 + t * 0.05) - 1.0)); q *= 2.1; a *= 0.5; }
+  return base - ridge * (0.05 + 0.07 * uB);
+}
+vec3 nrmC(vec3 p, float t) {
+  vec2 e = vec2(0.004, 0.0);
+  return normalize(vec3(mapC(p + e.xyy, t) - mapC(p - e.xyy, t), mapC(p + e.yxy, t) - mapC(p - e.yxy, t), mapC(p + e.yyx, t) - mapC(p - e.yyx, t)));
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0; q.y = -q.y;
+  vec3 ro = vec3(0.0, 0.0, -3.0), rd = normalize(vec3(q, 2.4));
+  vec3 bg = mix(getMappedColor(0.0) * 0.55, getMappedColor(0.25) * 0.45, clamp(1.0 - length(q) * 0.55, 0.0, 1.0));
+  float tt = 0.0; bool hit = false;
+  for (int i = 0; i < 56; i++) {
+    float d = mapC(ro + rd * tt, t);
+    if (d < 0.002) { hit = true; break; }
+    tt += d * 0.85;
+    if (tt > 6.0) break;
+  }
+  if (!hit) return bg;
+  vec3 pos = ro + rd * tt, n = nrmC(pos, t);
+  float ndv = clamp(dot(n, -rd), 0.0, 1.0);
+  vec3 tr = vec3(studioEnv(refract(rd, n, 1.0 / 1.35)).r, studioEnv(refract(rd, n, 1.0 / 1.4)).g, studioEnv(refract(rd, n, 1.0 / 1.45)).b);
+  vec3 rf = studioEnv(reflect(rd, n));
+  float fres = pow(1.0 - ndv, 2.5) * 0.8 + 0.08;
+  vec3 film = filmCol(ndv * 2.0 + pos.y * 1.5 + t * 0.05);
+  float glint = smoothstep(0.8, 1.0, vn3(pos * 22.0 + t * 0.1)) * 1.3;
+  vec3 col = mix(tr * 0.85, rf, fres) + film * pow(1.0 - ndv, 1.5) * 0.45 + vec3(1.0) * glint * (0.4 + 0.6 * uB);
+  return col;
+}`;
+
+// Layers of translucent folded sheets on a pale ground: each is a region of warped noise filled with a see-through colour, with a bright edge
+// where it ends and thin dark wire lines running along its contours.
+const WIRESHEETS = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float sc = 1.0 + 1.2 * uA;
+  vec3 col = getMappedColor(0.0);
+  vec3 ink = getMappedColor(0.97) * 0.45;
+  for (int i = 0; i < 4; i++) {
+    float fi = float(i);
+    vec2 z = q * sc * (1.0 + 0.15 * fi) + vec2(fi * 3.7, fi * 1.9) + vec2(t * 0.04 * (1.0 + fi * 0.3), -t * 0.03);
+    vec2 w = vec2(fbm3(z + vec2(0.0, t * 0.05)), fbm3(z + vec2(5.2, 1.3)));
+    float h = fbm3(z + (w - 0.5) * 2.0 * uB);
+    float m = smoothstep(0.48, 0.52, h);
+    float edge = smoothstep(0.035, 0.0, abs(h - 0.5));
+    vec3 sheet = getMappedColor(clamp(0.25 + 0.2 * fi, 0.0, 0.97));
+    col = mix(col, mix(col, sheet, 0.6), m);
+    col = mix(col, mix(sheet, vec3(1.0), 0.7), edge * 0.85);
+    float wl = smoothstep(0.02, 0.0, abs(fract(h * 18.0) - 0.5) - 0.47);
+    col = mix(col, ink, wl * m * 0.8);
+  }
+  return col;
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -2441,6 +2682,12 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  wiresheets: WIRESHEETS,
+  crumple: CRUMPLE,
+  bubblering: BUBBLERING,
+  glassblob: GLASSBLOB,
+  cloth: CLOTH,
+  satin: SATIN,
   inkblots: INKBLOTS,
   inkplume: INKPLUME,
   particlering: PARTICLERING,
