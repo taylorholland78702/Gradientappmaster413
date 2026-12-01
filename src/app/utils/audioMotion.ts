@@ -12,7 +12,7 @@ export const MOTION_LEVELS: { id: MotionLevel; label: string; gain: number }[] =
 export const motionGain = (level: MotionLevel): number => MOTION_LEVELS.find(l => l.id === level)?.gain ?? 1;
 
 export interface MotionSettings { level: MotionLevel; tempoLock: boolean }
-export const motionSettings: MotionSettings = { level: 'normal', tempoLock: true };
+export const motionSettings: MotionSettings = { level: 'strong', tempoLock: true };
 try {
   const l = localStorage.getItem('audioMotionLevel');
   if (MOTION_LEVELS.some(m => m.id === l)) motionSettings.level = l as MotionLevel;
