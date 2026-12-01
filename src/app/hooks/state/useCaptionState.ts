@@ -7,6 +7,8 @@ export function useCaptionState() {
   const [captionSpacing, setCaptionSpacing] = useState(0.5);
   const [captionOpacity, setCaptionOpacity] = useState(0.85);
 
+  const [captionReveal, setCaptionReveal] = useState<'static' | 'type' | 'fade' | 'scroll'>('static');
+
   return {
     captionText,
     setCaptionText,
@@ -18,5 +20,7 @@ export function useCaptionState() {
     setCaptionSpacing,
     captionOpacity,
     setCaptionOpacity,
+    captionReveal,
+    setCaptionReveal,
   };
 }

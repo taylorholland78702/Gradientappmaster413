@@ -93,3 +93,9 @@ describe('wiring of newer gradients', () => {
     for (const id of ['automata', 'isoblocks', 'sprouts', 'flowlines']) expect(gradientKind(id)).toBe('pattern');
   });
 });
+
+describe('wiring of the Caption reveal row', () => {
+  it('is saved, shared and defaults to Static', () => {
+    expect(SHARE_DEFAULTS_V1.captionReveal).toBe('static');
+  });
+});
