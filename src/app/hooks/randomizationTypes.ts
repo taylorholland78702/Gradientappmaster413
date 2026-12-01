@@ -157,6 +157,7 @@ export interface RandomizationParams {
   setSlitScanDirection: (value: SetStateAction<"radial" | "horizontal" | "vertical" | "circular">) => void;
   setSlitScanHistory: (value: SetStateAction<number>) => void;
   setSlitScanSpeed: (value: SetStateAction<number>) => void;
+  setCaptionReveal: (value: SetStateAction<"static" | "type" | "fade" | "scroll">) => void;
   setImpastoMode: (value: SetStateAction<"paint" | "bevel">) => void;
   setImpastoFringe: (value: SetStateAction<number>) => void;
   setBloomMode: (value: SetStateAction<"glow" | "streak">) => void;
