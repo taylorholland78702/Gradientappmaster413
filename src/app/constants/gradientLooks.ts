@@ -307,6 +307,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Candy Pills', colors: ['#050208', '#ff8a2a', '#ff3a8a', '#8a3aff'], speed: 1.2 },
     { name: 'Mint Pills', colors: ['#02060a', '#1ac8a0', '#5ab0ff', '#e8fff6'] },
   ],
+  bubbles: [
+    { name: 'Bubble Bath', colors: ['#030308', '#2a6aff', '#2affb0', '#ffe82a'] },
+    { name: 'Fountain', colors: ['#04040a', '#3a2aff', '#ff3ab0', '#ffd02a'], speed: 1.2 },
+    { name: 'Soda', colors: ['#02080a', '#1ad0ff', '#a8ff4a', '#fff0a0'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
