@@ -377,6 +377,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Blue Ink', colors: ['#ecedf0', '#5a6aa8', '#1a2a78', '#050a28'], speed: 1.2 },
     { name: 'Sepia Ink', colors: ['#f0e8d8', '#a8845a', '#5a3a1a', '#1a0c04'] },
   ],
+  inkblots: [
+    { name: 'Rorschach', colors: ['#f1eee8', '#6a6a6a', '#262626', '#050505'] },
+    { name: 'Wine Blot', colors: ['#efe6e4', '#a84a5a', '#5a1426', '#1c0409'], speed: 1.2 },
+    { name: 'Green Blot', colors: ['#e8eee4', '#5a8a5a', '#1a4a26', '#041004'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

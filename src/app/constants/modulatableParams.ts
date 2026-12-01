@@ -304,6 +304,8 @@ export const MODULATABLE_PARAMS: ModulatableParam[] = [
   { key: 'truchetVariation', label: 'Truchet Variation', category: 'Truchet', min: 0.0, max: 1.0 },
   { key: 'corridorScale', label: 'Corridor Scale', category: 'Corridor', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'corridorSpeed', label: 'Corridor Speed', category: 'Corridor', min: 0.0, max: 3.0, target: 'fieldSpeed' },
+  { key: 'inkblotsScale', label: 'Ink Blots Scale', category: 'Ink Blots', min: 0.3, max: 3.0, target: 'fieldScale' },
+  { key: 'inkblotsSpeed', label: 'Ink Blots Speed', category: 'Ink Blots', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'inkplumeScale', label: 'Ink Plume Scale', category: 'Ink Plume', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'inkplumeSpeed', label: 'Ink Plume Speed', category: 'Ink Plume', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'particleringScale', label: 'Particle Ring Scale', category: 'Particle Ring', min: 0.3, max: 3.0, target: 'fieldScale' },
