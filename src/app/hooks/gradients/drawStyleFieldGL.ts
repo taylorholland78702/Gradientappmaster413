@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -2229,6 +2229,67 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return inside + rf * fres * 1.1 + film * pow(1.0 - ndv, 1.5) * 0.85;
 }`;
 
+// A crumpled glass-and-foil lump: a soft cube-sphere with creased noise pressed into it, shown by bending a small studio through it
+// (a little less for red than blue), mirror reflections at the edges and tiny bright glints on the creases.
+const CRUMPLE = `
+// Thin-film colour: a rainbow that depends on one number (the angle to the surface, or the film's thickness).
+vec3 filmCol(float x) { return 0.5 + 0.5 * cos(TAU * (x + vec3(0.0, 0.33, 0.67))); }
+mat3 rotX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, -s, 0.0, s, c); }
+mat3 rotY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0.0, s, 0.0, 1.0, 0.0, -s, 0.0, c); }
+
+float h31(vec3 p) { p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float vn3(vec3 x) {
+  vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h31(i), h31(i + vec3(1, 0, 0)), f.x), mix(h31(i + vec3(0, 1, 0)), h31(i + vec3(1, 1, 0)), f.x), f.y),
+             mix(mix(h31(i + vec3(0, 0, 1)), h31(i + vec3(1, 0, 1)), f.x), mix(h31(i + vec3(0, 1, 1)), h31(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
+
+// A small photo studio to reflect and refract: a dark room that brightens upward, two soft light boxes and a dark floor.
+vec3 studioEnv(vec3 d) {
+  float up = d.y * 0.5 + 0.5;
+  vec3 col = mix(getMappedColor(0.08) * 0.9, getMappedColor(0.5) * 1.15, pow(up, 1.3));
+  float b1 = smoothstep(0.55, 0.85, dot(d, normalize(vec3(-0.6, 0.5, -0.6))));
+  float b2 = smoothstep(0.7, 0.95, dot(d, normalize(vec3(0.7, 0.2, 0.5))));
+  col += vec3(1.0) * b1 * 2.4 + getMappedColor(0.9) * b2 * 1.8;
+  return col * mix(0.35, 1.0, smoothstep(-0.25, 0.1, d.y));
+}
+
+float sdBox(vec3 p, vec3 b) { vec3 d = abs(p) - b; return length(max(d, 0.0)) + min(max(d.x, max(d.y, d.z)), 0.0); }
+float mapC(vec3 p, float t) {
+  p = rotY(t * 0.15) * rotX(0.4) * p;
+  float base = mix(length(p) - 0.62, sdBox(p, vec3(0.46)) - 0.05, 0.6);
+  float ridge = 0.0, a = 0.5;
+  vec3 q = p * (2.2 + 1.4 * uA);
+  for (int i = 0; i < 3; i++) { ridge += a * (1.0 - abs(2.0 * vn3(q + float(i) * 7.0 + t * 0.05) - 1.0)); q *= 2.1; a *= 0.5; }
+  return base - ridge * (0.05 + 0.07 * uB);
+}
+vec3 nrmC(vec3 p, float t) {
+  vec2 e = vec2(0.004, 0.0);
+  return normalize(vec3(mapC(p + e.xyy, t) - mapC(p - e.xyy, t), mapC(p + e.yxy, t) - mapC(p - e.yxy, t), mapC(p + e.yyx, t) - mapC(p - e.yyx, t)));
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0; q.y = -q.y;
+  vec3 ro = vec3(0.0, 0.0, -3.0), rd = normalize(vec3(q, 2.4));
+  vec3 bg = mix(getMappedColor(0.0) * 0.55, getMappedColor(0.25) * 0.45, clamp(1.0 - length(q) * 0.55, 0.0, 1.0));
+  float tt = 0.0; bool hit = false;
+  for (int i = 0; i < 56; i++) {
+    float d = mapC(ro + rd * tt, t);
+    if (d < 0.002) { hit = true; break; }
+    tt += d * 0.85;
+    if (tt > 6.0) break;
+  }
+  if (!hit) return bg;
+  vec3 pos = ro + rd * tt, n = nrmC(pos, t);
+  float ndv = clamp(dot(n, -rd), 0.0, 1.0);
+  vec3 tr = vec3(studioEnv(refract(rd, n, 1.0 / 1.35)).r, studioEnv(refract(rd, n, 1.0 / 1.4)).g, studioEnv(refract(rd, n, 1.0 / 1.45)).b);
+  vec3 rf = studioEnv(reflect(rd, n));
+  float fres = pow(1.0 - ndv, 2.5) * 0.8 + 0.08;
+  vec3 film = filmCol(ndv * 2.0 + pos.y * 1.5 + t * 0.05);
+  float glint = smoothstep(0.8, 1.0, vn3(pos * 22.0 + t * 0.1)) * 1.3;
+  vec3 col = mix(tr * 0.85, rf, fres) + film * pow(1.0 - ndv, 1.5) * 0.45 + vec3(1.0) * glint * (0.4 + 0.6 * uB);
+  return col;
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -2597,6 +2658,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  crumple: CRUMPLE,
   bubblering: BUBBLERING,
   glassblob: GLASSBLOB,
   cloth: CLOTH,

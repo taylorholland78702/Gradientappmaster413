@@ -402,6 +402,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Sunset Bubble', colors: ['#0a0406', '#6a2a2a', '#e8905a', '#fff2e0'], speed: 1.2 },
     { name: 'Mint Bubble', colors: ['#040a08', '#1a5a4a', '#5ad8b0', '#effff8'] },
   ],
+  crumple: [
+    { name: 'Ice Lump', colors: ['#05070c', '#2a4a6a', '#8ad0e8', '#f4fcff'] },
+    { name: 'Gold Foil', colors: ['#0c0804', '#6a4a1a', '#e8b84a', '#fff6dc'], speed: 1.2 },
+    { name: 'Violet Crush', colors: ['#08040c', '#4a2a6a', '#b88ae8', '#f8f0ff'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
