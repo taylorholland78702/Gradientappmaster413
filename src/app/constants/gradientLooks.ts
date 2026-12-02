@@ -457,6 +457,31 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Hive', colors: ['#080402', '#7a3a0a', '#ffa02a', '#fff4d8'], speed: 1.2 },
     { name: 'Mint Hex', colors: ['#020806', '#0a5a4a', '#3ae0b0', '#eafff6'] },
   ],
+  bokehhex: [
+    { name: 'Blade Lights', colors: ['#05040f', '#ffb347', '#ff5e9c', '#5ec8ff', '#ffe66d'] },
+    { name: 'Night Drive', colors: ['#030610', '#2f8aff', '#ff4a5a', '#ffd166', '#f4faff'], speed: 1.2 },
+    { name: 'Mint Hex', colors: ['#020806', '#1de9b6', '#5ec8ff', '#c8ffe8', '#ffe66d'] },
+  ],
+  bokehwide: [
+    { name: 'Cinema', colors: ['#04050c', '#ffa347', '#ff5e5e', '#5ea8ff', '#fff0c8'] },
+    { name: 'Neon Street', colors: ['#05030c', '#ff3a8a', '#3ac8ff', '#ffd166', '#c58bff'], speed: 1.2 },
+    { name: 'Tungsten', colors: ['#080402', '#ff9a2a', '#ffd166', '#ff6a3a', '#fff4d8'] },
+  ],
+  bokehheart: [
+    { name: 'Valentine', colors: ['#10040c', '#ff5e9c', '#ff9ee6', '#ffd1e8', '#fff2a8'] },
+    { name: 'Sweet Night', colors: ['#07040f', '#c58bff', '#ff7ab8', '#9ee6ff', '#fff2a8'], speed: 0.8 },
+    { name: 'Ember Hearts', colors: ['#0a0402', '#ff6a3a', '#ffb347', '#ff5e9c', '#fff0c8'] },
+  ],
+  bokehstar: [
+    { name: 'Starlight', colors: ['#04040c', '#ffe66d', '#ff9ee6', '#9ee6ff', '#ffffff'] },
+    { name: 'Festival Stars', colors: ['#06030c', '#ff5e9c', '#ffb347', '#5ec8ff', '#ffe66d'], speed: 1.2 },
+    { name: 'Frost Stars', colors: ['#02060c', '#9ee6ff', '#c8e8ff', '#ffffff', '#7ab8ff'] },
+  ],
+  bokehring: [
+    { name: 'Soap Rings', colors: ['#04050c', '#8ac8ff', '#ff9ee6', '#c8ffe8', '#fff2a8'] },
+    { name: 'Oil Rings', colors: ['#05040a', '#c58bff', '#5ec8ff', '#ffd166', '#ff7ab8'], speed: 0.8 },
+    { name: 'Pastel Rings', colors: ['#08060c', '#ffc8e0', '#c8e0ff', '#e0ffc8', '#fff0c8'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
@@ -497,6 +522,9 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'City', colors: ['#05040f', '#ffb347', '#ff5e9c', '#5ec8ff', '#ffe66d'], scale: 0.9 },
     { name: 'Harbour', colors: ['#030b14', '#2fa3ff', '#1de9b6', '#ffd166', '#ff6b6b'] },
     { name: 'Fairy', colors: ['#07040f', '#c58bff', '#ff9ee6', '#9ee6ff', '#fff2a8'], speed: 0.7 },
+    { name: 'Rain Window', colors: ['#03060e', '#3a6aa8', '#8ab8e8', '#e8f4ff', '#ffd166'], scale: 1.1, speed: 0.8 },
+    { name: 'Festival', colors: ['#080308', '#ff9a2a', '#ffd166', '#ff5e5e', '#fff0c8'], scale: 0.8 },
+    { name: 'Snow Night', colors: ['#02050c', '#9ee6ff', '#ffffff', '#c8e0ff', '#7ab8ff'], speed: 0.6 },
   ],
   vortex: [
     { name: 'Halo', colors: ['#02030a', '#2a4a9f', '#8fb8ff', '#ffffff'] },
