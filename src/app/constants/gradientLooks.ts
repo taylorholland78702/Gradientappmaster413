@@ -233,9 +233,9 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Rainbow Hair', colors: ['#06040c', '#2a5aff', '#ff2a8a', '#ffe02a'] },
   ],
   globecraters: [
-    { name: 'Moon Line', colors: ['#04050a', '#1a2230', '#8898b8', '#ffffff'] },
-    { name: 'Mars Line', colors: ['#0c0402', '#5a2a14', '#d8784a', '#fff0e0'], speed: 1.2 },
-    { name: 'Ice Line', colors: ['#02080e', '#0a3a5a', '#5ac8e8', '#f0fcff'] },
+    { name: 'Moon', colors: ['#030409', '#2a2d36', '#a3a6ae', '#ffffff'] },
+    { name: 'Mars', colors: ['#080301', '#4a2210', '#c8703e', '#ffe8d0'], speed: 1.2 },
+    { name: 'Ice Moon', colors: ['#02060a', '#1a3a50', '#8ab8d0', '#f4fcff'] },
   ],
   globecontour: [
     { name: 'Rainbow Relief', colors: ['#05040c', '#2a2aff', '#2aff9a', '#ff3a3a'] },

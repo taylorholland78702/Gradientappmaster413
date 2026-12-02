@@ -54,7 +54,7 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   orbits: [{ label: 'Rings', hint: 'How many rings of dots orbit the core' }, { label: 'Spacing', hint: 'How far apart the rings sit' }],
   urchin: [{ label: 'Spokes', hint: 'How many spokes the burst has' }, { label: 'Length', hint: 'How far the spokes reach' }],
   flowlines: [{ label: 'Density', hint: 'How many strokes cover the frame' }, { label: 'Curl', hint: 'How tightly the strokes swirl' }],
-  globecraters: [{ label: 'Craters', hint: 'How many craters cover the ball' }, { label: 'Size', hint: 'How big the ball is' }],
+  globecraters: [{ label: 'Craters', hint: 'How many craters, and how small the smallest are' }, { label: 'Size', hint: 'How big the ball is' }],
   globecontour: [{ label: 'Detail', hint: 'How many contour lines wrap the ball' }, { label: 'Size', hint: 'How big the ball is' }],
   pearlblob: [{ label: 'Morph', hint: 'How much the blob changes shape' }, { label: 'Size', hint: 'How big the blob is' }],
   squircles: [{ label: 'Plates', hint: 'How many nested plates there are' }, { label: 'Depth', hint: 'How deep the bevels are' }],
