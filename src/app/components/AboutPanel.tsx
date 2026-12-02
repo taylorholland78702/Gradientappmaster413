@@ -21,8 +21,16 @@ export function AboutPanel({
   shakeEnabled: boolean; tiltEnabled: boolean; toggleMotion: (kind: 'shake' | 'tilt') => void; motionDenied: boolean;
 }) {
   return (
-    <div className="absolute inset-0 pointer-events-auto z-50">
-      <div className="absolute inset-0" onClick={onClose} />
+    <div className="absolute inset-0 pointer-events-none z-50">
+      {/* Click-away layer. It covers the picture but not the rail (the toolbar), so a rail button pressed while About is open
+          works at once; opening a tab or popout closes About by itself. */}
+      <div
+        className="absolute pointer-events-auto"
+        style={isMobile
+          ? { left: 0, right: 0, top: 0, bottom: railRect ? Math.max(0, window.innerHeight - railRect.top) : 0 }
+          : { top: 0, bottom: 0, right: 0, left: railRect ? railRect.right : 0 }}
+        onClick={onClose}
+      />
       <div
         ref={dialogRef}
         tabIndex={-1}
@@ -31,8 +39,8 @@ export function AboutPanel({
         aria-label="About wāv"
         className={
           isMobile
-            ? 'wav-mobile absolute bg-wav-surface rounded-none max-w-sm max-h-[80vh] overflow-y-auto text-white shadow-2xl w-[calc(100%-3rem)] left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 outline-none'
-            : 'absolute bg-wav-surface rounded-none max-w-sm overflow-y-auto text-white shadow-2xl outline-none'
+            ? 'wav-mobile absolute pointer-events-auto bg-wav-surface rounded-none max-w-sm max-h-[80vh] overflow-y-auto text-white shadow-2xl w-[calc(100%-3rem)] left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 outline-none'
+            : 'absolute pointer-events-auto bg-wav-surface rounded-none max-w-sm overflow-y-auto text-white shadow-2xl outline-none'
         }
         style={isMobile ? undefined : (railRect
           ? { left: railRect.right, top: railRect.top, height: window.innerHeight - railRect.top }
