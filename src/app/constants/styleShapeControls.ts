@@ -92,6 +92,7 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   wiresheets: [{ label: 'Sheets', hint: 'How large the sheets are' }, { label: 'Warp', hint: 'How folded and twisted the sheets are' }],
   beadcorridor: [{ label: 'Density', hint: 'How many beads fit across the corridor' }, { label: 'Width', hint: 'How wide the corridor is' }],
   pearlrows: [{ label: 'Rows', hint: 'How many rows of pearls' }, { label: 'Bow', hint: 'How much each row bows' }],
+  beadmaze: [{ label: 'Density', hint: 'How fine the grid is' }, { label: 'Beads', hint: 'How many cells are beads rather than bars' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],
