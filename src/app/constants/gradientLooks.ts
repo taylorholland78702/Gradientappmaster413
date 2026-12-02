@@ -437,6 +437,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Dusk Blinds', colors: ['#08040c', '#4a1a6a', '#ff6a5a', '#fff0d8'], speed: 1.2 },
     { name: 'Steel Blinds', colors: ['#04060a', '#2a3a4a', '#8aa8c0', '#f4faff'] },
   ],
+  terrace: [
+    { name: 'Flavours', colors: ['#1a0a08', '#e8301a', '#ff9a2a', '#2a5ae0'] },
+    { name: 'Sand Terrace', colors: ['#2a1808', '#c8782a', '#f0d098', '#2a8a9a'], speed: 1.2 },
+    { name: 'Berry Terrace', colors: ['#0a0414', '#7a1a5a', '#ff4a8a', '#ffd8a8'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
