@@ -157,6 +157,9 @@ export interface RandomizationParams {
   setSlitScanDirection: (value: SetStateAction<"radial" | "horizontal" | "vertical" | "circular">) => void;
   setSlitScanHistory: (value: SetStateAction<number>) => void;
   setSlitScanSpeed: (value: SetStateAction<number>) => void;
+  setVanishMode: (value: SetStateAction<"floor" | "tunnel">) => void;
+  setVanishDepth: (value: SetStateAction<number>) => void;
+  setVanishScroll: (value: SetStateAction<number>) => void;
   setGlossMode: (value: SetStateAction<"wet" | "satin">) => void;
   setGlossShine: (value: SetStateAction<number>) => void;
   setGlossSmooth: (value: SetStateAction<number>) => void;

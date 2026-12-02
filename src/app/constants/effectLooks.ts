@@ -122,3 +122,10 @@ export const GLOSS_LOOKS: EffectLook[] = [
   { name: 'Hard Plastic', values: { glossShine: 1.5, glossSmooth: 0.3 } },
   { name: 'Faint', values: { glossShine: 0.35, glossSmooth: 1 } },
 ];
+
+export const VANISH_LOOKS: EffectLook[] = [
+  { name: 'Wide Floor', values: { vanishDepth: 0.6, vanishScroll: 0.3 } },
+  { name: 'Long Hall', values: { vanishDepth: 1.4, vanishScroll: 0.5 } },
+  { name: 'Fast Lane', values: { vanishDepth: 1, vanishScroll: 0.9 } },
+  { name: 'Still Plane', values: { vanishDepth: 0.9, vanishScroll: 0 } },
+];
