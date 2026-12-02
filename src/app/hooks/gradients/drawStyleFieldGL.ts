@@ -684,25 +684,15 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   if (inside) {
     float z = sqrt(1.0 - r * r);
     vec3 nn = vec3(q / R, z);
-    float lon = atan(nn.x, z) + t * 0.12;
-    float lat = asin(clamp(nn.y, -1.0, 1.0));
+    vec3 sp = vec3(rq / R, z);
+    float lon = atan(sp.x, z) + t * 0.12;
+    float lat = asin(clamp(sp.y, -1.0, 1.0));
     float h = fbm(vec2(lon * 2.2, lat * 3.0) * 1.4);
     float crater = smoothstep(0.55, 0.62, fbm(vec2(lon * 4.0, lat * 6.0) + 3.0));
     float lit = max(dot(nn, normalize(vec3(-0.5, -0.45, 0.75))), 0.0);
     col = getMappedColor(clamp(0.25 + 0.55 * h - 0.12 * crater, 0.0, 0.97)) * (0.15 + 1.05 * lit);
     col += getMappedColor(0.9) * pow(1.0 - z, 3.0) * 0.25;
   }
-  float line = 0.0;
-  for (int k = 0; k < 2; k++) {
-    float a = R * (1.7 + 0.28 * float(k));
-    float b = a * 0.26;
-    float e = length(vec2(rq.x / a, rq.y / b));
-    float f = abs(e - 1.0) / max(fwidth(e), 0.0001);
-    float l = 1.0 - smoothstep(0.6, 1.6, f);
-    bool front = rq.y < 0.0;
-    if (front || !inside) line = max(line, l);
-  }
-  col = mix(col, getMappedColor(0.88) * 1.15, line);
   return col * (1.0 + uBass * 0.2);
 }`;
 
