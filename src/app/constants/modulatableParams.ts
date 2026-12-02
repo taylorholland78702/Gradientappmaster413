@@ -312,6 +312,8 @@ export const MODULATABLE_PARAMS: ModulatableParam[] = [
   { key: 'truchetVariation', label: 'Truchet Variation', category: 'Truchet', min: 0.0, max: 1.0 },
   { key: 'corridorScale', label: 'Corridor Scale', category: 'Corridor', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'corridorSpeed', label: 'Corridor Speed', category: 'Corridor', min: 0.0, max: 3.0, target: 'fieldSpeed' },
+  { key: 'pearlrowsScale', label: 'Pearl Rows Scale', category: 'Pearl Rows', min: 0.3, max: 3.0, target: 'fieldScale' },
+  { key: 'pearlrowsSpeed', label: 'Pearl Rows Speed', category: 'Pearl Rows', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'beadcorridorScale', label: 'Bead Corridor Scale', category: 'Bead Corridor', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'beadcorridorSpeed', label: 'Bead Corridor Speed', category: 'Bead Corridor', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'wiresheetsScale', label: 'Wire Sheets Scale', category: 'Wire Sheets', min: 0.3, max: 3.0, target: 'fieldScale' },

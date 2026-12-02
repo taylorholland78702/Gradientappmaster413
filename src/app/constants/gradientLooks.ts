@@ -417,6 +417,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Pearl Hall', colors: ['#06060a', '#8aa0c8', '#f0b0c8', '#ffffff'], speed: 1.2 },
     { name: 'Amber Corridor', colors: ['#080402', '#7a3a0a', '#ffa02a', '#fff4d8'] },
   ],
+  pearlrows: [
+    { name: 'Pearl Strands', colors: ['#06060a', '#8aa0c8', '#f4c8d8', '#ffffff'] },
+    { name: 'Cyan Pearls', colors: ['#02060a', '#0a5a8a', '#4ad0f0', '#f0fcff'], speed: 1.2 },
+    { name: 'Rose Pearls', colors: ['#0a0408', '#7a2a4a', '#ff8aa8', '#fff0f4'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
