@@ -447,6 +447,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Rose Blocks', colors: ['#0c0408', '#6a2a4a', '#f08aa8', '#fff2f6'], speed: 1.2 },
     { name: 'Amber Blocks', colors: ['#0a0602', '#7a4a0a', '#f0b040', '#fff6d8'] },
   ],
+  gyro: [
+    { name: 'Gyroscope', colors: ['#04040a', '#2a6ae8', '#ff5a8a', '#ffe85a'] },
+    { name: 'Gold Gyro', colors: ['#080602', '#8a6a1a', '#e8c040', '#fff6d0'], speed: 1.2 },
+    { name: 'Ice Gyro', colors: ['#02060a', '#0a4a8a', '#3ad0f0', '#f0fcff'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
