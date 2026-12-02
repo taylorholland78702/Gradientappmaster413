@@ -462,25 +462,15 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Night Drive', colors: ['#030610', '#2f8aff', '#ff4a5a', '#ffd166', '#f4faff'], speed: 1.2 },
     { name: 'Mint Hex', colors: ['#020806', '#1de9b6', '#5ec8ff', '#c8ffe8', '#ffe66d'] },
   ],
-  bokehwide: [
-    { name: 'Cinema', colors: ['#04050c', '#ffa347', '#ff5e5e', '#5ea8ff', '#fff0c8'] },
-    { name: 'Neon Street', colors: ['#05030c', '#ff3a8a', '#3ac8ff', '#ffd166', '#c58bff'], speed: 1.2 },
-    { name: 'Tungsten', colors: ['#080402', '#ff9a2a', '#ffd166', '#ff6a3a', '#fff4d8'] },
-  ],
-  bokehheart: [
-    { name: 'Valentine', colors: ['#10040c', '#ff5e9c', '#ff9ee6', '#ffd1e8', '#fff2a8'] },
-    { name: 'Sweet Night', colors: ['#07040f', '#c58bff', '#ff7ab8', '#9ee6ff', '#fff2a8'], speed: 0.8 },
-    { name: 'Ember Hearts', colors: ['#0a0402', '#ff6a3a', '#ffb347', '#ff5e9c', '#fff0c8'] },
-  ],
-  bokehstar: [
-    { name: 'Starlight', colors: ['#04040c', '#ffe66d', '#ff9ee6', '#9ee6ff', '#ffffff'] },
-    { name: 'Festival Stars', colors: ['#06030c', '#ff5e9c', '#ffb347', '#5ec8ff', '#ffe66d'], speed: 1.2 },
-    { name: 'Frost Stars', colors: ['#02060c', '#9ee6ff', '#c8e8ff', '#ffffff', '#7ab8ff'] },
-  ],
   bokehring: [
     { name: 'Soap Rings', colors: ['#04050c', '#8ac8ff', '#ff9ee6', '#c8ffe8', '#fff2a8'] },
     { name: 'Oil Rings', colors: ['#05040a', '#c58bff', '#5ec8ff', '#ffd166', '#ff7ab8'], speed: 0.8 },
     { name: 'Pastel Rings', colors: ['#08060c', '#ffc8e0', '#c8e0ff', '#e0ffc8', '#fff0c8'] },
+  ],
+  bokehclear: [
+    { name: 'Street Lights', colors: ['#05040a', '#ffb347', '#ffd9a0', '#ff8a5a', '#fff2d8'] },
+    { name: 'Night City', colors: ['#030610', '#5ea8ff', '#ffe0a0', '#ff7a9a', '#f4faff'], speed: 1.2 },
+    { name: 'Golden Hour', colors: ['#0a0502', '#ffa02a', '#ffd166', '#ffecb0', '#ff7a3a'], speed: 0.8 },
   ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
