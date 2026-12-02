@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'wiresheets' | 'beadcorridor' | 'pearlrows' | 'beadmaze' | 'skyline' | 'blinds' | 'terrace' | 'tubefan' | 'ringcage' | 'frost' | 'glassbricks';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'wiresheets' | 'beadcorridor' | 'pearlrows' | 'beadmaze' | 'skyline' | 'blinds' | 'terrace' | 'tubefan' | 'frost' | 'glassbricks';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -2518,38 +2518,6 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col;
 }`;
 
-// A sphere of dotted rings: rings of latitude drawn on a turning ball, as dots, seen through it so the far side shows dimmer, with the red,
-// green and blue copies turned a hair apart so each ring is fringed.
-const RINGCAGE = `
-mat3 rxR(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, -s, 0.0, s, c); }
-mat3 ryR(float a) { float c = cos(a), s = sin(a); return mat3(c, 0.0, s, 0.0, 1.0, 0.0, -s, 0.0, c); }
-vec3 shade(vec2 p, vec2 uv, float t) {
-  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0; q.y = -q.y;
-  float R = 0.62;
-  vec3 col = getMappedColor(0.0) * 0.1;
-  if (length(q) < R) {
-    float rings = floor(6.0 + 10.0 * uA);
-    float dots = 24.0 + 40.0 * uB;
-    vec3 ch = vec3(0.0);
-    for (int c = 0; c < 3; c++) {
-      float off = (float(c) - 1.0) * 0.04;
-      float z0 = sqrt(max(0.0, R * R - dot(q, q)));
-      for (int side = 0; side < 2; side++) {
-        vec3 pnt = vec3(q, side == 0 ? z0 : -z0);
-        pnt = rxR(0.5 + 0.15 * sin(t * 0.3) + off) * ryR(t * 0.35 + off * 3.0) * pnt;
-        float lat = asin(clamp(pnt.y / R, -1.0, 1.0));
-        float lon = atan(pnt.z, pnt.x);
-        float lr = abs(fract(lat / PI * rings + 0.5) - 0.5);
-        float ring = smoothstep(0.1, 0.03, lr) * step(0.5, fract(lon / TAU * dots));
-        ch[c] += ring * (side == 0 ? 1.0 : 0.4);
-      }
-    }
-    vec3 tint = 0.6 + 0.6 * getMappedColor(0.8);
-    col += clamp(ch, 0.0, 1.0) * tint * (1.0 + uBass * 0.3);
-  }
-  return col;
-}`;
-
 // A frosted pane: coloured blobs seen blurred and grainy through frosted glass, with streaks wiped clear where the shapes behind show sharp,
 // and a scatter of clear droplets, under a soft light from the upper left.
 const FROST = `
@@ -2984,7 +2952,6 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   corridor: CORRIDOR,
   glassbricks: GLASSBRICKS,
   frost: FROST,
-  ringcage: RINGCAGE,
   tubefan: TUBEFAN,
   terrace: TERRACE,
   blinds: BLINDS,

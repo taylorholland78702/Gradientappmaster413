@@ -320,8 +320,6 @@ export const MODULATABLE_PARAMS: ModulatableParam[] = [
   { key: 'glassbricksSpeed', label: 'Glass Bricks Speed', category: 'Glass Bricks', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'frostScale', label: 'Frost Scale', category: 'Frost', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'frostSpeed', label: 'Frost Speed', category: 'Frost', min: 0.0, max: 3.0, target: 'fieldSpeed' },
-  { key: 'ringcageScale', label: 'Ring Cage Scale', category: 'Ring Cage', min: 0.3, max: 3.0, target: 'fieldScale' },
-  { key: 'ringcageSpeed', label: 'Ring Cage Speed', category: 'Ring Cage', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'tubefanScale', label: 'Tube Fan Scale', category: 'Tube Fan', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'tubefanSpeed', label: 'Tube Fan Speed', category: 'Tube Fan', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'terraceScale', label: 'Terrace Scale', category: 'Terrace', min: 0.3, max: 3.0, target: 'fieldScale' },
