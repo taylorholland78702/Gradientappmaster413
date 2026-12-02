@@ -452,6 +452,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Gold Gyro', colors: ['#080602', '#8a6a1a', '#e8c040', '#fff6d0'], speed: 1.2 },
     { name: 'Ice Gyro', colors: ['#02060a', '#0a4a8a', '#3ad0f0', '#f0fcff'] },
   ],
+  hextunnel: [
+    { name: 'Neon Hex', colors: ['#04040a', '#1a8ad8', '#ff3a8a', '#f4fcff'] },
+    { name: 'Hive', colors: ['#080402', '#7a3a0a', '#ffa02a', '#fff4d8'], speed: 1.2 },
+    { name: 'Mint Hex', colors: ['#020806', '#0a5a4a', '#3ae0b0', '#eafff6'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

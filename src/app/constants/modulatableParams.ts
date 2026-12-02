@@ -313,6 +313,8 @@ export const MODULATABLE_PARAMS: ModulatableParam[] = [
   { key: 'truchetVariation', label: 'Truchet Variation', category: 'Truchet', min: 0.0, max: 1.0 },
   { key: 'corridorScale', label: 'Corridor Scale', category: 'Corridor', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'corridorSpeed', label: 'Corridor Speed', category: 'Corridor', min: 0.0, max: 3.0, target: 'fieldSpeed' },
+  { key: 'hextunnelScale', label: 'Hex Tunnel Scale', category: 'Hex Tunnel', min: 0.3, max: 3.0, target: 'fieldScale' },
+  { key: 'hextunnelSpeed', label: 'Hex Tunnel Speed', category: 'Hex Tunnel', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'gyroScale', label: 'Gyro Scale', category: 'Gyro', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'gyroSpeed', label: 'Gyro Speed', category: 'Gyro', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'glassbricksScale', label: 'Glass Bricks Scale', category: 'Glass Bricks', min: 0.3, max: 3.0, target: 'fieldScale' },
