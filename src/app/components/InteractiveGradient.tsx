@@ -139,6 +139,8 @@ import { useRowSmearState } from '../hooks/state/useRowSmearState';
 import { useNestedFramesState } from '../hooks/state/useNestedFramesState';
 import { useSolarizeState } from '../hooks/state/useSolarizeState';
 import { useShuffleQualityGate } from '../hooks/useShuffleQualityGate';
+import { useVariationField } from '../hooks/useVariationField';
+import { VariationField } from './VariationField';
 import { shuffleLearning } from '../utils/shuffleLearning';
 import { shuffleMarks } from '../utils/shuffleMarks';
 import { ShuffleMarkBar } from './ShuffleMarkBar';
@@ -904,6 +906,10 @@ export function InteractiveGradient() {
   };
   const evolveWithFactor = useShuffleQualityGate({ evolve: evolveRaw, canvasRef, gradientTypeRef, targetColorsRef, getSnapshot: () => buildSnapshot(), applyCandidate: applyShuffleCandidate, undoStackRef, undoIndexRef, setUndoDepth, getSpeed: () => vcrPlaybackSpeedRef.current });
 
+  // The variation field: nine looks around the current one, as stills (hooks/useVariationField.ts).
+  const variations = useVariationField({ canvasRef, buildSnapshot: () => buildSnapshot(), applyCandidate: applyShuffleCandidate, saveCurrentState });
+  const openVariations = variations.openField;
+
   // Shuffle click handler — single click = full remix, shared by both the
   // collapsed-cluster button and the expanded panel's tab-row shuffle
   // button (they're mutually exclusive: only one is ever interactive at a
@@ -1336,7 +1342,7 @@ export function InteractiveGradient() {
   const controlRailProps = {
     isMobile,
     onWordmarkClick: openAboutPanel,
-    handleWavClick,
+    handleWavClick, onOpenVariations: openVariations,
     isWavPressed,
     isAutoShuffleOn,
     isNewPresetPending,
@@ -1373,6 +1379,13 @@ export function InteractiveGradient() {
   return (
     <>
     <ShuffleMarkBar onShuffle={() => evolveWithFactor(1)} />
+    {variations.open && (
+      <VariationField
+        busy={variations.busy} progress={variations.progress} strength={variations.strength} setStrength={variations.setStrength}
+        center={variations.center} tiles={variations.tiles}
+        onChoose={variations.choose} onMutate={variations.mutate} onAgain={variations.again} onClose={variations.close}
+      />
+    )}
     <GradientAppView
     aboutDialogRef={aboutDialogRef} activeTab={activeTab} audioFile={audioFile} audioPanelActions={audioPanelActions}
     audioPanelState={audioPanelState} audioRef={audioRef} autoShuffleIntervalSec={autoShuffleIntervalSec} autoShufflePopoverAnchor={autoShufflePopoverAnchor}

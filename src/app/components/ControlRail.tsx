@@ -1,6 +1,6 @@
 import React, { forwardRef } from 'react';
 import {
-  Shuffle, Infinity as InfinityIcon, Gauge, Camera, Gif, Circle,
+  Shuffle, SquaresFour, Infinity as InfinityIcon, Gauge, Camera, Gif, Circle,
   Gradient, MagicWand, SpeakerHigh, Palette, FloppyDisk,
 } from '@phosphor-icons/react';
 
@@ -16,6 +16,8 @@ export interface ControlRailProps {
 
   // Shuffle / Auto Shuffle
   handleWavClick: () => void;
+  // Opens the variation field: nine looks around this one.
+  onOpenVariations: () => void;
   isWavPressed: boolean;
   isAutoShuffleOn: boolean;
   isNewPresetPending: boolean;
@@ -96,7 +98,7 @@ export const WORDMARK_BOX_H = 91;
 export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function ControlRail(props, ref) {
   const {
     isMobile, onWordmarkClick,
-    handleWavClick, isWavPressed, isAutoShuffleOn, isNewPresetPending,
+    handleWavClick, onOpenVariations, isWavPressed, isAutoShuffleOn, isNewPresetPending,
     autoShuffleIntervalSec, formatAutoShuffleInterval, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, openAutoShufflePopover, openExportPopover, openIntensityPopover, shuffleIntensity,
     exportAsPNG, toggleGifRecording, isFinalizingGif, isRecordingGif,
     activeTab, setActiveTab, isMicActive, liveSubBassLevel, liveBassLevel, liveMidsLevel, liveTrebleLevel, audioEnergy,
@@ -206,6 +208,14 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
         aria-label="Shuffle to a new look"
       >
         <Shuffle weight="regular" className={iconCls} />
+      </button>
+      <button
+        onClick={onOpenVariations}
+        className={`${railBtnBase} text-white hover:bg-wav-hover`}
+        title="Variations: nine looks around this one"
+        aria-label="Variations"
+      >
+        <SquaresFour weight="regular" className={iconCls} />
       </button>
       <button
         onClick={(e) => openAutoShufflePopover(e.currentTarget)}
