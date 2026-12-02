@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'wiresheets' | 'beadcorridor' | 'pearlrows' | 'beadmaze' | 'skyline';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'wiresheets' | 'beadcorridor' | 'pearlrows' | 'beadmaze' | 'skyline' | 'blinds';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -2455,6 +2455,25 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col;
 }`;
 
+// Window blinds: the frame is cut into horizontal slats with a dark gap and a lit upper edge, each slat showing a different slice of a
+// drifting field, with the occasional slat glitching to a bright block and a glint running across them.
+const BLINDS = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  float n = 16.0 + 24.0 * uA;
+  float y = uv.y * n;
+  float i = floor(y), f = fract(y);
+  float gap = smoothstep(0.0, 0.12, f) * smoothstep(1.0, 0.8, f);
+  float lit = 0.55 + 0.45 * (1.0 - f);
+  float sh = hash21(vec2(i, floor(t * 1.5))) - 0.5;
+  float x = uv.x + sin(t * 0.4 + i * 0.5) * 0.05 * uB + (hash21(vec2(i, 3.0)) > 0.85 ? sh * uB * 0.4 : 0.0);
+  float v = fbm(vec2(x * 3.0, i * 0.37) + t * 0.05);
+  vec3 base = getMappedColor(clamp(v * 1.25, 0.0, 0.97));
+  float gb = step(0.93, hash21(vec2(floor(x * 8.0), i + floor(t * 2.0))));
+  base = mix(base, getMappedColor(0.95), gb * 0.45 * uB);
+  float glint = pow(0.5 + 0.5 * sin(uv.x * 6.0 - t * 1.6 + i * 0.35), 18.0);
+  return (base * (0.35 + 0.65 * lit) + vec3(1.0) * glint * 0.3) * gap + getMappedColor(0.0) * 0.05;
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -2823,6 +2842,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  blinds: BLINDS,
   skyline: SKYLINE,
   beadmaze: BEADMAZE,
   pearlrows: PEARLROWS,
