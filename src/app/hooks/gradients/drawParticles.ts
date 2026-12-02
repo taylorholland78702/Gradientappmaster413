@@ -1,3 +1,4 @@
+import { paintParticleBackdrop } from './particleBackdrop';
 import type { DrawCtx } from '../canvasDrawTypes';
 // Draws one particle as a small line (sides=1), circle (sides=2), or
 // regular polygon (sides 3-8, triangle through octagon) inscribed in a
@@ -129,8 +130,7 @@ export function drawParticles(P: DrawCtx): CanvasGradient | undefined {
               }
             }
 
-            ctx.fillStyle = '#000000';
-            ctx.fillRect(0, 0, displayWidth, displayHeight);
+            paintParticleBackdrop(ctx, displayWidth, displayHeight, gradientColors);
 
             const ambientFloor = marksAudio ? Math.min(0.5, 0.15 + st.ambient * 0.4) : 0;
             for (let i = 0; i < st.marks.length; i++) {
@@ -183,8 +183,11 @@ export function drawParticles(P: DrawCtx): CanvasGradient | undefined {
             const flowAudio = isAudioEnabled && isAudioReactive;
             const flowSpeedMod = flowAudio ? 1 + audioSubBassLevel * 1.2 : 1;
             const flowThicknessMod = flowAudio ? 1 + audioTrebleLevel * 0.8 : 1;
+            // Erase alpha rather than painting black, so the buffer stays transparent over the backdrop.
+            fbCtx.globalCompositeOperation = 'destination-out';
             fbCtx.fillStyle = 'rgba(0,0,0,0.06)';
             fbCtx.fillRect(0, 0, displayWidth, displayHeight);
+            fbCtx.globalCompositeOperation = 'source-over';
             const fScale = flowScale * 0.004;
             const fTime = flowAnimTime;
             for (let i = 0; i < flowParticles.length; i++) {
@@ -203,8 +206,7 @@ export function drawParticles(P: DrawCtx): CanvasGradient | undefined {
               p.x = nx < 0 ? displayWidth : nx > displayWidth ? 0 : nx;
               p.y = ny < 0 ? displayHeight : ny > displayHeight ? 0 : ny;
             }
-            ctx.fillStyle = '#000000';
-            ctx.fillRect(0, 0, displayWidth, displayHeight);
+            paintParticleBackdrop(ctx, displayWidth, displayHeight, gradientColors);
             ctx.drawImage(flowBufferRef.current, 0, 0);
             return gradient;
           }
@@ -239,8 +241,11 @@ export function drawParticles(P: DrawCtx): CanvasGradient | undefined {
           const cx = displayWidth / 2, cy = displayHeight / 2;
           const gravity = particlesGravity ?? 0;
 
+          // Erase alpha rather than painting black, so the buffer stays transparent over the backdrop.
+          pCtx.globalCompositeOperation = 'destination-out';
           pCtx.fillStyle = `rgba(0,0,0,${particlesTrail})`;
           pCtx.fillRect(0, 0, displayWidth, displayHeight);
+          pCtx.globalCompositeOperation = 'source-over';
 
           for (let i = 0; i < points.length; i++) {
             const p = points[i];
@@ -264,8 +269,7 @@ export function drawParticles(P: DrawCtx): CanvasGradient | undefined {
             drawParticleShape(pCtx, p.x, p.y, size, particlesSides ?? 2);
           }
 
-          ctx.fillStyle = '#000000';
-          ctx.fillRect(0, 0, displayWidth, displayHeight);
+          paintParticleBackdrop(ctx, displayWidth, displayHeight, gradientColors);
           ctx.drawImage(particlesBufferRef.current, 0, 0);
   return gradient;
 }
