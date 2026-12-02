@@ -117,13 +117,18 @@ float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
 // this so their center follows the drag-to-move center instead of wandering
 // off with the seed.
 // Twists a plane position about the center, more with distance and slowly breathing, so the
-// pattern swirls. Does nothing at Swirl 0.
+// pattern swirls, plus a flowing bend so round shapes change too. Does nothing at Swirl 0.
 vec2 twist(vec2 q) {
   if (uSwirl <= 0.0) return q;
   float r = length(q);
   float a = uSwirl * (0.5 * r + 0.25 * sin(gTime * 0.3 + r * 1.5));
   float s = sin(a), c = cos(a);
-  return vec2(c * q.x - s * q.y, s * q.x + c * q.y);
+  vec2 rq = vec2(c * q.x - s * q.y, s * q.x + c * q.y);
+  // Rotation alone leaves anything round (rings, spheres, discs) looking the same, so also bend the plane with a slow
+  // flowing push that does not depend on the angle around the center.
+  // Scaled by r so the middle stays where it is instead of the whole picture sliding off to one side.
+  float w = 0.22 * uSwirl * min(r, 1.2);
+  return rq + w * vec2(sin(q.y * 2.3 + gTime * 0.4 + r), sin(q.x * 2.3 - gTime * 0.35 - r));
 }
 vec2 cpos() { return twist((vUv * uSize - uCenter) / uSize.y * uScale); }
 
@@ -146,7 +151,11 @@ vec3 sampleAt(float t) {
   vec2 fp = vUv * uSize;
   gTime = t;
   vec2 p = twist((fp - uCenter) / uSize.y * uScale) + vec2(uSeed * 1.7, uSeed * 2.3);
-  return shade(p, vUv, t);
+  // Most looks build their own coordinates from uv and ignore p, so Swirl would never reach them. Hand them a swirled uv
+  // too: the same twist, applied in aspect-corrected space about the middle of the frame.
+  vec2 asp = vec2(uSize.x / uSize.y, 1.0);
+  vec2 uvS = twist((vUv - 0.5) * asp * 2.0) / (asp * 2.0) + 0.5;
+  return shade(p, uvS, t);
 }
 void main() {
   vec3 col = sampleAt(uTime);
