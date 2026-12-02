@@ -312,6 +312,8 @@ export const MODULATABLE_PARAMS: ModulatableParam[] = [
   { key: 'truchetVariation', label: 'Truchet Variation', category: 'Truchet', min: 0.0, max: 1.0 },
   { key: 'corridorScale', label: 'Corridor Scale', category: 'Corridor', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'corridorSpeed', label: 'Corridor Speed', category: 'Corridor', min: 0.0, max: 3.0, target: 'fieldSpeed' },
+  { key: 'tubefanScale', label: 'Tube Fan Scale', category: 'Tube Fan', min: 0.3, max: 3.0, target: 'fieldScale' },
+  { key: 'tubefanSpeed', label: 'Tube Fan Speed', category: 'Tube Fan', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'terraceScale', label: 'Terrace Scale', category: 'Terrace', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'terraceSpeed', label: 'Terrace Speed', category: 'Terrace', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'blindsScale', label: 'Blinds Scale', category: 'Blinds', min: 0.3, max: 3.0, target: 'fieldScale' },

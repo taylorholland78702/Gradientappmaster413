@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'wiresheets' | 'beadcorridor' | 'pearlrows' | 'beadmaze' | 'skyline' | 'blinds' | 'terrace';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'wiresheets' | 'beadcorridor' | 'pearlrows' | 'beadmaze' | 'skyline' | 'blinds' | 'terrace' | 'tubefan';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -2493,6 +2493,31 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * seam * (0.85 + 0.15 * bseam) * (1.0 + uBass * 0.08);
 }`;
 
+// A fan of glowing tubes rising from the bottom of the frame, each with a white-hot core, a coloured glow and a thin fringe where red and blue
+// are offset; the tubes sway and lengthen with the bass.
+const TUBEFAN = `
+float segD(vec2 q, vec2 a, vec2 b) { vec2 pa = q - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); return length(pa - ba * h); }
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0; q.y = -q.y;
+  float n = clamp(floor(5.0 + 8.0 * uA), 4.0, 13.0);
+  vec3 col = getMappedColor(0.0) * 0.12;
+  vec2 p0 = vec2(0.0, -0.95);
+  for (int i = 0; i < 13; i++) {
+    float fi = float(i);
+    if (fi >= n) break;
+    float ang = mix(-1.05, 1.05, (fi + 0.5) / n) + 0.05 * sin(t * 0.7 + fi);
+    vec2 dir = vec2(sin(ang), cos(ang)), side = vec2(dir.y, -dir.x);
+    vec2 a = p0 + dir * 0.3, b = p0 + dir * (1.35 + 0.2 * sin(t * 1.2 + fi * 1.1) * (1.0 + uBass));
+    float w = 0.03;
+    float dr = segD(q - side * 0.014, a, b), dg = segD(q, a, b), db = segD(q + side * 0.014, a, b);
+    vec3 core = vec3(smoothstep(w, w * 0.25, dr), smoothstep(w, w * 0.25, dg), smoothstep(w, w * 0.25, db));
+    float glow = exp(-dg * (18.0 / (0.4 + uB)));
+    vec3 tint = getMappedColor(clamp(0.25 + 0.65 * (fi + 0.5) / n, 0.0, 0.97));
+    col += core * (0.45 + 0.45 * tint) + tint * glow * 0.28;
+  }
+  return col;
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -2861,6 +2886,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  tubefan: TUBEFAN,
   terrace: TERRACE,
   blinds: BLINDS,
   skyline: SKYLINE,
