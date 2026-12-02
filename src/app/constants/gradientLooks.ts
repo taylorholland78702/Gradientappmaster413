@@ -447,6 +447,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Neon Fan', colors: ['#06020a', '#a82ae8', '#ff5aa8', '#5aeaff'], speed: 1.2 },
     { name: 'Ember Tubes', colors: ['#080402', '#a8300a', '#ff8a2a', '#fff4c8'] },
   ],
+  ringcage: [
+    { name: 'RGB Cage', colors: ['#030308', '#2a4ae8', '#3ae85a', '#ff3a3a'] },
+    { name: 'Pastel Cage', colors: ['#04040a', '#8a8ae8', '#e8a8d8', '#ffffff'], speed: 1.2 },
+    { name: 'Gold Cage', colors: ['#080602', '#8a6a1a', '#e8c040', '#fff6d0'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
