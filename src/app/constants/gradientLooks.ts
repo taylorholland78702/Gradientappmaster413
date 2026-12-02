@@ -302,11 +302,6 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Honey Lens', colors: ['#140a02', '#7a4a0a', '#e8a82a', '#fff4d0'], speed: 1.2 },
     { name: 'Mint Lens', colors: ['#02100c', '#0a5a44', '#3be8b0', '#e8fff6'] },
   ],
-  capsules: [
-    { name: 'Pill Bottle', colors: ['#040404', '#1aa86a', '#3a6aff', '#ff3ad0'] },
-    { name: 'Candy Pills', colors: ['#050208', '#ff8a2a', '#ff3a8a', '#8a3aff'], speed: 1.2 },
-    { name: 'Mint Pills', colors: ['#02060a', '#1ac8a0', '#5ab0ff', '#e8fff6'] },
-  ],
   bubbles: [
     { name: 'Bubble Bath', colors: ['#030308', '#2a6aff', '#2affb0', '#ffe82a'] },
     { name: 'Fountain', colors: ['#04040a', '#3a2aff', '#ff3ab0', '#ffd02a'], speed: 1.2 },
@@ -569,11 +564,6 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Classic', colors: ['#2a0a3a', '#ff3d81', '#ffb347', '#fff1b8'], params: { lavaBlobCount: 6, lavaBlobSize: 0.2 } },
     { name: 'Toxic', colors: ['#001a0a', '#0b6b2a', '#7aff3d', '#e8ffd0'], params: { lavaBlobCount: 8, lavaBlobSize: 0.15 } },
     { name: 'Mono Wax', colors: ['#0a0a0a', '#4a4a4a', '#9a9a9a', '#f2f2f2'], params: { lavaBlobCount: 5, lavaBlobSize: 0.25 } },
-  ],
-  metaballs: [
-    { name: 'Plasma Cells', colors: ['#0a0030', '#5a00d4', '#ff2bd6', '#ffe14d'], params: { metaballCount: 8, metaballSize: 0.18 } },
-    { name: 'Mercury Drops', colors: ['#0a0a0f', '#6b7280', '#e5e7eb', '#ffffff'], params: { metaballCount: 6, metaballSize: 0.2 } },
-    { name: 'Citrus', colors: ['#ff7a00', '#ffb300', '#ffe14d', '#a8e000'], params: { metaballCount: 10, metaballSize: 0.14 } },
   ],
   topographic: [
     { name: 'Survey', colors: ['#06121f', '#0e3a5c', '#2fa3c7', '#e6fbff'], params: { topographicBands: 14, topographicLineWidth: 0.04 } },

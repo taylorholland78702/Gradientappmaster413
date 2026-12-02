@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'wiresheets' | 'beadcorridor' | 'pearlrows' | 'skyline' | 'blinds' | 'terrace' | 'tubefan' | 'frost' | 'glassbricks';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'wiresheets' | 'beadcorridor' | 'pearlrows' | 'skyline' | 'blinds' | 'terrace' | 'tubefan' | 'frost' | 'glassbricks';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -1555,37 +1555,6 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.1);
 }`;
 
-// A grid of glossy pills on black, each tilted its own way and slowly turning. The palette runs along each pill's length like a
-// rainbow, and every pill is shaded as a cylinder with a bright highlight.
-const CAPSULES = `
-vec3 shade(vec2 p, vec2 uv, float t) {
-  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
-  float N = max(floor(1.5 * uA * uScale + 0.5), 2.0);
-  vec2 g = q * N;
-  vec2 id = floor(g);
-  vec2 f = fract(g) - 0.5;
-  float h = hash21(id + 3.0);
-  float a = h * 6.2831 + t * (0.15 + 0.2 * hash21(id + 9.0)) * uB;
-  vec2 ax = vec2(cos(a), sin(a));
-  float along = dot(f, ax);
-  float across = dot(f, vec2(-ax.y, ax.x));
-  float hl = 0.2;
-  float cl = clamp(along, -hl, hl);
-  float d = length(vec2(along - cl, across));
-  float R = 0.19;
-  vec3 col = getMappedColor(0.0) * 0.3;
-  if (d < R) {
-    float zz = sqrt(1.0 - (across / R) * (across / R));
-    vec3 n = normalize(vec3(across / R * -ax.y + (along - cl) / R * ax.x, across / R * ax.x + (along - cl) / R * ax.y, zz));
-    float v = (along + hl + R) / (2.0 * (hl + R));
-    vec3 base = getMappedColor(clamp(0.06 + 0.88 * fract(v + h), 0.0, 0.97));
-    float lit = max(dot(n, normalize(vec3(-0.45, 0.55, 0.7))), 0.0);
-    col = base * (0.3 + 0.9 * lit) + vec3(1.0) * pow(max(dot(n, normalize(vec3(-0.45, 0.55, 1.7))), 0.0), 50.0) * 0.7;
-    col *= smoothstep(0.0, 0.03, R - d) * 0.5 + 0.5;
-  }
-  return col * (1.0 + uBass * 0.15);
-}`;
-
 // Rows of glossy spheres on black whose sizes swell and shrink in waves that roll across the grid, so the field looks like a
 // bubble fountain. The palette runs across each ball like a rainbow.
 const BUBBLES = `
@@ -2936,7 +2905,6 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   orbsring: ORBSRING,
   discoballs: DISCOBALLS,
   bubbles: BUBBLES,
-  capsules: CAPSULES,
   lenses: LENSES,
   shards: SHARDS,
   ripples: RIPPLES,

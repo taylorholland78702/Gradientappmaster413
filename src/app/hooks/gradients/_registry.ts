@@ -314,7 +314,6 @@ export const GRADIENT_DRAW_FNS: Record<string, (P: DrawCtx) => CanvasGradient | 
   'orbsring': (P) => styleFieldAuto('orbsring', P),
   'discoballs': (P) => styleFieldAuto('discoballs', P),
   'bubbles': (P) => styleFieldAuto('bubbles', P),
-  'capsules': (P) => styleFieldAuto('capsules', P),
   'lenses': (P) => styleFieldAuto('lenses', P),
   'shards': (P) => styleFieldAuto('shards', P),
   'ripples': (P) => styleFieldAuto('ripples', P),

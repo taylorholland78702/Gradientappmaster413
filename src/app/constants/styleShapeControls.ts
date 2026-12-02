@@ -68,7 +68,6 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   ripples: [{ label: 'Waves', hint: 'How tightly packed the ripples are' }, { label: 'Depth', hint: 'How steep the crests are' }],
   shards: [{ label: 'Shards', hint: 'How many shards cover the frame' }, { label: 'Cracks', hint: 'How wide and bright the cracks are' }],
   lenses: [{ label: 'Lenses', hint: 'How many lenses fill the frame' }, { label: 'Power', hint: 'How strongly each lens magnifies' }],
-  capsules: [{ label: 'Pills', hint: 'How many pills across the frame' }, { label: 'Spin', hint: 'How fast the pills turn' }],
   bubbles: [{ label: 'Bubbles', hint: 'How many bubbles across the frame' }, { label: 'Roll', hint: 'How fast the size waves roll' }],
   discoballs: [{ label: 'Balls', hint: 'How many balls across the frame' }, { label: 'Size', hint: 'How big each ball is' }],
   orbsring: [{ label: 'Rings', hint: 'How many spheres each ring holds' }, { label: 'Size', hint: 'How big the spheres are' }],
