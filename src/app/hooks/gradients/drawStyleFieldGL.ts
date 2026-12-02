@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'wiresheets' | 'beadcorridor' | 'pearlrows' | 'beadmaze' | 'skyline' | 'blinds' | 'terrace' | 'tubefan' | 'frost' | 'glassbricks';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'wiresheets' | 'beadcorridor' | 'pearlrows' | 'skyline' | 'blinds' | 'terrace' | 'tubefan' | 'frost' | 'glassbricks';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -2391,49 +2391,6 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.1);
 }`;
 
-// A circuit of beads and bars folded four ways: a grid where each cell is either a glossy bead or a short rounded bar (across or up and
-// down), drawn at two sizes over each other and mirrored about the centre, drifting slowly.
-const BEADMAZE = `
-// A glossy bead (a small lit sphere) seen straight on: local position l inside radius r, with a highlight and a darker rim.
-// a is the coverage (1 inside, 0 outside, soft at the edge). Light comes from the upper left.
-vec3 beadShade(vec2 l, float r, vec3 base, out float a) {
-  float d = length(l) / max(r, 1e-4);
-  a = smoothstep(1.0, 0.9, d);
-  vec3 n = vec3(l / max(r, 1e-4), sqrt(max(0.0, 1.0 - d * d)));
-  vec3 L = normalize(vec3(-0.45, 0.55, 0.7));
-  float diff = clamp(dot(n, L), 0.0, 1.0);
-  float spec = pow(clamp(dot(reflect(-L, n), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 26.0);
-  float rim = pow(1.0 - n.z, 2.5);
-  return base * (0.25 + 0.85 * diff) + vec3(1.0) * spec * 0.8 + base * rim * 0.35;
-}
-
-vec3 shade(vec2 p, vec2 uv, float t) {
-  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0; q.y = -q.y;
-  q = abs(q);
-  float g = 0.2 / (0.5 + 0.5 * uA);
-  vec3 col = getMappedColor(0.0) * 0.12;
-  for (int L = 0; L < 2; L++) {
-    float sc = L == 0 ? 1.0 : 2.0;
-    vec2 z = q / g * sc + vec2(t * 0.25 * sc, t * 0.1);
-    vec2 id = floor(z);
-    vec2 l = fract(z) - 0.5;
-    float h = hash21(id + float(L) * 17.0);
-    float h2 = hash21(id + 31.0 + float(L) * 5.0);
-    vec3 base = getMappedColor(clamp(0.2 + 0.75 * fract(h * 1.7 + float(L) * 0.37), 0.0, 0.97));
-    float a;
-    if (h < 0.16 + 0.18 * uB) {
-      vec3 b = beadShade(l, 0.38, base, a);
-      col = mix(col, b, a * (1.0 - 0.3 * float(L)));
-    } else if (h < 0.7) {
-      vec2 d = h2 < 0.5 ? l : l.yx;
-      float bar = smoothstep(0.09, 0.07, abs(d.y)) * smoothstep(0.5, 0.42, abs(d.x));
-      float top = smoothstep(0.0, 0.08, 0.09 - d.y) * 0.4;
-      col = mix(col, base * (0.7 + top) + vec3(1.0) * pow(1.0 - clamp(abs(d.y) / 0.09, 0.0, 1.0), 3.0) * 0.25, bar * (1.0 - 0.3 * float(L)));
-    }
-  }
-  return col * (1.0 + uBass * 0.12);
-}`;
-
 // A skyline of columns: each column rises and falls on its own beat (higher with the bass), stepped into soft blocks that run from one end
 // of the palette at the foot to the other at the top, on a dark ground.
 const SKYLINE = `
@@ -2956,7 +2913,6 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   terrace: TERRACE,
   blinds: BLINDS,
   skyline: SKYLINE,
-  beadmaze: BEADMAZE,
   pearlrows: PEARLROWS,
   beadcorridor: BEADCORRIDOR,
   wiresheets: WIRESHEETS,

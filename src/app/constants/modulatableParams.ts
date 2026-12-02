@@ -328,8 +328,6 @@ export const MODULATABLE_PARAMS: ModulatableParam[] = [
   { key: 'blindsSpeed', label: 'Blinds Speed', category: 'Blinds', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'skylineScale', label: 'Skyline Scale', category: 'Skyline', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'skylineSpeed', label: 'Skyline Speed', category: 'Skyline', min: 0.0, max: 3.0, target: 'fieldSpeed' },
-  { key: 'beadmazeScale', label: 'Bead Maze Scale', category: 'Bead Maze', min: 0.3, max: 3.0, target: 'fieldScale' },
-  { key: 'beadmazeSpeed', label: 'Bead Maze Speed', category: 'Bead Maze', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'pearlrowsScale', label: 'Pearl Rows Scale', category: 'Pearl Rows', min: 0.3, max: 3.0, target: 'fieldScale' },
   { key: 'pearlrowsSpeed', label: 'Pearl Rows Speed', category: 'Pearl Rows', min: 0.0, max: 3.0, target: 'fieldSpeed' },
   { key: 'beadcorridorScale', label: 'Bead Corridor Scale', category: 'Bead Corridor', min: 0.3, max: 3.0, target: 'fieldScale' },
