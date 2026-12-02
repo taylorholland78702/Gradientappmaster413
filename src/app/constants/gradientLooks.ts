@@ -422,6 +422,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Cyan Pearls', colors: ['#02060a', '#0a5a8a', '#4ad0f0', '#f0fcff'], speed: 1.2 },
     { name: 'Rose Pearls', colors: ['#0a0408', '#7a2a4a', '#ff8aa8', '#fff0f4'] },
   ],
+  beadmaze: [
+    { name: 'Bead Circuit', colors: ['#05060a', '#1a8ad8', '#ff6a8a', '#f6ecff'] },
+    { name: 'Amber Maze', colors: ['#080402', '#7a3a0a', '#ff9a2a', '#fff0d0'], speed: 1.2 },
+    { name: 'Mint Circuit', colors: ['#020806', '#0a5a4a', '#4ae0b0', '#eafff6'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
