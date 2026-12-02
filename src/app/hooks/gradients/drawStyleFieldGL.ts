@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'wiresheets';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'wiresheets' | 'beadcorridor';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -2314,6 +2314,44 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col;
 }`;
 
+// A corridor of glossy beads: a floor and a ceiling of beads on a grid receding to the horizon, mirrored, lit from the upper left and
+// fading with distance. The grid slides toward you and the bass swells the beads.
+const BEADCORRIDOR = `
+// A glossy bead (a small lit sphere) seen straight on: local position l inside radius r, with a highlight and a darker rim.
+// a is the coverage (1 inside, 0 outside, soft at the edge). Light comes from the upper left.
+vec3 beadShade(vec2 l, float r, vec3 base, out float a) {
+  float d = length(l) / max(r, 1e-4);
+  a = smoothstep(1.0, 0.9, d);
+  vec3 n = vec3(l / max(r, 1e-4), sqrt(max(0.0, 1.0 - d * d)));
+  vec3 L = normalize(vec3(-0.45, 0.55, 0.7));
+  float diff = clamp(dot(n, L), 0.0, 1.0);
+  float spec = pow(clamp(dot(reflect(-L, n), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 26.0);
+  float rim = pow(1.0 - n.z, 2.5);
+  return base * (0.25 + 0.85 * diff) + vec3(1.0) * spec * 0.8 + base * rim * 0.35;
+}
+
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0; q.y = -q.y;
+  float ay = abs(q.y);
+  vec3 col = getMappedColor(0.0) * 0.15;
+  if (ay > 0.004) {
+    float z = 0.35 / ay;
+    float xw = q.x * z * (0.6 + 0.5 * uB);
+    float cell = 0.34 / (0.5 + uA * 0.8);
+    vec2 g = vec2(xw, z + t * 0.9) / cell;
+    vec2 id = floor(g);
+    vec2 l = (fract(g) - 0.5) * cell;
+    float r = cell * (0.36 + 0.06 * sin(id.x * 0.7 + id.y * 0.4 + t) + uBass * 0.06);
+    float a;
+    vec3 base = getMappedColor(clamp(0.2 + 0.7 * fract(id.x * 0.043 + (q.y > 0.0 ? 0.0 : 0.5)), 0.0, 0.97));
+    vec3 b = beadShade(l, r, base, a);
+    float fog = exp(-z * 0.11);
+    col = mix(col, b * (0.35 + 0.65 * fog), a * smoothstep(0.0, 0.03, ay));
+    col += getMappedColor(0.6) * exp(-ay * 14.0) * 0.18;
+  }
+  return col;
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -2682,6 +2720,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  beadcorridor: BEADCORRIDOR,
   wiresheets: WIRESHEETS,
   crumple: CRUMPLE,
   bubblering: BUBBLERING,
