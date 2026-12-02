@@ -687,8 +687,8 @@ vec3 shade(vec2 p, vec2 uv, float t) {
     vec3 sp = vec3(rq / R, z);
     float lon = atan(sp.x, z) + t * 0.12;
     float lat = asin(clamp(sp.y, -1.0, 1.0));
-    float h = fbm(vec2(lon * 2.2, lat * 3.0) * 1.4);
-    float crater = smoothstep(0.55, 0.62, fbm(vec2(lon * 4.0, lat * 6.0) + 3.0));
+    float h = fbm(vec2(lon * 2.2, lat * 3.0) * 1.4 * uScale);
+    float crater = smoothstep(0.55, 0.62, fbm(vec2(lon * 4.0, lat * 6.0) * uScale + 3.0));
     float lit = max(dot(nn, normalize(vec3(-0.5, -0.45, 0.75))), 0.0);
     col = getMappedColor(clamp(0.25 + 0.55 * h - 0.12 * crater, 0.0, 0.97)) * (0.15 + 1.05 * lit);
     col += getMappedColor(0.9) * pow(1.0 - z, 3.0) * 0.25;
@@ -711,7 +711,7 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   float xl = abs(abs(q.x) - abs(q.y)) / 1.4142;
   float xw = 1.0 - smoothstep(0.0, 1.8 * px, xl);
   float m = max(abs(q.x), abs(q.y));
-  float lv = log2(max(m, 0.01)) * (1.4 + uB) - t * 0.25;
+  float lv = log2(max(m, 0.01)) * (1.4 + uB) * uScale - t * 0.25;
   float rd = 0.5 - abs(fract(lv) - 0.5);
   float rect = 1.0 - smoothstep(0.0, 0.5 * fwidth(lv) + 0.004, rd);
   float pulse = 0.55 + 0.45 * sin(log2(r) * 5.0 * uScale - t * 2.5);
@@ -1783,6 +1783,7 @@ float waveAt(float x, float t) {
 
 vec3 shade(vec2 p, vec2 uv, float t) {
   vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  q /= max(uScale, 0.2);
   float r = length(q);
   float a = atan(q.x, q.y);
   float m = abs(a) / 3.14159265;
