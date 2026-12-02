@@ -1,5 +1,6 @@
 import type { ComponentProps, RefObject } from 'react';
-import { Camera, Gauge, Infinity as InfinityIcon } from '@phosphor-icons/react';
+import type { ReactNode } from 'react';
+import { Camera, Gauge, Infinity as InfinityIcon, SquaresFour } from '@phosphor-icons/react';
 import { PopoverPortal, type PopoverAnchor } from './PopoverPortal';
 import { ExportPopout } from './ExportPopout';
 import { AutoShufflePopout } from './AutoShufflePopout';
@@ -9,8 +10,8 @@ type ExportProps = Omit<ComponentProps<typeof ExportPopout>, 'isMobile' | 'close
 
 // The rail's popouts (Auto Shuffle, Shuffle intensity, Save & share) rendered through one portal, so opening one from
 // either rail layout never produces two copies. Moved out of InteractiveGradient unchanged.
-export function RailPopouts({ mode, anchor, popoverRef, isMobile, setAnchor, exportProps, autoShuffleProps, intensityProps }: {
-  mode: 'autoShuffle' | 'export' | 'intensity';
+export function RailPopouts({ mode, anchor, popoverRef, isMobile, setAnchor, exportProps, autoShuffleProps, intensityProps, variationControls }: {
+  mode: 'autoShuffle' | 'export' | 'intensity' | 'variations';
   anchor: PopoverAnchor | null;
   popoverRef: RefObject<HTMLDivElement>;
   isMobile: boolean;
@@ -18,6 +19,7 @@ export function RailPopouts({ mode, anchor, popoverRef, isMobile, setAnchor, exp
   exportProps: ExportProps;
   autoShuffleProps: ComponentProps<typeof AutoShufflePopout>;
   intensityProps: ComponentProps<typeof IntensityPopout>;
+  variationControls: ReactNode;
 }) {
   if (!anchor) return null;
   const closePopover = () => setAnchor(null);
@@ -37,6 +39,11 @@ export function RailPopouts({ mode, anchor, popoverRef, isMobile, setAnchor, exp
       title: 'Shuffle intensity',
       icon: <Gauge weight="regular" className={iconCls} />,
       body: <IntensityPopout {...intensityProps} />,
+    },
+    variations: {
+      title: 'Variations',
+      icon: <SquaresFour weight="regular" className={iconCls} />,
+      body: variationControls,
     },
   }[mode];
   return (

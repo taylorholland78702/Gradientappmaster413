@@ -141,6 +141,8 @@ import { useSolarizeState } from '../hooks/state/useSolarizeState';
 import { useShuffleQualityGate } from '../hooks/useShuffleQualityGate';
 import { useVariationField } from '../hooks/useVariationField';
 import { VariationField } from './VariationField';
+import { VariationControls } from './VariationControls';
+import type { Tile } from '../hooks/useVariationField';
 import { shuffleLearning } from '../utils/shuffleLearning';
 import { shuffleMarks } from '../utils/shuffleMarks';
 import { ShuffleMarkBar } from './ShuffleMarkBar';
@@ -908,7 +910,6 @@ export function InteractiveGradient() {
 
   // The variation field: nine looks around the current one, as stills (hooks/useVariationField.ts).
   const variations = useVariationField({ canvasRef, buildSnapshot: () => buildSnapshot(), applyCandidate: applyShuffleCandidate, saveCurrentState });
-  const openVariations = variations.openField;
 
   // Shuffle click handler — single click = full remix, shared by both the
   // collapsed-cluster button and the expanded panel's tab-row shuffle
@@ -960,6 +961,17 @@ export function InteractiveGradient() {
   // but a real "present in the layout, absent from the painted/hit-tested
   // page" case — a portal sidesteps the whole ancestor-clipping chain.
   const { popoverMode, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, autoShufflePopoverRef, openAutoShufflePopover, openExportPopover, openIntensityPopover, openAboutPanel } = usePopoutAnchor({ panelRef, isMobile, activeTab, setActiveTab, setIsAboutOpen });
+  // The variation field is open exactly while its popout is: opening the popout renders the field, closing it (Esc, a click
+  // elsewhere, the Variations button again) puts the look back as it was.
+  const variationsShown = !!autoShufflePopoverAnchor && popoverMode === 'variations';
+  useEffect(() => {
+    if (variationsShown && !variations.open) variations.openField();
+    else if (!variationsShown && variations.open) variations.close();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [variationsShown]);
+  const closeVariations = () => setAutoShufflePopoverAnchor(null);
+  const applyVariation = () => { if (variations.selected) { variations.choose(variations.selected); closeVariations(); } };
+  const chooseVariation = (t: Tile) => { variations.choose(t); closeVariations(); };
   // Undo to previous state (up to 10 levels)
   // Apply a snapshot's values to live state (shared by undo and redo)
 
@@ -1342,7 +1354,7 @@ export function InteractiveGradient() {
   const controlRailProps = {
     isMobile,
     onWordmarkClick: openAboutPanel,
-    handleWavClick, onOpenVariations: openVariations,
+    handleWavClick, onOpenVariations: (el?: HTMLElement | null) => openAutoShufflePopover(el, 'variations'),
     isWavPressed,
     isAutoShuffleOn,
     isNewPresetPending,
@@ -1376,14 +1388,23 @@ export function InteractiveGradient() {
     recordVideo: startVideoTake,
   };
 
+  const variationControls = (
+    <VariationControls
+      busy={variations.busy} progress={variations.progress} total={variations.count}
+      strength={variations.strength} setStrength={variations.setStrength}
+      selected={variations.selected} ready={!!variations.center}
+      onUse={applyVariation} onMutate={() => variations.selected && variations.mutate(variations.selected)} onAgain={variations.again} onClose={closeVariations}
+    />
+  );
+
   return (
     <>
     <ShuffleMarkBar onShuffle={() => evolveWithFactor(1)} />
     {variations.open && (
       <VariationField
-        busy={variations.busy} progress={variations.progress} strength={variations.strength} setStrength={variations.setStrength}
-        center={variations.center} tiles={variations.tiles}
-        onChoose={variations.choose} onMutate={variations.mutate} onAgain={variations.again} onClose={variations.close}
+        isMobile={isMobile} popoverRef={autoShufflePopoverRef}
+        busy={variations.busy} center={variations.center} tiles={variations.tiles} selected={variations.selected}
+        onCount={variations.setCount} onSelect={variations.setSelected} onChoose={chooseVariation} onClose={closeVariations}
       />
     )}
     <GradientAppView
@@ -1398,7 +1419,7 @@ export function InteractiveGradient() {
     handleWheel={handleWheel} hasRevealed={hasRevealed} isAboutOpen={isAboutOpen} isAutoShuffleOn={isAutoShuffleOn}
     isControlsVisible={isControlsVisible} isDisplayLinkCopied={isDisplayLinkCopied} isMobile={isMobile} isRecording={isRecording}
     mobilePanelMaxHeight={mobilePanelMaxHeight} motionDenied={motionDenied} panelRef={panelRef} photoInputRef={photoInputRef}
-    popoverMode={popoverMode} railRect={railRect} savePreview={savePreview} reduceFlash={reduceFlash} setReduceFlash={setReduceFlash} shuffleIntensity={shuffleIntensity} setShuffleIntensity={setShuffleIntensity} loadAudioFile={loadAudioFile} videoResult={videoResult ?? gifResult} clearVideoResult={() => { clearVideoResult(); clearGifResult(); }} setAutoShuffleIntervalSec={setAutoShuffleIntervalSec}
+    popoverMode={popoverMode} variationControls={variationControls} railRect={railRect} savePreview={savePreview} reduceFlash={reduceFlash} setReduceFlash={setReduceFlash} shuffleIntensity={shuffleIntensity} setShuffleIntensity={setShuffleIntensity} loadAudioFile={loadAudioFile} videoResult={videoResult ?? gifResult} clearVideoResult={() => { clearVideoResult(); clearGifResult(); }} setAutoShuffleIntervalSec={setAutoShuffleIntervalSec}
     setAutoShufflePopoverAnchor={setAutoShufflePopoverAnchor} setAutoShuffleScope={setAutoShuffleScope} setExportAspect={setExportAspect} setExportSize={setExportSize}
     setIsAboutOpen={setIsAboutOpen} setIsAutoShuffleOn={setIsAutoShuffleOn} setSavePreview={setSavePreview}
     shakeEnabled={shakeEnabled} shakeWrapperRef={shakeWrapperRef} showWavHint={showWavHint}

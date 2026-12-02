@@ -17,7 +17,7 @@ export interface ControlRailProps {
   // Shuffle / Auto Shuffle
   handleWavClick: () => void;
   // Opens the variation field: nine looks around this one.
-  onOpenVariations: () => void;
+  onOpenVariations: (triggerEl?: HTMLElement | null) => void;
   isWavPressed: boolean;
   isAutoShuffleOn: boolean;
   isNewPresetPending: boolean;
@@ -210,7 +210,7 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
         <Shuffle weight="regular" className={iconCls} />
       </button>
       <button
-        onClick={onOpenVariations}
+        onClick={(e) => onOpenVariations(e.currentTarget)}
         className={`${railBtnBase} text-white hover:bg-wav-hover`}
         title="Variations: nine looks around this one"
         aria-label="Variations"

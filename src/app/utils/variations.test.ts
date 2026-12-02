@@ -42,4 +42,12 @@ describe('variations', () => {
     const added = withEffect.find(x => x.label.startsWith('+ '))!;
     expect(added.snapshot.activeEffects).toContain('thin-film');
   });
+
+  it('makes as many neighbours as asked for, each with its own label', () => {
+    for (const n of [3, 8, 14, 24]) {
+      const v = makeVariations(base, 0.5, seeded(), n);
+      expect(v.length).toBe(n);
+      expect(new Set(v.map(x => x.label)).size).toBe(n);
+    }
+  });
 });

@@ -54,28 +54,58 @@ function tweak(snap: Snapshot, amount: number, rng: () => number): Snapshot {
   return out as Snapshot;
 }
 
-export function makeVariations(base: Snapshot, strength = 0.5, rng: () => number = Math.random): Variation[] {
+// How many tiles fit is up to the screen, so this makes as many as asked for. The first eight are the named moves, the rest
+// go further: stronger or combined moves, the family's other looks, other effects, then plain tweaks.
+export function makeVariations(base: Snapshot, strength = 0.5, rng: () => number = Math.random, count = 8): Variation[] {
   const s = clamp(strength, 0.1, 1);
   const hue = 18 + 50 * s, light = 0.1 + 0.2 * s;
-  const list: Variation[] = [];
-  list.push({ label: 'cooler', snapshot: recolor(base, (h, sat, l) => [h - hue, sat, l]) });
-  list.push({ label: 'warmer', snapshot: recolor(base, (h, sat, l) => [h + hue, sat, l]) });
-  list.push({ label: 'darker', snapshot: recolor(base, (h, sat, l) => [h, sat, l * (1 - light)]) });
-  list.push({ label: 'lighter', snapshot: recolor(base, (h, sat, l) => [h, sat * (1 - light * 0.4), l + (100 - l) * light]) });
-  // busier / smoother: the scale slider the gradient already has
   const scaleKey = (typeof base.fieldScale === 'number' ? 'fieldScale' : null) as NumKey | null;
-  list.push({ label: 'busier', snapshot: scaleKey ? ({ ...tweak(base, s * 0.5, rng), [scaleKey]: clamp((base[scaleKey] as number) * (1 + 0.6 * s), 0.3, 3) } as Snapshot) : tweak(base, s, rng) });
-  list.push({ label: 'smoother', snapshot: scaleKey ? ({ ...tweak(base, s * 0.5, rng), [scaleKey]: clamp((base[scaleKey] as number) * (1 - 0.45 * s), 0.3, 3) } as Snapshot) : tweak(base, s, rng) });
-  // a look from the same gradient's family, if it has one that differs from the current colours
+  const scaled = (mult: number): Snapshot => scaleKey
+    ? ({ ...tweak(base, s * 0.5, rng), [scaleKey]: clamp((base[scaleKey] as number) * mult, 0.3, 3) } as Snapshot)
+    : tweak(base, s, rng);
   const looks = (base.gradientType && GRADIENT_LOOKS[base.gradientType]) || [];
   const first = base.gradientColors?.[0];
-  const other = looks.find(l => { const c = hexToRgb(l.colors[0]); return !first || Math.abs(c.r - first.r) + Math.abs(c.g - first.g) + Math.abs(c.b - first.b) > 30; });
-  if (other) list.push({ label: other.name.toLowerCase(), snapshot: withColors(base, other.colors.map(hexToRgb)) });
-  else list.push({ label: 'tweaked', snapshot: tweak(base, s, rng) });
-  // one more effect from a small set that suits almost anything, or a wilder tweak when they are all on already
+  const differs = (hex: string) => { const c = hexToRgb(hex); return !first || Math.abs(c.r - first.r) + Math.abs(c.g - first.g) + Math.abs(c.b - first.b) > 30; };
+  const otherLooks = looks.filter(l => differs(l.colors[0]));
   const active = (base.activeEffects ?? []) as EffectType[];
-  const add = GENTLE_EFFECTS.filter(e => !active.includes(e));
-  if (add.length > 0) { const e = add[Math.floor(rng() * add.length)]; list.push({ label: '+ ' + String(e).replace('-', ' '), snapshot: { ...tweak(base, s * 0.4, rng), activeEffects: [...active, e] } }); }
-  else list.push({ label: 'wilder', snapshot: tweak(base, Math.min(1, s * 1.6), rng) });
-  return list;
+  const addable = GENTLE_EFFECTS.filter(e => !active.includes(e));
+  const withEffect = (e: EffectType): Snapshot => ({ ...tweak(base, s * 0.4, rng), activeEffects: [...active, e] });
+  const effectLabel = (e: EffectType) => '+ ' + String(e).replace('-', ' ');
+
+  // each entry is built only if it is needed, in the order they are used
+  const pool: (() => Variation)[] = [
+    () => ({ label: 'cooler', snapshot: recolor(base, (h, sat, l) => [h - hue, sat, l]) }),
+    () => ({ label: 'warmer', snapshot: recolor(base, (h, sat, l) => [h + hue, sat, l]) }),
+    () => ({ label: 'darker', snapshot: recolor(base, (h, sat, l) => [h, sat, l * (1 - light)]) }),
+    () => ({ label: 'lighter', snapshot: recolor(base, (h, sat, l) => [h, sat * (1 - light * 0.4), l + (100 - l) * light]) }),
+    () => ({ label: 'busier', snapshot: scaled(1 + 0.6 * s) }),
+    () => ({ label: 'smoother', snapshot: scaled(1 - 0.45 * s) }),
+    () => (otherLooks[0] ? { label: otherLooks[0].name.toLowerCase(), snapshot: withColors(base, otherLooks[0].colors.map(hexToRgb)) } : { label: 'tweaked', snapshot: tweak(base, s, rng) }),
+    () => (addable[0] ? { label: effectLabel(addable[0]), snapshot: withEffect(addable[0]) } : { label: 'wilder', snapshot: tweak(base, Math.min(1, s * 1.6), rng) }),
+    () => ({ label: 'vivid', snapshot: recolor(base, (h, sat, l) => [h, sat * (1 + 0.6 * s), l]) }),
+    () => ({ label: 'muted', snapshot: recolor(base, (h, sat, l) => [h, sat * (1 - 0.55 * s), l]) }),
+    () => ({ label: 'cool and dark', snapshot: recolor(base, (h, sat, l) => [h - hue, sat, l * (1 - light)]) }),
+    () => ({ label: 'warm and light', snapshot: recolor(base, (h, sat, l) => [h + hue, sat * (1 - light * 0.3), l + (100 - l) * light]) }),
+    () => ({ label: 'much cooler', snapshot: recolor(base, (h, sat, l) => [h - hue * 2, sat, l]) }),
+    () => ({ label: 'much warmer', snapshot: recolor(base, (h, sat, l) => [h + hue * 2, sat, l]) }),
+    () => ({ label: 'deeper', snapshot: recolor(base, (h, sat, l) => [h, sat * 1.1, l * (1 - light * 1.8)]) }),
+    () => ({ label: 'airier', snapshot: recolor(base, (h, sat, l) => [h, sat * 0.85, l + (100 - l) * light * 1.8]) }),
+    () => ({ label: 'much busier', snapshot: scaled(1 + 1.2 * s) }),
+    () => ({ label: 'much smoother', snapshot: scaled(1 - 0.7 * s) }),
+    () => ({ label: 'opposite', snapshot: recolor(base, (h, sat, l) => [h + 180, sat, l]) }),
+    () => ({ label: 'wilder', snapshot: tweak(base, Math.min(1, s * 1.6), rng) }),
+  ];
+  for (const l of otherLooks.slice(1)) pool.push(() => ({ label: l.name.toLowerCase(), snapshot: withColors(base, l.colors.map(hexToRgb)) }));
+  for (const e of addable.slice(1)) pool.push(() => ({ label: effectLabel(e), snapshot: withEffect(e) }));
+  let extra = 0;
+  while (pool.length < count) { const k = ++extra; pool.push(() => ({ label: 'tweak ' + k, snapshot: tweak(base, Math.min(1, s * (0.8 + 0.15 * k)), rng) })); }
+  // labels must be distinct even when two moves land on the same name
+  const seen = new Set<string>();
+  return pool.slice(0, Math.max(0, count)).map(make => {
+    const v = make();
+    let label = v.label, n = 2;
+    while (seen.has(label)) label = `${v.label} ${n++}`;
+    seen.add(label);
+    return { ...v, label };
+  });
 }

@@ -1,61 +1,101 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import type { Tile } from '../hooks/useVariationField';
 
-// The variation field overlay: a three by three grid with the current look in the middle and eight neighbours around it.
-interface Props {
-  busy: boolean; progress: number; strength: number; setStrength: (v: number) => void;
-  center: Tile | null; tiles: Tile[];
-  onChoose: (t: Tile) => void; onMutate: (t: Tile) => void; onAgain: () => void; onClose: () => void;
+// The variation field overlay: a grid of looks that fills the space right of the rail and its popout (above them on a phone),
+// with the current look in the middle and as many neighbours around it as fit. The controls live in the rail's popout.
+const GAP = 8;
+
+// Columns and rows for an area: tiles at least `minW` wide, never more than `max` of them, rows chosen so they fill the height.
+function layoutFor(w: number, h: number, minW: number, max: number): { cols: number; rows: number; ratio: number } {
+  let width = minW;
+  for (let guard = 0; guard < 40; guard++) {
+    const cols = Math.max(1, Math.floor((w + GAP) / (width + GAP)));
+    const tileW = (w - (cols - 1) * GAP) / cols;
+    const rows = Math.max(1, Math.round((h + GAP) / (tileW / 1.6 + GAP)));
+    if (cols * rows <= max || width > w) return { cols, rows, ratio: tileW / ((h - (rows - 1) * GAP) / rows) };
+    width += 12;
+  }
+  return { cols: 2, rows: 2, ratio: 1.6 };
 }
 
-export function VariationField({ busy, progress, strength, setStrength, center, tiles, onChoose, onMutate, onAgain, onClose }: Props) {
-  const [sel, setSel] = useState<number>(4);
-  useEffect(() => { setSel(4); }, [center]);
+interface Props {
+  isMobile: boolean; popoverRef: RefObject<HTMLDivElement>;
+  busy: boolean; center: Tile | null; tiles: Tile[]; selected: Tile | null;
+  onCount: (count: number, ratio: number) => void;
+  onSelect: (t: Tile) => void; onChoose: (t: Tile) => void; onClose: () => void;
+}
+
+export function VariationField({ isMobile, popoverRef, busy, center, tiles, selected, onCount, onSelect, onChoose, onClose }: Props) {
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [edge, setEdge] = useState<{ left: number; bottom: number }>({ left: 0, bottom: 0 });
+  const [grid, setGrid] = useState<{ cols: number; rows: number }>({ cols: 3, rows: 3 });
+
+  // sit beside the popout (above it on a phone), whatever size it is
+  useLayoutEffect(() => {
+    const place = () => {
+      const r = popoverRef.current?.getBoundingClientRect();
+      if (!r) return;
+      setEdge(isMobile ? { left: 0, bottom: Math.max(0, window.innerHeight - r.top) } : { left: r.right, bottom: 0 });
+    };
+    place();
+    const el = popoverRef.current;
+    const ro = el && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(place) : null;
+    if (el && ro) ro.observe(el);
+    window.addEventListener('resize', place);
+    return () => { ro?.disconnect(); window.removeEventListener('resize', place); };
+  }, [popoverRef, isMobile]);
+
+  // how many tiles fit in the space that is left
+  useLayoutEffect(() => {
+    const el = gridRef.current;
+    if (!el) return;
+    const measure = () => {
+      const w = el.clientWidth, h = el.clientHeight;
+      if (w < 80 || h < 80) return;
+      const l = layoutFor(w, h, isMobile ? 130 : 200, 20);
+      setGrid({ cols: l.cols, rows: l.rows });
+      onCount(l.cols * l.rows, l.ratio);
+    };
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMobile, edge.left, edge.bottom]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
   }, [onClose]);
-  // eight neighbours around the middle one
-  const cells: (Tile | null)[] = center && tiles.length === 8 ? [...tiles.slice(0, 4), center, ...tiles.slice(4)] : Array(9).fill(null);
-  const chosen = cells[sel];
+
+  const total = grid.cols * grid.rows;
+  const ci = Math.floor(total / 2);
+  const ready = !!center && tiles.length === total - 1;
+  const cells: (Tile | null)[] = ready ? [...tiles.slice(0, ci), center as Tile, ...tiles.slice(ci)] : Array(total).fill(null);
   return (
-    <div role="dialog" aria-modal="true" aria-label="Variations" className="fixed inset-0 z-[80] bg-black text-white flex flex-col lg:flex-row gap-4 p-4 overflow-auto">
-      <div className="flex-1 min-w-0 flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold tracking-wide">Variations</h2>
-          <span className="text-[10px] text-wav-text-2">{busy ? `Rendering ${progress} of 8…` : 'Pick one to try, or mutate it to see its neighbours'}</span>
-        </div>
-        <div className="grid grid-cols-3 gap-2 max-w-[860px]">
-          {cells.map((t, i) => (
-            <button
-              key={i}
-              onClick={() => t && setSel(i)}
-              onDoubleClick={() => t && onChoose(t)}
-              disabled={!t}
-              aria-pressed={sel === i}
-              title={t ? (i === 4 ? 'The look you have now' : `${t.label}: double-click to use it`) : 'Rendering'}
-              className={`relative aspect-[16/10] overflow-hidden border-2 ${sel === i ? 'border-white' : 'border-transparent hover:border-wav-line-strong'} bg-wav-field`}
-            >
-              {t ? <img src={t.thumb} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} /> : <span className="absolute inset-0 animate-pulse bg-wav-field" />}
-              {t && <span className={`absolute left-1.5 top-1.5 px-1.5 py-0.5 text-[10px] ${i === 4 ? 'bg-white text-black font-bold' : 'bg-wav-surface text-white'}`}>{i === 4 ? (center?.label === 'now' ? 'now' : center?.label) : t.label}</span>}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="w-full lg:w-[260px] flex-shrink-0 flex flex-col gap-3">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="variation-strength" className="text-[10px] text-wav-text-2 font-medium uppercase tracking-wide">How far apart</label>
-          <input id="variation-strength" type="range" min="0.1" max="1" step="0.05" value={strength} onChange={(e) => setStrength(parseFloat(e.target.value))} className="w-full" />
-          <div className="flex justify-between text-[10px] text-wav-text-3"><span>close</span><span>far</span></div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button onClick={() => chosen && onChoose(chosen)} disabled={!chosen || busy} className="px-3 py-1.5 text-[11px] font-semibold bg-white text-black disabled:opacity-40">Use this</button>
-          <button onClick={() => chosen && onMutate(chosen)} disabled={!chosen || busy} className="px-3 py-1.5 text-[11px] border border-wav-line-strong hover:bg-wav-hover disabled:opacity-40">Mutate</button>
-          <button onClick={onAgain} disabled={!center || busy} className="px-3 py-1.5 text-[11px] border border-wav-line-strong hover:bg-wav-hover disabled:opacity-40">New neighbours</button>
-          <button onClick={onClose} className="px-3 py-1.5 text-[11px] border border-wav-line-strong hover:bg-wav-hover">Close</button>
-        </div>
-        <p className="text-[10px] text-wav-text-3">Use this puts it on the canvas, and Undo brings back what you had. Mutate makes the next nine around the one you picked. Esc closes.</p>
+    <div
+      data-keep-popover
+      role="region"
+      aria-label="Variations"
+      className="fixed top-0 right-0 z-40 bg-black text-white p-2"
+      style={{ left: edge.left, bottom: edge.bottom }}
+    >
+      <div ref={gridRef} className="w-full h-full grid" style={{ gridTemplateColumns: `repeat(${grid.cols}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${grid.rows}, minmax(0, 1fr))`, gap: GAP }}>
+        {cells.map((t, i) => (
+          <button
+            key={i}
+            onClick={() => t && onSelect(t)}
+            onDoubleClick={() => t && onChoose(t)}
+            disabled={!t}
+            aria-pressed={!!t && selected === t}
+            title={t ? (i === ci ? 'The look you have now (or the one you mutated from)' : `${t.label}: double-click to use it`) : 'Rendering'}
+            className={`relative min-h-0 min-w-0 overflow-hidden border-2 bg-wav-field ${t && selected === t ? 'border-white' : 'border-transparent hover:border-wav-line-strong'}`}
+          >
+            {t ? <img src={t.thumb} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} /> : <span className={`absolute inset-0 bg-wav-field ${busy ? 'animate-pulse' : ''}`} />}
+            {t && <span className={`absolute left-1.5 top-1.5 px-1.5 py-0.5 text-[10px] ${i === ci ? 'bg-white text-black font-bold' : 'bg-wav-surface text-white'}`}>{i === ci ? (center?.label === 'now' ? 'now' : `from ${center?.label}`) : t.label}</span>}
+          </button>
+        ))}
       </div>
     </div>
   );
