@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'wiresheets' | 'beadcorridor' | 'pearlrows' | 'skyline' | 'blinds' | 'terrace' | 'tubefan' | 'frost' | 'glassbricks' | 'gyro';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'wiresheets' | 'beadcorridor' | 'pearlrows' | 'skyline' | 'blinds' | 'terrace' | 'tubefan' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -2539,6 +2539,25 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col;
 }`;
 
+// A hexagonal tunnel: hexagonal rings receding to a vanishing point, each ring a glowing edge, the six walls shaded in turn and the rings
+// streaming toward you; the bass makes them flash.
+const HEXTUNNEL = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0; q.y = -q.y;
+  float hx = max(abs(q.y), abs(q.x) * 0.866 + abs(q.y) * 0.5) + 1e-4;
+  float depth = 0.4 / hx;
+  float k = 2.0 + 3.0 * uA;
+  float f = fract(depth * k - t * 0.7);
+  float edge = smoothstep(0.1, 0.0, abs(f - 0.5) - 0.38 * (1.0 - uB * 0.2));
+  float sector = floor((atan(q.y, q.x) + 3.14159265) / 1.0471976);
+  float fog = exp(-depth * 0.18);
+  vec3 wall = getMappedColor(clamp(0.1 + 0.75 * fract(sector * 0.17 + depth * 0.05), 0.0, 0.97)) * (0.1 + 0.16 * f) * fog;
+  vec3 line = getMappedColor(clamp(0.5 + 0.45 * fract(sector * 0.13), 0.0, 0.97));
+  vec3 col = wall + line * edge * (0.5 + 0.9 * fog) * (1.0 + uBass * 0.5) + vec3(1.0) * edge * 0.25 * fog;
+  col += getMappedColor(0.9) * exp(-hx * 4.0) * 0.3;
+  return col;
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -2907,6 +2926,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  hextunnel: HEXTUNNEL,
   gyro: GYRO,
   glassbricks: GLASSBRICKS,
   frost: FROST,
