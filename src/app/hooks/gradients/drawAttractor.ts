@@ -1,3 +1,4 @@
+import { paintParticleBackdrop } from './particleBackdrop';
 import type { DrawCtx } from '../canvasDrawTypes';
 export function drawAttractor(P: DrawCtx): CanvasGradient | undefined {
   const {
@@ -211,19 +212,22 @@ export function drawAttractor(P: DrawCtx): CanvasGradient | undefined {
           const pc = 2.4 + Math.sin(at * 0.07) * (0.9 + attrBassMod);
           const pd = -2.1 + Math.cos(at * 0.11) * (0.9 + attrBassMod);
 
+          // Erase alpha rather than painting black, so the buffer stays transparent over the backdrop.
+          abCtx.globalCompositeOperation = 'destination-out';
           abCtx.fillStyle = `rgba(0,0,0,${attractorTrailFade})`;
           abCtx.fillRect(0, 0, displayWidth, displayHeight);
+          abCtx.globalCompositeOperation = 'source-over';
 
           const attractorCenterX = displayWidth / 2;
           const attractorCenterY = displayHeight / 2;
           const scaleFactor = (Math.min(displayWidth, displayHeight) / 4.2) * attractorScale * (1 + (attrAudio ? audioMidsLevel * 0.15 : 0));
-          const stepsPerFrame = 150;
+          const stepsPerFrame = 400;
           const dotSize = Math.max(0.5, attractorDotSize) * (1 + (attrAudio ? audioTrebleLevel * 0.6 : 0));
           const dotOffset = dotSize / 2;
           for (let i = 0; i < points.length; i++) {
             const p = points[i];
             const color = gradientColors[i % gradientColors.length] || { r: 255, g: 255, b: 255 };
-            abCtx.fillStyle = `rgba(${color.r}, ${color.g}, ${color.b}, 0.5)`;
+            abCtx.fillStyle = `rgba(${color.r}, ${color.g}, ${color.b}, 0.8)`;
             let px = p.x, py = p.y;
             for (let s = 0; s < stepsPerFrame; s++) {
               const nx = Math.sin(pa * py) - Math.cos(pb * px);
@@ -234,8 +238,7 @@ export function drawAttractor(P: DrawCtx): CanvasGradient | undefined {
             p.x = px; p.y = py;
           }
 
-          ctx.fillStyle = '#000000';
-          ctx.fillRect(0, 0, displayWidth, displayHeight);
+          paintParticleBackdrop(ctx, displayWidth, displayHeight, gradientColors);
           ctx.drawImage(attractorBufferRef.current, 0, 0);
   return gradient;
 }
