@@ -129,3 +129,10 @@ export const VANISH_LOOKS: EffectLook[] = [
   { name: 'Fast Lane', values: { vanishDepth: 1, vanishScroll: 0.9 } },
   { name: 'Still Plane', values: { vanishDepth: 0.9, vanishScroll: 0 } },
 ];
+
+export const SLATS_LOOKS: EffectLook[] = [
+  { name: 'Fine Blinds', values: { slatsCount: 48, slatsShift: 0.3 } },
+  { name: 'Wide Slats', values: { slatsCount: 12, slatsShift: 0.6 } },
+  { name: 'Loose Slats', values: { slatsCount: 24, slatsShift: 1 } },
+  { name: 'Still Blinds', values: { slatsCount: 32, slatsShift: 0 } },
+];
