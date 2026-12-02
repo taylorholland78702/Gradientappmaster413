@@ -62,8 +62,6 @@ export const SHARE_OWNED_BY: Readonly<Record<string, { gradients?: string[]; eff
   slitScanDirection: { effects: ['slit-scan'] },
   slatsMode: { effects: ['slats'] },
   vanishMode: { effects: ['vanish'] },
-  glossMode: { effects: ['gloss'] },
-  posterMode: { effects: ['poster-frame'] },
   floorMode: { effects: ['floor'] },
   thinFilmMode: { effects: ['thin-film'] },
   heatHaloMode: { effects: ['heat-halo'] },

@@ -14,8 +14,6 @@ const NEW_EFFECT_PARAMS: Record<string, string[]> = {
   stipple: ['stippleSize', 'stippleDensity'],
   'slats': ['slatsCount', 'slatsShift'],
   'vanish': ['vanishDepth', 'vanishScroll'],
-  'gloss': ['glossShine', 'glossSmooth'],
-  'poster-frame': ['posterWidth', 'posterBevel'],
   'floor': ['floorHorizon', 'floorFade'],
   'thin-film': ['thinFilmStrength', 'thinFilmScale'],
   'heat-halo': ['heatHaloSize', 'heatHaloGlow'],

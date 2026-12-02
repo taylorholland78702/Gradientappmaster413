@@ -109,19 +109,7 @@ export const FLOOR_LOOKS: EffectLook[] = [
   { name: 'Short Glow', values: { floorHorizon: 0.68, floorFade: 0.3 } },
 ];
 
-export const POSTER_FRAME_LOOKS: EffectLook[] = [
-  { name: 'Thin', values: { posterWidth: 0.025, posterBevel: 0.5 } },
-  { name: 'Classic', values: { posterWidth: 0.05, posterBevel: 0.7 } },
-  { name: 'Wide', values: { posterWidth: 0.1, posterBevel: 0.8 } },
-  { name: 'Flat', values: { posterWidth: 0.06, posterBevel: 0 } },
-];
 
-export const GLOSS_LOOKS: EffectLook[] = [
-  { name: 'Wet Look', values: { glossShine: 1.2, glossSmooth: 0.6 } },
-  { name: 'Soft Sheen', values: { glossShine: 0.6, glossSmooth: 1.4 } },
-  { name: 'Hard Plastic', values: { glossShine: 1.5, glossSmooth: 0.3 } },
-  { name: 'Faint', values: { glossShine: 0.35, glossSmooth: 1 } },
-];
 
 export const VANISH_LOOKS: EffectLook[] = [
   { name: 'Wide Floor', values: { vanishDepth: 0.6, vanishScroll: 0.3 } },
