@@ -312,11 +312,6 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Gold Balls', colors: ['#080400', '#a86a0a', '#ffc02a', '#fff4c8'], speed: 1.2 },
     { name: 'Mono Balls', colors: ['#050505', '#3a3a3a', '#b0b0b0', '#ffffff'] },
   ],
-  orbsring: [
-    { name: 'Pearl Ring', colors: ['#04040a', '#c8506a', '#6ac0b0', '#fff0f0'] },
-    { name: 'Neon Ring', colors: ['#030308', '#2a6aff', '#ff3ab0', '#ffe82a'], speed: 1.2 },
-    { name: 'Frost Ring', colors: ['#02060c', '#2a6aa8', '#8ad0ff', '#f0fcff'] },
-  ],
   chains: [
     { name: 'Chain Link', colors: ['#fff8f8', '#ff2ab0', '#2a6aff', '#2aff8a'] },
     { name: 'Hot Chain', colors: ['#fffaf4', '#ff3a2a', '#ffb02a', '#2a2aff'], speed: 1.2 },
@@ -402,20 +397,10 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Gold Foil', colors: ['#0c0804', '#6a4a1a', '#e8b84a', '#fff6dc'], speed: 1.2 },
     { name: 'Violet Crush', colors: ['#08040c', '#4a2a6a', '#b88ae8', '#f8f0ff'] },
   ],
-  wiresheets: [
-    { name: 'Glass Paper', colors: ['#eceaf0', '#c8a84a', '#5a8ae0', '#1a1a2a'] },
-    { name: 'Rose Vellum', colors: ['#f4eae8', '#e87a9a', '#7a5ac8', '#2a1018'], speed: 1.2 },
-    { name: 'Mint Acetate', colors: ['#e8f0ec', '#4ac8a0', '#4a7ae0', '#0a1a18'] },
-  ],
   beadcorridor: [
     { name: 'Neon Corridor', colors: ['#05050a', '#1a8ad8', '#ff3a7a', '#f4fcff'] },
     { name: 'Pearl Hall', colors: ['#06060a', '#8aa0c8', '#f0b0c8', '#ffffff'], speed: 1.2 },
     { name: 'Amber Corridor', colors: ['#080402', '#7a3a0a', '#ffa02a', '#fff4d8'] },
-  ],
-  pearlrows: [
-    { name: 'Pearl Strands', colors: ['#06060a', '#8aa0c8', '#f4c8d8', '#ffffff'] },
-    { name: 'Cyan Pearls', colors: ['#02060a', '#0a5a8a', '#4ad0f0', '#f0fcff'], speed: 1.2 },
-    { name: 'Rose Pearls', colors: ['#0a0408', '#7a2a4a', '#ff8aa8', '#fff0f4'] },
   ],
   skyline: [
     { name: 'Pulse', colors: ['#0a0604', '#e8301a', '#ff9a2a', '#2aa8a8'] },
@@ -431,11 +416,6 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Flavours', colors: ['#1a0a08', '#e8301a', '#ff9a2a', '#2a5ae0'] },
     { name: 'Sand Terrace', colors: ['#2a1808', '#c8782a', '#f0d098', '#2a8a9a'], speed: 1.2 },
     { name: 'Berry Terrace', colors: ['#0a0414', '#7a1a5a', '#ff4a8a', '#ffd8a8'] },
-  ],
-  tubefan: [
-    { name: 'Light Tubes', colors: ['#04040a', '#2a4ae8', '#ff3a3a', '#ffe85a'] },
-    { name: 'Neon Fan', colors: ['#06020a', '#a82ae8', '#ff5aa8', '#5aeaff'], speed: 1.2 },
-    { name: 'Ember Tubes', colors: ['#080402', '#a8300a', '#ff8a2a', '#fff4c8'] },
   ],
   frost: [
     { name: 'Frosted Pane', colors: ['#0a0a14', '#3a4a8a', '#d88ab8', '#fff2e8'] },

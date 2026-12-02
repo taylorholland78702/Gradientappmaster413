@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'wiresheets' | 'beadcorridor' | 'pearlrows' | 'skyline' | 'blinds' | 'terrace' | 'tubefan' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -1636,48 +1636,6 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.15);
 }`;
 
-// Glossy spheres laid out in concentric rings, each ring turning its own way. Ring by ring the spheres grow toward the edge, and a
-// slow pulse runs outward through them.
-const ORBSRING = `
-// A glossy ball seen from the front: the palette runs across its surface like a rainbow, lit from the upper left with a glint.
-vec3 glossBall(vec2 d, float r, float ang, float shift) {
-  vec2 u = d / r;
-  float z = sqrt(max(1.0 - dot(u, u), 0.0));
-  vec3 n = vec3(u, z);
-  float v = 0.5 + 0.5 * dot(u, vec2(cos(ang), sin(ang)));
-  vec3 base = getMappedColor(clamp(0.06 + 0.88 * fract(v * 0.9 + shift), 0.0, 0.97));
-  float lit = max(dot(n, normalize(vec3(-0.45, 0.55, 0.7))), 0.0);
-  vec3 col = base * (0.35 + 0.85 * lit);
-  col += vec3(1.0) * pow(max(dot(n, normalize(vec3(-0.45, 0.55, 0.7) + vec3(0.0, 0.0, 1.0))), 0.0), 60.0) * 0.8;
-  col += getMappedColor(0.9) * pow(1.0 - z, 3.0) * 0.25;
-  return col;
-}
-
-vec3 shade(vec2 p, vec2 uv, float t) {
-  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
-  float sp = 0.34 / max(uScale, 0.4);
-  float r = length(q);
-  float a = atan(q.y, q.x);
-  vec3 col = getMappedColor(0.0) * 0.25;
-  float k0 = floor(r / sp);
-  for (int j = -1; j <= 1; j++) {
-    float k = k0 + float(j);
-    if (k < 0.0) continue;
-    float rk = (k + 0.5) * sp;
-    float n = max(floor(5.0 + 4.0 * k * uA), 5.0);
-    float dir = mod(k, 2.0) * 2.0 - 1.0;
-    float ph = a / 6.2831 * n + dir * t * 0.12 * (1.0 + 0.1 * k) + k * 0.3;
-    float c = floor(ph + 0.5);
-    float ang = (c - dir * t * 0.12 * (1.0 + 0.1 * k) - k * 0.3) / n * 6.2831;
-    vec2 cp = vec2(cos(ang), sin(ang)) * rk;
-    float pulse = 0.5 + 0.5 * sin(k * 0.8 - t * 1.4);
-    float R = sp * (0.26 + 0.2 * pulse) * uB;
-    vec2 d = q - cp;
-    if (length(d) < R) col = glossBall(d, R, ang + 1.5708, k * 0.09);
-  }
-  return col * (1.0 + uBass * 0.15);
-}`;
-
 // Loud interlocked rings on white: a grid of tilted loops, each a tube shaded round and filled with a rainbow that runs around it,
 // with neighbouring loops hooked through each other.
 const CHAINS = `
@@ -2274,30 +2232,6 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col;
 }`;
 
-// Layers of translucent folded sheets on a pale ground: each is a region of warped noise filled with a see-through colour, with a bright edge
-// where it ends and thin dark wire lines running along its contours.
-const WIRESHEETS = `
-vec3 shade(vec2 p, vec2 uv, float t) {
-  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
-  float sc = 1.0 + 1.2 * uA;
-  vec3 col = getMappedColor(0.0);
-  vec3 ink = getMappedColor(0.97) * 0.45;
-  for (int i = 0; i < 4; i++) {
-    float fi = float(i);
-    vec2 z = q * sc * (1.0 + 0.15 * fi) + vec2(fi * 3.7, fi * 1.9) + vec2(t * 0.04 * (1.0 + fi * 0.3), -t * 0.03);
-    vec2 w = vec2(fbm3(z + vec2(0.0, t * 0.05)), fbm3(z + vec2(5.2, 1.3)));
-    float h = fbm3(z + (w - 0.5) * 2.0 * uB);
-    float m = smoothstep(0.48, 0.52, h);
-    float edge = smoothstep(0.035, 0.0, abs(h - 0.5));
-    vec3 sheet = getMappedColor(clamp(0.25 + 0.2 * fi, 0.0, 0.97));
-    col = mix(col, mix(col, sheet, 0.6), m);
-    col = mix(col, mix(sheet, vec3(1.0), 0.7), edge * 0.85);
-    float wl = smoothstep(0.02, 0.0, abs(fract(h * 18.0) - 0.5) - 0.47);
-    col = mix(col, ink, wl * m * 0.8);
-  }
-  return col;
-}`;
-
 // A corridor of glossy beads: a floor and a ceiling of beads on a grid receding to the horizon, mirrored, lit from the upper left and
 // fading with distance. The grid slides toward you and the bass swells the beads.
 const BEADCORRIDOR = `
@@ -2334,45 +2268,6 @@ vec3 shade(vec2 p, vec2 uv, float t) {
     col += getMappedColor(0.6) * exp(-ay * 14.0) * 0.18;
   }
   return col;
-}`;
-
-// Rows of large pearls stacked down the frame: each row bows and its pearls swell along it, rows nearer the middle larger, as if the rows
-// were drawn on a curved surface.
-const PEARLROWS = `
-// A glossy bead (a small lit sphere) seen straight on: local position l inside radius r, with a highlight and a darker rim.
-// a is the coverage (1 inside, 0 outside, soft at the edge). Light comes from the upper left.
-vec3 beadShade(vec2 l, float r, vec3 base, out float a) {
-  float d = length(l) / max(r, 1e-4);
-  a = smoothstep(1.0, 0.9, d);
-  vec3 n = vec3(l / max(r, 1e-4), sqrt(max(0.0, 1.0 - d * d)));
-  vec3 L = normalize(vec3(-0.45, 0.55, 0.7));
-  float diff = clamp(dot(n, L), 0.0, 1.0);
-  float spec = pow(clamp(dot(reflect(-L, n), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 26.0);
-  float rim = pow(1.0 - n.z, 2.5);
-  return base * (0.25 + 0.85 * diff) + vec3(1.0) * spec * 0.8 + base * rim * 0.35;
-}
-
-vec3 shade(vec2 p, vec2 uv, float t) {
-  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0; q.y = -q.y;
-  float n = clamp(floor(5.0 + 7.0 * uA), 4.0, 14.0);
-  vec3 col = getMappedColor(0.0) * 0.15;
-  float s = 0.19;
-  for (int i = 0; i < 14; i++) {
-    float fi = float(i);
-    if (fi >= n) break;
-    float rowT = (fi + 0.5) / n * 2.0 - 1.0;
-    float persp = 1.0 - 0.45 * abs(rowT);
-    float yc = rowT * 0.92 + 0.07 * uB * sin(q.x * 2.0 + t * 0.8 + fi * 0.7) * (0.4 + abs(rowT));
-    float sp = s * persp;
-    float rr = 0.5 * sp * (0.8 + 0.25 * sin(q.x * 1.6 + t * 0.5 + fi));
-    float xi = floor(q.x / sp + 0.5);
-    vec2 l = vec2(q.x - xi * sp, q.y - yc);
-    float a;
-    vec3 base = getMappedColor(clamp(0.15 + 0.75 * (0.5 + 0.5 * rowT) + 0.05 * sin(xi), 0.0, 0.97));
-    vec3 b = beadShade(l, rr, base, a);
-    col = mix(col, b, a);
-  }
-  return col * (1.0 + uBass * 0.1);
 }`;
 
 // A skyline of columns: each column rises and falls on its own beat (higher with the bass), stepped into soft blocks that run from one end
@@ -2432,31 +2327,6 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   float seam = smoothstep(0.0, 0.05, within) * smoothstep(1.0, 0.95, within);
   float bseam = smoothstep(0.0, 0.03, abs(fract((q.x + row * 0.37) * cols) - 0.5) - 0.46 + 0.03);
   return col * seam * (0.85 + 0.15 * bseam) * (1.0 + uBass * 0.08);
-}`;
-
-// A fan of glowing tubes rising from the bottom of the frame, each with a white-hot core, a coloured glow and a thin fringe where red and blue
-// are offset; the tubes sway and lengthen with the bass.
-const TUBEFAN = `
-float segD(vec2 q, vec2 a, vec2 b) { vec2 pa = q - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); return length(pa - ba * h); }
-vec3 shade(vec2 p, vec2 uv, float t) {
-  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0; q.y = -q.y;
-  float n = clamp(floor(5.0 + 8.0 * uA), 4.0, 13.0);
-  vec3 col = getMappedColor(0.0) * 0.12;
-  vec2 p0 = vec2(0.0, -0.95);
-  for (int i = 0; i < 13; i++) {
-    float fi = float(i);
-    if (fi >= n) break;
-    float ang = mix(-1.05, 1.05, (fi + 0.5) / n) + 0.05 * sin(t * 0.7 + fi);
-    vec2 dir = vec2(sin(ang), cos(ang)), side = vec2(dir.y, -dir.x);
-    vec2 a = p0 + dir * 0.3, b = p0 + dir * (1.35 + 0.2 * sin(t * 1.2 + fi * 1.1) * (1.0 + uBass));
-    float w = 0.03;
-    float dr = segD(q - side * 0.014, a, b), dg = segD(q, a, b), db = segD(q + side * 0.014, a, b);
-    vec3 core = vec3(smoothstep(w, w * 0.25, dr), smoothstep(w, w * 0.25, dg), smoothstep(w, w * 0.25, db));
-    float glow = exp(-dg * (18.0 / (0.4 + uB)));
-    vec3 tint = getMappedColor(clamp(0.25 + 0.65 * (fi + 0.5) / n, 0.0, 0.97));
-    col += core * (0.45 + 0.45 * tint) + tint * glow * 0.28;
-  }
-  return col;
 }`;
 
 // A frosted pane: coloured blobs seen blurred and grainy through frosted glass, with streaks wiped clear where the shapes behind show sharp,
@@ -3048,13 +2918,10 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   gyro: GYRO,
   glassbricks: GLASSBRICKS,
   frost: FROST,
-  tubefan: TUBEFAN,
   terrace: TERRACE,
   blinds: BLINDS,
   skyline: SKYLINE,
-  pearlrows: PEARLROWS,
   beadcorridor: BEADCORRIDOR,
-  wiresheets: WIRESHEETS,
   crumple: CRUMPLE,
   bubblering: BUBBLERING,
   glassblob: GLASSBLOB,
@@ -3072,7 +2939,6 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   specbars: SPECBARS,
   gradstripes: GRADSTRIPES,
   chains: CHAINS,
-  orbsring: ORBSRING,
   discoballs: DISCOBALLS,
   bubbles: BUBBLES,
   lenses: LENSES,
