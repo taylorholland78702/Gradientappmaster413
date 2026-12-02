@@ -121,6 +121,9 @@ export const migrateId = (id: string): string => ID_MIGRATIONS[id] || id;
 // legitimate, unrelated GradientType id that must NOT be rewritten. This
 // only ever runs on activeEffects arrays (via migrateIds below).
 const EFFECT_ONLY_MIGRATIONS: Record<string, string> = {
+  // Poster Frame and Gloss were removed; saved looks and share links open as the nearest effect left.
+  'poster-frame': 'vignette',
+  'gloss': 'bloom',
   'grid': 'grid-effect',
   'hard-bands': 'posterize',
   'film-stock': 'film',

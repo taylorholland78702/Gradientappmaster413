@@ -163,12 +163,6 @@ export interface RandomizationParams {
   setVanishMode: (value: SetStateAction<"floor" | "tunnel">) => void;
   setVanishDepth: (value: SetStateAction<number>) => void;
   setVanishScroll: (value: SetStateAction<number>) => void;
-  setGlossMode: (value: SetStateAction<"wet" | "satin">) => void;
-  setGlossShine: (value: SetStateAction<number>) => void;
-  setGlossSmooth: (value: SetStateAction<number>) => void;
-  setPosterMode: (value: SetStateAction<"rainbow" | "chrome">) => void;
-  setPosterWidth: (value: SetStateAction<number>) => void;
-  setPosterBevel: (value: SetStateAction<number>) => void;
   setFloorMode: (value: SetStateAction<"sharp" | "soft">) => void;
   setFloorHorizon: (value: SetStateAction<number>) => void;
   setFloorFade: (value: SetStateAction<number>) => void;
