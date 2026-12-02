@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'wiresheets' | 'beadcorridor' | 'pearlrows' | 'skyline' | 'blinds' | 'terrace' | 'tubefan' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'wiresheets' | 'beadcorridor' | 'pearlrows' | 'skyline' | 'blinds' | 'terrace' | 'tubefan' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehwide' | 'bokehheart' | 'bokehstar' | 'bokehring';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -2573,6 +2573,182 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col;
 }`;
 
+// Out-of-focus lights seen through a six-bladed lens: the discs are hexagons with bright edges, in three layers drifting at different speeds.
+const BOKEHHEX = `
+vec3 filmCol(float x) { return 0.5 + 0.5 * cos(TAU * (x + vec3(0.0, 0.33, 0.67))); }
+
+// Distance from the centre of a hexagonal aperture, 1.0 at its edge.
+float bokehD(vec2 d, float rad, float s) { d = abs(d); return max(d.y, d.x * 0.866 + d.y * 0.5) / rad; }
+
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 c = cpos();
+  vec3 acc = getMappedColor(0.0) * 0.10;
+  for (int L = 0; L < 3; L++) {
+    float fl = float(L);
+    float sz = (0.85 + 0.75 * fl) / uB;
+    vec2 q = c / sz + vec2(t * 0.022 * (1.0 + fl), t * 0.016) + fl * 7.3;
+    vec2 id = floor(q);
+    for (int j = -1; j <= 1; j++) {
+      for (int i = -1; i <= 1; i++) {
+        vec2 cell = id + vec2(float(i), float(j));
+        vec2 rnd = hash22(cell + fl * 13.0);
+        vec2 cc = cell + 0.2 + 0.6 * rnd + 0.15 * vec2(sin(t * 0.2 + rnd.x * 6.28), cos(t * 0.17 + rnd.y * 6.28));
+        float rad = (0.17 + 0.21 * hash21(cell * 1.7 + fl)) * uA;
+        float nd = bokehD(q - cc, rad, hash21(cell * 2.9));
+        float disc = smoothstep(1.0, 0.8, nd);
+        float rim = smoothstep(0.68, 1.0, nd) * smoothstep(1.025, 1.0, nd);
+        float a = (0.42 + 0.50 * hash21(cell * 3.1)) * (1.0 - 0.20 * fl) * (1.0 + uBass * 0.5);
+        vec3 dc = getMappedColor(fract(hash21(cell * 5.3) * 0.9 + 0.05 * fl));
+        acc += dc * 1.25 * (disc * 0.55 + rim * 0.65) * a;
+      }
+    }
+  }
+  return acc;
+}`;
+
+// Out-of-focus lights through an anamorphic cinema lens: the discs are squeezed into ovals and each throws a thin blue streak sideways.
+const BOKEHWIDE = `
+vec3 filmCol(float x) { return 0.5 + 0.5 * cos(TAU * (x + vec3(0.0, 0.33, 0.67))); }
+
+// An anamorphic lens: discs squeezed into tall-by-wide ovals (the long way across).
+float bokehD(vec2 d, float rad, float s) { return length(vec2(d.x * 0.38, d.y)) / rad; }
+
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 c = cpos();
+  vec3 acc = getMappedColor(0.0) * 0.10;
+  for (int L = 0; L < 3; L++) {
+    float fl = float(L);
+    float sz = (0.85 + 0.75 * fl) / uB;
+    vec2 q = c / sz + vec2(t * 0.022 * (1.0 + fl), t * 0.016) + fl * 7.3;
+    vec2 id = floor(q);
+    for (int j = -1; j <= 1; j++) {
+      for (int i = -1; i <= 1; i++) {
+        vec2 cell = id + vec2(float(i), float(j));
+        vec2 rnd = hash22(cell + fl * 13.0);
+        vec2 cc = cell + 0.2 + 0.6 * rnd + 0.15 * vec2(sin(t * 0.2 + rnd.x * 6.28), cos(t * 0.17 + rnd.y * 6.28));
+        float rad = (0.17 + 0.21 * hash21(cell * 1.7 + fl)) * uA;
+        float nd = bokehD(q - cc, rad, hash21(cell * 2.9));
+        float disc = smoothstep(1.0, 0.8, nd);
+        float rim = smoothstep(0.68, 1.0, nd) * smoothstep(1.025, 1.0, nd);
+        float a = (0.42 + 0.50 * hash21(cell * 3.1)) * (1.0 - 0.20 * fl) * (1.0 + uBass * 0.5);
+        vec3 dc = getMappedColor(fract(hash21(cell * 5.3) * 0.9 + 0.05 * fl));
+        acc += dc * 1.25 * (disc * 0.55 + rim * 0.65) * a;
+        acc += mix(dc, vec3(0.4, 0.7, 1.0), 0.6) * exp(-abs((q - cc).y) * 55.0) * exp(-abs((q - cc).x) * 0.55) * 0.12 * a;
+      }
+    }
+  }
+  return acc;
+}`;
+
+// Out-of-focus lights seen through a heart-shaped aperture, as party photographers cut from card: soft hearts in three drifting layers.
+const BOKEHHEART = `
+vec3 filmCol(float x) { return 0.5 + 0.5 * cos(TAU * (x + vec3(0.0, 0.33, 0.67))); }
+
+// A heart-shaped aperture (the standard heart distance, point down), scaled so 1.0 is its edge.
+float sdHeart(vec2 p) {
+  p.x = abs(p.x);
+  if (p.y + p.x > 1.0) return sqrt(dot(p - vec2(0.25, 0.75), p - vec2(0.25, 0.75))) - sqrt(2.0) / 4.0;
+  vec2 a = p - vec2(0.0, 1.0), b = p - 0.5 * max(p.x + p.y, 0.0);
+  return sqrt(min(dot(a, a), dot(b, b))) * sign(p.x - p.y);
+}
+float bokehD(vec2 d, float rad, float s) { return 1.0 + sdHeart(vec2(d.x, -d.y) / (rad * 1.15) + vec2(0.0, 0.5)) * 2.2; }
+
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 c = cpos();
+  vec3 acc = getMappedColor(0.0) * 0.10;
+  for (int L = 0; L < 3; L++) {
+    float fl = float(L);
+    float sz = (0.85 + 0.75 * fl) / uB;
+    vec2 q = c / sz + vec2(t * 0.022 * (1.0 + fl), t * 0.016) + fl * 7.3;
+    vec2 id = floor(q);
+    for (int j = -1; j <= 1; j++) {
+      for (int i = -1; i <= 1; i++) {
+        vec2 cell = id + vec2(float(i), float(j));
+        vec2 rnd = hash22(cell + fl * 13.0);
+        vec2 cc = cell + 0.2 + 0.6 * rnd + 0.15 * vec2(sin(t * 0.2 + rnd.x * 6.28), cos(t * 0.17 + rnd.y * 6.28));
+        float rad = (0.17 + 0.21 * hash21(cell * 1.7 + fl)) * uA;
+        float nd = bokehD(q - cc, rad, hash21(cell * 2.9));
+        float disc = smoothstep(1.0, 0.8, nd);
+        float rim = smoothstep(0.68, 1.0, nd) * smoothstep(1.025, 1.0, nd);
+        float a = (0.42 + 0.50 * hash21(cell * 3.1)) * (1.0 - 0.20 * fl) * (1.0 + uBass * 0.5);
+        vec3 dc = getMappedColor(fract(hash21(cell * 5.3) * 0.9 + 0.05 * fl));
+        acc += dc * 1.25 * (disc * 0.55 + rim * 0.65) * a;
+      }
+    }
+  }
+  return acc;
+}`;
+
+// Out-of-focus lights seen through a star-shaped aperture: five-pointed discs, each turned at its own angle, in three drifting layers.
+const BOKEHSTAR = `
+vec3 filmCol(float x) { return 0.5 + 0.5 * cos(TAU * (x + vec3(0.0, 0.33, 0.67))); }
+
+// A five-pointed star aperture: the distance is stretched out along the points, so the disc is longer there.
+float bokehD(vec2 d, float rad, float s) {
+  float a = atan(d.y, d.x) + s * 6.28;
+  float k = 0.62 + 0.38 * pow(0.5 + 0.5 * cos(a * 5.0), 1.6);
+  return length(d) / (rad * 1.15 * k);
+}
+
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 c = cpos();
+  vec3 acc = getMappedColor(0.0) * 0.10;
+  for (int L = 0; L < 3; L++) {
+    float fl = float(L);
+    float sz = (0.85 + 0.75 * fl) / uB;
+    vec2 q = c / sz + vec2(t * 0.022 * (1.0 + fl), t * 0.016) + fl * 7.3;
+    vec2 id = floor(q);
+    for (int j = -1; j <= 1; j++) {
+      for (int i = -1; i <= 1; i++) {
+        vec2 cell = id + vec2(float(i), float(j));
+        vec2 rnd = hash22(cell + fl * 13.0);
+        vec2 cc = cell + 0.2 + 0.6 * rnd + 0.15 * vec2(sin(t * 0.2 + rnd.x * 6.28), cos(t * 0.17 + rnd.y * 6.28));
+        float rad = (0.17 + 0.21 * hash21(cell * 1.7 + fl)) * uA;
+        float nd = bokehD(q - cc, rad, hash21(cell * 2.9));
+        float disc = smoothstep(1.0, 0.8, nd);
+        float rim = smoothstep(0.68, 1.0, nd) * smoothstep(1.025, 1.0, nd);
+        float a = (0.42 + 0.50 * hash21(cell * 3.1)) * (1.0 - 0.20 * fl) * (1.0 + uBass * 0.5);
+        vec3 dc = getMappedColor(fract(hash21(cell * 5.3) * 0.9 + 0.05 * fl));
+        acc += dc * 1.25 * (disc * 0.55 + rim * 0.65) * a;
+      }
+    }
+  }
+  return acc;
+}`;
+
+// Out-of-focus lights drawn as hollow soap-bubble rings: thin rims with a rainbow film that changes from ring to ring, over a dark ground.
+const BOKEHRING = `
+vec3 filmCol(float x) { return 0.5 + 0.5 * cos(TAU * (x + vec3(0.0, 0.33, 0.67))); }
+
+// Plain round, used for hollow soap-bubble rings.
+float bokehD(vec2 d, float rad, float s) { return length(d) / rad; }
+
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 c = cpos();
+  vec3 acc = getMappedColor(0.0) * 0.10;
+  for (int L = 0; L < 3; L++) {
+    float fl = float(L);
+    float sz = (0.85 + 0.75 * fl) / uB;
+    vec2 q = c / sz + vec2(t * 0.022 * (1.0 + fl), t * 0.016) + fl * 7.3;
+    vec2 id = floor(q);
+    for (int j = -1; j <= 1; j++) {
+      for (int i = -1; i <= 1; i++) {
+        vec2 cell = id + vec2(float(i), float(j));
+        vec2 rnd = hash22(cell + fl * 13.0);
+        vec2 cc = cell + 0.2 + 0.6 * rnd + 0.15 * vec2(sin(t * 0.2 + rnd.x * 6.28), cos(t * 0.17 + rnd.y * 6.28));
+        float rad = (0.17 + 0.21 * hash21(cell * 1.7 + fl)) * uA;
+        float nd = bokehD(q - cc, rad, hash21(cell * 2.9));
+        float disc = 0.0;
+        float rim = smoothstep(0.62, 0.96, nd) * smoothstep(1.03, 0.97, nd);
+        float a = (0.42 + 0.50 * hash21(cell * 3.1)) * (1.0 - 0.20 * fl) * (1.0 + uBass * 0.5);
+        vec3 dc = getMappedColor(fract(hash21(cell * 5.3) * 0.9 + 0.05 * fl));
+        acc += mix(dc, filmCol(nd * 1.6 + hash21(cell * 7.7)), 0.7) * 1.5 * (rim * 0.9 + smoothstep(1.0, 0.0, nd) * 0.06) * a;
+      }
+    }
+  }
+  return acc;
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -2941,6 +3117,11 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  bokehring: BOKEHRING,
+  bokehstar: BOKEHSTAR,
+  bokehheart: BOKEHHEART,
+  bokehwide: BOKEHWIDE,
+  bokehhex: BOKEHHEX,
   hextunnel: HEXTUNNEL,
   gyro: GYRO,
   glassbricks: GLASSBRICKS,
