@@ -98,6 +98,7 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   terrace: [{ label: 'Bands', hint: 'How many terraces cross the frame' }, { label: 'Blocks', hint: 'How many blocks each band is cut into' }],
   tubefan: [{ label: 'Tubes', hint: 'How many tubes' }, { label: 'Glow', hint: 'How far the glow spreads' }],
   ringcage: [{ label: 'Rings', hint: 'How many rings of latitude' }, { label: 'Dots', hint: 'How many dots each ring has' }],
+  frost: [{ label: 'Frost', hint: 'How frosted and grainy the pane is' }, { label: 'Clear', hint: 'How many clear streaks are wiped across it' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],

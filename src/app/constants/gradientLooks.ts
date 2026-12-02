@@ -452,6 +452,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Pastel Cage', colors: ['#04040a', '#8a8ae8', '#e8a8d8', '#ffffff'], speed: 1.2 },
     { name: 'Gold Cage', colors: ['#080602', '#8a6a1a', '#e8c040', '#fff6d0'] },
   ],
+  frost: [
+    { name: 'Frosted Pane', colors: ['#0a0a14', '#3a4a8a', '#d88ab8', '#fff2e8'] },
+    { name: 'Winter Glass', colors: ['#04080e', '#2a5a8a', '#8ad0f0', '#f4fcff'], speed: 1.2 },
+    { name: 'Dusk Frost', colors: ['#0c0610', '#6a2a5a', '#ff7a5a', '#ffe0b8'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

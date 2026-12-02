@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'wiresheets' | 'beadcorridor' | 'pearlrows' | 'beadmaze' | 'skyline' | 'blinds' | 'terrace' | 'tubefan' | 'ringcage';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'capsules' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'wiresheets' | 'beadcorridor' | 'pearlrows' | 'beadmaze' | 'skyline' | 'blinds' | 'terrace' | 'tubefan' | 'ringcage' | 'frost';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -2550,6 +2550,36 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col;
 }`;
 
+// A frosted pane: coloured blobs seen blurred and grainy through frosted glass, with streaks wiped clear where the shapes behind show sharp,
+// and a scatter of clear droplets, under a soft light from the upper left.
+const FROST = `
+// A soft field of coloured blobs to look through the glass at: smooth noise read through the palette, brighter blobs lit more.
+vec3 behind(vec2 z, float t, float sharp) {
+  float f = fbm3(z + vec2(t * 0.03, -t * 0.02));
+  float m = mix(smoothstep(0.25, 0.8, f), smoothstep(0.47, 0.53, f), sharp);
+  return getMappedColor(clamp(0.1 + 0.85 * f, 0.0, 0.97)) * (0.35 + 0.8 * m);
+}
+
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float sc = 1.1;
+  float grain = hash21(floor(q * 420.0));
+  vec2 jit = (vec2(grain, hash21(floor(q * 420.0) + 7.0)) - 0.5) * 0.06 * uA;
+  vec3 frosted = behind((q + jit) * sc, t, 0.0) * (0.92 + 0.12 * grain);
+  vec3 clear = behind(q * sc, t, 1.0);
+  float band = abs(fract((q.x * 0.8 + q.y * 0.35) * (1.0 + 1.6 * uB) + t * 0.02) - 0.5);
+  float wipe = smoothstep(0.1, 0.04, band - 0.28 + 0.06 * sin(q.y * 3.0 + t * 0.2));
+  vec2 gcell = floor(q * 7.0);
+  vec2 gl = fract(q * 7.0) - 0.5;
+  vec2 gp = (hash22(gcell) - 0.5) * 0.45;
+  float drop = step(0.78, hash21(gcell + 3.0)) * smoothstep(0.17, 0.12, length(gl - gp));
+  float k = clamp(max(wipe, drop), 0.0, 1.0);
+  vec3 col = mix(frosted, clear, k);
+  col += vec3(1.0) * pow(clamp(1.0 - length(q - vec2(-0.6, 0.6)) * 0.7, 0.0, 1.0), 2.0) * 0.12;
+  col += vec3(1.0) * smoothstep(0.06, 0.0, abs(length(gl - gp) - 0.14)) * step(0.78, hash21(gcell + 3.0)) * 0.25;
+  return col * (1.0 + uBass * 0.08);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -2918,6 +2948,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  frost: FROST,
   ringcage: RINGCAGE,
   tubefan: TUBEFAN,
   terrace: TERRACE,
