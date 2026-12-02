@@ -40,7 +40,7 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   growth: [{ label: 'Branches', hint: 'How densely the veins branch' }, { label: 'Spread', hint: 'How far from the centre the growth reaches' }],
   growthink: [{ label: 'Branches', hint: 'How densely the veins branch' }, { label: 'Spread', hint: 'How far from the centre the growth reaches' }],
   discs: [{ label: 'Discs', hint: 'How many circles are in the ring' }, { label: 'Spread', hint: 'How far from the centre the circles sit' }, { label: 'Sides', hint: 'How many sides each disc has. The top setting is a circle', min: 3, max: 13, step: 1, initial: 13 }],
-  planet: [{ label: 'Tilt', hint: 'How far the rings lean' }, { label: 'Size', hint: 'How big the planet is' }],
+  planet: [{ label: 'Tilt', hint: 'How far the planet leans' }, { label: 'Size', hint: 'How big the planet is' }],
   wires: [{ label: 'Wires', hint: 'How many wires run in from the edges' }, { label: 'Rectangles', hint: 'How closely the shrinking rectangles are packed' }],
   isoblocks: [{ label: 'Blocks', hint: 'How many blocks across the frame' }, { label: 'Drift', hint: 'How fast each block moves through the palette' }, { label: 'Sides', hint: 'How many faces each block is cut into: 3 is a cube, 4 and 6 give pyramids', min: 3, max: 8, step: 1, initial: 3 }],
   colony: [{ label: 'Colonies', hint: 'How many colonies are growing' }, { label: 'Growth', hint: 'How large they get' }],

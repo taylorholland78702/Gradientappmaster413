@@ -238,7 +238,7 @@ export const GRADIENT_DISPLAY_NAMES: Record<string, string> = {
   colony: 'Colony',
   isoblocks: 'Isometric Blocks',
   wires: 'Wires',
-  planet: 'Planet and Ring',
+  planet: 'Planet',
   discs: 'Overlap Discs',
   growthink: 'Growth Ink',
   growth: 'Growth',
