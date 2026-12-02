@@ -412,6 +412,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Rose Vellum', colors: ['#f4eae8', '#e87a9a', '#7a5ac8', '#2a1018'], speed: 1.2 },
     { name: 'Mint Acetate', colors: ['#e8f0ec', '#4ac8a0', '#4a7ae0', '#0a1a18'] },
   ],
+  beadcorridor: [
+    { name: 'Neon Corridor', colors: ['#05050a', '#1a8ad8', '#ff3a7a', '#f4fcff'] },
+    { name: 'Pearl Hall', colors: ['#06060a', '#8aa0c8', '#f0b0c8', '#ffffff'], speed: 1.2 },
+    { name: 'Amber Corridor', colors: ['#080402', '#7a3a0a', '#ffa02a', '#fff4d8'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
