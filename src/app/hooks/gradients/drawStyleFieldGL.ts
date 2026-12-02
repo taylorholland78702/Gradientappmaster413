@@ -1079,9 +1079,33 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.15);
 }`;
 
-// A cratered ball: overlapping ring outlines of different sizes drawn over a dark, lit surface, like a moon seen through
-// a line-art filter.
+// The moon: a ball covered in craters of three sizes, each with a bowl, a raised rim and a little ejecta, lit from the upper left so every
+// bowl is dark on one side and its rim catches the light on the other. Large dark plains (maria) sit among brighter highlands, and the
+// light fades to dark at the terminator. The surface turns slowly. The palette is read as brightness, so a grey palette gives the moon.
 const GLOBECRATERS = `
+float hs3(vec3 c) { return fract(sin(dot(c, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+// Height of the craters of one size at point p on the unit sphere: a bowl inside each rim, a raised ring at the rim, a soft apron outside.
+float craterLayer(vec3 p, float sc, float seed) {
+  vec3 x = p * sc;
+  vec3 ci = floor(x);
+  float h = 0.0;
+  for (int k = 0; k < 27; k++) {
+    vec3 c = ci + vec3(float(k % 3) - 1.0, float((k / 3) % 3) - 1.0, float(k / 9) - 1.0);
+    float has = hs3(c + seed);
+    if (has < 0.5) continue;
+    vec3 cp = c + 0.5 + (vec3(hs3(c + 1.7), hs3(c + 3.1), hs3(c + 5.3)) - 0.5) * 0.7;
+    float rad = 0.2 + 0.3 * hs3(c + 9.1);
+    float d = length(x - cp) / rad;
+    float bowl = d < 1.0 ? -(1.0 - d * d) * 0.5 : 0.0;
+    float rim = 0.2 * exp(-pow((d - 1.02) * 5.0, 2.0));
+    float apron = 0.05 * exp(-(d - 1.0) * 2.0) * step(1.0, d);
+    h += (bowl + rim + apron) * rad;
+  }
+  return h;
+}
+float moonH(vec3 p, float k) {
+  return craterLayer(p, 2.3 * k, 0.0) * 1.0 + craterLayer(p, 5.2 * k, 4.0) * 0.55 + craterLayer(p, 11.0 * k, 8.0) * 0.28 + fbm3(p.xy * 9.0 + p.z * 7.0) * 0.012;
+}
 vec3 shade(vec2 p, vec2 uv, float t) {
   vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
   float R = 0.74 * uB;
@@ -1090,37 +1114,28 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   if (r < 1.0) {
     float z = sqrt(1.0 - r * r);
     vec3 n = vec3(q / R, z);
-    float lon = atan(n.x, z) + t * 0.18;
-    float lat = asin(clamp(n.y, -1.0, 1.0));
-    float lit = max(dot(n, normalize(vec3(-0.5, -0.55, 0.7))), 0.0);
-    vec3 base = getMappedColor(0.12) * 0.5;
-    float ink = 0.0;
-    for (int L = 0; L < 2; L++) {
-      float fl = float(L);
-      float N = (5.0 + 4.0 * fl) * max(uA * uScale * 0.5, 0.6);
-      vec2 g = vec2(lon / TAU * N * 2.0, lat / PI * N);
-      vec2 id = floor(g);
-      for (int j = -1; j <= 1; j++) {
-        for (int i = -1; i <= 1; i++) {
-          vec2 c = id + vec2(float(i), float(j));
-          float has = step(0.35, hash21(c + fl * 9.0));
-          vec2 cc = c + 0.5 + (hash22(c + 2.0 + fl) - 0.5) * 0.6;
-          vec2 d = g - cc;
-          d.x *= max(cos(lat), 0.2) * 2.0;
-          float rad = (0.18 + 0.3 * hash21(c + 5.0 + fl)) * (1.0 - 0.3 * fl);
-          float ring = 1.0 - smoothstep(0.02, 0.06, abs(length(d) - rad));
-          ink = max(ink, ring * has);
-        }
-      }
-    }
-    col = mix(base, getMappedColor(0.97) * 1.2, ink) * (0.3 + 0.95 * lit);
-
-    col += getMappedColor(0.9) * pow(1.0 - z, 3.0) * 0.22;
+    float a = t * 0.05;
+    vec3 pt = vec3(n.x * cos(a) + n.z * sin(a), n.y, -n.x * sin(a) + n.z * cos(a));
+    float k = max(0.55, 0.45 + 0.55 * uA * uScale);
+    float e = 0.012;
+    vec3 T = normalize(cross(pt, vec3(0.0, 1.0, 0.001)));
+    vec3 B = cross(pt, T);
+    float h0 = moonH(pt, k), hT = moonH(normalize(pt + T * e), k), hB = moonH(normalize(pt + B * e), k);
+    vec3 nb = normalize(n - (T * (hT - h0) + B * (hB - h0)) / e * 0.55);
+    vec3 L = normalize(vec3(-0.55, -0.5, 0.62));
+    float diff = clamp(dot(nb, L), 0.0, 1.0);
+    float term = smoothstep(-0.08, 0.3, dot(n, L));
+    float maria = smoothstep(0.5, 0.62, fbm3(pt.xy * 1.4 + pt.z * 0.9));
+    float albedo = mix(0.82, 0.34, maria * 0.85) + h0 * 0.5;
+    float lum = albedo * (0.03 + 1.05 * diff) * term;
+    col = getMappedColor(clamp(0.04 + 0.9 * lum, 0.0, 0.97)) * (0.55 + 0.65 * lum);
+    col *= 0.8 + 0.2 * z;
   } else {
-    float halo = exp(-(r - 1.0) * 5.0);
-    col = getMappedColor(0.02) * (0.55 - 0.3 * min(length(q), 1.0)) + getMappedColor(0.8) * halo * 0.3;
+    float halo = exp(-(r - 1.0) * 14.0);
+    float star = step(0.9985, hash21(floor(q * 260.0)));
+    col = getMappedColor(0.02) * (0.5 - 0.25 * min(length(q), 1.0)) + getMappedColor(0.8) * halo * 0.05 + vec3(1.0) * star * 0.6;
   }
-  return col * (1.0 + uBass * 0.2);
+  return col * (1.0 + uBass * 0.12);
 }`;
 
 // Contour lines on a ball: iso-lines of slowly drifting noise wrapped around the sphere, each band a different step through the
