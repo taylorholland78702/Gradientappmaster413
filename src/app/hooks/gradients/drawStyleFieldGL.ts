@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'wiresheets' | 'beadcorridor' | 'pearlrows' | 'skyline' | 'blinds' | 'terrace' | 'tubefan' | 'frost' | 'glassbricks';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'orbsring' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'wiresheets' | 'beadcorridor' | 'pearlrows' | 'skyline' | 'blinds' | 'terrace' | 'tubefan' | 'frost' | 'glassbricks' | 'gyro';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -2508,6 +2508,37 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.1);
 }`;
 
+// A gyroscope: three great-circle rings on a sphere, each turning about its own axis, seen through the ball so the far halves show dimmer,
+// each ring glowing in its own colour with a bright core; the bass pushes them wider.
+const GYRO = `
+mat3 gRX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, -s, 0.0, s, c); }
+mat3 gRY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0.0, s, 0.0, 1.0, 0.0, -s, 0.0, c); }
+mat3 gRZ(float a) { float c = cos(a), s = sin(a); return mat3(c, -s, 0.0, s, c, 0.0, 0.0, 0.0, 1.0); }
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0; q.y = -q.y;
+  float R = 0.64 * (0.8 + 0.25 * uB);
+  vec3 col = getMappedColor(0.0) * 0.1;
+  float rr = length(q);
+  if (rr < R * 1.04) {
+    float z0 = sqrt(max(0.0, R * R - rr * rr));
+    float w = (0.03 + 0.03 * uA) * (1.0 + uBass * 0.5);
+    for (int i = 0; i < 3; i++) {
+      float fi = float(i);
+      mat3 rot = gRZ(t * (0.35 + 0.12 * fi) + fi * 2.1) * gRY(t * (0.5 - 0.1 * fi) + fi * 1.3) * gRX(t * (0.3 + 0.2 * fi) + fi);
+      vec3 tint = getMappedColor(clamp(0.25 + 0.3 * fi, 0.0, 0.97));
+      for (int side = 0; side < 2; side++) {
+        vec3 pnt = vec3(q, side == 0 ? z0 : -z0);
+        float d = abs(dot(rot * pnt, vec3(0.0, 1.0, 0.0))) / R;
+        float core = smoothstep(w, w * 0.25, d);
+        float glow = exp(-d * 28.0);
+        float k = side == 0 ? 1.0 : 0.4;
+        col += (vec3(1.0) * core * 0.3 + tint * (core * 0.95 + glow * 0.5)) * k;
+      }
+    }
+  }
+  return col;
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -2876,6 +2907,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  gyro: GYRO,
   glassbricks: GLASSBRICKS,
   frost: FROST,
   tubefan: TUBEFAN,
