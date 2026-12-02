@@ -427,6 +427,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Amber Maze', colors: ['#080402', '#7a3a0a', '#ff9a2a', '#fff0d0'], speed: 1.2 },
     { name: 'Mint Circuit', colors: ['#020806', '#0a5a4a', '#4ae0b0', '#eafff6'] },
   ],
+  skyline: [
+    { name: 'Pulse', colors: ['#0a0604', '#e8301a', '#ff9a2a', '#2aa8a8'] },
+    { name: 'Violet Skyline', colors: ['#06040e', '#4a1a8a', '#ff4a9a', '#ffe0a8'], speed: 1.2 },
+    { name: 'Ice Skyline', colors: ['#02060a', '#0a3a6a', '#3ab8e8', '#f0fcff'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
