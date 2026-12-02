@@ -457,6 +457,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Winter Glass', colors: ['#04080e', '#2a5a8a', '#8ad0f0', '#f4fcff'], speed: 1.2 },
     { name: 'Dusk Frost', colors: ['#0c0610', '#6a2a5a', '#ff7a5a', '#ffe0b8'] },
   ],
+  glassbricks: [
+    { name: 'Glass Wall', colors: ['#06080e', '#2a4a7a', '#8ac0e8', '#f4fbff'] },
+    { name: 'Rose Blocks', colors: ['#0c0408', '#6a2a4a', '#f08aa8', '#fff2f6'], speed: 1.2 },
+    { name: 'Amber Blocks', colors: ['#0a0602', '#7a4a0a', '#f0b040', '#fff6d8'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
