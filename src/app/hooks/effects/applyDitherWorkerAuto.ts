@@ -19,6 +19,9 @@ export const applyDitherWorkerAuto = createWorkerAutoEffect<DitherWorkerRequest,
   effectName: 'Dither',
   requiresOffscreenCanvas: false,
   cpuFallback: applyDither,
+  // buildRequest reads the live canvas (getDisplayImageData). Without this it snapshots AFTER the previous
+  // dithered result is painted, so each frame dithers its own output and Levels could only ever go down.
+  snapshotBeforePaint: true,
   buildRequest: (P) => {
     const { displayWidth, displayHeight, ditherType, ditherLevels, ditherScale, getDisplayImageData } = P;
     // Fresh snapshot each call (getDisplayImageData always returns a new
