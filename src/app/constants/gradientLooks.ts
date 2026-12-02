@@ -442,6 +442,11 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Sand Terrace', colors: ['#2a1808', '#c8782a', '#f0d098', '#2a8a9a'], speed: 1.2 },
     { name: 'Berry Terrace', colors: ['#0a0414', '#7a1a5a', '#ff4a8a', '#ffd8a8'] },
   ],
+  tubefan: [
+    { name: 'Light Tubes', colors: ['#04040a', '#2a4ae8', '#ff3a3a', '#ffe85a'] },
+    { name: 'Neon Fan', colors: ['#06020a', '#a82ae8', '#ff5aa8', '#5aeaff'], speed: 1.2 },
+    { name: 'Ember Tubes', colors: ['#080402', '#a8300a', '#ff8a2a', '#fff4c8'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
