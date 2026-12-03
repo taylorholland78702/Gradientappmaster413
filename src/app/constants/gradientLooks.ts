@@ -542,6 +542,18 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Mint Plasma', colors: ['#020806', '#00c9a0', '#40ffd0', '#b0fff0', '#f0fffa'] },
     { name: 'Ember Cloud', colors: ['#0a0302', '#ff4a1a', '#ff9a3a', '#ffd88a', '#fff6e0'], speed: 1.2 },
   ],
+  orbitgrid: [
+    { name: 'Bauhaus', colors: ['#0c0c10', '#e8412c', '#f2b705', '#1b5fd1', '#f4efe4'] },
+    { name: 'Field Day', colors: ['#06080a', '#1fa97a', '#f2d03b', '#ff6a4a', '#e8f4f0'], speed: 1.2 },
+    { name: 'Candy Grid', colors: ['#0a0610', '#ff5ea8', '#7a5cff', '#5ee0ff', '#fff2a8'] },
+    { name: 'Newsprint', colors: ['#0a0a0a', '#f2efe6', '#b0aca0', '#d9402a', '#5a8a9a'], speed: 0.8 },
+  ],
+  arccells: [
+    { name: 'Bauhaus', colors: ['#0c0c10', '#e8412c', '#f2b705', '#1b5fd1', '#f4efe4'] },
+    { name: 'Field Day', colors: ['#06080a', '#1fa97a', '#f2d03b', '#ff6a4a', '#e8f4f0'], speed: 1.2 },
+    { name: 'Candy Grid', colors: ['#0a0610', '#ff5ea8', '#7a5cff', '#5ee0ff', '#fff2a8'] },
+    { name: 'Newsprint', colors: ['#0a0a0a', '#f2efe6', '#b0aca0', '#d9402a', '#5a8a9a'], speed: 0.8 },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
