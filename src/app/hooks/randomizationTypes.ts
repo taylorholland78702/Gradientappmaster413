@@ -157,6 +157,10 @@ export interface RandomizationParams {
   setSlitScanDirection: (value: SetStateAction<"radial" | "horizontal" | "vertical" | "circular">) => void;
   setSlitScanHistory: (value: SetStateAction<number>) => void;
   setSlitScanSpeed: (value: SetStateAction<number>) => void;
+  setGlassLensMode: (value: SetStateAction<"ball" | "flower">) => void;
+  setGlassLensSize: (value: SetStateAction<number>) => void;
+  setGlassLensPower: (value: SetStateAction<number>) => void;
+  setGlassLensDrift: (value: SetStateAction<number>) => void;
   setTrackMode: (value: SetStateAction<"brackets" | "rings">) => void;
   setTrackThreshold: (value: SetStateAction<number>) => void;
   setTrackCount: (value: SetStateAction<number>) => void;

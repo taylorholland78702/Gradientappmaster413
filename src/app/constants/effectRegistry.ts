@@ -59,6 +59,7 @@ import { applyCheckerWarp } from '../hooks/effects/applyCheckerWarp';
 import { applyDroste } from '../hooks/effects/applyDroste';
 import { applyShatter } from '../hooks/effects/applyShatter';
 import { applyTrack } from '../hooks/effects/applyTrack';
+import { applyGlassLens } from '../hooks/effects/applyGlassLens';
 import { applyOilPaint } from '../hooks/effects/applyOilPaint';
 import { applyPhoto } from '../hooks/effects/applyPhoto';
 import { applyPixelate } from '../hooks/effects/applyPixelate';
@@ -224,6 +225,7 @@ const EFFECT_REGISTRY = {
   'droste': { drawFn: applyDroste, label: 'Droste', cost: 3, category: ['Droste'], audio: false },
   'shatter': { drawFn: applyShatter, label: 'Shatter', cost: 3, category: ['Shatter'], audio: false },
   'track': { drawFn: applyTrack, label: 'Track', cost: 2, category: ['Track'], audio: false },
+  'glass-lens': { drawFn: applyGlassLens, label: 'Glass Lens', cost: 3, category: ['Glass Lens'], audio: false },
   impasto: { drawFn: applyImpasto, label: 'Impasto', cost: 4, category: ['Impasto'], audio: false },
   invert: { drawFn: applyInvert, label: 'Invert', cost: 1, category: ['Invert'], audio: false },
   kaleidoscope: { drawFn: applyKaleidoscope, label: 'Kaleido', cost: 1, category: ['Kaleidoscope'], audio: true },
