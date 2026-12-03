@@ -53,7 +53,7 @@ export function applyCrt(P: EffectCtx): void {
   }
 
   // Signal first, then glass: colour bleeds sideways off its edges, then the picture is bent onto a bulging tube face
-  // (sampled from further out toward the edges, with the corners falling into shadow and past the edge to black).
+  // (sampled from further out toward the edges, with the corners falling gently into shadow, never to black).
   let pix: Uint8ClampedArray = src.data;
   if (bleed > 0) {
     const pre = getScratchPixelBuffer('crt-pre', src.data.length);
@@ -70,11 +70,11 @@ export function applyCrt(P: EffectCtx): void {
         const nx = (x / (w - 1)) * 2 - 1;
         const r2 = nx * nx + ny * ny;
         const f = 1 + curve * 0.16 * r2;
-        const sx = Math.round(((nx * f + 1) / 2) * (w - 1)), sy = Math.round(((ny * f + 1) / 2) * (h - 1));
+        // Sampled from further out toward the edges; past the edge it holds the edge pixel, so the glass always fills the frame.
+        const sx = Math.min(w - 1, Math.max(0, Math.round(((nx * f + 1) / 2) * (w - 1)))), sy = Math.min(h - 1, Math.max(0, Math.round(((ny * f + 1) / 2) * (h - 1))));
         const o = (y * w + x) * 4;
-        if (sx < 0 || sx >= w || sy < 0 || sy >= h) { bent[o] = 0; bent[o + 1] = 0; bent[o + 2] = 0; bent[o + 3] = 255; continue; }
         const si = (sy * w + sx) * 4;
-        const shade = 1 - curve * 0.4 * r2 * r2;
+        const shade = 1 - curve * 0.14 * r2 * r2;
         bent[o] = pix[si] * shade; bent[o + 1] = pix[si + 1] * shade; bent[o + 2] = pix[si + 2] * shade; bent[o + 3] = 255;
       }
     }
