@@ -12,6 +12,7 @@ import lookNames from '../../../api/_lookNames.json';
 // gradient cannot quietly miss one of them.
 const NEW_EFFECT_PARAMS: Record<string, string[]> = {
   stipple: ['stippleSize', 'stippleDensity'],
+  'tile-wall': ['tileWallGrid', 'tileWallGap', 'tileWallSpread'],
   'glass-lens': ['glassLensSize', 'glassLensPower', 'glassLensDrift'],
   'track': ['trackThreshold', 'trackCount', 'trackSize'],
   'shatter': ['shatterCells', 'shatterScatter', 'shatterPace'],

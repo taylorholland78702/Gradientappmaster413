@@ -166,3 +166,10 @@ export const GLASS_LENS_LOOKS: EffectLook[] = [
   { name: 'Prism Wall', values: { glassLensSize: 24, glassLensPower: 0.9, glassLensDrift: 0.8 } },
   { name: 'Still Glass', values: { glassLensSize: 30, glassLensPower: 0.4, glassLensDrift: 0 } },
 ];
+
+export const TILE_WALL_LOOKS: EffectLook[] = [
+  { name: 'Quartet', values: { tileWallGrid: 2, tileWallGap: 4, tileWallSpread: 0.8 } },
+  { name: 'Contact Sheet', values: { tileWallGrid: 4, tileWallGap: 1, tileWallSpread: 0.3 } },
+  { name: 'Windows', values: { tileWallGrid: 3, tileWallGap: 8, tileWallSpread: 1 } },
+  { name: 'Full Wall', values: { tileWallGrid: 6, tileWallGap: 2, tileWallSpread: 0.5 } },
+];

@@ -13,6 +13,7 @@ import {
 } from '../constants/gradientEffects';
 import { pickRandomEmojiSet, splitGraphemes, EMOJI_PICKER_CATEGORIES } from '../constants/emojiPicker';
 import { GRADIENT_DRAW_FNS } from './gradients/_registry';
+import { setTileWallSource } from './effects/tileWallSource';
 import { EFFECT_DRAW_FNS } from './effects/_registry';
 import { runGLEffectChain, type GLEffectStage } from './effects/glEffectPipeline';
 import { detectLiquidGLSupport, getLiquidGLStage } from './effects/applyLiquidGL';
@@ -554,6 +555,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     };
 
     if (audioBound) applyAudioBindings(drawCtx, audioBindings, boundLevels);
+    setTileWallSource(drawCtx);
     // The styled-field clock (advanced in InteractiveGradient.tsx) scales its rate by
     // the Speed this frame actually drew with, so an audio binding on Speed steers it.
     if (typeof drawCtx.fieldSpeed === 'number') av.fieldSpeedLive = Math.max(0, drawCtx.fieldSpeed);
