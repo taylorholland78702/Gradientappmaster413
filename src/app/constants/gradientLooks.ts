@@ -590,6 +590,18 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Mint Plasma', colors: ['#020806', '#00c9a0', '#40ffd0', '#b0fff0', '#f0fffa'] },
     { name: 'Ember Cloud', colors: ['#0a0302', '#ff4a1a', '#ff9a3a', '#ffd88a', '#fff6e0'], speed: 1.2 },
   ],
+  washes: [
+    { name: 'Mod Primaries', colors: ['#f4efe4', '#d62828', '#f7b801', '#1d4e9e', '#0b0b0b'] },
+    { name: 'Avocado', colors: ['#f3e9d2', '#6b7f2a', '#d98e04', '#a63d17', '#3b2a1a'] },
+    { name: 'Pop Pastel', colors: ['#fff6e5', '#ff9eb5', '#9ed8ff', '#ffe28a', '#b6f0c8'] },
+    { name: 'Op Art', colors: ['#ffffff', '#111111', '#ff2a2a', '#ffffff', '#111111'] },
+  ],
+  colorblocks: [
+    { name: 'Mod Primaries', colors: ['#f4efe4', '#d62828', '#f7b801', '#1d4e9e', '#0b0b0b'] },
+    { name: 'Avocado', colors: ['#f3e9d2', '#6b7f2a', '#d98e04', '#a63d17', '#3b2a1a'] },
+    { name: 'Pop Pastel', colors: ['#fff6e5', '#ff9eb5', '#9ed8ff', '#ffe28a', '#b6f0c8'] },
+    { name: 'Op Art', colors: ['#ffffff', '#111111', '#ff2a2a', '#ffffff', '#111111'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

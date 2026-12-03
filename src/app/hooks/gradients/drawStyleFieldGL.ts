@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -2869,6 +2869,57 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.25);
 }`;
 
+// Large flat washes of colour, one palette colour per band, soft where they meet, sliding across the screen and swelling with the bass.
+const WASHES = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float K = clamp(floor(3.0 + 3.0 * uA * uScale + 0.5), 3.0, 10.0);
+  float soft = 0.02 + 0.22 * clamp(uB - 0.4, 0.0, 1.6) / 1.6;
+  float a = 0.5 + t * 0.03;
+  vec2 dir = vec2(cos(a), sin(a));
+  vec2 nrm = vec2(-dir.y, dir.x);
+  float s = dot(q, dir) * 0.5 + 0.5;
+  s += 0.07 * sin(dot(q, nrm) * 2.4 + t * 0.5) * (1.0 + uBass * 1.2);
+  float x = s * K + t * 0.12;
+  float id = floor(x);
+  float f = fract(x);
+  float h0 = hash21(vec2(mod(id, 64.0), uSeed));
+  float h1 = hash21(vec2(mod(id + 1.0, 64.0), uSeed));
+  vec3 c0 = getMappedColor(0.12 + 0.82 * h0);
+  vec3 c1 = getMappedColor(0.12 + 0.82 * h1);
+  vec3 col = mix(c0, c1, smoothstep(1.0 - soft, 1.0, f));
+  return col * (1.0 + uBass * 0.2);
+}`;
+
+// Flat colour blocks cut by ruled lines, in the manner of 1960s geometric painting; the cuts drift slowly.
+const COLORBLOCKS = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 u = uv;
+  int L = int(clamp(floor(2.0 + 3.0 * uA * uScale + 0.5), 2.0, 6.0));
+  vec2 lo = vec2(0.0), hi = vec2(1.0);
+  for (int i = 0; i < 6; i++) {
+    if (i >= L) break;
+    float h = hash21(floor(lo * 97.0) + floor(hi * 53.0) + float(i) * 7.3 + uSeed);
+    float w = (i - (i / 2) * 2) == 0 ? hi.x - lo.x : hi.y - lo.y;
+    float k = 0.3 + 0.4 * h + 0.07 * sin(t * 0.35 + h * 6.28);
+    if ((i - (i / 2) * 2) == 0) {
+      float sp = lo.x + w * k;
+      if (u.x < sp) hi.x = sp; else lo.x = sp;
+    } else {
+      float sp = lo.y + w * k;
+      if (u.y < sp) hi.y = sp; else lo.y = sp;
+    }
+  }
+  float hc = hash21(floor(lo * 131.0) + floor(hi * 71.0) + uSeed);
+  float pick = floor(hc * 5.0) / 4.0;
+  vec3 col = getMappedColor(0.12 + 0.82 * pick) * (0.9 + 0.35 * uBass * hc);
+  vec2 asp = vec2(uSize.x / uSize.y, 1.0);
+  float d = min(min(u.x - lo.x, hi.x - u.x) * asp.x, min(u.y - lo.y, hi.y - u.y));
+  float lw = 0.006 + 0.02 * clamp(uB - 0.4, 0.0, 1.6) / 1.6;
+  col = mix(getMappedColor(0.0) * 0.25, col, smoothstep(lw * 0.7, lw, d));
+  return col;
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -3237,6 +3288,8 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  colorblocks: COLORBLOCKS,
+  washes: WASHES,
   armillary: ARMILLARY,
   fibsphere: FIBSPHERE,
   dotdissolve: DOTDISSOLVE,
