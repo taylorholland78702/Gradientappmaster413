@@ -25,7 +25,9 @@ export function ditherPixels(data: Uint8ClampedArray, displayWidth: number, disp
   // sitting fixed over a static source.
   const phaseOffset = Math.floor(ditherPhase);
 
-  if (ditherType === 'bayer') {
+  if (ditherType === 'star' || ditherType === 'flower' || ditherType === 'hex' || ditherType === 'symbol') {
+    shapeDither(data, displayWidth, displayHeight, ditherType, lv, scale, ditherPhase);
+  } else if (ditherType === 'bayer') {
     for (let y = 0; y < displayHeight; y++) {
       for (let x = 0; x < displayWidth; x++) {
         const i = (y * displayWidth + x) * 4;
@@ -85,6 +87,75 @@ function floydSteinberg(data: Uint8ClampedArray, width: number, height: number, 
           if (x + 1 < width) data[i + width * 4 + 4 + c] += e * .06;
         }
       }
+    }
+  }
+}
+
+// Shape dither: the picture is cut into square cells; each cell gets one shape in the cell's own colour on black, and the
+// shape's size is the cell's brightness (stepped to Levels sizes). Star, Flower and Hex scale up with brightness and turn slowly
+// with the phase; Symbol keeps a fixed size and swaps the glyph instead: dot, plus, cross, ring, block.
+const SHAPE_ROT = 0.06;
+export function shapeDither(data: Uint8ClampedArray, w: number, h: number, kind: string, levels: number, scale: number, phase: number): void {
+  const cell = 6 * scale + 4;
+  const cw = Math.ceil(w / cell), ch = Math.ceil(h / cell);
+  const col = new Float32Array(cw * ch * 3);
+  const tone = new Float32Array(cw * ch);
+  const steps = Math.max(2, levels * 2);
+  for (let cy = 0; cy < ch; cy++) {
+    for (let cx = 0; cx < cw; cx++) {
+      let r = 0, g = 0, b = 0, n = 0;
+      const x1 = Math.min(w, (cx + 1) * cell), y1 = Math.min(h, (cy + 1) * cell);
+      const sx = Math.max(1, Math.floor(cell / 4));
+      for (let y = cy * cell; y < y1; y += sx) {
+        for (let x = cx * cell; x < x1; x += sx) {
+          const i = (y * w + x) * 4;
+          r += data[i]; g += data[i + 1]; b += data[i + 2]; n++;
+        }
+      }
+      const o = cy * cw + cx;
+      r /= n; g /= n; b /= n;
+      const l = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+      const t = Math.round(l * steps) / steps;
+      tone[o] = t;
+      // lift the cell colour so a dim cell's small shape still reads
+      const k = l > 0.02 ? Math.min(255 / Math.max(r, g, b, 1), 1.6) : 1;
+      col[o * 3] = Math.min(255, r * k); col[o * 3 + 1] = Math.min(255, g * k); col[o * 3 + 2] = Math.min(255, b * k);
+    }
+  }
+  const ang = phase * SHAPE_ROT;
+  const ca = Math.cos(ang), sa = Math.sin(ang);
+  const half = cell / 2;
+  for (let y = 0; y < h; y++) {
+    const cy = Math.floor(y / cell);
+    for (let x = 0; x < w; x++) {
+      const cx = Math.floor(x / cell);
+      const o = cy * cw + cx;
+      const t = tone[o];
+      const px = x - (cx * cell + half) + 0.5, py = y - (cy * cell + half) + 0.5;
+      let d = 1e3;
+      if (t > 0.02) {
+        if (kind === 'symbol') {
+          const R = half * 0.85, wd = R * 0.24;
+          const ax = Math.abs(px), ay = Math.abs(py);
+          if (t < 0.2) d = Math.hypot(px, py) - R * 0.28;
+          else if (t < 0.4) d = Math.min(Math.max(ax - wd, ay - R), Math.max(ax - R, ay - wd));
+          else if (t < 0.6) { const u = Math.abs(px + py) * 0.7071, v = Math.abs(px - py) * 0.7071; d = Math.min(Math.max(u - wd, v - R), Math.max(u - R, v - wd)); }
+          else if (t < 0.8) d = Math.abs(Math.hypot(px, py) - R * 0.68) - R * 0.16;
+          else d = Math.max(ax, ay) - R * 0.9;
+        } else {
+          const R = half * (0.2 + 0.95 * t);
+          const rx = px * ca + py * sa, ry = -px * sa + py * ca;
+          if (kind === 'hex') d = Math.max(Math.abs(rx) * 0.866025 + Math.abs(ry) * 0.5, Math.abs(ry)) - R * 0.87;
+          else {
+            const rr = Math.hypot(rx, ry), a = Math.atan2(ry, rx);
+            const bound = kind === 'star' ? R * (0.42 + 0.58 * Math.pow(Math.abs(Math.cos(2.5 * a)), 1.6)) : R * (0.5 + 0.5 * Math.abs(Math.cos(3 * a)));
+            d = rr - bound;
+          }
+        }
+      }
+      const cov = d >= 1e3 ? 0 : Math.max(0, Math.min(1, 0.5 - d));
+      const i = (y * w + x) * 4;
+      data[i] = col[o * 3] * cov; data[i + 1] = col[o * 3 + 1] * cov; data[i + 2] = col[o * 3 + 2] * cov;
     }
   }
 }

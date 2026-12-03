@@ -269,7 +269,7 @@ export interface EffectsTabProps {
   // Dither
   ditherLevels: number; setDitherLevels: (v: number) => void;
   ditherScale: number; setDitherScale: (v: number) => void;
-  ditherType: 'bayer' | 'floyd-steinberg'; setDitherType: (v: 'bayer' | 'floyd-steinberg') => void;
+  ditherType: 'bayer' | 'floyd-steinberg' | 'star' | 'flower' | 'hex' | 'symbol'; setDitherType: (v: 'bayer' | 'floyd-steinberg' | 'star' | 'flower' | 'hex' | 'symbol') => void;
   // Oil Paint
   oilPaintRadius: number; setOilPaintRadius: (v: number) => void;
   oilPaintLevels: number; setOilPaintLevels: (v: number) => void;
@@ -623,13 +623,13 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 <EffectSection id="dither" label="Dither" isMulti={isMulti} expanded={!collapsedEffects.has('dither')} onToggle={toggleEffectCollapsed}>
                   <div className="flex items-center gap-1">
                     <label className="text-[10px] text-white whitespace-nowrap">Type:</label>
-                    <TabGrid ariaLabel="ditherType" value={ditherType} onChange={setDitherType} options={[{ id: 'bayer', label: 'Bayer' }, { id: 'floyd-steinberg', label: 'Floyd-Steinberg' }]} />
+                    <TabGrid ariaLabel="ditherType" value={ditherType} onChange={setDitherType} options={[{ id: 'bayer', label: 'Bayer' }, { id: 'floyd-steinberg', label: 'Floyd-Steinberg' }, { id: 'star', label: 'Star' }, { id: 'flower', label: 'Flower' }, { id: 'hex', label: 'Hex' }, { id: 'symbol', label: 'Symbol' }]} />
                   </div>
-                  <SliderRow label="Levels:" title="How many shades each color channel is reduced to. Both dither types use it." value={ditherLevels} onChange={setDitherLevels} min="2" max="16" step="1" />
-                  {ditherType === 'bayer' && (
-                    <SliderRow label="Speed:" title="How fast the Bayer pattern crawls. Zero holds it still." value={effectSpeeds.dither} onChange={(v) => setEffectSpeed('dither', v)} min="0" max="4" step="0.1" />
+                  <SliderRow label="Levels:" title="How many shades each color channel is reduced to. For the shape types it is how many sizes a shape can take." value={ditherLevels} onChange={setDitherLevels} min="2" max="16" step="1" />
+                  {ditherType !== 'floyd-steinberg' && (
+                    <SliderRow label="Speed:" title="How fast the Bayer pattern crawls, or the shapes turn. Zero holds it still." value={effectSpeeds.dither} onChange={(v) => setEffectSpeed('dither', v)} min="0" max="4" step="0.1" />
                   )}
-                  <SliderRow label="Scale:" title="How big each dither dot is, in pixels. Both dither types use it." value={ditherScale} onChange={setDitherScale} min="1" max="8" step="1" />
+                  <SliderRow label="Scale:" title="How big each dither dot is, in pixels. The shape types make each cell about six times this wide." value={ditherScale} onChange={setDitherScale} min="1" max="8" step="1" />
                 </EffectSection>
               )}
               {activeEffects.includes('duotone') && (
