@@ -721,7 +721,10 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     }
 
     if (!gradientHandledByPipeline) {
-      const gradientDrawFn = gradientType ? GRADIENT_DRAW_FNS[gradientType] : undefined;
+      let gradientDrawFn = gradientType ? GRADIENT_DRAW_FNS[gradientType] : undefined;
+      // Tile Wall redraws the gradient once per tile and paints over everything, so drawing it full-size first is wasted work, and
+      // it makes the shared GL canvas resize twice a frame (full size, then tile size). Skip it for the shader gradients Tile Wall tiles.
+      if (activeEffects.includes('tile-wall') && (STYLE_FIELD_GRADIENT_TYPES as string[]).includes(gradientType)) gradientDrawFn = undefined;
       if (gradientDrawFn) {
         gradient = gradientDrawFn(drawCtx);
       }
