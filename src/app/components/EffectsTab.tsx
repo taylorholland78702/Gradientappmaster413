@@ -1,7 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Shuffle } from '@phosphor-icons/react';
 import { type EffectType } from '../constants/gradientEffects';
 import { costOf, totalCost, MULTI_FX_COST_BUDGET } from '../constants/effectCost';
+import { EFFECTS_UI_LIST, EFFECT_LABELS } from '../constants/effectRegistry';
 import { EffectSection, EffectOrderCtx } from './EffectSection';
 import { moveItem } from '../utils/moveItem';
 import { EMOJI_PICKER_CATEGORIES, isEmojiRenderable, pickRandomEmojiSet } from '../constants/emojiPicker';
@@ -13,8 +14,7 @@ import { StepperRow } from './StepperRow';
 import { HueStrip } from './HueStrip';
 import { PointPad } from './PointPad';
 import { Switch } from './Switch';
-import { choice, TabGrid, tabColumns } from './choice';
-import { EFFECT_FAMILIES, effectFamilyOf } from '../constants/effectFamilies';
+import { choice, TabGrid } from './choice';
 import { VHS_LOOKS, CRT_LOOKS, STREAK_LOOKS, STIPPLE_LOOKS, CHECKER_WARP_LOOKS, POINT_BLOOM_LOOKS, SLATS_LOOKS, VANISH_LOOKS, FLOOR_LOOKS, THIN_FILM_LOOKS, HEAT_HALO_LOOKS, ANNOTATE_LOOKS, BEADS_LOOKS, QUAD_MOSAIC_LOOKS, ENGRAVE_LOOKS, SMEAR_LOOKS, SCAN_TEAR_LOOKS, BEVEL_LOOKS } from '../constants/effectLooks';
 
 export interface EffectsTabProps {
@@ -314,18 +314,6 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
     auraGlowCount, setAuraGlowCount, auraGlowSpeed, setAuraGlowSpeed, auraGlowOpacity, setAuraGlowOpacity,
   } = props;
 
-  // Which family's Mode grid is showing. It follows the active effects (a shuffle, a preset or a shortcut can turn one on from
-  // somewhere else) so the effect that is running is always one tap away; tapping a family opens or closes its modes.
-  const [openFamily, setOpenFamily] = useState<string | null>(() => (activeEffects[0] ? effectFamilyOf(activeEffects[0])?.id ?? null : null));
-  useEffect(() => {
-    if (activeEffects.length === 0) return;
-    setOpenFamily(cur => {
-      const curFam = EFFECT_FAMILIES.find(f => f.id === cur);
-      if (curFam && curFam.members.some(x => activeEffects.includes(x.type))) return cur;
-      return effectFamilyOf(activeEffects[0])?.id ?? cur;
-    });
-  }, [activeEffects]);
-
   // Was recomputed inline on every render this component made (including
   // ones triggered by unrelated effect state elsewhere in the tab), not
   // just when the emoji picker's search query actually changed.
@@ -400,75 +388,67 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
             >Reset</button>
           </div>
           {(() => {
-            // One button per family; the effects inside it are the Mode grid underneath. Each effect is still its own entry in
-            // activeEffects, so Multi stacking, the cost budget and the settings sections below work exactly as before.
-            const COLS = 2;
-            const rows = Math.ceil(EFFECT_FAMILIES.length / COLS);
-            const openFam = EFFECT_FAMILIES.find(f => f.id === openFamily);
-            const toggleEffect = (value: EffectType) => {
-              const isActive = activeEffects.includes(value);
-              const wouldExceedBudget = isMultiFxMode && !isActive && totalCost(activeEffects) + costOf(value) > MULTI_FX_COST_BUDGET;
-              // Turning Emoji on draws a fresh random set each time.
-              if (value === 'emoji' && !isActive && (isMultiFxMode ? !wouldExceedBudget : true)) setEmojiChars(pickRandomEmojiSet(5));
-              if (isMultiFxMode) {
-                if (isActive) setActiveEffects(activeEffects.filter(e => e !== value));
-                else if (!wouldExceedBudget) setActiveEffects([...activeEffects, value]);
-              } else if (isActive && activeEffects.length === 1) {
-                setActiveEffects([]);
-              } else {
-                setActiveEffects([value]);
-              }
-            };
+            // Derived from the single per-effect registry (constants/effectRegistry.ts)
+            // instead of a hand-maintained list — adding/removing an effect no longer
+            // requires touching this array too.
+            const effectsList: { value: EffectType; label: string }[] =
+              EFFECTS_UI_LIST.map((value) => ({ value, label: EFFECT_LABELS[value] })).sort((a, b) => a.label.localeCompare(b.label));
+            const rows = Math.ceil(effectsList.length / 2);
             return (
-              <>
-                <div className="grid grid-cols-2 gap-0" style={{ gridAutoFlow: 'column', gridTemplateRows: `repeat(${rows}, auto)` }}>
-                  {EFFECT_FAMILIES.map((fam, i) => {
-                    const isLeftColumn = i < rows;
-                    const isActive = fam.members.some(x => activeEffects.includes(x.type));
-                    const isOpen = fam.id === openFamily;
-                    return (
-                      <button
-                        key={fam.id}
-                        aria-pressed={isActive}
-                        aria-expanded={isOpen}
-                        title={`${fam.label}: ${fam.members.map(x => x.label).join(', ')}`}
-                        onClick={() => setOpenFamily(isOpen ? null : fam.id)}
-                        className={`wav-choice px-1 py-1.5 lg:py-1 text-[10px] transition-all whitespace-nowrap border-b border-wav-line-strong ${isLeftColumn ? 'border-r border-wav-line-strong' : ''} ${
-                          isActive ? 'bg-white text-black font-bold' : 'text-white hover:bg-wav-hover'
-                        } ${isOpen ? 'underline underline-offset-4' : ''}`}
-                      >
-                        {fam.label}
-                      </button>
-                    );
-                  })}
-                </div>
-                {openFam && (
-                  <div className="w-full p-1.5 border-b border-wav-line-strong">
-                    <div
-                      className="grid min-w-0 gap-1"
-                      style={{ gridTemplateColumns: `repeat(${tabColumns(openFam.members.length)}, minmax(0, 1fr))` }}
-                      role="group"
-                      aria-label={`${openFam.label} modes`}
+              <div className="grid grid-cols-2 gap-0" style={{ gridAutoFlow: 'column', gridTemplateRows: `repeat(${rows}, auto)` }}>
+                {effectsList.map((effect, i) => {
+                  const isLeftColumn = i < rows;
+                  const isActive = activeEffects.includes(effect.value);
+                  // Manually stacking effects in Multi-FX had no limit at all
+                  // — unlike feelingLucky's remix, which is cost-budgeted
+                  // (see constants/effectCost.ts). A handful of effects do
+                  // full-canvas per-pixel work every frame, and stacking
+                  // several of those manually was the direct cause of real,
+                  // reported playback slowdowns. Once the budget's spent,
+                  // remaining (not-yet-active) effects are disabled rather
+                  // than silently letting the stack keep growing.
+                  const wouldExceedBudget = isMultiFxMode && !isActive
+                    && totalCost(activeEffects) + costOf(effect.value) > MULTI_FX_COST_BUDGET;
+                  return (
+                    <button
+                      key={effect.value}
+                      disabled={wouldExceedBudget}
+                      title={wouldExceedBudget ? 'Effect stack is at its performance budget — remove one to add another' : undefined}
+                      aria-pressed={isActive}
+                      onClick={() => {
+                        // Turning Emoji on draws a fresh random set each time.
+                        if (effect.value === 'emoji' && !isActive && (isMultiFxMode ? !wouldExceedBudget : true)) setEmojiChars(pickRandomEmojiSet(5));
+                        if (isMultiFxMode) {
+                          // Multi-FX mode: toggle effects on/off
+                          if (isActive) {
+                            setActiveEffects(activeEffects.filter(e => e !== effect.value));
+                          } else if (!wouldExceedBudget) {
+                            setActiveEffects([...activeEffects, effect.value]);
+                          }
+                        } else {
+                          // Single-FX mode: select only this effect
+                          if (isActive && activeEffects.length === 1) {
+                            // If clicking the only active effect, clear it
+                            setActiveEffects([]);
+                          } else {
+                            // Otherwise, set only this effect
+                            setActiveEffects([effect.value]);
+                          }
+                        }
+                      }}
+                      className={`wav-choice px-1 py-1.5 lg:py-1 text-[10px] transition-all whitespace-nowrap border-b border-wav-line-strong ${isLeftColumn ? 'border-r border-wav-line-strong' : ''} ${
+                        isActive
+                          ? 'bg-white text-black font-bold'
+                          : wouldExceedBudget
+                            ? 'text-wav-text-3 wav-disabled-text cursor-not-allowed'
+                            : 'text-white hover:bg-wav-hover'
+                      }`}
                     >
-                      {openFam.members.map(member => {
-                        const isActive = activeEffects.includes(member.type);
-                        const wouldExceedBudget = isMultiFxMode && !isActive
-                          && totalCost(activeEffects) + costOf(member.type) > MULTI_FX_COST_BUDGET;
-                        return (
-                          <button
-                            key={member.type}
-                            disabled={wouldExceedBudget}
-                            title={wouldExceedBudget ? 'Effect stack is at its performance budget — remove one to add another' : undefined}
-                            aria-pressed={isActive}
-                            onClick={() => toggleEffect(member.type)}
-                            className={`${choice(isActive, 'min-w-0 truncate')} ${wouldExceedBudget ? 'wav-disabled-text cursor-not-allowed' : ''}`}
-                          >{member.label}</button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </>
+                      {effect.label}
+                    </button>
+                  );
+                })}
+              </div>
             );
           })()}
         </div>
