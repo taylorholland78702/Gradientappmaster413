@@ -39,6 +39,8 @@
   "topographic": "Topographic",
   "truchet": "Truchet",
   "corridor": "Corridor",
+  "glyphtiles": "Glyph Tiles",
+  "glyphfield": "Glyph Field",
   "arccells": "Arc Cells",
   "orbitgrid": "Orbit Grid",
   "pttorus": "Point Torus",
