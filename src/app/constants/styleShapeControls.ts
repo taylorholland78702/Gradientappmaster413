@@ -98,6 +98,8 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   bokehhex: [{ label: 'Disc size', hint: 'Size of the hexagons' }, { label: 'Density', hint: 'How many hexagons' }],
   bokehring: [{ label: 'Disc size', hint: 'Size of the rings' }, { label: 'Density', hint: 'How many rings' }],
   bokehclear: [{ label: 'Disc size', hint: 'Size of the circles' }, { label: 'Density', hint: 'How many circles' }],
+  ptsphere: [{ label: 'Points', hint: 'How many points wrap the sphere' }, { label: 'Size', hint: 'How big the sphere is' }],
+  pttorus: [{ label: 'Points', hint: 'How many points make the ring' }, { label: 'Thickness', hint: 'How thick the tube is' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],
