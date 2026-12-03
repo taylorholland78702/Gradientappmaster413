@@ -32,7 +32,7 @@ const FAMILY: Record<StyleFieldId, Family> = {
   'edge-glow': 'glow', curtains: 'glow', eclipse: 'glow', rays: 'glow',
   bokeh: 'glow', vortex: 'glow', spectral: 'glow', embers: 'glow',
   waves: 'bands', ribbon: 'bands', bands: 'bands',
-  smoke: 'field', glass: 'field', mesh: 'field', mercury: 'field', contour: 'field', tunnel: 'field', corridor: 'field', dotdissolve: 'field', ptvase: 'field', glyphtiles: 'field', glyphfield: 'field', arccells: 'field', orbitgrid: 'field', pttorus: 'field', ptsphere: 'field', bokehclear: 'field', bokehring: 'field', bokehhex: 'field', hextunnel: 'field', gyro: 'field', glassbricks: 'field', frost: 'field', terrace: 'field', blinds: 'field', skyline: 'field', beadcorridor: 'field', crumple: 'field', bubblering: 'field', glassblob: 'field', cloth: 'field', satin: 'field', inkblots: 'field', inkplume: 'field', particlering: 'field', beams: 'field', slice: 'field', dotmandala: 'field', rosecurves: 'field', specring: 'field', specscope: 'field', specbars: 'field', gradstripes: 'field', chains: 'field', discoballs: 'field', bubbles: 'field', lenses: 'field', shards: 'field', ripples: 'field', strata: 'field', metasplit: 'field', pastelmaze: 'field', paperwires: 'field', scales: 'field', lozenges: 'field', softcells: 'field', squircles: 'field', pearlblob: 'field', globecontour: 'field', globecraters: 'field', flowlines: 'field', urchin: 'field', orbits: 'field', dotrings: 'field', curtainrain: 'field', prismfold: 'field', glassdrops: 'field', meshweave: 'field', globemirror: 'field', sprouts: 'field', colony: 'field', isoblocks: 'field', wires: 'field', planet: 'field', discs: 'field', growthink: 'field', growth: 'field', automata: 'field', orb: 'field', globecheck: 'field', globewire: 'field', globedots: 'field', linefield: 'field', shells: 'field', horizon: 'field', wormhole: 'field', globe: 'field',
+  smoke: 'field', glass: 'field', mesh: 'field', mercury: 'field', contour: 'field', tunnel: 'field', corridor: 'field', armillary: 'field', fibsphere: 'field', dotdissolve: 'field', ptvase: 'field', glyphtiles: 'field', glyphfield: 'field', arccells: 'field', orbitgrid: 'field', pttorus: 'field', ptsphere: 'field', bokehclear: 'field', bokehring: 'field', bokehhex: 'field', hextunnel: 'field', gyro: 'field', glassbricks: 'field', frost: 'field', terrace: 'field', blinds: 'field', skyline: 'field', beadcorridor: 'field', crumple: 'field', bubblering: 'field', glassblob: 'field', cloth: 'field', satin: 'field', inkblots: 'field', inkplume: 'field', particlering: 'field', beams: 'field', slice: 'field', dotmandala: 'field', rosecurves: 'field', specring: 'field', specscope: 'field', specbars: 'field', gradstripes: 'field', chains: 'field', discoballs: 'field', bubbles: 'field', lenses: 'field', shards: 'field', ripples: 'field', strata: 'field', metasplit: 'field', pastelmaze: 'field', paperwires: 'field', scales: 'field', lozenges: 'field', softcells: 'field', squircles: 'field', pearlblob: 'field', globecontour: 'field', globecraters: 'field', flowlines: 'field', urchin: 'field', orbits: 'field', dotrings: 'field', curtainrain: 'field', prismfold: 'field', glassdrops: 'field', meshweave: 'field', globemirror: 'field', sprouts: 'field', colony: 'field', isoblocks: 'field', wires: 'field', planet: 'field', discs: 'field', growthink: 'field', growth: 'field', automata: 'field', orb: 'field', globecheck: 'field', globewire: 'field', globedots: 'field', linefield: 'field', shells: 'field', horizon: 'field', wormhole: 'field', globe: 'field',
   prism: 'field', holographic: 'field',
   drape: 'field', 'flow-mesh': 'field', iridescent: 'field',
 };
@@ -367,6 +367,12 @@ function fieldValue(id: StyleFieldId, x: number, y: number, u: number, v: number
       return clamp01(0.1 + Math.hypot(u - 0.5, v - 0.5) * 0.8);
     }
     case 'dotdissolve': {
+      return clamp01(0.1 + Math.hypot(u - 0.5, v - 0.5) * 0.8);
+    }
+    case 'fibsphere': {
+      return clamp01(0.1 + Math.hypot(u - 0.5, v - 0.5) * 0.8);
+    }
+    case 'armillary': {
       return clamp01(0.1 + Math.hypot(u - 0.5, v - 0.5) * 0.8);
     }
     case 'contour': {

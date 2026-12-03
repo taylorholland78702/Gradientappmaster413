@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -2782,6 +2782,93 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.2);
 }`;
 
+// A sphere of points laid out on a golden-angle spiral, so they sit evenly with no poles, turning slowly with the far side showing through.
+const FIBSPHERE = `
+vec4 fibNearest(vec3 p, float n) {
+  const float PHI = 1.61803398875;
+  float m = 1.0 - 1.0 / n;
+  float phi = min(atan(p.y, p.x), PI);
+  float cosT = p.z;
+  float k = max(2.0, floor(log(n * PI * 2.2360679 * (1.0 - cosT * cosT)) / log(PHI + 1.0)));
+  float Fk = pow(PHI, k) / 2.2360679;
+  vec2 F = vec2(floor(Fk + 0.5), floor(Fk * PHI + 0.5));
+  vec2 ka = -2.0 * F / n;
+  vec2 kb = 2.0 * PI * (fract((F + 1.0) * PHI) - (PHI - 1.0));
+  mat2 iB = mat2(ka.y, -ka.x, -kb.y, kb.x) / (ka.y * kb.x - ka.x * kb.y);
+  vec2 c = floor(iB * vec2(phi, cosT - m));
+  float best = 8.0;
+  vec3 bp = vec3(0.0, 0.0, 1.0);
+  for (int s = 0; s < 4; s++) {
+    vec2 o = vec2(float(s - (s / 2) * 2), float(s / 2));
+    float ct = clamp(dot(ka, o + c) + m, -1.0, 1.0);
+    float i = floor(n * 0.5 - ct * n * 0.5);
+    float ph = TAU * fract(i * PHI);
+    float st = sqrt(max(1.0 - ct * ct, 0.0));
+    vec3 qq = vec3(cos(ph) * st, sin(ph) * st, ct);
+    float sq = dot(qq - p, qq - p);
+    if (sq < best) { best = sq; bp = qq; }
+  }
+  return vec4(bp, sqrt(best));
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float R = 0.62 * uB;
+  float r = length(q) / R;
+  vec3 col = getMappedColor(0.0) * 0.4;
+  if (r < 1.0) {
+    float z = sqrt(1.0 - r * r);
+    float N = max(floor(600.0 * uA * uScale + 0.5), 80.0);
+    float ca = cos(t * 0.35), sa = sin(t * 0.35);
+    float tc = cos(0.5), ts = sin(0.5);
+    float sp = sqrt(4.0 * PI / N);
+    for (int s = 0; s < 2; s++) {
+      float sg = s == 0 ? 1.0 : -1.0;
+      vec3 n = vec3(q / R, sg * z);
+      vec3 w = vec3(ca * n.x + sa * n.z, n.y, -sa * n.x + ca * n.z);
+      w = vec3(w.x, tc * w.y - ts * w.z, ts * w.y + tc * w.z);
+      vec4 f = fibNearest(vec3(w.x, w.z, w.y), N);
+      float d = f.w;
+      float m = 1.0 - smoothstep(sp * 0.2, sp * 0.34, d);
+      float lit = sg > 0.0 ? 0.35 + 0.9 * max(dot(n, normalize(vec3(-0.5, -0.55, 0.7))), 0.0) : 0.26;
+      col += getMappedColor(clamp(0.4 + 0.55 * fract(f.z * 0.5 + 0.5), 0.0, 0.97)) * m * lit * 1.4;
+    }
+    col += getMappedColor(0.9) * pow(1.0 - z, 2.0) * 0.3;
+  }
+  col += getMappedColor(0.85) * exp(-max(r - 1.0, 0.0) * 6.0) * 0.35;
+  return col * (1.0 + uBass * 0.25);
+}`;
+
+// A sphere drawn as a few tilted great-circle rings that drift and cross, like an old astronomer's armillary, with the far rings dimmer behind.
+const ARMILLARY = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float R = 0.62 * uB;
+  float r = length(q) / R;
+  vec3 col = getMappedColor(0.0) * 0.4;
+  float K = clamp(floor(2.0 + 4.0 * uA * uScale + 0.5), 3.0, 9.0);
+  if (r < 1.0) {
+    float z = sqrt(1.0 - r * r);
+    for (int s = 0; s < 2; s++) {
+      float sg = s == 0 ? 1.0 : -1.0;
+      vec3 n = vec3(q / R, sg * z);
+      float lit = sg > 0.0 ? 0.45 + 0.8 * max(dot(n, normalize(vec3(-0.5, -0.55, 0.7))), 0.0) : 0.3;
+      for (int i = 0; i < 9; i++) {
+        if (float(i) >= K) break;
+        float a = float(i) / K * PI + t * (0.18 + 0.05 * float(i));
+        float b = 0.9 + 0.55 * sin(t * 0.21 + float(i) * 1.7);
+        vec3 ax = normalize(vec3(cos(a) * sin(b), cos(b), sin(a) * sin(b)));
+        float d = abs(dot(n, ax));
+        float w = 0.022 / (0.6 + 0.4 * sqrt(max(1.0 - d * d, 0.0)));
+        float m = 1.0 - smoothstep(w, w * 1.7, d);
+        col += getMappedColor(clamp(0.3 + 0.65 * float(i) / K, 0.0, 0.97)) * m * lit * 1.5;
+      }
+    }
+    col += getMappedColor(0.9) * pow(1.0 - z, 2.0) * 0.25;
+  }
+  col += getMappedColor(0.85) * exp(-max(r - 1.0, 0.0) * 6.0) * 0.3;
+  return col * (1.0 + uBass * 0.25);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -3150,6 +3237,8 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  armillary: ARMILLARY,
+  fibsphere: FIBSPHERE,
   dotdissolve: DOTDISSOLVE,
   ptvase: PTVASE,
   glyphtiles: GLYPHTILES,
