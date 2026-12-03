@@ -204,6 +204,9 @@ export function useMasterClock(p: UseMasterClockParams) {
       if (activeEffectsRef.current.includes('slit-scan')) {
         drawParamsDirtyRef.current = true;
       }
+      if (activeEffectsRef.current.includes('tile-wall')) {
+        drawParamsDirtyRef.current = true;
+      }
       if (activeEffectsRef.current.includes('glass-lens')) {
         drawParamsDirtyRef.current = true;
       }

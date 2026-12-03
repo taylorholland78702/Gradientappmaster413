@@ -157,6 +157,10 @@ export interface RandomizationParams {
   setSlitScanDirection: (value: SetStateAction<"radial" | "horizontal" | "vertical" | "circular">) => void;
   setSlitScanHistory: (value: SetStateAction<number>) => void;
   setSlitScanSpeed: (value: SetStateAction<number>) => void;
+  setTileWallMode: (value: SetStateAction<"same" | "mix">) => void;
+  setTileWallGrid: (value: SetStateAction<number>) => void;
+  setTileWallGap: (value: SetStateAction<number>) => void;
+  setTileWallSpread: (value: SetStateAction<number>) => void;
   setGlassLensMode: (value: SetStateAction<"ball" | "flower">) => void;
   setGlassLensSize: (value: SetStateAction<number>) => void;
   setGlassLensPower: (value: SetStateAction<number>) => void;
