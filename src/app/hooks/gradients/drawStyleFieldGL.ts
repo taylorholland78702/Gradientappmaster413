@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -2920,6 +2920,79 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col;
 }`;
 
+// Four layers of twinkling stars drifting past at different speeds, flaring on every kick.
+const STARFIELD = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  vec3 col = getMappedColor(0.0) * 0.3;
+  float dens = clamp(uA * uScale, 0.3, 3.0);
+  float spd = uB;
+  float ang = 0.3 + t * 0.012;
+  vec2 dir = vec2(cos(ang), sin(ang));
+  for (int Ly = 0; Ly < 4; Ly++) {
+    float fl = float(Ly);
+    float sc = (5.0 + fl * 4.5) * (0.6 + 0.5 * dens);
+    vec2 pos = q * sc + dir * t * spd * (0.25 + 0.3 * fl);
+    vec2 id = floor(pos);
+    vec2 f = fract(pos) - 0.5;
+    for (int j = -1; j <= 1; j++) {
+      for (int i = -1; i <= 1; i++) {
+        vec2 o = vec2(float(i), float(j));
+        vec2 cid = id + o;
+        float h = hash21(cid + fl * 17.3 + uSeed);
+        if (h < 0.5) continue;
+        vec2 sp = o + (hash22(cid + fl * 3.1) - 0.5) * 0.8;
+        float d = length(f - sp);
+        float rad = (0.025 + 0.07 * hash21(cid + 9.1)) * (1.0 + 0.5 * uBass);
+        float tw = 0.65 + 0.35 * sin(t * (1.5 + 4.0 * h) + h * 40.0);
+        float core = exp(-d * d / (rad * rad));
+        float halo = 0.012 / (d + 0.04);
+        col += getMappedColor(0.5 + 0.45 * hash21(cid + 4.4)) * (core * 1.7 + halo * 0.25) * tw;
+      }
+    }
+  }
+  col *= 1.0 + uBass * 0.45;
+  col += getMappedColor(0.9) * uBass * uBass * 0.08;
+  return col;
+}`;
+
+// Drifting stars joined to their near neighbours by thin lines, the links reaching further on every kick.
+const CONSTELLATION = `
+float segd(vec2 p, vec2 a, vec2 b) {
+  vec2 pa = p - a, ba = b - a;
+  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  return length(pa - ba * h);
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float sc = 2.6 * (0.6 + 0.5 * clamp(uA * uScale, 0.3, 3.0));
+  float spd = clamp(uB, 0.4, 2.0);
+  vec2 pos = q * sc + vec2(t * 0.05, t * 0.03);
+  vec2 id = floor(pos);
+  vec2 f = fract(pos);
+  vec2 P[9];
+  for (int k = 0; k < 9; k++) {
+    vec2 o = vec2(float(k - (k / 3) * 3 - 1), float(k / 3 - 1));
+    vec2 hh = hash22(id + o + uSeed);
+    P[k] = o + 0.5 + 0.38 * sin(t * 0.5 * spd + 6.2831 * hh + vec2(0.0, 1.6));
+  }
+  vec3 col = getMappedColor(0.0) * 0.3;
+  float reach = 1.25 + 0.5 * uBass;
+  for (int i = 0; i < 9; i++) {
+    float d = length(f - P[i]);
+    float tw = 0.7 + 0.3 * sin(t * 2.0 + float(i) * 2.3 + id.x * 3.1);
+    col += getMappedColor(0.8) * (exp(-d * d / 0.0016) * 1.6 + 0.01 / (d + 0.03) * 0.25) * tw;
+    for (int j = i + 1; j < 9; j++) {
+      float len = length(P[i] - P[j]);
+      if (len < reach) {
+        float w = (1.0 - len / reach);
+        col += getMappedColor(0.45 + 0.3 * w) * smoothstep(0.016, 0.0, segd(f, P[i], P[j])) * w * 0.9;
+      }
+    }
+  }
+  return col * (1.0 + uBass * 0.3);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -3288,6 +3361,8 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  constellation: CONSTELLATION,
+  starfield: STARFIELD,
   colorblocks: COLORBLOCKS,
   washes: WASHES,
   armillary: ARMILLARY,
