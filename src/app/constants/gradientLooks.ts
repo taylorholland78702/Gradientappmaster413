@@ -578,6 +578,18 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Candy Grid', colors: ['#0a0610', '#ff5ea8', '#7a5cff', '#5ee0ff', '#fff2a8'] },
     { name: 'Newsprint', colors: ['#0a0a0a', '#f2efe6', '#b0aca0', '#d9402a', '#5a8a9a'], speed: 0.8 },
   ],
+  fibsphere: [
+    { name: 'Electric Blue', colors: ['#02030c', '#1a3cff', '#3a8aff', '#9ad0ff', '#e8f4ff'] },
+    { name: 'Ultraviolet', colors: ['#05020c', '#6a2cff', '#b05cff', '#ffa0f0', '#fff0ff'], speed: 0.8 },
+    { name: 'Mint Plasma', colors: ['#020806', '#00c9a0', '#40ffd0', '#b0fff0', '#f0fffa'] },
+    { name: 'Ember Cloud', colors: ['#0a0302', '#ff4a1a', '#ff9a3a', '#ffd88a', '#fff6e0'], speed: 1.2 },
+  ],
+  armillary: [
+    { name: 'Electric Blue', colors: ['#02030c', '#1a3cff', '#3a8aff', '#9ad0ff', '#e8f4ff'] },
+    { name: 'Ultraviolet', colors: ['#05020c', '#6a2cff', '#b05cff', '#ffa0f0', '#fff0ff'], speed: 0.8 },
+    { name: 'Mint Plasma', colors: ['#020806', '#00c9a0', '#40ffd0', '#b0fff0', '#f0fffa'] },
+    { name: 'Ember Cloud', colors: ['#0a0302', '#ff4a1a', '#ff9a3a', '#ffd88a', '#fff6e0'], speed: 1.2 },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

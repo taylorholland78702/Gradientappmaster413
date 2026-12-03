@@ -106,6 +106,8 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   glyphtiles: [{ label: 'Tiles', hint: 'How many tiles across' }, { label: 'Change', hint: 'How often the tiles re-roll' }],
   ptvase: [{ label: 'Points', hint: 'How many points make the vase' }, { label: 'Width', hint: 'How wide the vase is' }],
   dotdissolve: [{ label: 'Dots', hint: 'How many dots across' }, { label: 'Spread', hint: 'How far the dots scatter' }],
+  fibsphere: [{ label: 'Points', hint: 'How many points cover the sphere' }, { label: 'Size', hint: 'How big the sphere is' }],
+  armillary: [{ label: 'Rings', hint: 'How many rings cross the sphere' }, { label: 'Size', hint: 'How big the sphere is' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],
