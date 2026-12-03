@@ -602,6 +602,18 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Pop Pastel', colors: ['#fff6e5', '#ff9eb5', '#9ed8ff', '#ffe28a', '#b6f0c8'] },
     { name: 'Op Art', colors: ['#ffffff', '#111111', '#ff2a2a', '#ffffff', '#111111'] },
   ],
+  starfield: [
+    { name: 'Deep Space', colors: ['#02030a', '#2a3cff', '#7aa2ff', '#cfe0ff', '#ffffff'] },
+    { name: 'Nebula', colors: ['#05020c', '#6a2cff', '#d05cff', '#ffa0e0', '#fff0ff'] },
+    { name: 'Gold Dust', colors: ['#0a0600', '#7a4a00', '#ffb41f', '#ffe6a0', '#fffaf0'] },
+    { name: 'Mint Void', colors: ['#020806', '#00a080', '#40ffd0', '#b0fff0', '#f0fffa'] },
+  ],
+  constellation: [
+    { name: 'Star Chart', colors: ['#02040c', '#1a3cff', '#5a9aff', '#b5d4ff', '#ffffff'] },
+    { name: 'Violet Net', colors: ['#05020c', '#6a2cff', '#b05cff', '#ffa0f0', '#fff0ff'] },
+    { name: 'Green Scope', colors: ['#010a03', '#0a5a1a', '#2aff5a', '#b5ffc8', '#f0fff4'] },
+    { name: 'Gold Chart', colors: ['#0a0600', '#7a4a00', '#ffb41f', '#ffe6a0', '#fffaf0'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
