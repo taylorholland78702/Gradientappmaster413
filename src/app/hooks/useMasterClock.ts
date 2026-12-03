@@ -204,6 +204,9 @@ export function useMasterClock(p: UseMasterClockParams) {
       if (activeEffectsRef.current.includes('slit-scan')) {
         drawParamsDirtyRef.current = true;
       }
+      if (activeEffectsRef.current.includes('checker-warp')) {
+        drawParamsDirtyRef.current = true;
+      }
       if (activeEffectsRef.current.includes('point-bloom')) {
         drawParamsDirtyRef.current = true;
       }
