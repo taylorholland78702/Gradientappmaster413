@@ -15,7 +15,7 @@ export function applyEngrave(P: EffectCtx): void {
   const sCtx = small.getContext('2d', { willReadFrequently: true });
   if (!sCtx) return;
   sCtx.clearRect(0, 0, sw, sh);
-  sCtx.drawImage(canvas, 0, 0, W, H, 0, 0, sw, sh);
+  sCtx.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, sw, sh);
   const px = sCtx.getImageData(0, 0, sw, sh).data;
   const sx = sw / W, sy = sh / H;
   const sample = (x: number, y: number): [number, number, number, number] => {

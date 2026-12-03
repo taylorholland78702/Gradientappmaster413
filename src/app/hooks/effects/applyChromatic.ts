@@ -198,6 +198,9 @@ export function applyChromatic(P: EffectCtx): void {
             // of the centre by a step that grows with the distance from it, so the middle stays clean and the fringe
             // builds toward the edges like a lens.
             const radial = P.chromaticMode === 'radial';
+            // Past the edge, take the picture mirrored back in rather than repeating the edge pixel. Repeating it left a band along
+            // the lower right (blue) and upper left (red) where one channel stopped changing, so the picture looked pulled in.
+            const mirrorIn = (v: number, n: number) => { const m = v < 0 ? -v : v > n - 1 ? 2 * (n - 1) - v : v; return m < 0 ? 0 : m > n - 1 ? n - 1 : m; };
             const halfW = displayWidth / 2, halfH = displayHeight / 2, maxR = Math.hypot(halfW, halfH);
             for (let y = 0; y < displayHeight; y++) {
               for (let x = 0; x < displayWidth; x++) {
@@ -209,11 +212,11 @@ export function applyChromatic(P: EffectCtx): void {
                   if (d > 0.5) { const k = (off * (d / maxR)) / d; sx = ox * k; sy = oy * k; } else { sx = 0; sy = 0; }
                 }
                 // R channel: shift in negative direction
-                const rx = Math.max(0, Math.min(displayWidth - 1, Math.round(x - sx)));
-                const ry = Math.max(0, Math.min(displayHeight - 1, Math.round(y - sy)));
+                const rx = mirrorIn(Math.round(x - sx), displayWidth);
+                const ry = mirrorIn(Math.round(y - sy), displayHeight);
                 // B channel: shift in positive direction
-                const bx = Math.max(0, Math.min(displayWidth - 1, Math.round(x + sx)));
-                const by = Math.max(0, Math.min(displayHeight - 1, Math.round(y + sy)));
+                const bx = mirrorIn(Math.round(x + sx), displayWidth);
+                const by = mirrorIn(Math.round(y + sy), displayHeight);
                 dst.data[i]     = src.data[(ry * displayWidth + rx) * 4];
                 dst.data[i + 1] = src.data[i + 1]; // G unchanged
                 dst.data[i + 2] = src.data[(by * displayWidth + bx) * 4 + 2];

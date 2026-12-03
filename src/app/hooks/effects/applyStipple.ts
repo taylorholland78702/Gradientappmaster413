@@ -62,7 +62,7 @@ export function applyStipple(P: EffectCtx): void {
   const sCtx = small.getContext('2d', { willReadFrequently: true });
   if (!sCtx) return;
   sCtx.clearRect(0, 0, cols, rows);
-  sCtx.drawImage(canvas, 0, 0, displayWidth, displayHeight, 0, 0, cols, rows);
+  sCtx.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, cols, rows);
   const data = sCtx.getImageData(0, 0, cols, rows).data;
   if (P.stippleMode === 'sparks') { drawSparks(ctx, data, cols, rows, size, density, displayWidth, displayHeight); return; }
   ctx.save();

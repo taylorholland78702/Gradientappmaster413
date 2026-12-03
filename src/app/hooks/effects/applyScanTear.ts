@@ -22,7 +22,7 @@ export function applyScanTear(P: EffectCtx): void {
   const cCtx = copy.getContext('2d');
   if (!cCtx) return;
   cCtx.clearRect(0, 0, copy.width, copy.height);
-  cCtx.drawImage(canvas, 0, 0, W, H, 0, 0, copy.width, copy.height);
+  cCtx.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, copy.width, copy.height);
   // the tear pattern changes about 12 times a second so it jitters rather than holds
   const tick = Math.floor(performance.now() / 80);
   const reach = W * 0.5 * amount * build;
@@ -52,7 +52,7 @@ export function applySliceTear(P: EffectCtx): void {
   const cCtx = copy.getContext('2d');
   if (!cCtx) return;
   cCtx.clearRect(0, 0, copy.width, copy.height);
-  cCtx.drawImage(canvas, 0, 0, W, H, 0, 0, copy.width, copy.height);
+  cCtx.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, copy.width, copy.height);
   const tick = Math.floor(performance.now() / 80);
   const reach = H * 0.5 * amount * build;
   ctx.save();

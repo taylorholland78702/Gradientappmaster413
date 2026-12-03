@@ -45,7 +45,7 @@ export function applyBeads(P: EffectCtx): void {
   const sCtx = small.getContext('2d', { willReadFrequently: true });
   if (!sCtx) return;
   sCtx.clearRect(0, 0, cols, rows);
-  sCtx.drawImage(canvas, 0, 0, displayWidth, displayHeight, 0, 0, cols, rows);
+  sCtx.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, cols, rows);
   const data = sCtx.getImageData(0, 0, cols, rows).data;
   ctx.save();
   for (let y = 0; y < rows; y++) {

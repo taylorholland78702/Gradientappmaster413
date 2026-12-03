@@ -71,7 +71,7 @@ export function applyAnnotate(P: EffectCtx): void {
   const sCtx = small.getContext('2d', { willReadFrequently: true });
   if (!sCtx) return;
   sCtx.clearRect(0, 0, cols, rows);
-  sCtx.drawImage(canvas, 0, 0, W, H, 0, 0, cols, rows);
+  sCtx.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, cols, rows);
   const data = sCtx.getImageData(0, 0, cols, rows).data;
   let mean = 0;
   for (let i = 0; i < data.length; i += 4) mean += (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
