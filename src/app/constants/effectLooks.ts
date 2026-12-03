@@ -159,3 +159,10 @@ export const TRACK_LOOKS: EffectLook[] = [
   { name: 'Close Up', values: { trackThreshold: 0.65, trackCount: 2, trackSize: 2 } },
   { name: 'Everything', values: { trackThreshold: 0.3, trackCount: 10, trackSize: 1 } },
 ];
+
+export const GLASS_LENS_LOOKS: EffectLook[] = [
+  { name: 'Marbles', values: { glassLensSize: 16, glassLensPower: 0.5, glassLensDrift: 0.4 } },
+  { name: 'Fishbowls', values: { glassLensSize: 50, glassLensPower: 0.8, glassLensDrift: 0.3 } },
+  { name: 'Prism Wall', values: { glassLensSize: 24, glassLensPower: 0.9, glassLensDrift: 0.8 } },
+  { name: 'Still Glass', values: { glassLensSize: 30, glassLensPower: 0.4, glassLensDrift: 0 } },
+];
