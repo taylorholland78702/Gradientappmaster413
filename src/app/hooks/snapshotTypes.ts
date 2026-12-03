@@ -116,7 +116,7 @@ export interface SnapshotValues {
   contrastBeatEnabled: boolean;
   digitalNoiseIntensity: number;
   ditherLevels: number;
-  ditherType: "bayer" | "floyd-steinberg";
+  ditherType: "bayer" | "floyd-steinberg" | "star" | "flower" | "hex" | "symbol";
   ditherScale: number;
   oilPaintRadius: number;
   oilPaintLevels: number;

@@ -61,7 +61,7 @@ export interface RandomizationParams {
   setContrastBeatEnabled: (value: SetStateAction<boolean>) => void;
   setDigitalNoiseIntensity: (value: SetStateAction<number>) => void;
   setDitherLevels: (value: SetStateAction<number>) => void;
-  setDitherType: (value: SetStateAction<"bayer" | "floyd-steinberg">) => void;
+  setDitherType: (value: SetStateAction<"bayer" | "floyd-steinberg" | "star" | "flower" | "hex" | "symbol">) => void;
   setDitherScale: (value: SetStateAction<number>) => void;
   setDuotoneColor1: (value: SetStateAction<string>) => void;
   setDuotoneColor2: (value: SetStateAction<string>) => void;

@@ -256,7 +256,7 @@ export function useRandomization(params: RandomizationParams) {
 
     // Dither
     setDitherLevels(Math.floor(Math.random() * 14) + 2);               // 2–15
-    setDitherType(Math.random() < 0.5 ? 'bayer' : 'floyd-steinberg');
+    setDitherType((['bayer', 'floyd-steinberg', 'star', 'flower', 'hex', 'symbol'] as const)[Math.floor(Math.random() * 6)]);
     setDitherScale(Math.floor(Math.random() * 8) + 1);                 // 1–8
     setDitherSpeed(0.5 + Math.random() * 1.5);                                  // 0.5–2
 
