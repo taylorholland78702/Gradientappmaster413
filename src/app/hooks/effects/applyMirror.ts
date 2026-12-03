@@ -197,7 +197,14 @@ export function applyMirror(P: EffectCtx): void {
             mirrorSrc.getContext('2d')!.drawImage(canvas, 0, 0, mw, mh);
             const mirrorTemp = getScratchCanvas('mirrorTemp', mw, mh);
             const mCtx = mirrorTemp.getContext('2d')!;
-            if (mirrorMode === 'horizontal' || mirrorMode === 'diagonal') {
+            if (mirrorMode === 'quad' || (mirrorMode as string) === 'diagonal') {
+              // Quad: fold along both centre lines, so the top-left quarter repeats, mirrored, into all four corners.
+              const hw = mw / 2, hh = mh / 2;
+              mCtx.drawImage(mirrorSrc, 0, 0, hw, hh, 0, 0, hw, hh);
+              mCtx.save(); mCtx.scale(-1, 1); mCtx.drawImage(mirrorSrc, 0, 0, hw, hh, -mw, 0, hw, hh); mCtx.restore();
+              mCtx.save(); mCtx.scale(1, -1); mCtx.drawImage(mirrorSrc, 0, 0, hw, hh, 0, -mh, hw, hh); mCtx.restore();
+              mCtx.save(); mCtx.scale(-1, -1); mCtx.drawImage(mirrorSrc, 0, 0, hw, hh, -mw, -mh, hw, hh); mCtx.restore();
+            } else if (mirrorMode === 'horizontal') {
               mCtx.drawImage(mirrorSrc, 0, 0, mw/2, mh, 0, 0, mw/2, mh);
               mCtx.save(); mCtx.scale(-1, 1); mCtx.drawImage(mirrorSrc, 0, 0, mw/2, mh, -mw, 0, mw/2, mh); mCtx.restore();
             } else if (mirrorMode === 'vertical') {
