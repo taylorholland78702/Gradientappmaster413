@@ -173,3 +173,10 @@ export const TILE_WALL_LOOKS: EffectLook[] = [
   { name: 'Windows', values: { tileWallGrid: 3, tileWallGap: 8, tileWallSpread: 1 } },
   { name: 'Full Wall', values: { tileWallGrid: 6, tileWallGap: 2, tileWallSpread: 0.5 } },
 ];
+
+export const ROW_SLIDE_LOOKS: EffectLook[] = [
+  { name: 'Shop Sign', values: { rowSlideCount: 6, rowSlideSpeed: 0.4, rowSlideStagger: 0.2 } },
+  { name: 'Venetian', values: { rowSlideCount: 20, rowSlideSpeed: 0.3, rowSlideStagger: 0.6 } },
+  { name: 'Conveyor', values: { rowSlideCount: 10, rowSlideSpeed: 1.2, rowSlideStagger: 0 } },
+  { name: 'Shuffle Deck', values: { rowSlideCount: 14, rowSlideSpeed: 0.8, rowSlideStagger: 1 } },
+];
