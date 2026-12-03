@@ -152,3 +152,10 @@ export const SHATTER_LOOKS: EffectLook[] = [
   { name: 'Big Slabs', values: { shatterCells: 4, shatterScatter: 0.8, shatterPace: 8 } },
   { name: 'Hard Hit', values: { shatterCells: 10, shatterScatter: 1, shatterPace: 4 } },
 ];
+
+export const TRACK_LOOKS: EffectLook[] = [
+  { name: 'Sparse', values: { trackThreshold: 0.8, trackCount: 3, trackSize: 1.4 } },
+  { name: 'Crowd', values: { trackThreshold: 0.4, trackCount: 12, trackSize: 0.7 } },
+  { name: 'Close Up', values: { trackThreshold: 0.65, trackCount: 2, trackSize: 2 } },
+  { name: 'Everything', values: { trackThreshold: 0.3, trackCount: 10, trackSize: 1 } },
+];
