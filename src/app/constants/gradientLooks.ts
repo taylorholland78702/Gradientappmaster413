@@ -590,6 +590,42 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Mint Plasma', colors: ['#020806', '#00c9a0', '#40ffd0', '#b0fff0', '#f0fffa'] },
     { name: 'Ember Cloud', colors: ['#0a0302', '#ff4a1a', '#ff9a3a', '#ffd88a', '#fff6e0'], speed: 1.2 },
   ],
+  invaders: [
+    { name: 'Phosphor', colors: ['#010a03', '#0a5a1a', '#2aff5a', '#b5ffc8', '#f0fff4'] },
+    { name: 'Amber', colors: ['#0a0500', '#7a3a00', '#ff9a1f', '#ffd9a0', '#fff6e5'] },
+    { name: 'Cabinet', colors: ['#05050c', '#2a3cff', '#ff2a5a', '#2aff9a', '#ffffff'] },
+    { name: 'Ice', colors: ['#020610', '#0a4a9a', '#2ab6ff', '#b5eaff', '#f4fbff'] },
+  ],
+  breakout: [
+    { name: 'Rainbow Wall', colors: ['#05050c', '#ff2a2a', '#ff9a1f', '#ffe82a', '#2aff5a'] },
+    { name: 'Mono Green', colors: ['#010a03', '#0a5a1a', '#2aff5a', '#b5ffc8', '#f0fff4'] },
+    { name: 'Sunset Wall', colors: ['#0c0210', '#ff2a6a', '#ff7a2a', '#ffd02a', '#fff1c4'] },
+    { name: 'Blue Wall', colors: ['#020614', '#1a3cff', '#2a9aff', '#8ae0ff', '#f0fbff'] },
+  ],
+  pong: [
+    { name: 'Mono White', colors: ['#000000', '#555555', '#aaaaaa', '#dddddd', '#ffffff'] },
+    { name: 'Phosphor', colors: ['#010a03', '#0a5a1a', '#2aff5a', '#b5ffc8', '#f0fff4'] },
+    { name: 'Amber', colors: ['#0a0500', '#7a3a00', '#ff9a1f', '#ffd9a0', '#fff6e5'] },
+    { name: 'Tennis', colors: ['#02100a', '#1a8a3a', '#e8ff2a', '#ffffff', '#f4fff0'] },
+  ],
+  snake: [
+    { name: 'Handheld', colors: ['#0a1204', '#2a4a0a', '#6a9a1a', '#a8d03a', '#d8f08a'] },
+    { name: 'Phosphor', colors: ['#010a03', '#0a5a1a', '#2aff5a', '#b5ffc8', '#f0fff4'] },
+    { name: 'Neon Grid', colors: ['#05020c', '#6a2cff', '#2affea', '#ff2a9a', '#ffffff'] },
+    { name: 'Ember', colors: ['#0a0200', '#7a1b00', '#ff6a1f', '#ffc04a', '#fff1c4'] },
+  ],
+  starfield: [
+    { name: 'Deep Space', colors: ['#02030a', '#2a3cff', '#7aa2ff', '#cfe0ff', '#ffffff'] },
+    { name: 'Nebula', colors: ['#05020c', '#6a2cff', '#d05cff', '#ffa0e0', '#fff0ff'] },
+    { name: 'Gold Dust', colors: ['#0a0600', '#7a4a00', '#ffb41f', '#ffe6a0', '#fffaf0'] },
+    { name: 'Mint Void', colors: ['#020806', '#00a080', '#40ffd0', '#b0fff0', '#f0fffa'] },
+  ],
+  constellation: [
+    { name: 'Star Chart', colors: ['#02040c', '#1a3cff', '#5a9aff', '#b5d4ff', '#ffffff'] },
+    { name: 'Violet Net', colors: ['#05020c', '#6a2cff', '#b05cff', '#ffa0f0', '#fff0ff'] },
+    { name: 'Green Scope', colors: ['#010a03', '#0a5a1a', '#2aff5a', '#b5ffc8', '#f0fff4'] },
+    { name: 'Gold Chart', colors: ['#0a0600', '#7a4a00', '#ffb41f', '#ffe6a0', '#fffaf0'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

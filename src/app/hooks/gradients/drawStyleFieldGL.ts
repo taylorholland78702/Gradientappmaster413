@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'invaders' | 'breakout' | 'pong' | 'snake' | 'starfield' | 'constellation';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -2869,6 +2869,206 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.25);
 }`;
 
+// Rows of little eight-bit invaders marching side to side, legs flicking each step, now and then firing a shot down the screen.
+const INVADERS = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float asp = uSize.x / uSize.y;
+  float cols = clamp(floor(5.0 + 5.0 * uA * uScale + 0.5), 4.0, 16.0);
+  float cs = 2.0 * asp / cols;
+  float step_ = floor(t * 1.4);
+  float shift = floor(abs(mod(step_, 12.0) - 6.0)) * 0.25 * cs;
+  vec2 gp = vec2(q.x - shift + asp, q.y + 1.0) / cs;
+  vec2 cid = floor(gp);
+  vec2 lc = fract(gp);
+  vec3 col = getMappedColor(0.0) * 0.35;
+  float size = 0.55 + 0.35 * clamp(uB - 0.4, 0.0, 1.6) / 1.6 * 1.0;
+  vec2 sp = (lc - 0.5) / size + 0.5;
+  if (sp.x > 0.0 && sp.x < 1.0 && sp.y > 0.0 && sp.y < 1.0) {
+    vec2 cell = floor(sp * 5.0);
+    float row = mod(cid.y, 5.0);
+    float type = hash21(vec2(row, uSeed));
+    float frame = mod(step_, 2.0);
+    float mx = abs(cell.x - 2.0);
+    float fr = cell.y >= 3.0 ? frame : 0.0;
+    float on = step(0.42, hash21(vec2(mx + 3.0 * cell.y + type * 50.0, fr + type * 10.0)));
+    float alive = step(0.1, hash21(cid + floor(t / 9.0) * 3.3 + uSeed));
+    col += getMappedColor(0.25 + 0.7 * fract(row * 0.37 + type)) * on * alive * (1.1 + uBass * 0.9);
+  }
+  float colHash = hash21(vec2(cid.x, uSeed + 3.0));
+  if (colHash > 0.82) {
+    float yy = fract(t * 0.6 + colHash * 9.0) * (cols * 1.2);
+    float dy = abs(gp.y - yy);
+    float dx = abs(lc.x - 0.5);
+    col += getMappedColor(0.95) * step(dx, 0.04) * step(dy, 0.5) * 0.9;
+  }
+  return col;
+}`;
+
+// A wall of bricks that a bouncing ball and paddle slowly eat through, the wall rebuilding when it is gone.
+const BREAKOUT = `
+float tri(float x) { return abs(fract(x) * 2.0 - 1.0); }
+vec3 shade(vec2 p, vec2 uv, float t) {
+  float asp = uSize.x / uSize.y;
+  vec3 col = getMappedColor(0.0) * 0.3;
+  float R = clamp(floor(4.0 + 4.0 * uA * uScale + 0.5), 4.0, 12.0);
+  float yy = 1.0 - uv.y;
+  float v = (yy - 0.55) / 0.4;
+  if (v >= 0.0 && v < 1.0) {
+    float row = floor(v * R);
+    float cx = floor(uv.x * 10.0);
+    float fx = fract(uv.x * 10.0), fy = fract(v * R);
+    if (fx > 0.06 && fx < 0.94 && fy > 0.14 && fy < 0.86) {
+      float h = hash21(vec2(cx, row) + floor(t / 14.0) * 3.7 + uSeed);
+      float alive = step(mod(t, 14.0), 2.0 + h * 11.0);
+      col += getMappedColor(0.15 + 0.8 * row / R) * alive * (0.9 + uBass * 0.9);
+    }
+  }
+  vec2 ball = vec2(0.06 + 0.88 * tri(t * 0.11), 0.1 + 0.8 * tri(t * 0.17 + 0.3));
+  for (int k = 0; k < 6; k++) {
+    float tk = t - float(k) * 0.05;
+    vec2 b = vec2(0.06 + 0.88 * tri(tk * 0.11), 0.1 + 0.8 * tri(tk * 0.17 + 0.3));
+    float d = length((uv - b) * vec2(asp, 1.0));
+    col += getMappedColor(0.95) * smoothstep(0.016, 0.008, d) * (1.0 - float(k) / 6.0);
+  }
+  float pw = 0.08 * clamp(uB, 0.4, 2.0);
+  float px = clamp(ball.x, pw + 0.01, 0.99 - pw);
+  float inPad = step(abs(uv.x - px), pw) * step(abs(yy - 0.05), 0.012);
+  col += getMappedColor(0.8) * inPad;
+  return col;
+}`;
+
+// Two paddles and a square ball, a dashed net down the middle. The paddles are always a beat behind the ball.
+const PONG = `
+float tri(float x) { return abs(fract(x) * 2.0 - 1.0); }
+vec3 shade(vec2 p, vec2 uv, float t) {
+  float asp = uSize.x / uSize.y;
+  vec3 col = getMappedColor(0.0) * 0.3;
+  float ph = 0.5 * clamp(uB, 0.4, 2.0);
+  vec2 ball = vec2(0.05 + 0.9 * tri(t * 0.16), 0.08 + 0.84 * tri(t * 0.23 + 0.2));
+  float ph2 = 0.09 * clamp(uA, 0.4, 2.0);
+  float ly = clamp(0.08 + 0.84 * tri((t - 0.1) * 0.23 + 0.2), ph2 + 0.01, 0.99 - ph2);
+  float ry = clamp(0.08 + 0.84 * tri((t - 0.05) * 0.23 + 0.2), ph2 + 0.01, 0.99 - ph2);
+  col += getMappedColor(0.8) * step(abs(uv.x - 0.04), 0.008) * step(abs(uv.y - ly), ph2);
+  col += getMappedColor(0.8) * step(abs(uv.x - 0.96), 0.008) * step(abs(uv.y - ry), ph2);
+  col += getMappedColor(0.5) * step(abs(uv.x - 0.5), 0.003) * step(fract(uv.y * 16.0), 0.55) * 0.7;
+  for (int k = 0; k < 7; k++) {
+    float tk = t - float(k) * 0.045;
+    vec2 b = vec2(0.05 + 0.9 * tri(tk * 0.16), 0.08 + 0.84 * tri(tk * 0.23 + 0.2));
+    vec2 d = abs((uv - b) * vec2(asp, 1.0));
+    float r = 0.014 * (1.0 + 0.4 * ph);
+    col += getMappedColor(0.97) * step(max(d.x, d.y), r) * (1.0 - float(k) / 7.0) * (1.0 + uBass * 0.8);
+  }
+  return col;
+}`;
+
+// A pixel snake winding across a faint grid one square at a time, with a blinking morsel to chase.
+const SNAKE = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float asp = uSize.x / uSize.y;
+  float Gc = clamp(floor(10.0 + 12.0 * uA * uScale + 0.5), 8.0, 30.0);
+  float cs = 2.0 / Gc;
+  vec2 gp = (q + vec2(asp, 1.0)) / cs;
+  vec2 cell = floor(gp);
+  vec2 lc = fract(gp);
+  vec3 col = getMappedColor(0.0) * 0.3;
+  col += getMappedColor(0.3) * 0.06 * (step(lc.x, 0.06) + step(lc.y, 0.06));
+  float L = clamp(floor(6.0 + 14.0 * clamp(uB - 0.4, 0.0, 1.6) / 1.6 + 0.5), 6.0, 24.0);
+  float st = floor(t * 9.0);
+  vec2 dims = vec2(Gc * asp, Gc);
+  for (int k = 0; k < 24; k++) {
+    if (float(k) >= L) break;
+    float tt = (st - float(k)) * (1.6 / dims.x);
+    vec2 c = floor(dims * (0.5 + 0.46 * vec2(sin(tt * 0.83 + 0.6), sin(tt * 1.07))));
+    if (c == cell) {
+      float f = 1.0 - float(k) / L;
+      float m = step(0.09, lc.x) * step(lc.x, 0.91) * step(0.09, lc.y) * step(lc.y, 0.91);
+      col = getMappedColor(clamp(0.3 + 0.65 * f, 0.0, 0.97)) * m * (k == 0 ? 1.5 : 1.0) * (1.0 + uBass * 0.5);
+    }
+  }
+  float fh = floor(t / 2.2);
+  vec2 fc = floor(dims * vec2(hash21(vec2(fh, uSeed)), hash21(vec2(fh, uSeed + 5.0))));
+  if (fc == cell) {
+    float pulse = 0.6 + 0.4 * sin(t * 8.0);
+    col += getMappedColor(0.95) * step(length(lc - 0.5), 0.3) * pulse;
+  }
+  return col;
+}`;
+
+// Four layers of twinkling stars drifting past at different speeds, flaring on every kick.
+const STARFIELD = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  vec3 col = getMappedColor(0.0) * 0.3;
+  float dens = clamp(uA * uScale, 0.3, 3.0);
+  float spd = uB;
+  float ang = 0.3 + t * 0.012;
+  vec2 dir = vec2(cos(ang), sin(ang));
+  for (int Ly = 0; Ly < 4; Ly++) {
+    float fl = float(Ly);
+    float sc = (5.0 + fl * 4.5) * (0.6 + 0.5 * dens);
+    vec2 pos = q * sc + dir * t * spd * (0.25 + 0.3 * fl);
+    vec2 id = floor(pos);
+    vec2 f = fract(pos) - 0.5;
+    for (int j = -1; j <= 1; j++) {
+      for (int i = -1; i <= 1; i++) {
+        vec2 o = vec2(float(i), float(j));
+        vec2 cid = id + o;
+        float h = hash21(cid + fl * 17.3 + uSeed);
+        if (h < 0.5) continue;
+        vec2 sp = o + (hash22(cid + fl * 3.1) - 0.5) * 0.8;
+        float d = length(f - sp);
+        float rad = (0.025 + 0.07 * hash21(cid + 9.1)) * (1.0 + 0.5 * uBass);
+        float tw = 0.65 + 0.35 * sin(t * (1.5 + 4.0 * h) + h * 40.0);
+        float core = exp(-d * d / (rad * rad));
+        float halo = 0.012 / (d + 0.04);
+        col += getMappedColor(0.5 + 0.45 * hash21(cid + 4.4)) * (core * 1.7 + halo * 0.25) * tw;
+      }
+    }
+  }
+  col *= 1.0 + uBass * 0.45;
+  col += getMappedColor(0.9) * uBass * uBass * 0.08;
+  return col;
+}`;
+
+// Drifting stars joined to their near neighbours by thin lines, the links reaching further on every kick.
+const CONSTELLATION = `
+float segd(vec2 p, vec2 a, vec2 b) {
+  vec2 pa = p - a, ba = b - a;
+  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  return length(pa - ba * h);
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float sc = 2.6 * (0.6 + 0.5 * clamp(uA * uScale, 0.3, 3.0));
+  float spd = clamp(uB, 0.4, 2.0);
+  vec2 pos = q * sc + vec2(t * 0.05, t * 0.03);
+  vec2 id = floor(pos);
+  vec2 f = fract(pos);
+  vec2 P[9];
+  for (int k = 0; k < 9; k++) {
+    vec2 o = vec2(float(k - (k / 3) * 3 - 1), float(k / 3 - 1));
+    vec2 hh = hash22(id + o + uSeed);
+    P[k] = o + 0.5 + 0.38 * sin(t * 0.5 * spd + 6.2831 * hh + vec2(0.0, 1.6));
+  }
+  vec3 col = getMappedColor(0.0) * 0.3;
+  float reach = 1.25 + 0.5 * uBass;
+  for (int i = 0; i < 9; i++) {
+    float d = length(f - P[i]);
+    float tw = 0.7 + 0.3 * sin(t * 2.0 + float(i) * 2.3 + id.x * 3.1);
+    col += getMappedColor(0.8) * (exp(-d * d / 0.0016) * 1.6 + 0.01 / (d + 0.03) * 0.25) * tw;
+    for (int j = i + 1; j < 9; j++) {
+      float len = length(P[i] - P[j]);
+      if (len < reach) {
+        float w = (1.0 - len / reach);
+        col += getMappedColor(0.45 + 0.3 * w) * smoothstep(0.016, 0.0, segd(f, P[i], P[j])) * w * 0.9;
+      }
+    }
+  }
+  return col * (1.0 + uBass * 0.3);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -3237,6 +3437,12 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  constellation: CONSTELLATION,
+  starfield: STARFIELD,
+  snake: SNAKE,
+  pong: PONG,
+  breakout: BREAKOUT,
+  invaders: INVADERS,
   armillary: ARMILLARY,
   fibsphere: FIBSPHERE,
   dotdissolve: DOTDISSOLVE,
