@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -2661,6 +2661,67 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.2);
 }`;
 
+// A grid of small flat glyphs that morph from circle to square to cross to diamond, the change rolling across the grid as a wave.
+const GLYPHFIELD = `
+float sdGlyph(vec2 f, float k, float r) {
+  vec2 a = abs(f);
+  if (k < 0.5) return length(f) - r;
+  if (k < 1.5) return max(a.x, a.y) - r * 0.9;
+  if (k < 2.5) return min(max(a.x - r, a.y - r * 0.3), max(a.x - r * 0.3, a.y - r));
+  return (a.x + a.y) * 0.7071 - r * 0.95;
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float N = max(floor(14.0 * uA * uScale + 0.5), 4.0);
+  vec2 g = q * N * 0.5;
+  vec2 id = floor(g);
+  vec2 f = fract(g) - 0.5;
+  float s = fract(0.12 * (id.x + id.y * 0.7) + t * 0.12) * 4.0;
+  float k0 = floor(s);
+  float k1 = mod(k0 + 1.0, 4.0);
+  float mk = smoothstep(0.55, 1.0, fract(s));
+  float r = 0.3 * uB * (0.85 + 0.15 * sin(t * 1.3 + id.x * 0.7 + id.y * 0.5));
+  float d = mix(sdGlyph(f, k0, r), sdGlyph(f, k1, r), mk);
+  float aa = N / uSize.y;
+  float m = 1.0 - smoothstep(-aa, aa, d);
+  vec3 bg = getMappedColor(0.0) * 0.9;
+  vec3 fg = getMappedColor(clamp(0.15 + 0.8 * fract(hash21(id) * 0.7 + 0.3 * s / 4.0), 0.0, 0.97)) * 1.15;
+  return mix(bg, fg, m) * (1.0 + uBass * 0.2);
+}`;
+
+// A grid of flat tiles, each carrying its own glyph (quarter-disc, plus, diamond, bar, half-disc, pair of dots) turned a quarter at a time, re-rolling tile by tile.
+const GLYPHTILES = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float N = max(floor(6.0 * uA * uScale + 0.5), 3.0);
+  vec2 g = q * N * 0.5;
+  vec2 id = floor(g);
+  vec2 f = fract(g) - 0.5;
+  float roll = floor(t * 0.35 * uB + hash21(id) * 5.0);
+  float h = hash21(id + roll * 3.17);
+  float h2 = hash21(id * 1.7 + roll * 5.3 + 2.0);
+  float rot = floor(h2 * 4.0);
+  vec2 e = f;
+  for (int i = 0; i < 3; i++) { if (float(i) < rot) e = vec2(-e.y, e.x); }
+  vec2 a = abs(e);
+  float kind = floor(h * 6.0);
+  float d;
+  if (kind < 0.5) d = length(e + 0.5) - 0.8;
+  else if (kind < 1.5) d = min(max(a.x - 0.36, a.y - 0.1), max(a.x - 0.1, a.y - 0.36));
+  else if (kind < 2.5) d = a.x + a.y - 0.38;
+  else if (kind < 3.5) { vec2 pp = vec2(max(a.x - 0.26, 0.0), a.y); d = length(pp) - 0.12; }
+  else if (kind < 4.5) d = max(length(e) - 0.38, e.y);
+  else d = min(length(e - vec2(-0.2, 0.0)) - 0.13, length(e - vec2(0.2, 0.0)) - 0.13);
+  float aa = N / uSize.y;
+  float edge = max(abs(f.x), abs(f.y));
+  float pm = 1.0 - smoothstep(0.47 - aa, 0.47 + aa, edge);
+  vec3 panel = getMappedColor(clamp(0.05 + 0.4 * hash21(id + 9.0 + roll), 0.0, 0.97));
+  vec3 glyph = getMappedColor(clamp(0.55 + 0.4 * h, 0.0, 0.97)) * 1.1;
+  vec3 col = mix(getMappedColor(0.0) * 0.5, panel, pm);
+  col = mix(col, glyph, (1.0 - smoothstep(-aa, aa, d)) * pm);
+  return col * (1.0 + uBass * 0.2);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -3029,6 +3090,8 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  glyphtiles: GLYPHTILES,
+  glyphfield: GLYPHFIELD,
   arccells: ARCCELLS,
   orbitgrid: ORBITGRID,
   pttorus: PTTORUS,
