@@ -157,6 +157,10 @@ export interface RandomizationParams {
   setSlitScanDirection: (value: SetStateAction<"radial" | "horizontal" | "vertical" | "circular">) => void;
   setSlitScanHistory: (value: SetStateAction<number>) => void;
   setSlitScanSpeed: (value: SetStateAction<number>) => void;
+  setRowSlideMode: (value: SetStateAction<"rows" | "columns">) => void;
+  setRowSlideCount: (value: SetStateAction<number>) => void;
+  setRowSlideSpeed: (value: SetStateAction<number>) => void;
+  setRowSlideStagger: (value: SetStateAction<number>) => void;
   setTileWallMode: (value: SetStateAction<"same" | "mix">) => void;
   setTileWallGrid: (value: SetStateAction<number>) => void;
   setTileWallGap: (value: SetStateAction<number>) => void;
