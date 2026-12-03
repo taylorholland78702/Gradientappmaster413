@@ -233,7 +233,7 @@ export interface SnapshotValues {
   midsMultiplier: number;
   midsSmoothing: number;
   midsThreshold: number;
-  mirrorMode: "grid" | "horizontal" | "vertical" | "diagonal";
+  mirrorMode: "grid" | "horizontal" | "vertical" | "quad";
   mirrorTileCount: number;
   noiseDirection: number;
   noiseOctaves: number;

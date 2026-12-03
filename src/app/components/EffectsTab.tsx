@@ -72,7 +72,7 @@ export interface EffectsTabProps {
   feedbackZoom: number; setFeedbackZoom: (v: number) => void;
   feedbackRotation: number; setFeedbackRotation: (v: number) => void;
   // Mirror
-  mirrorMode: 'horizontal' | 'vertical' | 'grid' | 'diagonal'; setMirrorMode: (v: 'horizontal' | 'vertical' | 'grid' | 'diagonal') => void;
+  mirrorMode: 'horizontal' | 'vertical' | 'grid' | 'quad'; setMirrorMode: (v: 'horizontal' | 'vertical' | 'grid' | 'quad') => void;
   mirrorTileCount: number; setMirrorTileCount: (v: number) => void;
   // Vignette
   vignetteStrength: number; setVignetteStrength: (v: number) => void;
@@ -951,7 +951,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
               )}
               {activeEffects.includes('mirror') && (
                 <EffectSection id="mirror" label="Mirror" isMulti={isMulti} expanded={!collapsedEffects.has('mirror')} onToggle={toggleEffectCollapsed}>
-                  <TabGrid ariaLabel="mirrorMode" value={mirrorMode} onChange={setMirrorMode} options={[{ id: 'horizontal', label: 'Horizontal' }, { id: 'vertical', label: 'Vertical' }, { id: 'grid', label: 'Grid' }, { id: 'diagonal', label: 'Diagonal' }]} />
+                  <TabGrid ariaLabel="mirrorMode" value={mirrorMode} onChange={setMirrorMode} options={[{ id: 'horizontal', label: 'Horizontal' }, { id: 'vertical', label: 'Vertical' }, { id: 'grid', label: 'Grid' }, { id: 'quad', label: 'Quad' }]} />
                   {mirrorMode === 'grid' && (
                     <StepperRow label="Tiles" value={mirrorTileCount} onChange={setMirrorTileCount} min={2} max={16} />
                   )}

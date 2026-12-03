@@ -330,7 +330,7 @@ export interface RandomizationParams {
   setMetaballCount: (value: SetStateAction<number>) => void;
   setMetaballSize: (value: SetStateAction<number>) => void;
   setMetaballSpeed: (value: SetStateAction<number>) => void;
-  setMirrorMode: (value: SetStateAction<"grid" | "horizontal" | "vertical" | "diagonal">) => void;
+  setMirrorMode: (value: SetStateAction<"grid" | "horizontal" | "vertical" | "quad">) => void;
   setMirrorTileCount: (value: SetStateAction<number>) => void;
   setNoiseDirection: (value: SetStateAction<number>) => void;
   setNoiseOctaves: (value: SetStateAction<number>) => void;

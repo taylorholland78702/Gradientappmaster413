@@ -267,7 +267,7 @@ export function useRandomization(params: RandomizationParams) {
 
     // Mirror
     setMirrorTileCount(Math.floor(Math.random() * 14) + 2);            // 2–15
-    setMirrorMode((['horizontal', 'vertical', 'grid', 'diagonal'] as const)[Math.floor(Math.random() * 4)]);
+    setMirrorMode((['horizontal', 'vertical', 'grid', 'quad'] as const)[Math.floor(Math.random() * 4)]);
 
     // ASCII
     setAsciiSize(Math.floor(Math.random() * 34) + 6);                  // 6–39

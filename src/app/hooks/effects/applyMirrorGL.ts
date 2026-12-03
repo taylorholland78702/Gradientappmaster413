@@ -19,7 +19,7 @@ import type { EffectCtx } from '../canvasDrawTypes';
 const MIRROR_FRAG_SRC = `#version 300 es
 precision highp float;
 uniform sampler2D uTex;
-uniform int uMode; // 0 horizontal, 1 vertical, 2 grid, 3 diagonal
+uniform int uMode; // 0 horizontal, 1 vertical, 2 grid, 3 quad
 uniform float uGridN;
 in vec2 vUv;
 out vec4 outColor;
@@ -30,8 +30,8 @@ void main() {
   } else if (uMode == 1) {
     suv = vUv.y < 0.5 ? vUv : vec2(vUv.x, 1.0 - vUv.y);
   } else if (uMode == 3) {
-    // reflect across the anti-diagonal: the far corner folds back onto the near one
-    suv = (vUv.x + vUv.y) < 1.0 ? vUv : vec2(1.0 - vUv.y, 1.0 - vUv.x);
+    // fold along both centre lines: the top-left quarter repeats, mirrored, into all four corners
+    suv = vec2(min(vUv.x, 1.0 - vUv.x), min(vUv.y, 1.0 - vUv.y));
   } else {
     vec2 tileUv = vUv * uGridN;
     vec2 cellIndex = floor(tileUv);
@@ -52,7 +52,7 @@ export function detectMirrorGLSupport(): boolean {
 
 function deriveUniforms(P: EffectCtx) {
   const { mirrorMode, mirrorTileCount, isFirstEffect, audioModulation } = P;
-  const modeIdx = mirrorMode === 'horizontal' ? 0 : mirrorMode === 'vertical' ? 1 : mirrorMode === 'diagonal' ? 3 : 2;
+  const modeIdx = mirrorMode === 'horizontal' ? 0 : mirrorMode === 'vertical' ? 1 : (mirrorMode === 'quad' || (mirrorMode as string) === 'diagonal') ? 3 : 2;
   const gridN = Math.max(2, Math.min(16, Math.round(mirrorTileCount + (isFirstEffect ? audioModulation * 4 : 0))));
   return { modeIdx, gridN };
 }
