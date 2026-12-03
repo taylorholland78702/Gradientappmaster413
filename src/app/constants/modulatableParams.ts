@@ -204,6 +204,8 @@ export const MODULATABLE_PARAMS: ModulatableParam[] = [
   { key: 'liquidSpeed', label: 'Liquid Speed', category: 'Liquid', min: 0.0, max: 4.0 },
   { key: 'halftoneMoveSpeed', label: 'Halftone Move Speed', category: 'Halftone', min: 0.0, max: 4.0 },
   { key: 'slitScanSpeed', label: 'Slit Scan Speed', category: 'Slit-Scan', min: 0.0, max: 4.0 },
+  { key: 'checkerSize', label: 'Checker Size', category: 'Checker Warp', min: 24.0, max: 160.0 },
+  { key: 'checkerWarp', label: 'Checker Warp', category: 'Checker Warp', min: 0.0, max: 1.0 },
   { key: 'pointBloomSize', label: 'Point Bloom Size', category: 'Point Bloom', min: 4.0, max: 28.0 },
   { key: 'pointBloomGlow', label: 'Point Bloom Glow', category: 'Point Bloom', min: 0.0, max: 1.0 },
   { key: 'slatsCount', label: 'Slats Count', category: 'Slats', min: 6.0, max: 64.0 },

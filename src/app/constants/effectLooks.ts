@@ -131,3 +131,10 @@ export const POINT_BLOOM_LOOKS: EffectLook[] = [
   { name: 'Big Beads', values: { pointBloomSize: 22, pointBloomGlow: 0.6 } },
   { name: 'Neon Haze', values: { pointBloomSize: 9, pointBloomGlow: 1 } },
 ];
+
+export const CHECKER_WARP_LOOKS: EffectLook[] = [
+  { name: 'Chess', values: { checkerSize: 80, checkerWarp: 0.15 } },
+  { name: 'Ripple Board', values: { checkerSize: 60, checkerWarp: 0.6 } },
+  { name: 'Melt', values: { checkerSize: 110, checkerWarp: 0.95 } },
+  { name: 'Fine Weave', values: { checkerSize: 30, checkerWarp: 0.5 } },
+];
