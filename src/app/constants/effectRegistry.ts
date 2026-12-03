@@ -54,6 +54,7 @@ import { applyThinFilm } from '../hooks/effects/applyThinFilm';
 import { applyFloor } from '../hooks/effects/applyFloor';
 import { applyVanish } from '../hooks/effects/applyVanish';
 import { applySlats } from '../hooks/effects/applySlats';
+import { applyPointBloom } from '../hooks/effects/applyPointBloom';
 import { applyOilPaint } from '../hooks/effects/applyOilPaint';
 import { applyPhoto } from '../hooks/effects/applyPhoto';
 import { applyPixelate } from '../hooks/effects/applyPixelate';
@@ -214,6 +215,7 @@ const EFFECT_REGISTRY = {
   'floor': { drawFn: applyFloor, label: 'Floor', cost: 2, category: ['Floor'], audio: false },
   'vanish': { drawFn: applyVanish, label: 'Vanish', cost: 3, category: ['Vanish'], audio: false },
   'slats': { drawFn: applySlats, label: 'Slats', cost: 2, category: ['Slats'], audio: false },
+  'point-bloom': { drawFn: applyPointBloom, label: 'Point Bloom', cost: 3, category: ['Point Bloom'], audio: false },
   impasto: { drawFn: applyImpasto, label: 'Impasto', cost: 4, category: ['Impasto'], audio: false },
   invert: { drawFn: applyInvert, label: 'Invert', cost: 1, category: ['Invert'], audio: false },
   kaleidoscope: { drawFn: applyKaleidoscope, label: 'Kaleido', cost: 1, category: ['Kaleidoscope'], audio: true },
