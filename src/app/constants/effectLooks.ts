@@ -138,3 +138,10 @@ export const CHECKER_WARP_LOOKS: EffectLook[] = [
   { name: 'Melt', values: { checkerSize: 110, checkerWarp: 0.95 } },
   { name: 'Fine Weave', values: { checkerSize: 30, checkerWarp: 0.5 } },
 ];
+
+export const DROSTE_LOOKS: EffectLook[] = [
+  { name: 'Falling In', values: { drosteShrink: 0.6, drosteTwist: 25, drosteSpeed: 30 } },
+  { name: 'Hall of Mirrors', values: { drosteShrink: 0.75, drosteTwist: 0, drosteSpeed: 20 } },
+  { name: 'Whirlpool', values: { drosteShrink: 0.5, drosteTwist: 70, drosteSpeed: 50 } },
+  { name: 'Tight Spiral', values: { drosteShrink: 0.45, drosteTwist: -35, drosteSpeed: 15 } },
+];
