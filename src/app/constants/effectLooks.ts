@@ -145,3 +145,10 @@ export const DROSTE_LOOKS: EffectLook[] = [
   { name: 'Whirlpool', values: { drosteShrink: 0.5, drosteTwist: 70, drosteSpeed: 50 } },
   { name: 'Tight Spiral', values: { drosteShrink: 0.45, drosteTwist: -35, drosteSpeed: 15 } },
 ];
+
+export const SHATTER_LOOKS: EffectLook[] = [
+  { name: 'Slow Burst', values: { shatterCells: 6, shatterScatter: 0.5, shatterPace: 10 } },
+  { name: 'Fine Crack', values: { shatterCells: 16, shatterScatter: 0.3, shatterPace: 5 } },
+  { name: 'Big Slabs', values: { shatterCells: 4, shatterScatter: 0.8, shatterPace: 8 } },
+  { name: 'Hard Hit', values: { shatterCells: 10, shatterScatter: 1, shatterPace: 4 } },
+];
