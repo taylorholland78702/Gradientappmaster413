@@ -60,6 +60,7 @@ export const SHARE_OWNED_BY: Readonly<Record<string, { gradients?: string[]; eff
   radialHardEdge: { gradients: ['radial'] },
   shapesMode: { gradients: ['shapes'] },
   slitScanDirection: { effects: ['slit-scan'] },
+  trackMode: { effects: ['track'] },
   shatterMode: { effects: ['shatter'] },
   drosteMode: { effects: ['droste'] },
   checkerMode: { effects: ['checker-warp'] },

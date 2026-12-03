@@ -157,6 +157,10 @@ export interface RandomizationParams {
   setSlitScanDirection: (value: SetStateAction<"radial" | "horizontal" | "vertical" | "circular">) => void;
   setSlitScanHistory: (value: SetStateAction<number>) => void;
   setSlitScanSpeed: (value: SetStateAction<number>) => void;
+  setTrackMode: (value: SetStateAction<"brackets" | "rings">) => void;
+  setTrackThreshold: (value: SetStateAction<number>) => void;
+  setTrackCount: (value: SetStateAction<number>) => void;
+  setTrackSize: (value: SetStateAction<number>) => void;
   setShatterMode: (value: SetStateAction<"cells" | "shards">) => void;
   setShatterCells: (value: SetStateAction<number>) => void;
   setShatterScatter: (value: SetStateAction<number>) => void;
