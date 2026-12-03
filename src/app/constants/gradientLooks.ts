@@ -530,6 +530,18 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Golden Hour', colors: ['#0a0502', '#ffa02a', '#ffd166', '#ffecb0', '#ff7a3a'], speed: 0.8 },
     { name: 'Violet', colors: ['#040a08', '#ff47f6', '#ffa0f9', '#d65aff', '#ffd8fa'], speed: 1.2 },
   ],
+  ptsphere: [
+    { name: 'Electric Blue', colors: ['#02030c', '#1a3cff', '#3a8aff', '#9ad0ff', '#e8f4ff'] },
+    { name: 'Ultraviolet', colors: ['#05020c', '#6a2cff', '#b05cff', '#ffa0f0', '#fff0ff'], speed: 0.8 },
+    { name: 'Mint Plasma', colors: ['#020806', '#00c9a0', '#40ffd0', '#b0fff0', '#f0fffa'] },
+    { name: 'Ember Cloud', colors: ['#0a0302', '#ff4a1a', '#ff9a3a', '#ffd88a', '#fff6e0'], speed: 1.2 },
+  ],
+  pttorus: [
+    { name: 'Electric Blue', colors: ['#02030c', '#1a3cff', '#3a8aff', '#9ad0ff', '#e8f4ff'] },
+    { name: 'Ultraviolet', colors: ['#05020c', '#6a2cff', '#b05cff', '#ffa0f0', '#fff0ff'], speed: 0.8 },
+    { name: 'Mint Plasma', colors: ['#020806', '#00c9a0', '#40ffd0', '#b0fff0', '#f0fffa'] },
+    { name: 'Ember Cloud', colors: ['#0a0302', '#ff4a1a', '#ff9a3a', '#ffd88a', '#fff6e0'], speed: 1.2 },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

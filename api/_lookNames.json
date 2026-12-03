@@ -39,6 +39,8 @@
   "topographic": "Topographic",
   "truchet": "Truchet",
   "corridor": "Corridor",
+  "pttorus": "Point Torus",
+  "ptsphere": "Point Sphere",
   "bokehclear": "Clear Bokeh",
   "bokehring": "Bubble Bokeh",
   "bokehhex": "Hex Bokeh",

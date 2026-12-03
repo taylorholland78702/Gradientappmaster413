@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -2543,6 +2543,75 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return acc;
 }`;
 
+// A sphere made of points on a latitude and longitude lattice, with faint grid lines, the far side showing through and a bloom around it.
+const PTSPHERE = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float R = 0.62 * uB;
+  float r = length(q) / R;
+  vec3 col = getMappedColor(0.0) * 0.4;
+  if (r < 1.0) {
+    float z = sqrt(1.0 - r * r);
+    float N = max(floor(40.0 * uA * uScale + 0.5), 12.0);
+    for (int s = 0; s < 2; s++) {
+      float sg = s == 0 ? 1.0 : -1.0;
+      vec3 n = vec3(q / R, sg * z);
+      float lon = atan(n.x, n.z) + t * 0.3;
+      float lat = asin(clamp(n.y, -1.0, 1.0));
+      vec2 g = vec2(lon / TAU * N, lat / PI * N * 0.5);
+      vec2 f = fract(g) - 0.5;
+      float d = length(vec2(f.x * max(cos(lat), 0.2) * 2.0, f.y * 2.0)) * 0.5;
+      float m = 1.0 - smoothstep(0.16, 0.24, d);
+      vec2 gl = abs(fract(g / 6.0) - 0.5);
+      float lines = smoothstep(0.47, 0.5, max(gl.x, gl.y)) * 0.25;
+      float lit = sg > 0.0 ? 0.35 + 0.9 * max(dot(n, normalize(vec3(-0.5, -0.55, 0.7))), 0.0) : 0.28;
+      col += getMappedColor(clamp(0.45 + 0.5 * (lat / PI + 0.5), 0.0, 0.97)) * (m + lines * 0.5) * lit * 1.3;
+    }
+    col += getMappedColor(0.9) * pow(1.0 - z, 2.0) * 0.3;
+  }
+  col += getMappedColor(0.85) * exp(-max(r - 1.0, 0.0) * 6.0) * 0.35;
+  return col * (1.0 + uBass * 0.25);
+}`;
+
+// A ring-shaped torus made of points, tipped toward you, with a bright crescent that rides around it.
+const PTTORUS = `
+vec3 rotX(vec3 v, float a) { float c = cos(a), s = sin(a); return vec3(v.x, c * v.y - s * v.z, s * v.y + c * v.z); }
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  vec3 ro = rotX(vec3(0.0, 0.0, -2.4), 1.0);
+  vec3 rd = rotX(normalize(vec3(q * 0.62, 1.0)), 1.0);
+  float Rm = 0.62;
+  float rm = 0.24 * uB;
+  float tt = 0.0;
+  float minD = 1e9;
+  bool hit = false;
+  vec3 pos = ro;
+  for (int i = 0; i < 56; i++) {
+    pos = ro + rd * tt;
+    float d = length(vec2(length(pos.xz) - Rm, pos.y)) - rm;
+    minD = min(minD, d);
+    if (d < 0.002) { hit = true; break; }
+    tt += d;
+    if (tt > 6.0) break;
+  }
+  vec3 col = getMappedColor(0.0) * 0.4;
+  if (hit) {
+    float u = atan(pos.z, pos.x) + t * 0.25;
+    vec2 dir = normalize(pos.xz);
+    float v = atan(pos.y, length(pos.xz) - Rm);
+    vec3 nrm = normalize(pos - vec3(dir.x * Rm, 0.0, dir.y * Rm));
+    float lit = max(dot(nrm, rotX(normalize(vec3(-0.5, -0.6, -0.7)), 1.0)), 0.0);
+    float Nu = max(floor(70.0 * uA * uScale + 0.5), 16.0);
+    vec2 g = vec2(u / TAU * Nu, v / TAU * Nu * rm / Rm);
+    vec2 f = fract(g) - 0.5;
+    float m = 1.0 - smoothstep(0.14, 0.26, length(f));
+    float cr = pow(0.5 + 0.5 * cos(u - 1.0 - t * 0.5), 8.0);
+    col += getMappedColor(clamp(0.35 + 0.5 * cr + 0.2 * lit, 0.0, 0.97)) * m * (0.35 + 0.9 * lit + 1.4 * cr);
+  }
+  col += getMappedColor(0.85) * exp(-max(minD, 0.0) * 9.0) * 0.3;
+  return col * (1.0 + uBass * 0.25);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -2911,6 +2980,8 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  pttorus: PTTORUS,
+  ptsphere: PTSPHERE,
   bokehclear: BOKEHCLEAR,
   bokehring: BOKEHRING,
   bokehhex: BOKEHHEX,
