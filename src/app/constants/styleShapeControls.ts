@@ -104,6 +104,8 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   arccells: [{ label: 'Cells', hint: 'How many ring cells across' }, { label: 'Thickness', hint: 'How thick the rings are' }],
   glyphfield: [{ label: 'Cells', hint: 'How many glyphs across' }, { label: 'Glyph size', hint: 'How big each glyph is' }],
   glyphtiles: [{ label: 'Tiles', hint: 'How many tiles across' }, { label: 'Change', hint: 'How often the tiles re-roll' }],
+  ptvase: [{ label: 'Points', hint: 'How many points make the vase' }, { label: 'Width', hint: 'How wide the vase is' }],
+  dotdissolve: [{ label: 'Dots', hint: 'How many dots across' }, { label: 'Spread', hint: 'How far the dots scatter' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],
