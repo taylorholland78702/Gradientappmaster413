@@ -157,6 +157,9 @@ export interface RandomizationParams {
   setSlitScanDirection: (value: SetStateAction<"radial" | "horizontal" | "vertical" | "circular">) => void;
   setSlitScanHistory: (value: SetStateAction<number>) => void;
   setSlitScanSpeed: (value: SetStateAction<number>) => void;
+  setPointBloomMode: (value: SetStateAction<"glow" | "rings">) => void;
+  setPointBloomSize: (value: SetStateAction<number>) => void;
+  setPointBloomGlow: (value: SetStateAction<number>) => void;
   setSlatsMode: (value: SetStateAction<"slide" | "tilt">) => void;
   setSlatsCount: (value: SetStateAction<number>) => void;
   setSlatsShift: (value: SetStateAction<number>) => void;

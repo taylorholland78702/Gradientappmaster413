@@ -124,3 +124,10 @@ export const SLATS_LOOKS: EffectLook[] = [
   { name: 'Loose Slats', values: { slatsCount: 24, slatsShift: 1 } },
   { name: 'Still Blinds', values: { slatsCount: 32, slatsShift: 0 } },
 ];
+
+export const POINT_BLOOM_LOOKS: EffectLook[] = [
+  { name: 'Soft Points', values: { pointBloomSize: 12, pointBloomGlow: 0.8 } },
+  { name: 'Fine Dust', values: { pointBloomSize: 5, pointBloomGlow: 0.4 } },
+  { name: 'Big Beads', values: { pointBloomSize: 22, pointBloomGlow: 0.6 } },
+  { name: 'Neon Haze', values: { pointBloomSize: 9, pointBloomGlow: 1 } },
+];
