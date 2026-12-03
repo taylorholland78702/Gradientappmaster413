@@ -38,7 +38,7 @@ export function applyHeatHalo(P: EffectCtx): void {
   const sCtx = small.getContext('2d', { willReadFrequently: true });
   if (!sCtx) return;
   sCtx.clearRect(0, 0, cols, rows);
-  sCtx.drawImage(canvas, 0, 0, W, H, 0, 0, cols, rows);
+  sCtx.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, cols, rows);
   const img = sCtx.getImageData(0, 0, cols, rows);
   const d = img.data, n = cols * rows;
   if (mirror) for (let y = 0; y < rows; y++) for (let x = 0; x < cols / 2; x++) {

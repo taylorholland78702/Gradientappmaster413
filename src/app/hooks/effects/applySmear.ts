@@ -15,7 +15,7 @@ export function applySmear(P: EffectCtx): void {
     buffer = document.createElement('canvas');
     buffer.width = w; buffer.height = h;
     const first = buffer.getContext('2d');
-    first?.drawImage(canvas, 0, 0, W, H, 0, 0, w, h);
+    first?.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, w, h);
     return;
   }
   const bctx = buffer.getContext('2d');
@@ -29,5 +29,5 @@ export function applySmear(P: EffectCtx): void {
   ctx.drawImage(buffer, Math.cos(rad) * dist * 0.5, Math.sin(rad) * dist * 0.5, W, H);
   ctx.restore();
   bctx.clearRect(0, 0, w, h);
-  bctx.drawImage(canvas, 0, 0, W, H, 0, 0, w, h);
+  bctx.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, w, h);
 }

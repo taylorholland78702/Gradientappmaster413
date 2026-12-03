@@ -25,7 +25,7 @@ export function applyStreak(P: EffectCtx): void {
   hiCtx.clearRect(0, 0, sw, sh);
   // brightness maps the threshold to mid-grey, then a hard contrast keeps only what was brighter than it.
   hiCtx.filter = `brightness(${(0.5 / threshold).toFixed(3)}) contrast(8)`;
-  hiCtx.drawImage(canvas, 0, 0, displayWidth, displayHeight, 0, 0, sw, sh);
+  hiCtx.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, sw, sh);
   hiCtx.restore();
 
   // Smear each bright spot along the chosen angle by laying the highlights down again at growing offsets, left and right, each

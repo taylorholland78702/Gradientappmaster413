@@ -17,7 +17,7 @@ export function applyThinFilm(P: EffectCtx): void {
   const lCtx = layer.getContext('2d');
   if (!sCtx || !lCtx) return;
   sCtx.clearRect(0, 0, cols, rows);
-  sCtx.drawImage(canvas, 0, 0, W, H, 0, 0, cols, rows);
+  sCtx.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, cols, rows);
   const d = sCtx.getImageData(0, 0, cols, rows).data;
   const lum = new Float32Array(cols * rows);
   for (let i = 0, p = 0; p < lum.length; i += 4, p++) lum[p] = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
