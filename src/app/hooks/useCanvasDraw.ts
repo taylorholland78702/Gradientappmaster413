@@ -531,7 +531,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
       // 1 here before scaling. Unclamped, loud mids could add up to 2.5°/frame
       // (150°/sec, 2.5 full hue cycles a second), which read as the whole
       // palette spinning rather than drifting.
-      hueDriftRef.current += (0.08 + Math.min(1, audioMidsLevel) * 0.15) * musicIntensity * audioIntensityFraction * driftDtScale;
+      hueDriftRef.current += (0.08 + Math.min(1, audioMidsLevel) * 0.15) * musicIntensity * audioIntensityFraction * driftDtScale * Math.max(0, Math.min(1, params.audioHueDrift ?? 1));
     }
     const driftedColors = audioActiveForDrift ? rotateHue(gradientColors, hueDriftRef.current) : gradientColors;
     // Every palette interpolation site (CPU lerps + GL shaders) reads this.

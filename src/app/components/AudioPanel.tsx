@@ -37,6 +37,7 @@ export interface AudioPanelState {
   selectedAudioDeviceId: string;
   isAudioControlsOpen: boolean;
   masterSensitivity: number;
+  audioHueDrift: number;
   reactionSmoothing: number;
   autoGainEnabled: boolean;
   depthLayerEnabled: boolean;
@@ -90,6 +91,7 @@ export interface AudioPanelActions {
   onAudioFileClick: () => void;
   setZoomBeatEnabled: (v: boolean) => void;
   setReduceFlash: (v: boolean) => void;
+  setAudioHueDrift: (v: number) => void;
   setShakeBeatEnabled: (v: boolean) => void;
   setContrastBeatEnabled: (v: boolean) => void;
   setPaletteBeatEnabled: (v: boolean) => void;
@@ -133,7 +135,7 @@ function LearnRow() {
 const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
   const {
     isMicActive, micError, audioInputDevices, selectedAudioDeviceId,
-    autoGainEnabled, depthLayerEnabled, depthLayerStrength, bassMultiplier, midsMultiplier, trebleMultiplier,
+    autoGainEnabled, audioHueDrift, depthLayerEnabled, depthLayerStrength, bassMultiplier, midsMultiplier, trebleMultiplier,
     bassBeatSync, midsBeatSync, trebleBeatSync,
     liveBassLevel, liveMidsLevel, liveTrebleLevel,
     audioFileName, waveformData, audioFileMetadata,
@@ -163,7 +165,7 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
     setSubBassMultiplier, setSubBassBeatSync, setAudioBindings,
     setBassBeatSync, setMidsBeatSync, setTrebleBeatSync,
     startMicVisualization, stopMicVisualization, onAudioFileClick,
-    setZoomBeatEnabled, setShakeBeatEnabled, setContrastBeatEnabled, setPaletteBeatEnabled, setReduceFlash,
+    setZoomBeatEnabled, setShakeBeatEnabled, setContrastBeatEnabled, setPaletteBeatEnabled, setReduceFlash, setAudioHueDrift,
   } = actions;
 
   const BANDS = [
@@ -324,6 +326,11 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
                 <label className="text-[10px] text-wav-text-2" title="Mutes shake, palette snaps, treble colour flips, and softens and slows the contrast and zoom pulses">Reduce flashing</label>
                 <Switch on={reduceFlash} onChange={setReduceFlash} label="Reduce flashing" />
               </div>
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <label htmlFor="audio-hue-drift" className="text-[10px] text-wav-text-2" title="While sound plays, the palette slowly turns through the hues. Turn it down to keep your colours exactly as you chose them.">Colour drift</label>
+                <span className="text-[10px] text-white">{audioHueDrift <= 0.01 ? 'Off' : `${Math.round(audioHueDrift * 100)}%`}</span>
+              </div>
+              <input id="audio-hue-drift" type="range" min={0} max={100} value={Math.round(audioHueDrift * 100)} onChange={(e) => setAudioHueDrift(Number(e.target.value) / 100)} className="w-full" aria-label="Colour drift" />
             </div>
 
             {/* Learn: pick a band, then touch any slider in the app to bind it. */}

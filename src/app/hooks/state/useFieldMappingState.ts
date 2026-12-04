@@ -17,6 +17,9 @@ export function useFieldMappingState() {
   const [paletteStops, setPaletteStops] = useState<number[] | null>(null);
   const [paletteBias, setPaletteBias] = useState(DEFAULT_PALETTE_BIAS);
   const [paletteSharp, setPaletteSharp] = useState(DEFAULT_PALETTE_SHARP);
+  // How much the palette turns through the hues while sound is playing (the audio hue drift in useCanvasDraw): 1 is the usual
+  // drift, 0 keeps the palette exactly as chosen. A look can set it, so a curated palette stays put however long the music plays.
+  const [audioHueDrift, setAudioHueDrift] = useState(1);
   // Shared Scale/Speed for the styled-field gradients (Smoke, Glass, Mesh, ...
   // — see drawStyleFieldGL.ts), which have no per-style sliders of their own.
   const [fieldScale, setFieldScale] = useState(1);
@@ -40,6 +43,8 @@ export function useFieldMappingState() {
     setPaletteBias,
     paletteSharp,
     setPaletteSharp,
+    audioHueDrift,
+    setAudioHueDrift,
     fieldScale,
     setFieldScale,
     fieldSpeed,

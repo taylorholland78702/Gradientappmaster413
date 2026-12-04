@@ -33,7 +33,7 @@ export const SHARE_ALWAYS: ReadonlySet<string> = new Set([
 export const SHARE_AUDIO_ONLY: ReadonlySet<string> = new Set([
   ...['bass', 'mids', 'treble', 'subBass'].flatMap(b => ['Multiplier', 'Smoothing', 'Threshold', 'Min', 'Max', 'BeatSync'].map(s => b + s)),
   'masterSensitivity', 'autoGainEnabled', 'zoomBeatEnabled', 'shakeBeatEnabled', 'contrastBeatEnabled', 'paletteBeatEnabled',
-  'isAudioReactive',
+  'isAudioReactive', 'audioHueDrift',
 ]);
 
 // Settings that belong to one gradient or effect (not in MODULATABLE_PARAMS).
