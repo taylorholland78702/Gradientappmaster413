@@ -1,68 +1,51 @@
-import { ChoiceChips } from './choice';
 import { REDUCED_FLASH_MAX_INTENSITY } from '../hooks/useShuffleIntensity';
-import { useCalm, CALM_PRESETS, CALM_FLASH_THRESHOLD } from '../hooks/useCalm';
+import { useCalm, CALM_FLASH_THRESHOLD } from '../hooks/useCalm';
 
-// The Shuffle intensity popout: how calm or wild every shuffle runs. It applies to the Shuffle buttons and to Auto Shuffle alike.
-export const INTENSITY_PRESETS = [
-  { id: 0.2, label: 'Calm', title: 'Slow, quiet looks with few effects' },
-  { id: 0.5, label: 'Lively', title: 'The usual mix' },
-  { id: 0.85, label: 'Wild', title: 'Fast, busy looks with many effects' },
-] as const;
+// One Intensity dial for the whole app, Calm at one end and Intense at the other. The middle (0.5) is the app as it has always been.
+// Above the middle it sets how fast, busy and bold every Shuffle runs. Below it, Shuffle keeps getting quieter and Calm takes over:
+// slower motion, a softer reaction to sound, gentler colour, and (from CALM_FLASH_THRESHOLD) reduced flashing.
+// The slider runs Intense on the left to Calm on the right, so the thumb value is the mirror of the intensity.
+export const intensityName = (v: number) => (v < 0.17 ? 'Still' : v < 0.34 ? 'Calm' : v < 0.5 ? 'Gentle' : v < 0.75 ? 'Lively' : 'Intense');
 
-export const intensityName = (v: number) => (v < 0.34 ? 'Calm' : v < 0.67 ? 'Lively' : 'Wild');
+// The single intensity (0 = Still, 0.5 = usual, 1 = Intense) the two stored settings add up to. A device that already has Calm
+// set from before this merged shows up where that Calm would sit on the new slider.
+export const combinedIntensity = (shuffle: number, calm: number): number => (calm > 0.01 ? 0.5 - 0.5 * calm : shuffle);
+// ...and the two settings a given intensity writes.
+export const splitIntensity = (i: number): { shuffle: number; calm: number } => ({ shuffle: i, calm: i >= 0.5 ? 0 : (0.5 - i) / 0.5 });
 
 export function IntensityPopout({ shuffleIntensity, setShuffleIntensity, reduceFlash }: {
   shuffleIntensity: number; setShuffleIntensity: (v: number) => void;
   reduceFlash: boolean;
 }) {
   const [calm, setCalm] = useCalm();
-  const calmPreset = CALM_PRESETS.find(p => Math.abs(p.id - calm) < 0.08)?.id ?? -1;
-  const preset = INTENSITY_PRESETS.find(p => Math.abs(p.id - shuffleIntensity) < 0.08)?.id ?? -1;
+  const i = combinedIntensity(shuffleIntensity, calm);
+  const change = (next: number) => {
+    const parts = splitIntensity(next);
+    setShuffleIntensity(parts.shuffle);
+    setCalm(parts.calm);
+  };
   return (<>
       <div className="flex items-center justify-between gap-2">
         <span className="text-[10px] text-wav-text-2">Intensity</span>
-        <span className="text-[10px] text-white">{intensityName(shuffleIntensity)}</span>
+        <span className="text-[10px] text-white">{intensityName(i)}</span>
       </div>
       <input
         type="range"
         min={0}
         max={100}
-        value={Math.round(shuffleIntensity * 100)}
-        onChange={(e) => setShuffleIntensity(Number(e.target.value) / 100)}
+        value={Math.round((1 - i) * 100)}
+        onChange={(e) => change(1 - Number(e.target.value) / 100)}
         className="w-full"
-        aria-label="Shuffle intensity"
+        aria-label="Intensity"
       />
-      <ChoiceChips
-        ariaLabel="Shuffle intensity presets"
-        options={INTENSITY_PRESETS.map(p => ({ id: p.id as number, label: p.label, title: p.title }))}
-        value={preset}
-        onChange={setShuffleIntensity}
-      />
-      <span className="text-[10px] text-wav-text-3">
-        How fast, busy and bold every Shuffle runs, including Auto Shuffle.
-        {reduceFlash && shuffleIntensity > REDUCED_FLASH_MAX_INTENSITY ? ' Held back while Reduce flashing is on.' : ''}
-      </span>
-      <div className="mt-2 flex items-center justify-between gap-2 border-t border-wav-line pt-2">
-        <span className="text-[10px] text-wav-text-2">Calm</span>
-        <span className="text-[10px] text-white">{calm <= 0.01 ? 'Off' : `${Math.round(calm * 100)}%`}</span>
+      <div className="flex items-center justify-between text-[10px] text-wav-text-3" aria-hidden="true">
+        <span>Intense</span>
+        <span>Calm</span>
       </div>
-      <input
-        type="range"
-        min={0}
-        max={100}
-        value={Math.round(calm * 100)}
-        onChange={(e) => setCalm(Number(e.target.value) / 100)}
-        className="w-full"
-        aria-label="Calm"
-      />
-      <ChoiceChips
-        ariaLabel="Calm presets"
-        options={CALM_PRESETS.map(p => ({ id: p.id as number, label: p.label, title: p.title }))}
-        value={calmPreset}
-        onChange={setCalm}
-      />
       <span className="text-[10px] text-wav-text-3">
-        Takes the edge off everything: slower motion, a softer reaction to sound, gentler colour{calm >= CALM_FLASH_THRESHOLD ? ', flashing reduced' : ''}, and calmer shuffles. Saved on this device; it never changes a look or an export.
+        Intense runs faster, busier and bolder shuffles. Toward Calm everything eases: slower motion, a softer reaction to sound, gentler colour{calm >= CALM_FLASH_THRESHOLD ? ', flashing reduced' : ''}, and quieter shuffles.
+        {reduceFlash && i > REDUCED_FLASH_MAX_INTENSITY ? ' Held back while Reduce flashing is on.' : ''}
+        {' '}Saved on this device; it never changes a look or an export.
       </span>
   </>);
 }

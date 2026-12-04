@@ -3,7 +3,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ExportPopout } from './ExportPopout';
 import { AutoShufflePopout } from './AutoShufflePopout';
-import { IntensityPopout } from './IntensityPopout';
+import { IntensityPopout, splitIntensity, combinedIntensity } from './IntensityPopout';
 
 const noop = () => {};
 
@@ -112,13 +112,25 @@ describe('AutoShufflePopout', () => {
 describe('IntensityPopout', () => {
   const base = { shuffleIntensity: 0.5, setShuffleIntensity: vi.fn(), reduceFlash: false };
 
-  it('offers Intensity as a slider and three presets, with the matching one pressed', () => {
+  it('offers one Intensity slider (Intense on the left, Calm on the right) and no preset buttons', () => {
     const html = renderToStaticMarkup(createElement(IntensityPopout, base));
-    expect(html).toContain('aria-label="Shuffle intensity"');
-    expect(groupLabels(html, 'Shuffle intensity presets')).toEqual(['Calm', 'Lively', 'Wild']);
-    expect(html).toMatch(/aria-pressed="true"[^>]*title="The usual mix"/);
+    expect(html).toContain('aria-label="Intensity"');
+    expect(html).not.toContain('presets');
+    expect(html).toMatch(/value="50"/);
+    expect(html).toContain('Lively');
     const wild = renderToStaticMarkup(createElement(IntensityPopout, { ...base, shuffleIntensity: 0.9, reduceFlash: true }));
-    expect(wild).toMatch(/aria-pressed="true"[^>]*title="Fast, busy looks with many effects"/);
+    expect(wild).toContain('Intense');
     expect(wild).toContain('Held back while Reduce flashing is on.');
+  });
+
+  it('splits one intensity into shuffle and calm, and joins them back', () => {
+    expect(splitIntensity(0.5)).toEqual({ shuffle: 0.5, calm: 0 });
+    expect(splitIntensity(1)).toEqual({ shuffle: 1, calm: 0 });
+    expect(splitIntensity(0)).toEqual({ shuffle: 0, calm: 1 });
+    expect(splitIntensity(0.25).calm).toBeCloseTo(0.5);
+    for (const i of [0, 0.1, 0.25, 0.5, 0.8, 1]) {
+      const { shuffle, calm } = splitIntensity(i);
+      expect(combinedIntensity(shuffle, calm)).toBeCloseTo(i);
+    }
   });
 });
