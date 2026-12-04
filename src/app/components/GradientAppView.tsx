@@ -165,7 +165,7 @@ export function GradientAppView(p: GradientAppViewParams) {
           onTouchMove={handleTouchMove}
           onWheel={handleWheel}
           className="w-full h-full"
-          style={{ touchAction: 'none', opacity: hasRevealed ? 1 : 0, transition: 'opacity 900ms ease-out', filter: calmFilter(calm) }}
+          style={{ touchAction: 'none', opacity: hasRevealed ? 1 : 0, transition: 'opacity 900ms ease-out', filter: calmFilter(calm.colour) }}
         />
       </main>
       {!isMobile && isControlsVisible && <div className="relative z-10 flex-shrink-0">{dock}</div>}
@@ -274,7 +274,7 @@ export function GradientAppView(p: GradientAppViewParams) {
         setAnchor={setAutoShufflePopoverAnchor}
         exportProps={{ copiedKey, copyText, currentPlayerUrl, saveWallpaper, videoSize, setVideoSize, videoTarget, setVideoTarget, takeLength, setTakeLength, audioOffset, setAudioOffset, audioHasSource, getAudioAnalyser }}
         autoShuffleProps={{ isAutoShuffleOn, setIsAutoShuffleOn, autoShuffleIntervalSec, setAutoShuffleIntervalSec, autoShuffleScope, setAutoShuffleScope }}
-        intensityProps={{ shuffleIntensity, setShuffleIntensity, reduceFlash }}
+        intensityProps={{ shuffleIntensity, setShuffleIntensity, reduceFlash, setReduceFlash }}
       />
 
       <NoticeToast />

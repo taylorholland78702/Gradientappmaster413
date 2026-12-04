@@ -538,7 +538,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     setActivePaletteMap(params.paletteStops, params.paletteBias, params.paletteSharp);
     // Calm turns the picture's reaction to sound down, and slows the clocks the effects keep for themselves.
     const calmNow = getCalm();
-    const calmAudioK = calmAudio(calmNow);
+    const calmAudioK = calmAudio(calmNow.audio);
     const boundLevels = { sub: (audioSubBassLevel || 0) * calmAudioK, mids: (audioMidsLevel || 0) * calmAudioK, treble: (audioTrebleLevel || 0) * calmAudioK, energy: (audioEnergy || 0) * calmAudioK };
     const audioBound = !!(isAudioEnabled && isAudioReactive && audioBindings && audioBindings.length > 0);
     const renderColors = driftedColors;
@@ -565,7 +565,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     if (typeof drawCtx.fieldSpeed === 'number') av.fieldSpeedLive = Math.max(0, drawCtx.fieldSpeed);
     publishLiveSpeeds(av.liveSpeeds, drawCtx);
     // The effects that keep their own clock read their speed from here, with any audio binding already applied.
-    for (const key of EFFECT_SPEED_KEYS) effectSpeedsLive[key] = Math.max(0, (drawCtx as unknown as Record<string, number>)[`${key}Speed`] ?? 1) * calmMotion(calmNow);
+    for (const key of EFFECT_SPEED_KEYS) effectSpeedsLive[key] = Math.max(0, (drawCtx as unknown as Record<string, number>)[`${key}Speed`] ?? 1) * calmMotion(calmNow.motion);
     // The shared Speed also paces the effects that spin or drift inside the draw call.
     // Sizes in pixels shrink with the canvas, so a look made on a desktop keeps its proportions on a phone.
     const sizeScale = canvasSizeScale(displayWidth, displayHeight);

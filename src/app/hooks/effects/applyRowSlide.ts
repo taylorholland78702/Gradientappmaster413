@@ -14,7 +14,7 @@ export function applyRowSlide(P: EffectCtx): void {
   const stagger = Math.max(0, Math.min(1, P.rowSlideStagger ?? 0.5));
   const cols = P.rowSlideMode === 'columns';
   const now = performance.now();
-  clock += last ? Math.min(0.1, (now - last) / 1000) * calmMotion(getCalm()) : 0;
+  clock += last ? Math.min(0.1, (now - last) / 1000) * calmMotion(getCalm().motion) : 0;
   last = now;
   const src = getScratchCanvas('rowslide-src', canvas.width, canvas.height);
   const sCtx = src.getContext('2d');
