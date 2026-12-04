@@ -34,7 +34,7 @@ export function RailPopouts({ mode, anchor, popoverRef, isMobile, setAnchor, exp
       body: <AutoShufflePopout {...autoShuffleProps} />,
     },
     intensity: {
-      title: 'Shuffle intensity',
+      title: 'Intensity and calm',
       icon: <Gauge weight="regular" className={iconCls} />,
       body: <IntensityPopout {...intensityProps} />,
     },
