@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { getCalm, CALM_FLASH_THRESHOLD } from './useCalm';
 
 // "Reduce flashing": an accessibility setting, kept per device (not in a look). When on, the beat reactions that can
 // strobe (contrast pulse, shake, palette snap, treble colour flips) are muted or slowed. It starts on for anyone whose
@@ -33,5 +34,7 @@ let lastValue = false;
 export function isFlashReduced(): boolean {
   const now = performance.now();
   if (now - lastRead > 500) { lastRead = now; lastValue = initial(); }
+  // Calm from its threshold up counts as Reduce flashing too
+  if (getCalm() >= CALM_FLASH_THRESHOLD) return true;
   return lastValue;
 }

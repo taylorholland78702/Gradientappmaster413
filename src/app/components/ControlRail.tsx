@@ -220,7 +220,7 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
       <button
         onClick={(e) => openIntensityPopover(e.currentTarget)}
         className={`${railBtnBase} text-white hover:bg-wav-hover`}
-        title={`Shuffle intensity — ${shuffleIntensity < 0.34 ? 'Calm' : shuffleIntensity < 0.67 ? 'Lively' : 'Wild'}`}
+        title={`Intensity and calm — shuffle is ${shuffleIntensity < 0.34 ? 'Calm' : shuffleIntensity < 0.67 ? 'Lively' : 'Wild'}`}
         aria-label="Shuffle intensity"
       >
         <Gauge weight="regular" className={iconCls} />
