@@ -1,4 +1,4 @@
-import { getScratchCanvas } from '../../utils/scratchCanvas';
+import { getScratchCanvas, getScratchImageData } from '../../utils/scratchCanvas';
 import type { EffectCtx } from '../canvasDrawTypes';
 
 // Coarse stipple: the picture is rebuilt from scattered dots of its own colour. Brighter areas get more dots, dark
@@ -65,10 +65,17 @@ export function applyStipple(P: EffectCtx): void {
   sCtx.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, cols, rows);
   const data = sCtx.getImageData(0, 0, cols, rows).data;
   if (P.stippleMode === 'sparks') { drawSparks(ctx, data, cols, rows, size, density, displayWidth, displayHeight); return; }
-  ctx.save();
-  ctx.fillStyle = '#000';
-  ctx.fillRect(0, 0, displayWidth, displayHeight);
+  // Dots are written straight into one picture-sized buffer and drawn in a single call, instead of one fillRect (with a fresh colour string)
+  // per dot, which was thousands of draw calls a frame.
+  const W = Math.max(1, Math.round(displayWidth)), H = Math.max(1, Math.round(displayHeight));
+  const layer = getScratchCanvas('stipple-dots', W, H);
+  const lCtx = layer.getContext('2d');
+  if (!lCtx) return;
+  const img = getScratchImageData('stipple-dots', lCtx, W, H);
+  const out = img.data;
+  out.fill(0);
   const dot = Math.max(1, size * 0.45);
+  const dw = Math.max(1, Math.round(dot));
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) {
       const i = (y * cols + x) * 4;
@@ -76,16 +83,24 @@ export function applyStipple(P: EffectCtx): void {
       const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
       // two candidate dots per cell, each kept with a chance that rises with brightness
       const p = Math.pow(lum, 0.8) * density * 1.6;
-      let colour: string | null = null;
       for (let k = 0; k < 2; k++) {
         if (hash(x, y, k) >= p) continue;
-        if (!colour) colour = `rgb(${r},${g},${b})`;
-        ctx.fillStyle = colour;
-        const ox = hash(x, y, k + 7) * (size - dot);
-        const oy = hash(x, y, k + 13) * (size - dot);
-        ctx.fillRect(x * size + ox, y * size + oy, dot, dot);
+        const x0 = Math.round(x * size + hash(x, y, k + 7) * (size - dot));
+        const y0 = Math.round(y * size + hash(x, y, k + 13) * (size - dot));
+        for (let yy = y0; yy < y0 + dw && yy < H; yy++) {
+          for (let xx = x0; xx < x0 + dw && xx < W; xx++) {
+            const o = (yy * W + xx) * 4;
+            out[o] = r; out[o + 1] = g; out[o + 2] = b; out[o + 3] = 255;
+          }
+        }
       }
     }
   }
+  lCtx.putImageData(img, 0, 0);
+  ctx.save();
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, displayWidth, displayHeight);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(layer, 0, 0, W, H, 0, 0, displayWidth, displayHeight);
   ctx.restore();
 }
