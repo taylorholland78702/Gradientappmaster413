@@ -54,7 +54,7 @@ export function useRefMirrors(p: UseRefMirrorsParams) {
   useEffect(() => { animValuesRef.current.tilingAnimTime = tilingAnimTime; }, [tilingAnimTime]);
   // Calm slows every clock that runs off the shared playback speed
   const [calm] = useCalm();
-  useEffect(() => { vcrPlaybackSpeedRef.current = vcrPlaybackSpeed * calmMotion(calm); }, [vcrPlaybackSpeed, calm]);
+  useEffect(() => { vcrPlaybackSpeedRef.current = vcrPlaybackSpeed * calmMotion(calm.motion); }, [vcrPlaybackSpeed, calm.motion]);
   useEffect(() => { isAutoModeRef.current = isAutoMode; }, [isAutoMode]);
   useEffect(() => { rotationDirectionRef.current = rotationDirection; }, [rotationDirection]);
   useEffect(() => { isAutoColorRef.current = isAutoColor; }, [isAutoColor]);

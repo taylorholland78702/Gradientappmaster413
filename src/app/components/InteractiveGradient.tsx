@@ -167,7 +167,6 @@ import { useMasterClock } from '../hooks/useMasterClock';
 import { usePopoutAnchor } from '../hooks/usePopoutAnchor';
 import { useAutoColor } from '../hooks/useAutoColor';
 import { useReduceFlash } from '../hooks/useReduceFlash';
-import { useCalm, CALM_FLASH_THRESHOLD } from '../hooks/useCalm';
 import { useShuffleIntensity } from '../hooks/useShuffleIntensity';
 import { useBeatEffects } from '../hooks/useBeatEffects';
 import { usePhotoUpload } from '../hooks/usePhotoUpload';
@@ -458,10 +457,7 @@ export function InteractiveGradient() {
   // ─── Custom Hooks ────────────────────────────────────────────────────────────
 
   // Per-device accessibility setting: mutes the beat reactions that can strobe.
-  const [reduceFlashSetting, setReduceFlash] = useReduceFlash();
-  // Calm from its threshold up also reduces flashing
-  const [calm] = useCalm();
-  const reduceFlash = reduceFlashSetting || calm >= CALM_FLASH_THRESHOLD;
+  const [reduceFlash, setReduceFlash] = useReduceFlash();
   const [shuffleIntensity, setShuffleIntensity] = useShuffleIntensity();
 
   // useAudioReactivity — all audio state, refs, processing loops

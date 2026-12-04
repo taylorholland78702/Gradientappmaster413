@@ -14,7 +14,7 @@ export function applyDroste(P: EffectCtx): void {
   const twist = ((P.drosteMode === 'flat' ? 0 : (P.drosteTwist ?? 25)) * Math.PI) / 180;
   const speed = Math.max(0, Math.min(100, P.drosteSpeed ?? 30)) / 100;
   const now = performance.now();
-  const dt = last ? Math.min(0.1, (now - last) / 1000) * calmMotion(getCalm()) : 0;
+  const dt = last ? Math.min(0.1, (now - last) / 1000) * calmMotion(getCalm().motion) : 0;
   last = now;
   // phase 0..1 is one full step in: after 1, every copy has become the next one down, so the loop is seamless
   phase = (phase + dt * speed * 0.5) % 1;

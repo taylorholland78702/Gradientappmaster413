@@ -22,7 +22,7 @@ export function applyShatter(P: EffectCtx): void {
   const pace = Math.max(2, Math.min(20, P.shatterPace ?? 6));
   const shards = P.shatterMode === 'shards';
   const now = performance.now();
-  const dt = last ? Math.min(0.1, (now - last) / 1000) * calmMotion(getCalm()) : 0;
+  const dt = last ? Math.min(0.1, (now - last) / 1000) * calmMotion(getCalm().motion) : 0;
   last = now;
   clock += dt;
   // the timed break: a quick rise then a long ease back, once per Pace

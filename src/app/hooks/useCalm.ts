@@ -1,53 +1,54 @@
 import { useCallback, useSyncExternalStore } from 'react';
 
-// "Calm": one dial, 0 to 1, that takes the edge off the whole app. It is kept per device like Reduce flashing (how you like to
-// watch, not part of a look), so it never changes a saved preset or what an export contains. At 0 nothing changes. As it rises:
-//  - motion slows (every gradient and effect clock),
-//  - the picture reacts less to sound,
-//  - colour and contrast ease off a little,
-//  - from CALM_FLASH_THRESHOLD up it also acts as Reduce flashing,
-//  - and Shuffle holds back from its wildest looks.
+// "Calm": how much the app is eased, in three separate parts, each 0 (as it is) to 1 (as gentle as it goes). Kept per device like
+// Reduce flashing (how you like to watch, not part of a look), so it never changes a saved preset or what an export contains.
+//  - motion: every gradient and effect clock runs slower,
+//  - audio: the picture reacts less to sound,
+//  - colour: saturation and contrast ease off a little.
+// The master Intensity slider moves all three together; the fine-tune sliders move one. (Shuffle boldness is its own setting,
+// see useShuffleIntensity, and Reduce flashing is its own switch.)
 // It lives in a small store, not a prop, so the drawing code and the popout can both read it without wiring through the app.
-const KEY = 'wavCalm';
-export const CALM_FLASH_THRESHOLD = 0.4;
-export const CALM_PRESETS = [
-  { id: 0, label: 'Off', title: 'The app as it is' },
-  { id: 0.35, label: 'Gentle', title: 'A little slower and softer' },
-  { id: 0.65, label: 'Calm', title: 'Slow, soft and quiet; flashing reduced' },
-  { id: 1, label: 'Still', title: 'As slow and gentle as it goes' },
-] as const;
+const KEY = 'wavCalmChannels';
+const OLD_KEY = 'wavCalm'; // one number for all three, from before they were split
+export type CalmChannels = { motion: number; audio: number; colour: number };
+export const CALM_KEYS = ['motion', 'audio', 'colour'] as const;
 
-// How much each part is eased at a given calm (1 = unchanged).
+// How much each part is eased at a given amount (1 = unchanged).
 export const calmMotion = (c: number): number => 1 - 0.8 * c;
 export const calmAudio = (c: number): number => 1 - 0.65 * c;
-export const calmShuffleCap = (c: number): number => 1 - 0.7 * c;
 export const calmFilter = (c: number): string => (c <= 0.01 ? 'none' : `saturate(${(1 - 0.3 * c).toFixed(3)}) contrast(${(1 - 0.15 * c).toFixed(3)})`);
 
-const clamp = (v: number) => Math.max(0, Math.min(1, v));
-function read(): number {
+const clamp = (v: number) => (Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0);
+function read(): CalmChannels {
   try {
     const stored = localStorage.getItem(KEY);
-    if (stored !== null) { const v = Number(stored); if (Number.isFinite(v)) return clamp(v); }
-  } catch { /* storage blocked: fall through */ }
-  return 0;
+    if (stored !== null) {
+      const o = JSON.parse(stored) as Partial<CalmChannels>;
+      return { motion: clamp(Number(o.motion)), audio: clamp(Number(o.audio)), colour: clamp(Number(o.colour)) };
+    }
+    const old = localStorage.getItem(OLD_KEY);
+    if (old !== null) { const c = clamp(Number(old)); return { motion: c, audio: c, colour: c }; }
+  } catch { /* storage blocked or unreadable: fall through */ }
+  return { motion: 0, audio: 0, colour: 0 };
 }
 
-let value = read();
+let value: CalmChannels = read();
 const listeners = new Set<() => void>();
-export function setCalm(next: number): void {
-  const v = clamp(next);
-  if (v === value) return;
+export function setCalm(next: Partial<CalmChannels>): void {
+  const v: CalmChannels = { motion: clamp(next.motion ?? value.motion), audio: clamp(next.audio ?? value.audio), colour: clamp(next.colour ?? value.colour) };
+  if (v.motion === value.motion && v.audio === value.audio && v.colour === value.colour) return;
   value = v;
-  try { localStorage.setItem(KEY, String(v)); } catch { /* not saved this time */ }
+  try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* not saved this time */ }
   listeners.forEach(l => l());
 }
 // The current setting, for drawing code that has no access to the app's state. Cheap enough to call every frame.
-export const getCalm = (): number => value;
+export const getCalm = (): CalmChannels => value;
 
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
+const SERVER: CalmChannels = { motion: 0, audio: 0, colour: 0 };
 
-export function useCalm(): [number, (v: number) => void] {
-  const v = useSyncExternalStore(subscribe, getCalm, () => 0);
-  const set = useCallback((n: number) => setCalm(n), []);
+export function useCalm(): [CalmChannels, (v: Partial<CalmChannels>) => void] {
+  const v = useSyncExternalStore(subscribe, getCalm, () => SERVER);
+  const set = useCallback((n: Partial<CalmChannels>) => setCalm(n), []);
   return [v, set];
 }
