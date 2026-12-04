@@ -1,3 +1,4 @@
+import { getCalm, calmMotion } from '../useCalm';
 import { getScratchCanvas } from '../../utils/scratchCanvas';
 import type { EffectCtx } from '../canvasDrawTypes';
 
@@ -15,7 +16,7 @@ export function applyGlassLens(P: EffectCtx): void {
   const drift = Math.max(0, Math.min(2, P.glassLensDrift ?? 0.5));
   const flower = P.glassLensMode === 'flower';
   const now = performance.now();
-  clock += last ? Math.min(0.1, (now - last) / 1000) : 0;
+  clock += last ? Math.min(0.1, (now - last) / 1000) * calmMotion(getCalm()) : 0;
   last = now;
   const kx = canvas.width / W, ky = canvas.height / H;
   const dia = (Math.min(W, H) * size) / 100;
