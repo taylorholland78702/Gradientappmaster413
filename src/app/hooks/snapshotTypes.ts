@@ -43,6 +43,7 @@ export interface SnapshotValues {
   paletteStops: number[];
   paletteBias: number;
   paletteSharp: number;
+  audioHueDrift: number;
   paletteBands: number;
   invertAmount: number;
   voronoiAnimTime: number;

@@ -1,12 +1,15 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { FloppyDisk, PencilSimple, Minus, FolderSimple, FolderPlus, CaretDown, Plus, LinkSimple, Check, SignOut, MonitorPlay } from '@phosphor-icons/react';
 import { shareParam } from '../utils/shareLink';
+import { RAT_PACK_FOLDER } from '../constants/ratPackPresets';
 
 interface Preset {
   id: string;
   name: string;
   data: unknown;
   folder?: string;
+  // A built-in preset (the Rat Pack): load, share and open it, but it cannot be renamed, overwritten or deleted.
+  builtin?: boolean;
 }
 
 // Kept minimal/local rather than importing firebase's User type here — this
@@ -461,7 +464,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
                     <CaretDown weight="regular" className={`w-3 h-3 flex-shrink-0 transition-transform ${isCollapsed ? '-rotate-90' : ''}`} />
                   </button>
                 )}
-                {!isUncategorized && renamingFolder !== folder && (
+                {!isUncategorized && folder !== RAT_PACK_FOLDER && renamingFolder !== folder && (
                   <div className={`flex items-center transition-opacity flex-shrink-0 ${isMobile ? 'opacity-60' : 'opacity-0 group-hover:opacity-100'}`}>
                     <button
                       onClick={(e) => { e.stopPropagation(); setRenamingFolder(folder); setRenamingFolderValue(folder); }}
@@ -485,7 +488,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
               {!isCollapsed && items.map((preset) => (
                 <div
                   key={preset.id}
-                  draggable={renamingPresetId !== preset.id}
+                  draggable={renamingPresetId !== preset.id && !preset.builtin}
                   onDragStart={(e) => handleDragStart(e, preset.id)}
                   onDragEnd={handleDragEnd}
                   className={`flex items-center w-full group border-t border-wav-line cursor-grab active:cursor-grabbing ${draggingPresetId === preset.id ? 'opacity-40' : ''}`}
@@ -505,8 +508,8 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
                   ) : (
                     <button
                       onClick={() => handleLoadPreset(preset)}
-                      onDoubleClick={(e) => { e.stopPropagation(); setRenamingPresetId(preset.id); setRenamingPresetValue(preset.name); }}
-                      title="Click to load, double-click to rename"
+                      onDoubleClick={preset.builtin ? undefined : (e) => { e.stopPropagation(); setRenamingPresetId(preset.id); setRenamingPresetValue(preset.name); }}
+                      title={preset.builtin ? 'Click to load. Load it, change it, then save it as a new preset to keep your own version.' : 'Click to load, double-click to rename'}
                       className="flex-1 min-w-0 px-3 py-1 text-[10px] text-white hover:bg-wav-hover text-left transition-colors truncate"
                     >
                       {preset.name}
@@ -531,7 +534,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
                   >
                     <MonitorPlay weight="regular" className="w-3.5 h-3.5" />
                   </button>
-                  <button
+                  {!preset.builtin && (<button
                     onClick={(e) => { e.stopPropagation(); handleUpdatePreset(preset.id); }}
                     className={`px-1.5 py-1 hover:bg-wav-hover transition-colors flex-shrink-0 ${savedPresetId === preset.id ? 'text-wav-ok' : 'text-wav-text-3 hover:text-wav-text-2'}`}
                     title={savedPresetId === preset.id ? 'Saved!' : 'Save current settings to this preset'}
@@ -540,15 +543,15 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
                     {savedPresetId === preset.id
                       ? <Check weight="bold" className="w-3.5 h-3.5" />
                       : <FloppyDisk weight="regular" className="w-3.5 h-3.5" />}
-                  </button>
-                  <button
+                  </button>)}
+                  {!preset.builtin && (<button
                     onClick={(e) => { e.stopPropagation(); deletePreset(preset.id); }}
                     className="px-1.5 py-1 text-wav-text-3 hover:text-wav-error hover:bg-wav-hover transition-colors flex-shrink-0"
                     title="Delete preset"
                     aria-label="Delete preset"
                   >
                     <Minus weight="regular" className="w-3.5 h-3.5" />
-                  </button>
+                  </button>)}
                   </div>
                 </div>
               ))}
