@@ -11,7 +11,7 @@ export interface GlobalHotkeyParams {
   shuffleAudiovisuals: Action; gradientTypeRef: MutableRefObject<GradientType>;
   undoLastChange: Action; redoLastChange: Action; shuffleGradientType: Action; randomizeEffects: Action;
   exportAsPNG: Action; resetToDefaults: Action; toggleVCRRecording: Action; toggleVCRPlayback: Action;
-  toggleDisplayWindow: Action; toggleGifRecording: Action; goBack: Action; goForward: Action;
+  toggleDisplayWindow: Action; toggleGifRecording: Action; toggleFullscreenMode: Action; goBack: Action; goForward: Action;
   evolveWithFactor: (factor: number) => void;
   applyGradientLook: (look: GradientLook) => void;
   setActiveTab: Dispatch<SetStateAction<TabId | null>>; activeTab: TabId | null;
@@ -27,7 +27,7 @@ export interface GlobalHotkeyParams {
 // Global keyboard shortcuts. Moved out of InteractiveGradient unchanged; the handlers and flags it
 // reacts to come in as one object and keep the same effect dependencies.
 export function useGlobalHotkeys(p: GlobalHotkeyParams) {
-  const { shuffleAudiovisuals, gradientTypeRef, undoLastChange, redoLastChange, shuffleGradientType, randomizeEffects, setActiveTab, setIsControlsVisible, exportAsPNG, resetToDefaults, toggleVCRRecording, toggleVCRPlayback, setVcrPlaybackSpeed, setRotationDirection, evolveWithFactor, setIsMultiFxMode, isAboutOpen, setIsAboutOpen, activeTab, isControlsVisible, toggleDisplayWindow, setIsAutoShuffleOn, toggleGifRecording, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, applyGradientLook, goBack, goForward } = p;
+  const { shuffleAudiovisuals, gradientTypeRef, undoLastChange, redoLastChange, shuffleGradientType, randomizeEffects, setActiveTab, setIsControlsVisible, exportAsPNG, resetToDefaults, toggleVCRRecording, toggleVCRPlayback, setVcrPlaybackSpeed, setRotationDirection, evolveWithFactor, setIsMultiFxMode, isAboutOpen, setIsAboutOpen, activeTab, isControlsVisible, toggleDisplayWindow, setIsAutoShuffleOn, toggleGifRecording, toggleFullscreenMode, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, applyGradientLook, goBack, goForward } = p;
   // Which Look the L key lands on next, per press (not tied to which chip is highlighted).
   const lookIndexRef = useRef(-1);
 
@@ -91,6 +91,8 @@ export function useGlobalHotkeys(p: GlobalHotkeyParams) {
         case 'h': case 'H':
           e.preventDefault();
           if (IS_DISPLAY_MODE) break;
+          // Shift+H: fullscreen with the controls hidden, in one step (again, or Esc, to come back)
+          if (e.shiftKey) { toggleFullscreenMode(); break; }
           // Simple 2-state toggle now — the rail's icon-only look already
           // serves the role the old separate "collapsed pill" state used
           // to (previously a 3-state cycle: full panel -> pill -> hidden).
@@ -177,7 +179,7 @@ export function useGlobalHotkeys(p: GlobalHotkeyParams) {
     setActiveTab, setIsControlsVisible, exportAsPNG, resetToDefaults,
     toggleVCRRecording, toggleVCRPlayback, setVcrPlaybackSpeed, setRotationDirection,
     evolveWithFactor, setIsMultiFxMode, isAboutOpen, setIsAboutOpen, activeTab,
-    isControlsVisible, toggleDisplayWindow, setIsAutoShuffleOn, toggleGifRecording,
+    isControlsVisible, toggleDisplayWindow, setIsAutoShuffleOn, toggleGifRecording, toggleFullscreenMode,
     autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, applyGradientLook, goBack, goForward,
   ]);
 }

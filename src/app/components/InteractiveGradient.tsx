@@ -161,6 +161,7 @@ import { useGestureActions } from '../hooks/useGestureActions';
 import { useSharedPresetLink } from '../hooks/useSharedPresetLink';
 import { useDrawerTouchScroll } from '../hooks/useDrawerTouchScroll';
 import { useFullscreenSync } from '../hooks/useFullscreenSync';
+import { useFullscreenMode } from '../hooks/useFullscreenMode';
 import { useResolutionBudget } from '../hooks/useResolutionBudget';
 import { GradientAppView } from './GradientAppView';
 import { useMasterClock } from '../hooks/useMasterClock';
@@ -1183,8 +1184,9 @@ export function InteractiveGradient() {
   // startRecording/stopRecording/toggleVCRRecording/toggleVCRPlayback/handleStop are now in useVCRPlayback hook
 
   useFullscreenSync({ containerRef, setIsFullscreen });
+  const toggleFullscreenMode = useFullscreenMode({ setIsControlsVisible });
 
-  useGlobalHotkeys({ shuffleAudiovisuals, gradientTypeRef, undoLastChange, redoLastChange, shuffleGradientType, randomizeEffects, setActiveTab, setIsControlsVisible, exportAsPNG: saveWallpaper, resetToDefaults, toggleVCRRecording: startVideoTake, toggleVCRPlayback, setVcrPlaybackSpeed, setRotationDirection, evolveWithFactor, setIsMultiFxMode, isAboutOpen, setIsAboutOpen, activeTab, isControlsVisible, toggleDisplayWindow, setIsAutoShuffleOn, toggleGifRecording, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, applyGradientLook, goBack, goForward });
+  useGlobalHotkeys({ shuffleAudiovisuals, gradientTypeRef, undoLastChange, redoLastChange, shuffleGradientType, randomizeEffects, setActiveTab, setIsControlsVisible, exportAsPNG: saveWallpaper, resetToDefaults, toggleVCRRecording: startVideoTake, toggleVCRPlayback, setVcrPlaybackSpeed, setRotationDirection, evolveWithFactor, setIsMultiFxMode, isAboutOpen, setIsAboutOpen, activeTab, isControlsVisible, toggleDisplayWindow, setIsAutoShuffleOn, toggleGifRecording, toggleFullscreenMode, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, applyGradientLook, goBack, goForward });
 
   useDrawerTouchScroll({ activeTab, drawerRef, isMobile });
 
@@ -1366,6 +1368,7 @@ export function InteractiveGradient() {
     shuffleIntensity,
     exportAsPNG,
     toggleGifRecording,
+    toggleFullscreenMode,
     isFinalizingGif,
     isRecordingGif,
     undoLastChange,
