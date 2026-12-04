@@ -1,7 +1,7 @@
 import React, { forwardRef } from 'react';
 import {
   Shuffle, Infinity as InfinityIcon, Gauge, Camera, Gif, Circle,
-  Gradient, MagicWand, SpeakerHigh, Palette, FloppyDisk,
+  Gradient, MagicWand, SpeakerHigh, Palette, FloppyDisk, ArrowsOut,
 } from '@phosphor-icons/react';
 
 type TabId = 'gradients' | 'effects' | 'audio' | 'color' | 'presets';
@@ -32,6 +32,7 @@ export interface ControlRailProps {
   // Export
   exportAsPNG: () => void;
   toggleGifRecording: () => void;
+  toggleFullscreenMode: () => void;
   isFinalizingGif: boolean;
   isRecordingGif: boolean;
 
@@ -98,7 +99,7 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
     isMobile, onWordmarkClick,
     handleWavClick, isWavPressed, isAutoShuffleOn, isNewPresetPending,
     autoShuffleIntervalSec, formatAutoShuffleInterval, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, openAutoShufflePopover, openExportPopover, openIntensityPopover, shuffleIntensity,
-    exportAsPNG, toggleGifRecording, isFinalizingGif, isRecordingGif,
+    exportAsPNG, toggleGifRecording, toggleFullscreenMode, isFinalizingGif, isRecordingGif,
     activeTab, setActiveTab, isMicActive, liveSubBassLevel, liveBassLevel, liveMidsLevel, liveTrebleLevel, audioEnergy,
     isRecording, isEncoding, encodingProgress, recordVideo,
   } = props;
@@ -315,6 +316,14 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
         ) : (
           <Gif weight="regular" className={iconCls} />
         )}
+      </button>
+      <button
+        onClick={toggleFullscreenMode}
+        className={`${railBtnBase} text-white hover:bg-wav-hover`}
+        title="Fullscreen — hide the controls and fill the screen (Shift+H; Esc to come back)"
+        aria-label="Fullscreen"
+      >
+        <ArrowsOut weight="regular" className={iconCls} />
       </button>
     </div>
     </nav>
