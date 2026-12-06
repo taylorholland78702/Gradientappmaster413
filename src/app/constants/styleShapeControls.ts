@@ -112,6 +112,8 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   colorblocks: [{ label: 'Cuts', hint: 'How finely the screen is cut into blocks' }, { label: 'Lines', hint: 'How thick the ruled lines are' }],
   starfield: [{ label: 'Density', hint: 'How many stars' }, { label: 'Drift', hint: 'How fast the stars drift' }],
   constellation: [{ label: 'Stars', hint: 'How many stars' }, { label: 'Drift', hint: 'How fast the stars wander' }],
+  warpgrid: [{ label: 'Grid', hint: 'How many cells across and down' }, { label: 'Warp', hint: 'How much smaller the cells get toward the edges' }],
+  petaltiles: [{ label: 'Tiles', hint: 'How many tiles across' }, { label: 'Petal', hint: 'How wide each petal is' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],

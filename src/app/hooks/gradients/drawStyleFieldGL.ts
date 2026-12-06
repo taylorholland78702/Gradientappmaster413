@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -2993,6 +2993,89 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.3);
 }`;
 
+// A grid of rounded cells whose rows and columns grow toward the middle and shrink toward the edges, so big capsules sit in the centre and little ones round the border; the warp breathes slowly and pulls in on every kick.
+const WARPGRID = `
+float wgAxis(float x, float n, float r, out float lo, out float hi) {
+  float c = (n - 1.0) * 0.5;
+  float tot = 0.0;
+  for (int i = 0; i < 15; i++) {
+    if (float(i) >= n) break;
+    tot += pow(r, abs(float(i) - c));
+  }
+  float acc = 0.0;
+  lo = 0.0; hi = 1.0;
+  for (int i = 0; i < 15; i++) {
+    if (float(i) >= n) break;
+    float w = pow(r, abs(float(i) - c)) / tot;
+    if (x < acc + w || float(i) == n - 1.0) { lo = acc; hi = acc + w; return float(i); }
+    acc += w;
+  }
+  return 0.0;
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  float k = clamp(1.0 + 2.2 * uA * uScale, 1.0, 7.0);
+  float n = 2.0 * floor(k) + 1.0;
+  float w = clamp((uB - 0.2) / 1.2, 0.0, 1.0);
+  float r = clamp(mix(0.95, 0.3, w) + 0.1 * sin(t * 0.45) - 0.12 * uBass, 0.25, 1.0);
+  float lx, hx, ly, hy;
+  float ix = wgAxis(uv.x, n, r, lx, hx);
+  float iy = wgAxis(uv.y, n, r, ly, hy);
+  vec2 asp = vec2(uSize.x / uSize.y, 1.0);
+  vec2 ctr = vec2(lx + hx, ly + hy) * 0.5;
+  vec2 h = vec2(hx - lx, hy - ly) * 0.5 * 0.86 * asp;
+  vec2 d = (uv - ctr) * asp;
+  float rad = min(h.x, h.y);
+  vec2 qd = abs(d) - h + rad;
+  float sd = length(max(qd, 0.0)) + min(max(qd.x, qd.y), 0.0) - rad;
+  float aa = 1.5 / uSize.y;
+  float cov = smoothstep(aa, -aa, sd);
+  float c0 = (n - 1.0) * 0.5;
+  float dist = length(vec2(ix - c0, iy - c0)) / (c0 * 1.4142 + 0.001);
+  float x = dist * 0.9 + t * 0.04 + 0.08 * hash21(vec2(ix, iy) + uSeed);
+  float ci = 0.14 + 0.82 * abs(fract(x) * 2.0 - 1.0);
+  vec3 ink = getMappedColor(ci);
+  vec3 ground = getMappedColor(0.0) * 0.45;
+  return mix(ground, ink * (1.0 + uBass * 0.3), cov);
+}`;
+
+// Leaf-shaped petals mirrored in both directions across a tiled grid, every other tile turned a quarter, with a little bud where four petals meet. The tiles drift slowly and the petals swell on every kick.
+const PETALTILES = `
+float ptSeg(vec2 p, vec2 a, vec2 b) {
+  vec2 pa = p - a, ba = b - a;
+  return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0));
+}
+float ptLens(vec2 p, vec2 c, vec2 ax, float len, float wd) {
+  float R = (len * len + wd * wd) / (2.0 * wd);
+  vec2 pr = vec2(-ax.y, ax.x);
+  vec2 q = p - c;
+  float x = dot(q, ax), y = dot(q, pr);
+  float e = R - wd;
+  return max(length(vec2(x, y - e)) - R, length(vec2(x, y + e)) - R);
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float N = clamp(floor(2.0 + 2.0 * uA * uScale + 0.5), 2.0, 9.0);
+  float wd = 0.05 + 0.12 * clamp((uB - 0.2) / 1.6, 0.0, 1.0) + 0.02 * uBass;
+  vec2 g = q * N * 0.5 + vec2(t * 0.04, t * 0.025);
+  vec2 id = floor(g);
+  vec2 m = abs(fract(g) - 0.5);
+  float par = mod(id.x + id.y, 2.0);
+  if (par > 0.5) m = m.yx;
+  vec2 ax = vec2(0.7071);
+  float sd = ptLens(m, vec2(0.25), ax, 0.29, wd);
+  float aa = 1.2 / (uSize.y * 0.5) * N * 0.5;
+  float cov = smoothstep(aa, -aa, sd);
+  float dc = length(m);
+  float cov2 = smoothstep(aa, -aa, dc - 0.05 - 0.03 * uBass);
+  float h = hash21(id + uSeed);
+  vec3 ground = getMappedColor(0.0) * 0.5;
+  vec3 petal = getMappedColor(0.2 + 0.35 * par + 0.3 * h);
+  vec3 bud = getMappedColor(0.88);
+  vec3 col = mix(ground, petal, cov);
+  col = mix(col, bud, cov2);
+  return col * (1.0 + uBass * 0.25);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -3361,6 +3444,8 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  petaltiles: PETALTILES,
+  warpgrid: WARPGRID,
   constellation: CONSTELLATION,
   starfield: STARFIELD,
   colorblocks: COLORBLOCKS,
