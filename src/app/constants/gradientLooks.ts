@@ -630,6 +630,22 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Paprika', colors: ['#1d0e0a', '#f6e6d2', '#d4502a', '#f0a94a'] },
     { name: 'Chalk', colors: ['#f6f3ea', '#222222', '#8a8a82', '#c9c4b6'] },
   ],
+  tullecurtain: [
+    { name: 'Blush Veil', colors: ['#2a1218', '#f6d5d8', '#e79aa8', '#fbeee8'] },
+    { name: 'Ballet', colors: ['#1b1626', '#f3e0ee', '#c79ad0', '#ffffff'] },
+    { name: 'Moonlit', colors: ['#06101f', '#cfe0f5', '#5a82c2', '#f0f6ff'] },
+    { name: 'Champagne', colors: ['#1f160b', '#f6e6c2', '#d4b06a', '#fff8e6'] },
+    { name: 'Seafoam', colors: ['#071c1c', '#d3f0e6', '#5fb9a0', '#effcf6'] },
+    { name: 'Midnight Lace', colors: ['#0a0614', '#d8cdf0', '#7a5fc0', '#e9e2ff'] },
+  ],
+  crossstitch: [
+    { name: 'Sampler', colors: ['#f3ead8', '#b8352a', '#2f5d8a', '#e0a63a'] },
+    { name: 'Folk Red', colors: ['#f6efe2', '#a8201f', '#d96a3f', '#2a2a2a'] },
+    { name: 'Delft', colors: ['#f4f1e8', '#1d3f7a', '#5f8fd0', '#a9c6ee'] },
+    { name: 'Meadow', colors: ['#efe8d4', '#3d7a4a', '#c9a227', '#d46b8a'] },
+    { name: 'Chalkboard', colors: ['#1d2a2a', '#f2efe4', '#e8b45a', '#7fb7a4'] },
+    { name: 'Nordic', colors: ['#14202e', '#e9ecef', '#c8412f', '#7aa0c0'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

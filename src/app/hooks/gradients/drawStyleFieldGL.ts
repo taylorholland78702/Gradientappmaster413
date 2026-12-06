@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -3076,6 +3076,81 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.25);
 }`;
 
+// A sheer net curtain hung in soft pleats in front of a slowly drifting colour wash: a fine diamond mesh that bunches and thins across each fold, with pale highlights on the crests. The folds sway and the net billows on every kick.
+const TULLECURTAIN = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  float asp = uSize.x / uSize.y;
+  float nf = clamp(floor(2.0 + 3.0 * uA * uScale + 0.5), 2.0, 12.0);
+  float sw = 0.55 + 0.35 * uBass;
+  float ph = (uv.x + 0.035 * sin(uv.y * 2.4 + t * 0.35) + 0.02 * sin(uv.y * 5.1 - t * 0.5)) * nf * 3.14159;
+  float fold = sin(ph);
+  float depth = fold * 0.5 + 0.5;
+  float comp = 1.0 + 0.35 * cos(ph) * sw;
+  float yb = uv.y + 0.03 * sin(uv.x * 4.0 + t * 0.3);
+  float xb = uv.y * 0.6 + 0.3 * sin(uv.x * 3.0 + t * 0.2) + t * 0.025;
+  float ci = 0.1 + 0.82 * abs(fract(xb) * 2.0 - 1.0);
+  vec3 base = getMappedColor(ci);
+  float mn = 38.0;
+  vec2 mq = vec2((uv.x + 0.5 * sin(ph) / (nf * 3.14159) * 0.35) * asp * comp, yb) * mn;
+  float a = mq.x + mq.y, b = mq.x - mq.y;
+  float dth = min(abs(fract(a) - 0.5), abs(fract(b) - 0.5));
+  float aa = 0.9 * mn / uSize.y;
+  float tw = 0.07 + 0.08 * clamp((uB - 0.2) / 1.6, 0.0, 1.0);
+  float thread = smoothstep(tw + aa, tw - aa, dth);
+  float hole = smoothstep(0.5 - tw * 1.5, 0.5, max(abs(fract(a) - 0.5), abs(fract(b) - 0.5)));
+  float veilA = 0.14 + 0.22 * pow(depth, 2.0) + 0.1 * clamp((uB - 0.2) / 1.6, 0.0, 1.0);
+  vec3 veil = mix(getMappedColor(0.92), vec3(1.0), 0.45);
+  vec3 col = base * (1.0 - 0.28 * (1.0 - depth) * sw);
+  col = mix(col, veil, veilA);
+  float tl = thread * (0.28 + 0.5 * depth);
+  col = mix(col, veil, tl);
+  col += veil * 0.12 * pow(depth, 6.0);
+  col *= 1.0 + uBass * 0.15;
+  return col;
+}`;
+
+// A canvas of tiny crossed stitches whose thread colours follow a slow banded pattern over woven cloth, with the weave holes showing between them. The pattern drifts sideways and the stitches puff on every kick.
+const CROSSSTITCH = `
+float csSeg(vec2 p, vec2 a, vec2 b, out float along) {
+  vec2 pa = p - a, ba = b - a;
+  along = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  return length(pa - ba * along);
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  float cn = clamp(floor(5.0 + 7.0 * uA * uScale), 4.0, 30.0);
+  vec2 asp = vec2(uSize.x / uSize.y, 1.0);
+  vec2 g = uv * asp * cn + vec2(t * 0.15, 0.0);
+  vec2 id = floor(g);
+  vec2 f = fract(g);
+  float fv = 0.5 + 0.28 * sin(id.x * 0.33 + t * 0.14) + 0.22 * sin(id.y * 0.41 - t * 0.11 + id.x * 0.17);
+  fv += 0.08 * (hash21(id + uSeed) - 0.5);
+  float lv = floor(clamp(fv, 0.0, 0.999) * 5.0);
+  vec3 ground = getMappedColor(0.0) * 0.5;
+  float weave = 0.5 + 0.5 * sin(f.x * 6.2832 * 2.0) * sin(f.y * 6.2832 * 2.0);
+  ground *= 0.85 + 0.25 * weave;
+  float hole = 1.0 - smoothstep(0.06, 0.12, length(f) );
+  hole = max(hole, 1.0 - smoothstep(0.06, 0.12, length(f - vec2(1.0, 0.0))));
+  hole = max(hole, 1.0 - smoothstep(0.06, 0.12, length(f - vec2(0.0, 1.0))));
+  hole = max(hole, 1.0 - smoothstep(0.06, 0.12, length(f - vec2(1.0, 1.0))));
+  vec3 col = ground * (1.0 - 0.45 * hole);
+  if (lv > 0.5) {
+    float th = 0.08 + 0.07 * clamp((uB - 0.2) / 1.6, 0.0, 1.0) + 0.015 * uBass;
+    float aa = 1.3 * cn / uSize.y;
+    float al1, al2;
+    float d1 = csSeg(f, vec2(0.14), vec2(0.86), al1);
+    float d2 = csSeg(f, vec2(0.14, 0.86), vec2(0.86, 0.14), al2);
+    float ci = 0.12 + 0.8 * (lv - 1.0) / 3.0;
+    vec3 ink = getMappedColor(ci);
+    float c1 = smoothstep(th + aa, th - aa, d1);
+    float c2 = smoothstep(th + aa, th - aa, d2);
+    float tex1 = 0.9 + 0.1 * sin(al1 * 40.0);
+    float tex2 = 0.95 + 0.14 * sin(al2 * 40.0) + 0.1 * (1.0 - d2 / th);
+    col = mix(col, ink * 0.72 * tex1, c1);
+    col = mix(col, ink * tex2 * (1.0 + 0.25 * uBass), c2);
+  }
+  return col;
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -3444,6 +3519,8 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  crossstitch: CROSSSTITCH,
+  tullecurtain: TULLECURTAIN,
   petaltiles: PETALTILES,
   warpgrid: WARPGRID,
   constellation: CONSTELLATION,
