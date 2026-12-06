@@ -614,6 +614,22 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Green Scope', colors: ['#010a03', '#0a5a1a', '#2aff5a', '#b5ffc8', '#f0fff4'] },
     { name: 'Gold Chart', colors: ['#0a0600', '#7a4a00', '#ffb41f', '#ffe6a0', '#fffaf0'] },
   ],
+  warpgrid: [
+    { name: 'Stoneware', colors: ['#1c1a18', '#e8e0d0', '#c9b79c', '#8a6f4e'] },
+    { name: 'Celadon', colors: ['#10201c', '#d9ead7', '#9cc5b0', '#4f8f7a'] },
+    { name: 'Cobalt Glaze', colors: ['#0b1230', '#f3f0e6', '#3c5fb0', '#8fb0e8'] },
+    { name: 'Terracotta', colors: ['#2a1410', '#f1d9c0', '#d4784a', '#8c3a22'] },
+    { name: 'Ink', colors: ['#0c0c0c', '#f4f1ea', '#bdb7a8', '#6e6a60'] },
+    { name: 'Poppy', colors: ['#fbf3e4', '#d9432b', '#f2a93b', '#1f1f1f'] },
+  ],
+  petaltiles: [
+    { name: 'Sea Glass', colors: ['#0e2a2a', '#cfe8df', '#79b8a6', '#e9f5ef'] },
+    { name: 'Mustard', colors: ['#241a0c', '#f2e3c0', '#d9a227', '#8c5a14'] },
+    { name: 'Plum', colors: ['#1a0f1f', '#f0dff0', '#a65fa6', '#e8b3c8'] },
+    { name: 'Blue Tile', colors: ['#0a1a3a', '#f4f1e6', '#2f63b8', '#9cc0f0'] },
+    { name: 'Paprika', colors: ['#1d0e0a', '#f6e6d2', '#d4502a', '#f0a94a'] },
+    { name: 'Chalk', colors: ['#f6f3ea', '#222222', '#8a8a82', '#c9c4b6'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
