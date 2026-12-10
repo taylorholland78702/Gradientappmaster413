@@ -116,6 +116,8 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   petaltiles: [{ label: 'Tiles', hint: 'How many tiles across' }, { label: 'Petal', hint: 'How wide each petal is' }],
   tullecurtain: [{ label: 'Folds', hint: 'How many pleats hang across' }, { label: 'Sheer', hint: 'How thick and opaque the net is' }],
   crossstitch: [{ label: 'Stitches', hint: 'How many stitches across' }, { label: 'Thread', hint: 'How thick the thread is' }],
+  splitrings: [{ label: 'Rings', hint: 'How many rings' }, { label: 'Spin', hint: 'How differently the rings turn' }],
+  halfmoons: [{ label: 'Moons', hint: 'How many discs across and down' }, { label: 'Phase', hint: 'How fast the moons change phase' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],

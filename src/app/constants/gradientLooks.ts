@@ -646,6 +646,22 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Chalkboard', colors: ['#1d2a2a', '#f2efe4', '#e8b45a', '#7fb7a4'] },
     { name: 'Nordic', colors: ['#14202e', '#e9ecef', '#c8412f', '#7aa0c0'] },
   ],
+  splitrings: [
+    { name: 'Reel', colors: ['#1c1008', '#e8870f', '#1f5fe0', '#e9e4d8'] },
+    { name: 'Poster Red', colors: ['#1a0d0d', '#e03a2a', '#f4ead2', '#2a4d8f'] },
+    { name: 'Mint Candy', colors: ['#10231f', '#3fbf9a', '#f2e8d0', '#e8795a'] },
+    { name: 'Violet Pop', colors: ['#150c24', '#8c4fe0', '#f2c230', '#f1ece0'] },
+    { name: 'Pastel Dusk', colors: ['#2a2230', '#f0a3b5', '#9fc8e8', '#f6edd8'] },
+    { name: 'Mono Ink', colors: ['#0c0c0c', '#f4f1ea', '#8a8a82', '#3a3a36'] },
+  ],
+  halfmoons: [
+    { name: 'Phase', colors: ['#201208', '#f08a14', '#2060e8', '#efe9dc'] },
+    { name: 'Eclipse', colors: ['#07070f', '#f2c94c', '#c9d3e6', '#6a7fb8'] },
+    { name: 'Tangerine', colors: ['#0f2a3a', '#ff8a3d', '#ffd9a8', '#2b7fa8'] },
+    { name: 'Blossom', colors: ['#2a1020', '#ff8fb0', '#ffd6e0', '#7a3a6a'] },
+    { name: 'Olive Grove', colors: ['#1c1f10', '#b8c24a', '#f0ead0', '#6f7a2a'] },
+    { name: 'Night Bus', colors: ['#10131c', '#ffcf33', '#4aa3ff', '#eef2f7'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
