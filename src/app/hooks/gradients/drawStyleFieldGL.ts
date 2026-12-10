@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -3151,6 +3151,66 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col;
 }`;
 
+// Flat concentric rings, each cut across by one straight line into two colours, with every ring turning at its own speed and alternate rings turning the other way, so the halves line up and break apart. The rings swell a little on every kick.
+const SPLITRINGS = `
+vec3 srPick(float k) {
+  float m = mod(k, 4.0);
+  return getMappedColor(0.08 + 0.28 * m);
+}
+vec3 srRing(float i, vec2 q, float t, float spread) {
+  float dir = mod(i, 2.0) < 0.5 ? 1.0 : -1.0;
+  float rot = t * 0.22 * dir * (0.6 + 0.28 * i * spread) + i * 1.37 + uSeed;
+  float a = atan(q.y, q.x) + rot;
+  float sd = length(q) * sin(a);
+  float aa = 2.0 / uSize.y;
+  float h = smoothstep(-aa, aa, sd);
+  return mix(srPick(i + 2.0), srPick(i), h);
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float nR = clamp(floor(3.0 + 3.0 * uA * uScale + 0.5), 3.0, 10.0);
+  float spread = clamp(uB, 0.4, 2.0);
+  float r = length(q) * (1.0 + 0.04 * uBass * sin(length(q) * 9.0));
+  float R = r * nR * 0.5;
+  float i = floor(R);
+  float f = fract(R);
+  float ed = min(f, 1.0 - f) / (nR * 0.5);
+  float nb = f < 0.5 ? max(i - 1.0, 0.0) : i + 1.0;
+  float aa = 2.0 / uSize.y;
+  vec3 c = srRing(i, q, t, spread);
+  vec3 cn = srRing(nb, q, t, spread);
+  c = mix(c, cn, 0.5 * (1.0 - smoothstep(0.0, aa * 1.5, ed)));
+  return c * (1.0 + uBass * 0.2);
+}`;
+
+// A field of flat discs, each split by a straight line into two colours, the line sliding across like a moon changing phase while the disc swells and shrinks. Discs puff out on every kick.
+const HALFMOONS = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float nr = clamp(floor(2.0 + 2.0 * uA * uScale + 0.5), 2.0, 8.0);
+  float cs = 2.0 / nr;
+  vec2 id = floor(q / cs + 0.5);
+  vec2 lc = q - id * cs;
+  float h = hash21(id + uSeed);
+  float h2 = hash21(id * 1.7 + uSeed + 3.1);
+  float spd = 0.45 + 0.5 * clamp((uB - 0.2) / 1.6, 0.0, 1.0);
+  float pulse = 0.5 + 0.5 * sin(t * 0.55 + h * 6.2832 + id.x * 0.9);
+  float rad = cs * 0.46 * (0.22 + 0.78 * pulse) * (1.0 + 0.18 * uBass);
+  float th = h2 * 6.2832 + t * 0.3 * (h - 0.5);
+  vec2 nrm = vec2(cos(th), sin(th));
+  float off = 0.7 * sin(t * spd + h * 6.2832) * rad;
+  float sd = dot(lc, nrm) - off;
+  float aa = 2.0 / uSize.y;
+  float disc = smoothstep(aa, -aa, length(lc) - rad);
+  float half_ = smoothstep(-aa, aa, sd);
+  vec3 bg = getMappedColor(0.04) * 0.9;
+  float ia = floor(h * 3.0);
+  vec3 ca = getMappedColor(0.3 + 0.08 * ia);
+  vec3 cb = getMappedColor(0.9 - 0.08 * ia);
+  vec3 col = mix(ca, cb, half_);
+  return mix(bg, col * (1.0 + uBass * 0.18), disc);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -3519,6 +3579,8 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  halfmoons: HALFMOONS,
+  splitrings: SPLITRINGS,
   crossstitch: CROSSSTITCH,
   tullecurtain: TULLECURTAIN,
   petaltiles: PETALTILES,
