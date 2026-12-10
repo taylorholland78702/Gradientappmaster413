@@ -662,6 +662,22 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Olive Grove', colors: ['#1c1f10', '#b8c24a', '#f0ead0', '#6f7a2a'] },
     { name: 'Night Bus', colors: ['#10131c', '#ffcf33', '#4aa3ff', '#eef2f7'] },
   ],
+  overlaprosette: [
+    { name: 'Camellia', colors: ['#1d0b12', '#e0405a', '#f6e3dc', '#7a1f3d'] },
+    { name: 'Marigold', colors: ['#1f1405', '#f2a516', '#fff1c9', '#c4571a'] },
+    { name: 'Lagoon', colors: ['#06161d', '#23a6b8', '#e6f4f0', '#0e5870'] },
+    { name: 'Peony', colors: ['#220f1a', '#f08fb5', '#fde7ef', '#a8386a'] },
+    { name: 'Cobalt Bloom', colors: ['#080d24', '#2f5fe0', '#eef0f8', '#f0b429'] },
+    { name: 'Bone & Ink', colors: ['#0c0c0c', '#efe9dc', '#7a7468', '#2a2825'] },
+  ],
+  sawswirl: [
+    { name: 'Reel Swirl', colors: ['#1c1008', '#e8870f', '#1f5fe0', '#e9e4d8'] },
+    { name: 'Candy Cane', colors: ['#2a0d12', '#e8383d', '#f7f0e4', '#8f1f2b'] },
+    { name: 'Ocean Saw', colors: ['#06141f', '#1f8fd0', '#e8f3f6', '#14507a'] },
+    { name: 'Lime Zest', colors: ['#101a0a', '#9ad22a', '#f4f2c8', '#3f7a1c'] },
+    { name: 'Ultraviolet', colors: ['#0d0820', '#7a3be0', '#f0e8ff', '#e04fa8'] },
+    { name: 'Sunset Saw', colors: ['#220c1a', '#ff7a3d', '#ffd27a', '#c62a5a'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

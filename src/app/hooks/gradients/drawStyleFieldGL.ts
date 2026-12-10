@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons' | 'overlaprosette' | 'sawswirl';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -3211,6 +3211,69 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return mix(bg, col * (1.0 + uBass * 0.18), disc);
 }`;
 
+// Rings of big flat discs stacked from the outside in, each ring turning against the one before it, so the overlaps build a camellia-like rosette around a small square at the centre. The discs swell a little on every kick.
+const OVERLAPROSETTE = `
+vec3 orPick(float k) { return getMappedColor(0.08 + 0.28 * mod(k, 4.0)); }
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float M = clamp(floor(4.0 + 2.0 * uA * uScale + 0.5), 4.0, 12.0);
+  float tw = clamp(uB, 0.4, 2.0);
+  float sector = 6.2832 / M;
+  float ang = atan(q.y, q.x);
+  float aa = 2.0 / uSize.y;
+  vec3 col = getMappedColor(0.04) * 0.9;
+  for (int j = 0; j < 7; j++) {
+    float fj = float(j);
+    float rho = 1.05 * pow(0.62, fj);
+    float s = rho * (0.66 + 0.05 * uBass);
+    float dir = mod(fj, 2.0) < 0.5 ? 1.0 : -1.0;
+    float rot = t * 0.14 * dir * (0.5 + 0.5 * tw) + fj * 0.45 * tw + uSeed;
+    float base = floor((ang - rot) / sector + 0.5);
+    for (int k = -1; k <= 1; k++) {
+      float idx = base + float(k);
+      float ca = idx * sector + rot;
+      vec2 c = rho * vec2(cos(ca), sin(ca));
+      float cov = smoothstep(aa, -aa, length(q - c) - s);
+      vec3 pc = orPick(fj + 2.0 * mod(idx, 2.0) + 1.0);
+      col = mix(col, pc, cov);
+    }
+  }
+  float rs = 0.12 * 0.62 * 0.62 * 0.62;
+  float sr = t * 0.2 + uSeed;
+  vec2 rq = vec2(cos(sr) * q.x + sin(sr) * q.y, -sin(sr) * q.x + cos(sr) * q.y);
+  float sq = smoothstep(aa, -aa, max(abs(rq.x), abs(rq.y)) - 0.045);
+  col = mix(col, orPick(0.0) * 0.8 + getMappedColor(0.04) * 0.2, sq);
+  return col * (1.0 + uBass * 0.18);
+}`;
+
+// Flat colour blades spiralling into the centre, each edge cut into saw teeth that march along the spiral as it slowly turns. The teeth bite deeper on every kick.
+const SAWSWIRL = `
+vec3 swPick(float k) { return getMappedColor(0.08 + 0.28 * mod(k, 4.0)); }
+float swW(vec2 q, float N, float zamp, float zf, float t) {
+  float r = length(q);
+  float lr = log(r + 0.03);
+  float a = atan(q.y, q.x);
+  float zig = fract(lr * zf - t * 0.12) * zamp;
+  return (a + 1.3 * lr + t * 0.18) * N / 6.2832 + zig;
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float N = 4.0 * clamp(floor(1.0 + uA * uScale + 0.5), 1.0, 4.0);
+  float zamp = 0.3 + 0.6 * clamp((uB - 0.2) / 1.6, 0.0, 1.0) + 0.1 * uBass;
+  float zf = 4.2;
+  float r = length(q);
+  float w = swW(q, N, zamp, zf, t);
+  float i = floor(w);
+  float fr = fract(w);
+  float de = min(fr, 1.0 - fr);
+  float gw = (N / 6.2832 * 1.5 + 2.0 * zamp * zf) / max(r, 0.04) * 2.0 / uSize.y * 1.5;
+  vec3 c = swPick(i);
+  float nb = fr < 0.5 ? i - 1.0 : i + 1.0;
+  vec3 cn = swPick(nb);
+  c = mix(c, cn, 0.5 * (1.0 - smoothstep(0.0, gw, de)));
+  return c * (1.0 + uBass * 0.18);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -3579,6 +3642,8 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  sawswirl: SAWSWIRL,
+  overlaprosette: OVERLAPROSETTE,
   halfmoons: HALFMOONS,
   splitrings: SPLITRINGS,
   crossstitch: CROSSSTITCH,
