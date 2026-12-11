@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons' | 'overlaprosette' | 'sawswirl';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons' | 'overlaprosette' | 'sawswirl' | 'breathingorb' | 'orbfield';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -3274,6 +3274,65 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return c * (1.0 + uBass * 0.18);
 }`;
 
+// One rim-lit disc on a flat colour ground: a hot rim fading through a mid tone to a dark core. It swells and shrinks, the dark core opening and closing like an iris, and at its smallest it can vanish and return. It swells on every kick.
+const BREATHINGORB = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float depth = clamp((uB - 0.2) / 1.6, 0.0, 1.0);
+  float Rmax = clamp(0.35 + 0.3 * uA * uScale, 0.3, 0.95);
+  float b = 0.5 + 0.5 * sin(t * 0.45);
+  b = clamp(b + 0.25 * uBass, 0.0, 1.0);
+  float amt = mix(0.75, 0.0, depth);
+  float sz = amt + (1.0 - amt) * smoothstep(0.0, 1.0, b);
+  float R = Rmax * sz;
+  float hole = 0.62 * smoothstep(0.25, 0.9, b) * mix(0.5, 1.0, depth);
+  vec3 bg = getMappedColor(0.04);
+  vec3 core = getMappedColor(0.3);
+  vec3 mid = getMappedColor(0.62);
+  vec3 rim = getMappedColor(0.95);
+  float r = length(q);
+  float d = r / max(R, 0.001);
+  float rp = smoothstep(hole, 1.0, d);
+  vec3 ramp = rp < 0.6 ? mix(core, mid, smoothstep(0.0, 0.6, rp)) : mix(mid, rim, smoothstep(0.6, 1.0, rp));
+  float aa = 2.5 / uSize.y;
+  float cov = smoothstep(aa, -aa, r - R) * step(0.004, R);
+  float glow = exp(-max(r - R, 0.0) * 9.0) * 0.35 * step(0.004, R);
+  vec3 col = mix(bg, rim, glow * (1.0 - cov));
+  col = mix(col, ramp, cov);
+  return col * (1.0 + uBass * 0.12);
+}`;
+
+// A grid of rim-lit orbs, each breathing in and out a little after its neighbour so the field ripples across. Orbs swell on every kick.
+const ORBFIELD = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float nr = clamp(floor(2.0 + 2.0 * uA * uScale + 0.5), 2.0, 8.0);
+  float cs = 2.0 / nr;
+  vec2 id = floor(q / cs + 0.5);
+  vec2 lc = q - id * cs;
+  float h = hash21(id + uSeed);
+  float sp = 0.25 + 0.9 * clamp((uB - 0.2) / 1.6, 0.0, 1.0);
+  float ph = t * 0.55 + (id.x + id.y * 0.7) * sp + h * 0.6;
+  float b = 0.5 + 0.5 * sin(ph);
+  b = clamp(b + 0.2 * uBass, 0.0, 1.0);
+  float R = cs * 0.47 * smoothstep(0.0, 0.9, b);
+  float hole = 0.62 * smoothstep(0.25, 0.9, b);
+  vec3 bg = getMappedColor(0.04);
+  vec3 core = getMappedColor(0.3);
+  vec3 mid = getMappedColor(0.62);
+  vec3 rim = getMappedColor(0.95);
+  float r = length(lc);
+  float d = r / max(R, 0.001);
+  float rp = smoothstep(hole, 1.0, d);
+  vec3 ramp = rp < 0.6 ? mix(core, mid, smoothstep(0.0, 0.6, rp)) : mix(mid, rim, smoothstep(0.6, 1.0, rp));
+  float aa = 2.5 / uSize.y;
+  float cov = smoothstep(aa, -aa, r - R) * step(0.004, R);
+  float glow = exp(-max(r - R, 0.0) * 9.0 / (cs * 0.5)) * 0.3 * step(0.004, R) * (1.0 - smoothstep(R, cs * 0.5, r));
+  vec3 col = mix(bg, rim, glow * (1.0 - cov));
+  col = mix(col, ramp, cov);
+  return col * (1.0 + uBass * 0.1);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -3642,6 +3701,8 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  orbfield: ORBFIELD,
+  breathingorb: BREATHINGORB,
   sawswirl: SAWSWIRL,
   overlaprosette: OVERLAPROSETTE,
   halfmoons: HALFMOONS,

@@ -678,6 +678,22 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Ultraviolet', colors: ['#0d0820', '#7a3be0', '#f0e8ff', '#e04fa8'] },
     { name: 'Sunset Saw', colors: ['#220c1a', '#ff7a3d', '#ffd27a', '#c62a5a'] },
   ],
+  breathingorb: [
+    { name: 'Reel', colors: ['#2fa8ff', '#02021a', '#4a34f0', '#ff5fb0'] },
+    { name: 'Sunbeam', colors: ['#ffd23f', '#05040f', '#4a34f0', '#ff5fb0'] },
+    { name: 'Mint Void', colors: ['#7df2c9', '#0a0a1f', '#3b3bd6', '#ff6a8a'] },
+    { name: 'Tangerine', colors: ['#ff8c1a', '#14052e', '#a02bd0', '#ffd447'] },
+    { name: 'Rose Dusk', colors: ['#f7b6c8', '#2a0a2e', '#8a2be2', '#ff4f6d'] },
+    { name: 'Night Ring', colors: ['#10101c', '#000000', '#2a2aff', '#ff3d9a'] },
+  ],
+  orbfield: [
+    { name: 'Reel Field', colors: ['#2fa8ff', '#02021a', '#4a34f0', '#ff5fb0'] },
+    { name: 'Citrus', colors: ['#ffe14d', '#0b0620', '#3d2fe0', '#ff6a3d'] },
+    { name: 'Bubblegum', colors: ['#ffb3d9', '#1a0a3a', '#6a3df0', '#ff3d9a'] },
+    { name: 'Lagoon', colors: ['#2ad4c0', '#041a2a', '#1f4de0', '#ffe27a'] },
+    { name: 'Ember', colors: ['#ff5a36', '#12040a', '#8a1fb0', '#ffc83d'] },
+    { name: 'Paper Dots', colors: ['#f2eee4', '#111111', '#555555', '#e04a2a'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
