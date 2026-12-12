@@ -50,3 +50,18 @@ describe('push transition geometry', () => {
     expect(SNAP_MAX_WAIT_MS).toBeGreaterThan(0);
   });
 });
+
+import { growRadius } from './useSwitchTransition';
+describe('grow transition geometry', () => {
+  it('starts as a point, ends past the corners, and never shrinks', () => {
+    expect(growRadius(0, 800, 600)).toBe(0);
+    expect(growRadius(1, 800, 600)).toBeGreaterThan(500);
+    let prev = -1;
+    for (let p = 0; p <= 1; p += 0.05) { const r = growRadius(p, 800, 600); expect(r).toBeGreaterThanOrEqual(prev); prev = r; }
+  });
+  it('is remembered like the other styles', () => {
+    setSwitchTransition('grow');
+    expect(getSwitchTransition()).toBe('grow');
+    setSwitchTransition('fade');
+  });
+});

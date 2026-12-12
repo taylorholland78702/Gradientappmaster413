@@ -1,4 +1,4 @@
-import { getSwitchTransition, pushOffsets, PUSH_MS } from './useSwitchTransition';
+import { getSwitchTransition, pushOffsets, PUSH_MS, growRadius, GROW_MS } from './useSwitchTransition';
 import { isFlashReduced } from './useReduceFlash';
 import type { CanvasDrawParams, DrawCtx, EffectCtx } from './canvasDrawTypes';
 import { useEffect, useRef } from 'react';
@@ -263,7 +263,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
   // Push transition: which way the old picture leaves, a different side each switch.
   const pushDirRef = useRef(0);
   // The mode and direction in force for the switch now in flight, fixed when it starts so changing the setting mid-way can't tear it.
-  const switchModeRef = useRef<'fade' | 'push' | 'snap'>('fade');
+  const switchModeRef = useRef<'fade' | 'push' | 'snap' | 'grow'>('fade');
 
   useEffect(() => {
     drawParamsDirtyRef.current = true; // signal RAF to redraw with new params
@@ -895,6 +895,24 @@ export function useCanvasDraw(params: CanvasDrawParams) {
         ctx.clearRect(0, 0, displayWidth, displayHeight);
         ctx.drawImage(fresh, next[0], next[1], displayWidth, displayHeight);
         ctx.drawImage(switchSnapshotRef.current, old[0], old[1], displayWidth, displayHeight);
+        ctx.restore();
+      } else {
+        switchSnapshotRef.current = null;
+      }
+    } else if (switchSnapshotRef.current && switchModeRef.current === 'grow') {
+      const elapsed = performance.now() - switchStartRef.current;
+      if (elapsed < GROW_MS) {
+        const fresh = getScratchOffscreen('push', displayWidth, displayHeight);
+        const freshCtx = fresh.getContext('2d') as OffscreenCanvasRenderingContext2D;
+        freshCtx.clearRect(0, 0, displayWidth, displayHeight);
+        freshCtx.drawImage(canvas, 0, 0, displayWidth, displayHeight);
+        ctx.save();
+        ctx.clearRect(0, 0, displayWidth, displayHeight);
+        ctx.drawImage(switchSnapshotRef.current, 0, 0, displayWidth, displayHeight);
+        ctx.beginPath();
+        ctx.arc(displayWidth / 2, displayHeight / 2, growRadius(elapsed / GROW_MS, displayWidth, displayHeight), 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(fresh, 0, 0, displayWidth, displayHeight);
         ctx.restore();
       } else {
         switchSnapshotRef.current = null;
