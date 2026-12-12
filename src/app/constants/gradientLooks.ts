@@ -694,6 +694,22 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Ember', colors: ['#ff5a36', '#12040a', '#8a1fb0', '#ffc83d'] },
     { name: 'Paper Dots', colors: ['#f2eee4', '#111111', '#555555', '#e04a2a'] },
   ],
+  echostack: [
+    { name: 'Poster Spectrum', colors: ['#160a2a', '#ff3d2e', '#ffb21f', '#2f6bff'] },
+    { name: 'Sunset Stack', colors: ['#1a0b14', '#ff5a36', '#ffc83d', '#d6336c'] },
+    { name: 'Ocean', colors: ['#041a2a', '#0a7de0', '#46d1c5', '#f4f1e6'] },
+    { name: 'Ember', colors: ['#12040a', '#c4301c', '#f08a1f', '#ffe08a'] },
+    { name: 'Candy', colors: ['#241038', '#ff4fa3', '#8a5cff', '#3de0ff'] },
+    { name: 'Mono Lines', colors: ['#0c0c0c', '#444444', '#999999', '#f4f1ea'] },
+  ],
+  overlapdots: [
+    { name: 'Print Shop', colors: ['#f4ecdc', '#e63a2a', '#f5c518', '#1f5fe0'] },
+    { name: 'Riso Pink', colors: ['#f6efe4', '#ff5fa2', '#ffd23f', '#2a6bff'] },
+    { name: 'Newsprint', colors: ['#e9e4d6', '#d9382a', '#2b2b2b', '#3a7bd5'] },
+    { name: 'Night Press', colors: ['#12121c', '#ff3d6e', '#ffe14d', '#3de0ff'] },
+    { name: 'Seafoam', colors: ['#efe9d8', '#1fb59a', '#f2b134', '#e0523d'] },
+    { name: 'Plum', colors: ['#f1e6e0', '#8a2be2', '#ff6f61', '#ffd166'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
