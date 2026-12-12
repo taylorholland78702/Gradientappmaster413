@@ -39,6 +39,8 @@
   "topographic": "Topographic",
   "truchet": "Truchet",
   "corridor": "Corridor",
+  "fanfold": "Fan Fold",
+  "shearquad": "Shear Quad",
   "overlapdots": "Overlap Dots",
   "echostack": "Echo Stack",
   "orbfield": "Orb Field",
