@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons' | 'overlaprosette' | 'sawswirl' | 'breathingorb' | 'orbfield';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons' | 'overlaprosette' | 'sawswirl' | 'breathingorb' | 'orbfield' | 'echostack' | 'overlapdots';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -3333,6 +3333,57 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.1);
 }`;
 
+// Nested rounded-pill outlines, each a slice of the palette ramp with a thin dark gap, travelling outward from a twisting centre like a tunnel. The twist swings slowly and the rings surge on every kick.
+const ECHOSTACK = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float depth = clamp((uB - 0.2) / 1.6, 0.0, 1.0);
+  float dens = clamp(0.8 + 1.1 * uA * uScale, 0.8, 8.0);
+  float tw = (0.15 + 1.2 * depth) * sin(t * 0.17) * 0.5 + 0.35 * depth;
+  float r = length(q);
+  float ang = tw * r;
+  vec2 rq = vec2(cos(ang) * q.x - sin(ang) * q.y, sin(ang) * q.x + cos(ang) * q.y);
+  vec2 h = vec2(0.28, 0.62);
+  float rad = h.x;
+  vec2 qd = abs(rq) - h + rad;
+  float d = length(max(qd, 0.0)) + min(max(qd.x, qd.y), 0.0) - rad;
+  float s = d * dens - t * (0.32 + 0.3 * uBass);
+  float band = fract(s);
+  vec3 bg = getMappedColor(0.0) * 0.8;
+  vec3 ink = getMappedColor(0.1 + 0.85 * band);
+  float aa = 2.5 * dens / uSize.y;
+  float line = smoothstep(0.0, 0.05 + aa, band) * smoothstep(1.0, 0.95 - aa, band);
+  return mix(bg, ink, line) * (1.0 + uBass * 0.15);
+}`;
+
+// A grid of dots printed in three inks that have slipped out of register, so where they overlap the colours mix like overprinted paper. The inks drift apart and together, and slip further on every kick.
+const OVERLAPDOTS = `
+float odLum(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float n = clamp(floor(2.0 + 2.0 * uA * uScale + 0.5), 2.0, 10.0);
+  float cs = 2.0 / n;
+  vec2 id = floor(q / cs + 0.5);
+  vec2 lc = q - id * cs;
+  float depth = clamp((uB - 0.2) / 1.6, 0.0, 1.0);
+  float amp = cs * (0.05 + 0.15 * depth) * (1.0 + 0.3 * uBass);
+  float rad = cs * 0.27;
+  float aa = 2.0 / uSize.y;
+  vec3 paper = getMappedColor(0.04);
+  bool light = odLum(paper) > 0.5;
+  vec3 col = paper;
+  for (int k = 0; k < 3; k++) {
+    float fk = float(k);
+    float ph = t * 0.4 + fk * 2.094 + uSeed;
+    vec2 off = amp * vec2(cos(ph), sin(ph * 1.3));
+    float cov = smoothstep(aa, -aa, length(lc - off) - rad);
+    vec3 ink = getMappedColor(0.36 + 0.28 * fk);
+    if (light) col = col * mix(vec3(1.0), ink, cov);
+    else col = 1.0 - (1.0 - col) * (1.0 - ink * cov);
+  }
+  return col * (1.0 + uBass * 0.1);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -3701,6 +3752,8 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  overlapdots: OVERLAPDOTS,
+  echostack: ECHOSTACK,
   orbfield: ORBFIELD,
   breathingorb: BREATHINGORB,
   sawswirl: SAWSWIRL,
