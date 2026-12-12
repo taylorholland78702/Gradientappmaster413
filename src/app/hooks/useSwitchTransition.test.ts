@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { pushEase, pushOffsets, setSwitchTransition, getSwitchTransition } from './useSwitchTransition';
+import { pushEase, pushOffsets, setSwitchTransition, getSwitchTransition, shouldWaitForKick, SNAP_MAX_WAIT_MS } from './useSwitchTransition';
 
 describe('push transition geometry', () => {
   it('eases from 0 to 1 and is symmetric', () => {
@@ -38,5 +38,15 @@ describe('push transition geometry', () => {
     setSwitchTransition('wobble' as never);
     expect(getSwitchTransition()).toBe('push');
     setSwitchTransition('fade');
+  });
+  it('accepts snap and only holds a shuffle for the kick when there is sound', () => {
+    setSwitchTransition('snap');
+    expect(getSwitchTransition()).toBe('snap');
+    setSwitchTransition('fade');
+    expect(shouldWaitForKick('snap', true)).toBe(true);
+    expect(shouldWaitForKick('snap', false)).toBe(false);
+    expect(shouldWaitForKick('fade', true)).toBe(false);
+    expect(shouldWaitForKick('push', true)).toBe(false);
+    expect(SNAP_MAX_WAIT_MS).toBeGreaterThan(0);
   });
 });

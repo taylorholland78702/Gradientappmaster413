@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import type { ColorRGB } from '../constants/gradientEffects';
 import { type AutoShuffleScope, AUTO_SHUFFLE_SCOPES, AUTO_SHUFFLE_MIN_SEC, AUTO_SHUFFLE_MAX_SEC } from '../constants/autoShuffle';
 import type { useMiscState } from './state/useMiscState';
+import { getSwitchTransition, shouldWaitForKick, SNAP_MAX_WAIT_MS } from './useSwitchTransition';
 
 type MiscState = ReturnType<typeof useMiscState>;
 
 // Auto Shuffle: the on/off flag, its persisted interval and scope, and the timer that remixes.
 export function useAutoShuffle({
   shuffleGradientType, randomizeEffects, randomColor, saveCurrentState, setTargetColors,
-  gradientColorsRef, evolveWithFactor,
+  gradientColorsRef, evolveWithFactor, bassOnsetTick, isAudioActive,
 }: {
   shuffleGradientType: () => void;
   randomizeEffects: () => void;
@@ -17,6 +18,9 @@ export function useAutoShuffle({
   setTargetColors: MiscState['setTargetColors'];
   gradientColorsRef: MiscState['gradientColorsRef'];
   evolveWithFactor: (factor: number) => void;
+  // Counts up on every kick, and whether there is live sound to follow: with the Snap style, a due shuffle waits for the next kick.
+  bassOnsetTick: number;
+  isAudioActive: boolean;
 }) {
   // Auto-shuffle: repeatedly triggers a full wāv remix (same as clicking the
   // wordmark) on a timer, so the artwork keeps evolving
@@ -87,11 +91,31 @@ export function useAutoShuffle({
   };
   const runAutoShuffleTickRef = useRef(runAutoShuffleTick);
   runAutoShuffleTickRef.current = runAutoShuffleTick;
+  // Snap: a tick that is due waits here for the next kick (or the longest wait), then runs once.
+  const isAudioActiveRef = useRef(isAudioActive);
+  isAudioActiveRef.current = isAudioActive;
+  const kickWaitRef = useRef<{ timer: ReturnType<typeof setTimeout> } | null>(null);
+  const clearKickWait = () => { if (kickWaitRef.current) { clearTimeout(kickWaitRef.current.timer); kickWaitRef.current = null; } };
+  const runDueTick = () => {
+    if (!shouldWaitForKick(getSwitchTransition(), isAudioActiveRef.current)) { runAutoShuffleTickRef.current(); return; }
+    if (kickWaitRef.current) return;
+    kickWaitRef.current = { timer: setTimeout(() => { kickWaitRef.current = null; runAutoShuffleTickRef.current(); }, SNAP_MAX_WAIT_MS) };
+  };
+  const runDueTickRef = useRef(runDueTick);
+  runDueTickRef.current = runDueTick;
+  const lastKickRef = useRef(bassOnsetTick);
+  useEffect(() => {
+    if (bassOnsetTick === lastKickRef.current) return;
+    lastKickRef.current = bassOnsetTick;
+    if (kickWaitRef.current) { clearKickWait(); runAutoShuffleTickRef.current(); }
+  }, [bassOnsetTick]);
   useEffect(() => {
     if (!isAutoShuffleOn || isNewPresetPending) return;
     runAutoShuffleTickRef.current();
-    const id = setInterval(() => runAutoShuffleTickRef.current(), autoShuffleIntervalSec * 1000);
-    return () => clearInterval(id);
+    const id = setInterval(() => runDueTickRef.current(), autoShuffleIntervalSec * 1000);
+    return () => { clearInterval(id); clearKickWait(); };
+  // clearKickWait only touches a ref, so it is safe to leave out.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAutoShuffleOn, autoShuffleIntervalSec, isNewPresetPending]);
 
   return {
