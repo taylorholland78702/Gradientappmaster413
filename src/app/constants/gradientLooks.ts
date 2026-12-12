@@ -694,6 +694,22 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Ember', colors: ['#ff5a36', '#12040a', '#8a1fb0', '#ffc83d'] },
     { name: 'Paper Dots', colors: ['#f2eee4', '#111111', '#555555', '#e04a2a'] },
   ],
+  shearquad: [
+    { name: 'Reel', colors: ['#1c1008', '#e8870f', '#1f5fe0', '#e9e4d8'] },
+    { name: 'Poster Red', colors: ['#1a0d0d', '#e03a2a', '#f4ead2', '#2a4d8f'] },
+    { name: 'Mint Candy', colors: ['#10231f', '#3fbf9a', '#f2e8d0', '#e8795a'] },
+    { name: 'Violet Pop', colors: ['#150c24', '#8c4fe0', '#f2c230', '#f1ece0'] },
+    { name: 'Pastel Dusk', colors: ['#2a2230', '#f0a3b5', '#9fc8e8', '#f6edd8'] },
+    { name: 'Mono Ink', colors: ['#0c0c0c', '#f4f1ea', '#8a8a82', '#3a3a36'] },
+  ],
+  fanfold: [
+    { name: 'Paper Fan', colors: ['#241814', '#e8553d', '#f2b134', '#2f6bb0'] },
+    { name: 'Sunrise', colors: ['#2a0f1f', '#ff7a3d', '#ffd27a', '#c62a5a'] },
+    { name: 'Lagoon', colors: ['#06161d', '#23a6b8', '#e6f4f0', '#0e5870'] },
+    { name: 'Peony', colors: ['#220f1a', '#f08fb5', '#fde7ef', '#a8386a'] },
+    { name: 'Cobalt Bloom', colors: ['#080d24', '#2f5fe0', '#eef0f8', '#f0b429'] },
+    { name: 'Bone & Ink', colors: ['#0c0c0c', '#efe9dc', '#7a7468', '#2a2825'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
