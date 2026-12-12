@@ -1,11 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { ALL_EFFECTS, AUDIO_EFFECTS, EFFECT_IDS } from './effectRegistry';
-import { FULL_GRADIENT_TYPES, FEELING_LUCKY_GRADIENT_TYPES, GRADIENT_DISPLAY_NAMES } from './gradientEffects';
+import { FULL_GRADIENT_TYPES, FEELING_LUCKY_GRADIENT_TYPES, AUDIO_GRADIENTS, GRADIENT_DISPLAY_NAMES } from './gradientEffects';
 import { GRADIENT_LOOKS } from './gradientLooks';
 import { SHARE_DEFAULTS_V1 } from './shareDefaults';
 import { SNAPSHOT_LIMITS } from './snapshotLimits';
 import { MODULATABLE_PARAMS } from './modulatableParams';
 import { gradientKind } from './shuffleTaste';
+import { GRADIENT_MOD_CATEGORY } from './gradientModCategories';
 import lookNames from '../../../api/_lookNames.json';
 
 // Everything added to the app for Shuffle, saved presets and share links, checked in one place so a new effect or
@@ -105,6 +106,20 @@ describe('wiring of newer gradients', () => {
   it('full-frame gradients are not filed as dark-ground', () => {
     for (const id of ['discs', 'growthink', 'colony', 'meshweave', 'glassdrops', 'prismfold', 'pearlblob', 'squircles', 'softcells', 'lozenges', 'scales', 'paperwires', 'pastelmaze', 'strata', 'shards', 'lenses', 'chains', 'gradstripes']) expect(gradientKind(id)).toBe('smooth');
     for (const id of ['automata', 'isoblocks', 'sprouts', 'flowlines']) expect(gradientKind(id)).toBe('pattern');
+    // The gradients added from the motion reels, posters and pottery patterns: flat hard-edged shapes are patterns, a lone glowing orb
+    // is a shape on a dark ground, and the sheer net curtain is a soft field. They must not fall through to the default by accident.
+    for (const id of ['warpgrid', 'petaltiles', 'crossstitch', 'splitrings', 'halfmoons', 'overlaprosette', 'sawswirl', 'orbfield', 'echostack', 'overlapdots', 'shearquad', 'fanfold']) expect(gradientKind(id)).toBe('pattern');
+    expect(gradientKind('breathingorb')).toBe('dark-ground');
+    expect(gradientKind('tullecurtain')).toBe('smooth');
+  });
+  it('every gradient added from the reels, posters and patterns is in Shuffle, the audio pool and the modulation map', () => {
+    for (const id of ['warpgrid', 'petaltiles', 'tullecurtain', 'crossstitch', 'splitrings', 'halfmoons', 'overlaprosette', 'sawswirl', 'breathingorb', 'orbfield', 'echostack', 'overlapdots', 'shearquad', 'fanfold']) {
+      expect(FULL_GRADIENT_TYPES).toContain(id);
+      expect(FEELING_LUCKY_GRADIENT_TYPES).toContain(id);
+      expect(AUDIO_GRADIENTS).toContain(id);
+      expect(GRADIENT_MOD_CATEGORY[id]?.length).toBeGreaterThan(0);
+      expect(MODULATABLE_PARAMS.some(p => p.category === GRADIENT_MOD_CATEGORY[id][0])).toBe(true);
+    }
   });
 });
 
