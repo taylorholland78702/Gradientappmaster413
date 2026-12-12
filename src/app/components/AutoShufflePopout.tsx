@@ -1,6 +1,7 @@
 import { Switch } from './Switch';
 import { AUTO_SHUFFLE_MIN_SEC, AUTO_SHUFFLE_MAX_SEC, AUTO_SHUFFLE_SCOPES, type AutoShuffleScope } from '../constants/autoShuffle';
 import { ChoiceChips } from './choice';
+import { SWITCH_TRANSITIONS, useSwitchTransition } from '../hooks/useSwitchTransition';
 import { autoShuffleSliderMax, autoShuffleSecToSlider, autoShuffleSliderToSec } from '../utils/autoShuffle';
 
 // The Auto Shuffle popout: on/off, interval slider and what to change.
@@ -12,6 +13,7 @@ export function AutoShufflePopout({
   autoShuffleIntervalSec: number; setAutoShuffleIntervalSec: (sec: number) => void;
   autoShuffleScope: AutoShuffleScope; setAutoShuffleScope: (scope: AutoShuffleScope) => void;
 }) {
+  const [transition, setTransition] = useSwitchTransition();
   return (<>
       <div className="flex items-center justify-between gap-2">
         <span className="text-[10px] text-wav-text-2">Remix automatically</span>
@@ -46,5 +48,15 @@ export function AutoShufflePopout({
         value={autoShuffleScope}
         onChange={setAutoShuffleScope}
       />
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[10px] text-wav-text-2">Change with</span>
+        <ChoiceChips
+          ariaLabel="How one result changes into the next"
+          options={SWITCH_TRANSITIONS.map(o => ({ id: o.id, label: o.label, title: o.hint }))}
+          value={transition}
+          onChange={setTransition}
+          grow={false}
+        />
+      </div>
   </>);
 }

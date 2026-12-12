@@ -1,3 +1,5 @@
+import { getSwitchTransition, pushOffsets, PUSH_MS } from './useSwitchTransition';
+import { isFlashReduced } from './useReduceFlash';
 import type { CanvasDrawParams, DrawCtx, EffectCtx } from './canvasDrawTypes';
 import { useEffect, useRef } from 'react';
 import { setActivePaletteMap, shiftHueByTreble } from '../utils/color';
@@ -258,6 +260,10 @@ export function useCanvasDraw(params: CanvasDrawParams) {
   const switchSnapshotRef = useRef<HTMLCanvasElement | null>(null);
   const switchStartRef = useRef(0);
   const SWITCH_FADE_MS = 320;
+  // Push transition: which way the old picture leaves, a different side each switch.
+  const pushDirRef = useRef(0);
+  // The mode and direction in force for the switch now in flight, fixed when it starts so changing the setting mid-way can't tear it.
+  const switchModeRef = useRef<'fade' | 'push'>('fade');
 
   useEffect(() => {
     drawParamsDirtyRef.current = true; // signal RAF to redraw with new params
@@ -447,6 +453,9 @@ export function useCanvasDraw(params: CanvasDrawParams) {
         snap.getContext('2d')!.drawImage(canvas, 0, 0, displayWidth, displayHeight);
         switchSnapshotRef.current = snap;
         switchStartRef.current = performance.now();
+        // A big sliding move is the sort of thing Reduce flashing asks to avoid, so it falls back to the gentle fade.
+        switchModeRef.current = getSwitchTransition() === 'push' && !isFlashReduced() ? 'push' : 'fade';
+        pushDirRef.current = (pushDirRef.current + 1) % 4;
       } catch (err) {
         switchSnapshotRef.current = null;
       }
@@ -871,7 +880,23 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     // alpha. The new frame above is already fully opaque, so this alone
     // produces a fade from old -> new without needing to touch the new
     // frame's own alpha.
-    if (switchSnapshotRef.current) {
+    if (switchSnapshotRef.current && switchModeRef.current === 'push') {
+      const elapsed = performance.now() - switchStartRef.current;
+      if (elapsed < PUSH_MS) {
+        const { old, next } = pushOffsets(elapsed / PUSH_MS, pushDirRef.current, displayWidth, displayHeight);
+        const fresh = getScratchOffscreen('push', displayWidth, displayHeight);
+        const freshCtx = fresh.getContext('2d') as OffscreenCanvasRenderingContext2D;
+        freshCtx.clearRect(0, 0, displayWidth, displayHeight);
+        freshCtx.drawImage(canvas, 0, 0, displayWidth, displayHeight);
+        ctx.save();
+        ctx.clearRect(0, 0, displayWidth, displayHeight);
+        ctx.drawImage(fresh, next[0], next[1], displayWidth, displayHeight);
+        ctx.drawImage(switchSnapshotRef.current, old[0], old[1], displayWidth, displayHeight);
+        ctx.restore();
+      } else {
+        switchSnapshotRef.current = null;
+      }
+    } else if (switchSnapshotRef.current) {
       const elapsed = performance.now() - switchStartRef.current;
       if (elapsed < SWITCH_FADE_MS) {
         ctx.save();
