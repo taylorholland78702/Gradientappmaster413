@@ -3445,7 +3445,7 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.1);
 }`;
 
-// Soft, round-tipped petals flaring from the middle in two layers that turn against each other, each in its own palette colour so the overlaps mix like wet paint. Few petals read as a flower; many read as a dense starburst. The petals reach out a little further on every kick.
+// Soft, round-tipped petals flaring from the middle in two layers that turn against each other, each in its own palette colour so the overlaps mix like wet paint. Few petals read as a flower; many read as a dense starburst. Petals reach out on every kick, and bright sounds thin them and sharpen their edges.
 const BRUSHBLOOM = `
 vec3 bbPick(float h) { return getMappedColor(0.14 + 0.84 * h); }
 vec3 shade(vec2 p, vec2 uv, float t) {
@@ -3469,12 +3469,12 @@ vec3 shade(vec2 p, vec2 uv, float t) {
       float h2 = hash21(vec2(hi + 17.0, fl * 3.0 + uSeed));
       float h3 = hash21(vec2(hi + 41.0, fl * 5.0 + uSeed));
       float len = 0.5 + 0.55 * h1 + 0.1 * sin(t * 0.45 + hi * 1.7) + 0.16 * uBass;
-      float hw = clamp(2.0 / N, 0.03, 0.2) * (0.6 + 0.7 * h2);
+      float hw = clamp(2.0 / N, 0.03, 0.2) * (0.6 + 0.7 * h2) * (1.0 - 0.45 * clamp(uTreble, 0.0, 1.0));
       float along = dot(q, d);
       float perp = dot(q, vec2(-d.y, d.x));
       vec2 sg = vec2(along - clamp(along, 0.05, len - hw), perp);
       float sd = length(sg) - hw * (0.45 + 0.55 * smoothstep(0.0, len, along));
-      float blur = 0.012 + 0.05 * soft;
+      float blur = (0.012 + 0.05 * soft) * (1.0 - 0.6 * clamp(uTreble, 0.0, 1.0));
       float cov = smoothstep(blur, -blur, sd) * 0.9;
       col = mix(col, bbPick(h3), cov);
     }
@@ -3482,7 +3482,7 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.12);
 }`;
 
-// Hundreds of hair-thin spokes radiating from the middle, each ending in a round bead, in two layers drifting in opposite directions. The spokes lengthen a little on every kick.
+// Hundreds of hair-thin spokes radiating from the middle, each ending in a round bead, in two layers drifting in opposite directions. Spokes lengthen on every kick, and bright sounds make them and their beads bolder.
 const BEADSPOKES = `
 vec3 bsPick(float h) { return getMappedColor(0.14 + 0.84 * h); }
 vec3 shade(vec2 p, vec2 uv, float t) {
@@ -3508,9 +3508,9 @@ vec3 shade(vec2 p, vec2 uv, float t) {
       float len = 0.35 + 1.0 * h1 + 0.12 * sin(t * 0.5 + hi * 2.1) + 0.18 * uBass;
       float along = dot(q, d);
       float perp = dot(q, vec2(-d.y, d.x));
-      float rw = 0.0035;
+      float rw = 0.0035 * (1.0 + 0.8 * clamp(uTreble, 0.0, 1.0));
       float ray = smoothstep(rw + aa, rw - aa, abs(perp)) * step(0.0, along) * step(along, len);
-      float bead = smoothstep(aa, -aa, length(vec2(along - len, perp)) - br * (0.6 + 0.8 * h1));
+      float bead = smoothstep(aa, -aa, length(vec2(along - len, perp)) - br * (0.6 + 0.8 * h1) * (1.0 + 0.35 * clamp(uTreble, 0.0, 1.0)));
       vec3 pc = bsPick(h3);
       col = mix(col, pc, ray * 0.8);
       col = mix(col, pc, bead);
