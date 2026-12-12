@@ -32,7 +32,7 @@ const NEW_EFFECT_PARAMS: Record<string, string[]> = {
   smear: ['smearLength', 'smearDistance', 'smearAngle'],
   engrave: ['engraveSpacing', 'engraveAngle', 'engraveFloor'],
 };
-const NEW_GRADIENTS = ['shells', 'linefield', 'globedots', 'globewire', 'globecheck', 'orb', 'automata', 'growth', 'growthink', 'discs', 'planet', 'wires', 'isoblocks', 'colony', 'sprouts', 'globemirror', 'meshweave', 'glassdrops', 'prismfold', 'curtainrain', 'dotrings', 'orbits', 'urchin', 'flowlines', 'globecraters', 'globecontour', 'pearlblob', 'squircles', 'softcells', 'lozenges', 'scales', 'paperwires', 'pastelmaze', 'metasplit', 'strata', 'ripples', 'shards', 'lenses', 'bubbles', 'discoballs', 'chains', 'gradstripes', 'specbars', 'specscope', 'specring', 'rosecurves', 'dotmandala', 'slice', 'beams', 'particlering', 'inkplume', 'inkblots', 'satin', 'cloth', 'glassblob', 'bubblering', 'crumple', 'beadcorridor', 'skyline', 'blinds', 'terrace', 'frost', 'glassbricks', 'gyro', 'hextunnel', 'bokehhex', 'bokehring', 'bokehclear', 'ptsphere', 'pttorus', 'orbitgrid', 'arccells', 'glyphfield', 'glyphtiles', 'ptvase', 'dotdissolve', 'fibsphere', 'armillary', 'washes', 'colorblocks', 'starfield', 'constellation', 'warpgrid', 'petaltiles', 'tullecurtain', 'crossstitch', 'splitrings', 'halfmoons', 'overlaprosette', 'sawswirl', 'breathingorb', 'orbfield', 'echostack', 'overlapdots', 'shearquad', 'fanfold'];
+const NEW_GRADIENTS = ['shells', 'linefield', 'globedots', 'globewire', 'globecheck', 'orb', 'automata', 'growth', 'growthink', 'discs', 'planet', 'wires', 'isoblocks', 'colony', 'sprouts', 'globemirror', 'meshweave', 'glassdrops', 'prismfold', 'curtainrain', 'dotrings', 'orbits', 'urchin', 'flowlines', 'globecraters', 'globecontour', 'pearlblob', 'squircles', 'softcells', 'lozenges', 'scales', 'paperwires', 'pastelmaze', 'metasplit', 'strata', 'ripples', 'shards', 'lenses', 'bubbles', 'discoballs', 'chains', 'gradstripes', 'specbars', 'specscope', 'specring', 'rosecurves', 'dotmandala', 'slice', 'beams', 'particlering', 'inkplume', 'inkblots', 'satin', 'cloth', 'glassblob', 'bubblering', 'crumple', 'beadcorridor', 'skyline', 'blinds', 'terrace', 'frost', 'glassbricks', 'gyro', 'hextunnel', 'bokehhex', 'bokehring', 'bokehclear', 'ptsphere', 'pttorus', 'orbitgrid', 'arccells', 'glyphfield', 'glyphtiles', 'ptvase', 'dotdissolve', 'fibsphere', 'armillary', 'washes', 'colorblocks', 'starfield', 'constellation', 'warpgrid', 'petaltiles', 'tullecurtain', 'crossstitch', 'splitrings', 'halfmoons', 'overlaprosette', 'sawswirl', 'breathingorb', 'orbfield', 'echostack', 'overlapdots', 'shearquad', 'fanfold', 'brushbloom', 'beadspokes'];
 
 describe('wiring of newer effects', () => {
   for (const [id, params] of Object.entries(NEW_EFFECT_PARAMS)) {
@@ -108,12 +108,12 @@ describe('wiring of newer gradients', () => {
     for (const id of ['automata', 'isoblocks', 'sprouts', 'flowlines']) expect(gradientKind(id)).toBe('pattern');
     // The gradients added from the motion reels, posters and pottery patterns: flat hard-edged shapes are patterns, a lone glowing orb
     // is a shape on a dark ground, and the sheer net curtain is a soft field. They must not fall through to the default by accident.
-    for (const id of ['warpgrid', 'petaltiles', 'crossstitch', 'splitrings', 'halfmoons', 'overlaprosette', 'sawswirl', 'orbfield', 'echostack', 'overlapdots', 'shearquad', 'fanfold']) expect(gradientKind(id)).toBe('pattern');
+    for (const id of ['warpgrid', 'petaltiles', 'crossstitch', 'splitrings', 'halfmoons', 'overlaprosette', 'sawswirl', 'orbfield', 'echostack', 'overlapdots', 'shearquad', 'fanfold', 'brushbloom', 'beadspokes']) expect(gradientKind(id)).toBe('pattern');
     expect(gradientKind('breathingorb')).toBe('dark-ground');
     expect(gradientKind('tullecurtain')).toBe('smooth');
   });
   it('every gradient added from the reels, posters and patterns is in Shuffle, the audio pool and the modulation map', () => {
-    for (const id of ['warpgrid', 'petaltiles', 'tullecurtain', 'crossstitch', 'splitrings', 'halfmoons', 'overlaprosette', 'sawswirl', 'breathingorb', 'orbfield', 'echostack', 'overlapdots', 'shearquad', 'fanfold']) {
+    for (const id of ['warpgrid', 'petaltiles', 'tullecurtain', 'crossstitch', 'splitrings', 'halfmoons', 'overlaprosette', 'sawswirl', 'breathingorb', 'orbfield', 'echostack', 'overlapdots', 'shearquad', 'fanfold', 'brushbloom', 'beadspokes']) {
       expect(FULL_GRADIENT_TYPES).toContain(id);
       expect(FEELING_LUCKY_GRADIENT_TYPES).toContain(id);
       expect(AUDIO_GRADIENTS).toContain(id);
