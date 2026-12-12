@@ -124,6 +124,8 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   orbfield: [{ label: 'Orbs', hint: 'How many orbs across and down' }, { label: 'Ripple', hint: 'How far apart the orbs breathe' }],
   echostack: [{ label: 'Rings', hint: 'How many rings are stacked' }, { label: 'Twist', hint: 'How far the stack twists into a vortex' }],
   overlapdots: [{ label: 'Dots', hint: 'How many dots across and down' }, { label: 'Drift', hint: 'How far the inks slip out of register' }],
+  shearquad: [{ label: 'Cuts', hint: 'How many cuts divide the picture' }, { label: 'Swing', hint: 'How far the cuts swing about the middle' }],
+  fanfold: [{ label: 'Blades', hint: 'How many folds the fan has' }, { label: 'Open', hint: 'How wide the fan opens' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],
