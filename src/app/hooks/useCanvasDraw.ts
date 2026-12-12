@@ -263,7 +263,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
   // Push transition: which way the old picture leaves, a different side each switch.
   const pushDirRef = useRef(0);
   // The mode and direction in force for the switch now in flight, fixed when it starts so changing the setting mid-way can't tear it.
-  const switchModeRef = useRef<'fade' | 'push'>('fade');
+  const switchModeRef = useRef<'fade' | 'push' | 'snap'>('fade');
 
   useEffect(() => {
     drawParamsDirtyRef.current = true; // signal RAF to redraw with new params
@@ -453,8 +453,11 @@ export function useCanvasDraw(params: CanvasDrawParams) {
         snap.getContext('2d')!.drawImage(canvas, 0, 0, displayWidth, displayHeight);
         switchSnapshotRef.current = snap;
         switchStartRef.current = performance.now();
-        // A big sliding move is the sort of thing Reduce flashing asks to avoid, so it falls back to the gentle fade.
-        switchModeRef.current = getSwitchTransition() === 'push' && !isFlashReduced() ? 'push' : 'fade';
+        // A big sliding move or a hard cut is the sort of thing Reduce flashing asks to avoid, so both fall back to the gentle fade.
+        const style = getSwitchTransition();
+        switchModeRef.current = style !== 'fade' && !isFlashReduced() ? style : 'fade';
+        // Snap is a plain cut: nothing is kept to blend or slide.
+        if (switchModeRef.current === 'snap') switchSnapshotRef.current = null;
         pushDirRef.current = (pushDirRef.current + 1) % 4;
       } catch (err) {
         switchSnapshotRef.current = null;

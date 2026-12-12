@@ -2,16 +2,18 @@ import { useCallback, useSyncExternalStore } from 'react';
 
 // How one gradient hands over to the next (Shuffle, Auto Shuffle, picking a new one):
 //  - fade: the old picture dissolves away (the default, as it has always been),
-//  - push: the new picture pushes the old one out from a side, a different side each time.
+//  - push: the new picture pushes the old one out from a side, a different side each time,
+//  - snap: a hard cut with no blending at all (and Auto Shuffle lands it on a kick when there is sound).
 // Kept per device like Calm and Reduce flashing (how you like to watch, not part of a look), so it never changes a saved
 // preset or an export. It lives in a small store so the drawing code and the Auto Shuffle popout can both read it.
-export type SwitchTransition = 'fade' | 'push';
+export type SwitchTransition = 'fade' | 'push' | 'snap';
 export const SWITCH_TRANSITIONS: { id: SwitchTransition; label: string; hint: string }[] = [
   { id: 'fade', label: 'Fade', hint: 'The old picture dissolves into the new one' },
   { id: 'push', label: 'Push', hint: 'The new picture pushes the old one out from a side' },
+  { id: 'snap', label: 'Snap', hint: 'A hard cut with no blending; Auto Shuffle waits for the next kick when there is sound' },
 ];
 const KEY = 'wavSwitchTransition';
-const valid = (v: unknown): v is SwitchTransition => v === 'fade' || v === 'push';
+const valid = (v: unknown): v is SwitchTransition => v === 'fade' || v === 'push' || v === 'snap';
 
 function read(): SwitchTransition {
   try { const s = localStorage.getItem(KEY); if (valid(s)) return s; } catch { /* storage blocked: fall through */ }
@@ -49,3 +51,8 @@ export function pushOffsets(p: number, dirIndex: number, w: number, h: number): 
   const e = pushEase(p);
   return { old: [dx * e * w, dy * e * h], next: [-dx * (1 - e) * w, -dy * (1 - e) * h] };
 }
+
+// Snap lands on the beat: when Auto Shuffle is due, and the style is Snap, and there is sound to follow, it holds the
+// change until the next kick, but never longer than this, so a quiet stretch can't stall the shuffle.
+export const SNAP_MAX_WAIT_MS = 1500;
+export const shouldWaitForKick = (style: SwitchTransition, audioActive: boolean): boolean => style === 'snap' && audioActive;

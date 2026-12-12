@@ -947,7 +947,7 @@ export function InteractiveGradient() {
     isAutoShuffleOnRef,
   } = useAutoShuffle({
     shuffleGradientType, randomizeEffects, randomColor, saveCurrentState, setTargetColors,
-    gradientColorsRef, evolveWithFactor,
+    gradientColorsRef, evolveWithFactor, bassOnsetTick, isAudioActive: isAudioEnabled && isAudioReactive,
   });
   // While Auto Shuffle changes the look on a timer, leaving a look alone says nothing about it.
   shuffleLearning.paused = isAutoShuffleOn;
