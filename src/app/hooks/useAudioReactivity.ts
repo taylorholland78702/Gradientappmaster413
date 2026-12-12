@@ -1,5 +1,7 @@
 import { TAB_AUDIO_ID } from '../constants/audioInput';
 import { useState, useEffect, useCallback, useRef, type ChangeEvent } from 'react';
+import { getAudioSyncMs, subscribeAudioSync } from './useAudioSync';
+import { wireAnalysis, setDelayMs } from './audioSyncGraph';
 
 // Standalone/mirror Display windows (?display=1) have no UI to show a mic
 // permission prompt or error against, and no reason to request mic access
@@ -155,6 +157,8 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
+  // The sync-delay node between the current source and the analyser, so the Sync delay setting can move it while sound plays.
+  const syncDelayRef = useRef<DelayNode | null>(null);
   // Was previously a fully independent requestAnimationFrame loop, self-
   // scheduling every tick with its own registration alongside the main
   // draw loop in InteractiveGradient.tsx. Now the effect below just
@@ -219,6 +223,9 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
   const longEnergyRef = useRef(0.05);
   const musicIntensityRef = useRef(1);
 
+  // Moving the Sync delay slider re-times the running analysis straight away.
+  useEffect(() => subscribeAudioSync(() => setDelayMs(syncDelayRef.current, audioContextRef.current, getAudioSyncMs())), []);
+
   // Functions
   const initAudioContext = useCallback((source: HTMLAudioElement | MediaStream, connectToOutput: boolean = true) => {
     if (!audioContextRef.current) {
@@ -241,10 +248,8 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
         : audioContext.createMediaStreamSource(source);
       sourceRef.current = audioSource;
 
-      audioSource.connect(analyser);
-      if (connectToOutput) {
-        analyser.connect(audioContext.destination);
-      }
+      // Analysis hears the sound after the Sync delay; what plays goes straight to the speakers.
+      syncDelayRef.current = wireAnalysis(audioContext, audioSource, analyser, connectToOutput ? audioContext.destination : null, getAudioSyncMs());
     }
   }, []);
 
@@ -322,13 +327,14 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
     analyser.fftSize = 2048;
     analyser.smoothingTimeConstant = 0;
     const source = audioContext.createMediaStreamSource(stream);
-    source.connect(analyser);
+    const delay = wireAnalysis(audioContext, source, analyser, null, getAudioSyncMs());
 
     const prevStream = streamRef.current;
     const prevContext = audioContextRef.current;
     streamRef.current = stream;
     audioContextRef.current = audioContext;
     analyserRef.current = analyser;
+    syncDelayRef.current = delay;
     setAnalyserVersion(v => v + 1);
     if (prevStream) prevStream.getTracks().forEach(track => track.stop());
     if (prevContext) prevContext.close();
@@ -410,6 +416,7 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
     }
 
     analyserRef.current = null;
+    syncDelayRef.current = null;
     setIsMicActive(false);
     setIsAudioEnabled(false);
     setIsAudioReactive(false);
