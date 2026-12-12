@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons' | 'overlaprosette' | 'sawswirl' | 'breathingorb' | 'orbfield';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons' | 'overlaprosette' | 'sawswirl' | 'breathingorb' | 'orbfield' | 'shearquad' | 'fanfold';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -3333,6 +3333,67 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.1);
 }`;
 
+// Flat colour blocks split by straight cuts that hinge about the middle, so the blocks lean one way and then the other, with a two-colour half-disc sitting on the junction. The cuts swing a little further on every kick.
+const SHEARQUAD = `
+vec3 sqPick(float k) { return getMappedColor(0.08 + 0.28 * mod(k, 4.0)); }
+vec3 sqBlock(float ix, float iy) { return sqPick(ix + 2.0 * iy + mod(ix * iy, 2.0)); }
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float depth = clamp((uB - 0.2) / 1.6, 0.0, 1.0);
+  float c = clamp(floor(0.5 + 0.25 * uA * uScale), 1.0, 5.0);
+  float sh = (0.12 + 0.5 * depth) * sin(t * 0.4) + 0.12 * uBass;
+  float u = (q.x + sh * q.y) * c * 0.8;
+  float v = (q.y - sh * q.x) * c * 0.8;
+  float ix = floor(u), iy = floor(v);
+  float fu = fract(u), fv = fract(v);
+  float k = 1.0 / (c * 0.8 * sqrt(1.0 + sh * sh));
+  float eu = min(fu, 1.0 - fu) * k, ev = min(fv, 1.0 - fv) * k;
+  float aa = 2.0 / uSize.y;
+  vec3 col = sqBlock(ix, iy);
+  if (eu < ev) {
+    float nix = fu < 0.5 ? ix - 1.0 : ix + 1.0;
+    col = mix(col, sqBlock(nix, iy), 0.5 * (1.0 - smoothstep(0.0, aa * 1.5, eu)));
+  } else {
+    float niy = fv < 0.5 ? iy - 1.0 : iy + 1.0;
+    col = mix(col, sqBlock(ix, niy), 0.5 * (1.0 - smoothstep(0.0, aa * 1.5, ev)));
+  }
+  float r = length(q);
+  float R = 0.2 / sqrt(c) * (1.0 + 0.15 * uBass);
+  float disc = smoothstep(aa, -aa, r - R);
+  float half_ = smoothstep(-aa, aa, u);
+  vec3 dc = mix(sqPick(2.0), sqPick(3.0), half_);
+  col = mix(col, dc, disc);
+  return col * (1.0 + uBass * 0.12);
+}`;
+
+// A paper fan fixed at the bottom and opening and closing, each blade a slice of the palette ramp with a crisp light and dark fold. The fan opens a little wider on every kick.
+const FANFOLD = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float depth = clamp((uB - 0.2) / 1.6, 0.0, 1.0);
+  float N = clamp(floor(5.0 + 2.0 * uA * uScale), 5.0, 28.0);
+  float open = 0.5 + 0.5 * sin(t * 0.45);
+  open = clamp(open + 0.25 * uBass, 0.0, 1.0);
+  float spread = mix(0.5, 0.9 + 0.9 * depth, open) * 1.5;
+  vec2 pv = vec2(0.0, 1.05);
+  vec2 d = q - pv;
+  float a = atan(d.x, -d.y);
+  float r = length(d);
+  float s = a / spread + 0.5;
+  vec3 bg = getMappedColor(0.0) * 0.8;
+  if (s < 0.0 || s > 1.0 || r > 2.6) return bg;
+  float bi = floor(s * N);
+  float f = fract(s * N);
+  float ci = 0.08 + 0.84 * bi / max(N - 1.0, 1.0);
+  ci = clamp(ci + 0.18 * (r / 2.6 - 0.4) * (mod(bi, 2.0) < 0.5 ? 1.0 : -1.0), 0.04, 0.96);
+  vec3 base = getMappedColor(ci);
+  float facet = mix(0.74, 1.12, smoothstep(0.46, 0.54, f));
+  float edge = smoothstep(0.0, 0.03, f) * smoothstep(1.0, 0.97, f);
+  vec3 col = base * facet * (0.85 + 0.15 * smoothstep(0.0, 1.2, r));
+  col = mix(bg, col, mix(0.55, 1.0, edge));
+  return col * (1.0 + uBass * 0.1);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -3701,6 +3762,8 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  fanfold: FANFOLD,
+  shearquad: SHEARQUAD,
   orbfield: ORBFIELD,
   breathingorb: BREATHINGORB,
   sawswirl: SAWSWIRL,
