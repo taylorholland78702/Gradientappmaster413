@@ -790,6 +790,22 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Night Windows', colors: ['#080d24', '#2f5fe0', '#f0b429', '#fff3c4'] },
     { name: 'Green Room', colors: ['#04140c', '#0f7a4a', '#3fd0a0', '#e8f6ee'] },
   ],
+  epicycle: [
+    { name: 'Spirograph', colors: ['#0a0a14', '#ff5a8a', '#ffd25a', '#5ad0ff'] },
+    { name: 'Gold Thread', colors: ['#0c0905', '#f0b45a', '#fff3d6', '#8a5a1e'] },
+    { name: 'Aqua Orbit', colors: ['#04141a', '#23c4d8', '#e6faff', '#1a6a8a'] },
+    { name: 'Ember Trace', colors: ['#120808', '#ff6a2a', '#ffd27a', '#c62a5a'] },
+    { name: 'Violet Loop', colors: ['#0d0820', '#8c4fe0', '#f0e8ff', '#e04fa8'] },
+    { name: 'Chalk', colors: ['#12141a', '#f4f1ea', '#9aa0a8', '#5a6068'] },
+  ],
+  phyllo: [
+    { name: 'Sunflower', colors: ['#1f1405', '#f2a516', '#c4571a', '#fff1c9'] },
+    { name: 'Daisy', colors: ['#1a2a10', '#f4f1ea', '#f2c230', '#4fa05a'] },
+    { name: 'Coral Head', colors: ['#220f1a', '#ff7a8a', '#ffd0b0', '#a8386a'] },
+    { name: 'Lagoon Seeds', colors: ['#06161d', '#23a6b8', '#e6f4f0', '#f0b429'] },
+    { name: 'Violet Head', colors: ['#0d0820', '#8c4fe0', '#f0e8ff', '#e04fa8'] },
+    { name: 'Bone Seeds', colors: ['#0c0c0c', '#efe9dc', '#7a7468', '#2a2825'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
