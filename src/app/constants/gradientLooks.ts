@@ -758,6 +758,22 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Forest Cubes', colors: ['#0e1a10', '#4fa05a', '#d8e8b0', '#2a5a3a'] },
     { name: 'Candy Cubes', colors: ['#150c24', '#8c4fe0', '#f2c230', '#f1ece0'] },
   ],
+  softbarrel: [
+    { name: 'Fisheye', colors: ['#10161f', '#5fb0e0', '#e8eef4', '#f2c14e'] },
+    { name: 'Peach Pillow', colors: ['#2a1a1a', '#f08a6a', '#fbe3d0', '#c4552b'] },
+    { name: 'Lagoon', colors: ['#06161d', '#23a6b8', '#e6f4f0', '#0e5870'] },
+    { name: 'Plum Lens', colors: ['#1a0d24', '#8c4fe0', '#f0a3d0', '#f6e6ff'] },
+    { name: 'Citrus', colors: ['#1f1405', '#f2a516', '#fff1c9', '#7ad22a'] },
+    { name: 'Mono Dome', colors: ['#0c0c0c', '#d8d4c8', '#8a8a82', '#3a3a36'] },
+  ],
+  gzhelbrush: [
+    { name: 'Gzhel Blue', colors: ['#0a2a8a', '#2f5fd8', '#8fb4f0', '#f4f6fb'] },
+    { name: 'Delft', colors: ['#10286a', '#3f6fc8', '#a8c4ec', '#fbf7ee'] },
+    { name: 'Rose Willow', colors: ['#6a1f3d', '#c4556f', '#efb4c0', '#fbf3ee'] },
+    { name: 'Jade Brush', colors: ['#0d3a30', '#2f9a80', '#a8e0cc', '#f4faf6'] },
+    { name: 'Ink Brush', colors: ['#101010', '#444444', '#a8a8a0', '#f6f4ee'] },
+    { name: 'Ember Brush', colors: ['#5a1a0a', '#c4571a', '#f0b070', '#fbf4e8'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
