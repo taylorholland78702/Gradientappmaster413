@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons' | 'overlaprosette' | 'sawswirl' | 'breathingorb' | 'orbfield' | 'echostack' | 'overlapdots' | 'shearquad' | 'fanfold' | 'brushbloom' | 'beadspokes' | 'linemaze' | 'isogrid' | 'softbarrel' | 'gzhelbrush';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons' | 'overlaprosette' | 'sawswirl' | 'breathingorb' | 'orbfield' | 'echostack' | 'overlapdots' | 'shearquad' | 'fanfold' | 'brushbloom' | 'beadspokes' | 'linemaze' | 'isogrid' | 'softbarrel' | 'gzhelbrush' | 'capsulestack' | 'litcaps';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -3613,6 +3613,94 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.08);
 }`;
 
+// Rows of glossy rounded capsules packed in a diamond grid and seen from above at an angle, each with a bright cap, a lit side and a ribbed body. The capsules lengthen a little on every kick.
+const CAPSULESTACK = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float cols = clamp(floor(4.0 + 2.0 * uA * uScale + 0.5), 4.0, 12.0);
+  float hn = clamp((uB - 0.2) / 1.8, 0.0, 1.0);
+  float dx = 2.6 / cols;
+  float dy = dx * 0.7;
+  float rx = dx * 0.49;
+  float ry = rx * 0.36;
+  vec2 pq = q + vec2(0.13 * uSeed, 0.0);
+  vec3 col = getMappedColor(0.03);
+  float jb = floor(pq.y / dy);
+  for (int k = 0; k < 8; k++) {
+    float j = jb + 7.0 - float(k);
+    float cy = j * dy;
+    float off = mod(j, 2.0) * 0.5 * dx;
+    float i = floor((pq.x - off) / dx + 0.5);
+    float cx = i * dx + off;
+    float hh = hash21(vec2(i, j) + 1.7);
+    float H = dy * (1.0 + 3.0 * hn) * (0.8 + 0.4 * hh) * (1.0 + 0.12 * uBass + 0.08 * sin(t * 0.7 + hh * 6.28));
+    float lx = (pq.x - cx) / rx;
+    float dyc = pq.y - cy;
+    if (abs(lx) > 1.0) continue;
+    bool inBody = dyc < 0.0 && dyc > -H;
+    float botY = -H;
+    float cap = (lx * lx) + (dyc / ry) * (dyc / ry);
+    float bot = (lx * lx) + ((dyc - botY) / ry) * ((dyc - botY) / ry);
+    bool inBottom = bot < 1.0 && dyc < botY + 0.0001 && dyc <= 0.0;
+    bool inTop = cap < 1.0;
+    if (!(inBody || inTop || inBottom)) continue;
+    float nz = sqrt(max(0.0, 1.0 - lx * lx));
+    float hf = clamp(-dyc / max(H, 0.0001), 0.0, 1.0);
+    if (inTop) {
+      float rr = sqrt(cap);
+      float spec = pow(max(0.0, 1.0 - length(vec2(lx + 0.25, dyc / ry - 0.3)) * 1.4), 3.0);
+      vec3 c = getMappedColor(0.25 + 0.2 * rr + 0.2 * hh) * (0.55 + 0.45 * (1.0 - rr * 0.8)) + vec3(1.0, 0.85, 0.6) * spec * 0.6;
+      col = mix(c * 0.55, c, 0.6 + 0.4 * (1.0 - rr));
+    } else {
+      float diff = 0.3 + 0.7 * max(0.0, dot(vec2(lx, nz), normalize(vec2(-0.5, 0.85))));
+      float band = 0.5 + 0.5 * sin(dyc / dy * 26.0);
+      vec3 c = getMappedColor(0.18 + 0.75 * (1.0 - hf * 0.85)) * diff * (0.9 + 0.1 * band);
+      float rim = smoothstep(0.88, 1.0, abs(lx));
+      col = mix(c, getMappedColor(0.03), rim * 0.3);
+    }
+  }
+  return col * (1.0 + uBass * 0.1);
+}`;
+
+// A diamond grid of glossy round ports, most dark, a few at a time lit up as bright rings around a glowing centre, the lit ones moving from port to port. Kicks light extra ports.
+const LITCAPS = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float cols = clamp(floor(5.0 + 3.0 * uA * uScale + 0.5), 5.0, 16.0);
+  float glow = 0.04 + 0.2 * clamp((uB - 0.2) / 1.8, 0.0, 1.0);
+  float dx = 2.6 / cols;
+  float dy = dx * 0.866;
+  float R = dx * 0.44;
+  vec2 pq = q + vec2(0.17 * uSeed, 0.0);
+  float jb = floor(pq.y / dy + 0.5);
+  float best = 9.0;
+  vec2 bc = vec2(0.0);
+  vec2 bid = vec2(0.0);
+  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+    float jj = jb + float(j);
+    float off = mod(jj, 2.0) * 0.5 * dx;
+    float ii = floor((pq.x - off) / dx + 0.5) + float(i);
+    vec2 c = vec2(ii * dx + off, jj * dy);
+    float d = length(pq - c);
+    if (d < best) { best = d; bc = c; bid = vec2(ii, jj); }
+  }
+  float r = best / R;
+  vec3 ground = getMappedColor(0.03);
+  if (r > 1.0) return ground;
+  float hh = hash21(bid + 3.3);
+  float ph = fract(hh + t * 0.07);
+  float lit = smoothstep(0.0, 0.08, ph) * (1.0 - smoothstep(glow + 0.04, glow + 0.14, ph));
+  lit = clamp(lit + 0.5 * uBass * step(0.7, hh), 0.0, 1.0);
+  vec2 lc = (pq - bc) / R;
+  float spec = pow(max(0.0, 1.0 - length(lc - vec2(-0.3, 0.35)) * 1.3), 3.0);
+  vec3 dome = getMappedColor(0.18) * (0.35 + 0.5 * (1.0 - r)) + vec3(1.0, 0.9, 0.7) * spec * 0.4;
+  float ring = smoothstep(0.55, 0.72, r) * (1.0 - smoothstep(0.86, 0.96, r));
+  vec3 lc1 = getMappedColor(0.95) * ring * 1.4 + getMappedColor(0.55) * (1.0 - r) * (1.0 - r) * 1.6;
+  vec3 col = mix(dome, lc1 + dome * 0.3, lit);
+  float edge = smoothstep(1.0, 0.92, r);
+  return mix(ground, col, edge) * (1.0 + uBass * 0.08);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -3981,6 +4069,8 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  litcaps: LITCAPS,
+  capsulestack: CAPSULESTACK,
   gzhelbrush: GZHEL,
   softbarrel: SOFTBARREL,
   isogrid: ISOGRID,
