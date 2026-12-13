@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons' | 'overlaprosette' | 'sawswirl' | 'breathingorb' | 'orbfield' | 'echostack' | 'overlapdots' | 'shearquad' | 'fanfold' | 'brushbloom' | 'beadspokes';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons' | 'overlaprosette' | 'sawswirl' | 'breathingorb' | 'orbfield' | 'echostack' | 'overlapdots' | 'shearquad' | 'fanfold' | 'brushbloom' | 'beadspokes' | 'linemaze' | 'isogrid';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -3519,6 +3519,55 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.12);
 }`;
 
+// A grid of diagonal strokes, each cell leaning one way or the other, that join into winding mazes. Cells flip slowly now and then, and the strokes thicken a little on every kick.
+const LINEMAZE = `
+vec3 lmPick(float h) { return getMappedColor(0.2 + 0.75 * h); }
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float cells = clamp(floor(6.0 + 6.0 * uA * uScale + 0.5), 6.0, 30.0);
+  float wt = 0.05 + 0.14 * clamp((uB - 0.2) / 1.8, 0.0, 1.0) + 0.03 * uBass;
+  vec2 g = (q + 0.001 * uSeed) * cells * 0.5 + 0.37 * uSeed;
+  vec2 id = floor(g);
+  vec2 f = fract(g) - 0.5;
+  float h = hash21(id + 3.1);
+  float s = fract(h * 7.3 + t * 0.03) < 0.5 ? 1.0 : -1.0;
+  float d = abs(f.y - s * f.x) * 0.7071;
+  float aa = cells * 1.5 / uSize.y;
+  vec3 col = getMappedColor(0.04);
+  float cov = smoothstep(wt + aa, wt - aa, d);
+  vec3 lc = lmPick(hash21(id + 9.7));
+  col = mix(col, lc, cov);
+  float inner = smoothstep(wt * 0.35 + aa, wt * 0.35 - aa, d);
+  col = mix(col, getMappedColor(0.04) * 0.6 + lc * 0.4, inner * cov * 0.8);
+  return col * (1.0 + uBass * 0.12);
+}`;
+
+// A floor of isometric cubes, each lit from above with a light top and two darker sides, slowly changing colour cube by cube. The cubes glow a little brighter on every kick.
+const ISOGRID = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float cells = clamp(floor(4.0 + 3.0 * uA * uScale + 0.5), 4.0, 16.0);
+  float spread = 0.55 + 0.4 * clamp((uB - 0.2) / 1.8, 0.0, 1.0);
+  vec2 pp = q * cells * 0.5 + 0.31 * uSeed;
+  const vec2 s = vec2(1.7320508, 1.0);
+  vec4 hC = floor(vec4(pp, pp - vec2(1.0, 0.5)) / s.xyxy) + 0.5;
+  vec4 h = vec4(pp - hC.xy * s, pp - (hC.zw + 0.5) * s);
+  vec4 hx = dot(h.xy, h.xy) < dot(h.zw, h.zw) ? vec4(h.xy, hC.xy) : vec4(h.zw, hC.zw + 0.5);
+  float ang = atan(hx.y, hx.x) + 3.14159;
+  float sec = 2.0943951;
+  float face = floor(ang / sec);
+  float within = ang - face * sec;
+  float edge = min(within, sec - within) * length(hx.xy);
+  float hh = hash21(hx.zw + 5.3);
+  float shift = fract(hh + t * 0.02 * (0.4 + hh));
+  vec3 base = getMappedColor(0.15 + 0.8 * shift);
+  float shadeF = face < 0.5 ? 1.08 : (face < 1.5 ? spread : spread * spread);
+  vec3 col = base * shadeF;
+  float aa = cells * 1.5 / uSize.y;
+  col = mix(col, getMappedColor(0.04), smoothstep(0.03 + aa, 0.03, edge) * 0.7);
+  return col * (1.0 + uBass * 0.12);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -3887,6 +3936,8 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  isogrid: ISOGRID,
+  linemaze: LINEMAZE,
   beadspokes: BEADSPOKES,
   brushbloom: BRUSHBLOOM,
   fanfold: FANFOLD,

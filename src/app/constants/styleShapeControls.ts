@@ -128,6 +128,8 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   fanfold: [{ label: 'Blades', hint: 'How many folds the fan has' }, { label: 'Open', hint: 'How wide the fan opens' }],
   brushbloom: [{ label: 'Petals', hint: 'How many petals flare out' }, { label: 'Softness', hint: 'How blurry the petal edges are' }],
   beadspokes: [{ label: 'Spokes', hint: 'How many spokes radiate out' }, { label: 'Beads', hint: 'How big the beads at the tips are' }],
+  linemaze: [{ label: 'Cells', hint: 'How many cells the maze has' }, { label: 'Weight', hint: 'How thick the strokes are' }],
+  isogrid: [{ label: 'Size', hint: 'How many cubes fit across' }, { label: 'Shade', hint: 'How different the light and dark faces are' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],

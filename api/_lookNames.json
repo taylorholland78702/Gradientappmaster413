@@ -39,6 +39,8 @@
   "topographic": "Topographic",
   "truchet": "Truchet",
   "corridor": "Corridor",
+  "isogrid": "Isometric Grid",
+  "linemaze": "Line Maze",
   "beadspokes": "Bead Spokes",
   "brushbloom": "Brush Bloom",
   "fanfold": "Fan Fold",

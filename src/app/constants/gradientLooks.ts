@@ -742,6 +742,22 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Mint Wheel', colors: ['#e6efe4', '#3fbf9a', '#e8795a', '#1f2a44'] },
     { name: 'Marigold', colors: ['#1f1405', '#f2a516', '#fff1c9', '#c4571a'] },
   ],
+  linemaze: [
+    { name: 'Graph Paper', colors: ['#10161f', '#e8eef4', '#5fb0e0', '#f2c14e'] },
+    { name: 'Ink Maze', colors: ['#f2ede0', '#1a1a1a', '#c4332b', '#2a4d8f'] },
+    { name: 'Neon Maze', colors: ['#0a0614', '#ff3d9a', '#2fe0e8', '#f6e23a'] },
+    { name: 'Terracotta', colors: ['#2b1a12', '#d9774a', '#f0d6b0', '#7a3b22'] },
+    { name: 'Mint Circuit', colors: ['#0b1a17', '#3fd0a0', '#e8f6ee', '#2a7a6a'] },
+    { name: 'Blueprint', colors: ['#0a1e3a', '#e9f1ff', '#5a8fd8', '#9fc4f2'] },
+  ],
+  isogrid: [
+    { name: 'Toy Blocks', colors: ['#1c1a18', '#e8553d', '#f2b134', '#2f6bb0'] },
+    { name: 'Pastel Cubes', colors: ['#2a2230', '#f0a3b5', '#9fc8e8', '#f6edd8'] },
+    { name: 'Mono Stack', colors: ['#0c0c0c', '#f4f1ea', '#8a8a82', '#3a3a36'] },
+    { name: 'Sunset Cubes', colors: ['#220c1a', '#ff7a3d', '#ffd27a', '#c62a5a'] },
+    { name: 'Forest Cubes', colors: ['#0e1a10', '#4fa05a', '#d8e8b0', '#2a5a3a'] },
+    { name: 'Candy Cubes', colors: ['#150c24', '#8c4fe0', '#f2c230', '#f1ece0'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
