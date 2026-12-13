@@ -4,6 +4,7 @@ import { quantizeFrame } from '../utils/gifDither';
 import { centerCrop } from '../constants/exportOptions';
 import { isTouchPlatform } from '../utils/touchPlatform';
 import type { VideoResult } from '../components/VideoResultDialog';
+import { getGifLoop, loopBlendSeconds, blendInto } from './useGifLoop';
 import type { GifWorkerRequest, GifWorkerResponse } from './gifEncodeWorker';
 
 // Downscale target for the encoded GIF — full-canvas-resolution GIFs (this
@@ -138,15 +139,32 @@ export function useGifExport({ canvasRef }: UseGifExportParams) {
         });
       };
 
+      // Seamless loop: record `len` seconds plus a blend tail. The first `blend` seconds are held back, and the extra tail frames
+      // are faded into them, so the clip is written starting after the head and ends on the blended frames; played in a loop the
+      // last frame leads straight into the first with no jump.
+      const loopSeconds = getGifLoop();
+      const loopFrames = loopSeconds > 0 ? Math.round(loopSeconds * GIF_FPS) : 0;
+      const blendFrames = loopFrames > 0 ? Math.max(2, Math.round(loopBlendSeconds(loopSeconds) * GIF_FPS)) : 0;
+      const head: Uint8ClampedArray[] = [];
+      let captured = 0;
       while (isRecordingRef.current) {
         if (performance.now() - recordingStart >= MAX_GIF_RECORDING_MS) {
           console.warn(`GIF recording auto-stopped after reaching the ${MAX_GIF_RECORDING_MS / 60000}-minute cap.`);
           break;
         }
+        if (loopFrames > 0 && captured >= loopFrames + blendFrames) break;
         await new Promise((resolve) => setTimeout(resolve, FRAME_DELAY));
         if (!isRecordingRef.current) break;
         scratchCtx.drawImage(canvas, crop.x, crop.y, crop.w, crop.h, 0, 0, width, height);
         const { data } = scratchCtx.getImageData(0, 0, width, height);
+        if (loopFrames > 0) {
+          if (captured < blendFrames) { head.push(data); captured++; continue; }
+          if (captured >= loopFrames) {
+            const i = captured - loopFrames;
+            blendInto(data, head[i], (i + 1) / (blendFrames + 1));
+          }
+          captured++;
+        }
         await encodeFrame(data);
         frameCount++;
       }

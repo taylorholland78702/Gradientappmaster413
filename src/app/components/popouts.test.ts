@@ -67,8 +67,9 @@ describe('ExportPopout', () => {
     expect(mobile).not.toContain('The S key saves it too');
   });
 
-  it('has no looping clip, GIF or MP4 controls; the only video setting is the size of the Record button\'s take', () => {
-    for (const word of ['Looping clip', 'Record loop', 'Loop length', 'Loop format', 'MP4', 'GIF']) expect(html).not.toContain(word);
+  it('has no separate looping-clip or MP4 controls; the loop setting is the length of the Record GIF button\'s clip', () => {
+    for (const word of ['Looping clip', 'Record loop', 'Loop length', 'Loop format', 'MP4']) expect(html).not.toContain(word);
+    expect(groupLabels(html, 'GIF loop')).toEqual(['Manual', '3s', '5s', '8s']);
   });
 
   it('offers a 4K / 8K video size on desktop only, with the chosen one pressed', () => {

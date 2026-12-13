@@ -1,4 +1,5 @@
 import { ChoiceChips, choice } from './choice';
+import { useGifLoop, GIF_LOOP_LENGTHS } from '../hooks/useGifLoop';
 import { AudioMeter } from './AudioMeter';
 import { PictureRate } from './PictureRate';
 import { embedSnippet, type EmbedKind } from '../utils/shareExport';
@@ -62,6 +63,7 @@ export function ExportPopout({
           <p className="text-[10px] text-wav-text-3">About {estimateTakeMegabytes(takeLength)} MB for {takeLength} seconds with sound.</p>
         )}
       </div>
+      <GifLoopRow />
       {!isMobile && !aimed && (
         <div className="flex flex-col gap-1 pt-1 border-t border-wav-line">
           <span className="text-[10px] text-wav-text-2" title="How big the Record button's video is">Video size</span>
@@ -87,4 +89,21 @@ export function ExportPopout({
         </div>
       </div>
   </>);
+}
+
+// GIF length: record by hand, or a fixed length whose end is blended into its start so it repeats without a jump.
+function GifLoopRow() {
+  const [loop, setLoop] = useGifLoop();
+  return (
+    <div className="flex flex-col gap-1 pt-1 border-t border-wav-line">
+      <span className="text-[10px] text-wav-text-2" title="How the Record GIF button ends a clip">GIF loop</span>
+      <ChoiceChips
+        ariaLabel="GIF loop"
+        options={GIF_LOOP_LENGTHS.map(n => ({ id: n, label: n === 0 ? 'Manual' : `${n}s`, title: n === 0 ? 'Records until you press Record GIF again' : `Records ${n} seconds, then blends the end into the start so the clip loops without a jump` }))}
+        value={loop}
+        onChange={setLoop}
+      />
+      {loop > 0 && <p className="text-[10px] text-wav-text-3">Stops by itself and loops cleanly. Turn the sound off for the cleanest result.</p>}
+    </div>
+  );
 }
