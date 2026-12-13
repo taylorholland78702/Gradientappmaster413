@@ -806,6 +806,22 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Violet Head', colors: ['#0d0820', '#8c4fe0', '#f0e8ff', '#e04fa8'] },
     { name: 'Bone Seeds', colors: ['#0c0c0c', '#efe9dc', '#7a7468', '#2a2825'] },
   ],
+  wirereveal: [
+    { name: 'Blueprint Fill', colors: ['#0a1e3a', '#e9f1ff', '#5a8fd8', '#f2c14e'] },
+    { name: 'Neon Wire', colors: ['#0a0614', '#ff3d9a', '#2fe0e8', '#f6e23a'] },
+    { name: 'Chalk Mesh', colors: ['#12141a', '#f4f1ea', '#9aa0a8', '#e8553d'] },
+    { name: 'Amber Wire', colors: ['#120b0b', '#ff9a2a', '#ffd27a', '#c62a5a'] },
+    { name: 'Mint Mesh', colors: ['#0b1a17', '#3fd0a0', '#e8f6ee', '#2a7a6a'] },
+    { name: 'Paper Mesh', colors: ['#efe9dc', '#1a1a1a', '#c4332b', '#2a4d8f'] },
+  ],
+  facetdrift: [
+    { name: 'Cut Glass', colors: ['#10161f', '#5fb0e0', '#e8eef4', '#f2c14e'] },
+    { name: 'Low Poly Dusk', colors: ['#220c1a', '#ff7a3d', '#ffd27a', '#7a5fe0'] },
+    { name: 'Emerald', colors: ['#06201a', '#2fa07a', '#a8e8cc', '#f0f6ee'] },
+    { name: 'Rose Quartz', colors: ['#2a1a24', '#f08fb5', '#fde7ef', '#a8386a'] },
+    { name: 'Glacier', colors: ['#06141f', '#1f8fd0', '#e8f3f6', '#14507a'] },
+    { name: 'Smoke Quartz', colors: ['#0c0c0c', '#a8a49a', '#e8e4d8', '#4a4640'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

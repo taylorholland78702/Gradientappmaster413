@@ -136,6 +136,8 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   litcaps: [{ label: 'Ports', hint: 'How many ports fit across' }, { label: 'Glow', hint: 'How many ports are lit at once' }],
   epicycle: [{ label: 'Loops', hint: 'How many loops the pattern makes' }, { label: 'Trail', hint: 'How long the trail of beads is' }],
   phyllo: [{ label: 'Density', hint: 'How tightly the seeds are packed' }, { label: 'Swell', hint: 'How big the seeds are' }],
+  wirereveal: [{ label: 'Cells', hint: 'How many triangles fit across' }, { label: 'Line', hint: 'How thick the wire lines are' }],
+  facetdrift: [{ label: 'Facets', hint: 'How many facets fill the picture' }, { label: 'Drift', hint: 'How fast the facet corners wander' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],
