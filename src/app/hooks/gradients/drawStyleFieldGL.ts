@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons' | 'overlaprosette' | 'sawswirl' | 'breathingorb' | 'orbfield' | 'echostack' | 'overlapdots' | 'shearquad' | 'fanfold' | 'brushbloom' | 'beadspokes' | 'linemaze' | 'isogrid' | 'softbarrel' | 'gzhelbrush' | 'capsulestack' | 'litcaps';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons' | 'overlaprosette' | 'sawswirl' | 'breathingorb' | 'orbfield' | 'echostack' | 'overlapdots' | 'shearquad' | 'fanfold' | 'brushbloom' | 'beadspokes' | 'linemaze' | 'isogrid' | 'softbarrel' | 'gzhelbrush' | 'capsulestack' | 'litcaps' | 'epicycle' | 'phyllo';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -3701,6 +3701,63 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return mix(ground, col, edge) * (1.0 + uBass * 0.08);
 }`;
 
+// A point carried round a wheel on a wheel on a wheel, leaving a fading trail of beads that draws looping rosettes, while the wheels themselves show as faint rings. The beads swell a little on every kick.
+const EPICYCLE = `
+vec2 epiPos(float tau, float n) {
+  return 0.52 * vec2(cos(tau), sin(tau)) + 0.28 * vec2(cos(n * tau), sin(n * tau)) + 0.12 * vec2(cos(-(n + 2.0) * tau), sin(-(n + 2.0) * tau));
+}
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float n = clamp(floor(1.5 + uA * uScale * 1.5 + 0.5), 2.0, 5.0);
+  float trail = 0.028 + 0.01 * clamp((uB - 0.2) / 1.8, 0.0, 1.0);
+  float aa = 2.0 / uSize.y;
+  vec3 col = getMappedColor(0.04);
+  float T = t * 0.35 + uSeed;
+  for (int o = 0; o < 2; o++) {
+    float ph = float(o) * 3.14159;
+    for (int i = 0; i < 72; i++) {
+      float fi = float(i) / 71.0;
+      vec2 c = epiPos(T + ph - float(i) * trail, n);
+      float r = (0.036 + 0.012 * uBass) * (1.0 - 0.8 * fi);
+      float cov = smoothstep(aa, -aa, length(q - c) - r);
+      col = mix(col, getMappedColor(0.15 + 0.8 * fi), cov * (1.0 - 0.45 * fi));
+    }
+    vec2 c1 = 0.52 * vec2(cos(T + ph), sin(T + ph));
+    float ring1 = smoothstep(aa * 1.5, 0.0, abs(length(q) - 0.52));
+    float ring2 = smoothstep(aa * 1.5, 0.0, abs(length(q - c1) - 0.28));
+    col = mix(col, getMappedColor(0.9), (ring1 + ring2) * 0.22);
+  }
+  return col * (1.0 + uBass * 0.1);
+}`;
+
+// Dots placed one after another at the golden angle, which packs them into the spiralling seed-head of a sunflower, the whole head slowly turning. The dots swell a little on every kick.
+const PHYLLO = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float c = 0.13 / clamp(0.55 + 0.5 * uA * uScale, 0.6, 1.5);
+  float swell = 0.38 + 0.12 * clamp((uB - 0.2) / 1.8, 0.0, 1.0);
+  float rad = c * swell * (1.0 + 0.2 * uBass);
+  float rr = length(q);
+  float lo = max(rr / c - swell * 1.3, 0.0);
+  float n0 = floor(lo * lo);
+  float spin = t * 0.04 + uSeed;
+  float best = 1e9;
+  float bn = 0.0;
+  for (int j = 0; j < 56; j++) {
+    float n = n0 + float(j);
+    float an = fract(n * 0.381966011) * 6.2831853 + spin;
+    vec2 pos = c * sqrt(n) * vec2(cos(an), sin(an));
+    float d = length(q - pos) - rad;
+    if (d < best) { best = d; bn = n; }
+  }
+  float aa = 1.5 / uSize.y;
+  float cov = smoothstep(aa, -aa, best);
+  vec3 ground = getMappedColor(0.04);
+  float tone = fract(bn * 0.0071 + 0.1);
+  vec3 dot_ = getMappedColor(0.15 + 0.8 * tone) * (0.85 + 0.3 * clamp(-best / rad, 0.0, 1.0));
+  return mix(ground, dot_, cov) * (1.0 + uBass * 0.1);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -4069,6 +4126,8 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  phyllo: PHYLLO,
+  epicycle: EPICYCLE,
   litcaps: LITCAPS,
   capsulestack: CAPSULESTACK,
   gzhelbrush: GZHEL,
