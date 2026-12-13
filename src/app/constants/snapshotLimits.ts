@@ -84,6 +84,8 @@ export const SNAPSHOT_LIMITS: Record<string, [number, number]> = {
   shapesSides: [1, 14.5],
   slitScanHistory: [12, 174],
   slitScanSpeed: [0, 12],
+  photoLookAmount: [0, 1.5],
+  photoLookSize: [0.5, 4.25],
   vignetteSpotSize: [0.15, 1.425],
   vignetteSpotSpeed: [0, 3.0],
   rowSlideCount: [3, 34.5],
