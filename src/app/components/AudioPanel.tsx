@@ -15,11 +15,30 @@ import { useLearn, BAND_LABELS as LEARN_LABELS, BAND_COLORS, NEW_BINDING_AMOUNT 
 import { randomBindings } from '../utils/randomBindings';
 import { usePitchMode, PITCH_MODES, audioPitch, type PitchMode } from '../utils/audioPitch';
 import { LFO_SHAPES, LFO_MIN_HZ, LFO_MAX_HZ, parseLfo, lfoBand, lfoValue, roundHz, isLfoBand, type LfoShape } from '../utils/modSources';
+import { getMidiValue, isMidiBand, useMidiState, enableMidi, disableMidi, armMidiLearn, cancelMidiLearn, parseMidi, midiBand, midiLabel } from '../utils/midiBus';
 import { useAudioSync, AUDIO_SYNC_MAX_MS } from '../hooks/useAudioSync';
 
 const BAND_LABELS: Record<AudioBinding['band'], string> = {
   sub: 'Sub', mids: 'Mids', treble: 'Treble', energy: 'Energy',
 };
+
+// The source choices in the pickers: four audio bands, an LFO, or a MIDI control. A MIDI choice starts unset and is learned.
+const sourceValue = (band: string): string => {
+  if (isLfoBand(band)) return 'lfo';
+  const m = parseMidi(band);
+  return m ? `midi-${m.kind}` : band;
+};
+const bandForSource = (value: string): string =>
+  value === 'lfo' ? lfoBand('sine', 0.25)
+    : value === 'midi-cc' ? midiBand('cc', null) : value === 'midi-note' ? midiBand('note', null) : value === 'midi-bend' ? midiBand('bend', null)
+    : value;
+const SourceOptions = () => (<>
+  {Object.keys(BAND_LABELS).map(band => (<option key={band} value={band}>{BAND_LABELS[band as keyof typeof BAND_LABELS]}</option>))}
+  <option value="lfo">LFO</option>
+  <option value="midi-cc">MIDI knob</option>
+  <option value="midi-note">MIDI key</option>
+  <option value="midi-bend">MIDI pitch wheel</option>
+</>);
 
 // Beat controls: off is a quiet outline, on is filled with the same purple as the top of the level meters, so a lit
 // control stands out without a wall of white blocks.
@@ -183,11 +202,11 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
   // Sharing a tab's or the screen's sound needs a desktop browser (phones have no screen-share API).
   const canShareTabAudio = typeof navigator !== 'undefined' && typeof navigator.mediaDevices?.getDisplayMedia === 'function';
   // The live level of whatever band a binding listens to, for the bar on its row.
-  const hasLfo = audioBindings.some(b => isLfoBand(b.band));
+  const hasLfo = audioBindings.some(b => isLfoBand(b.band) || isMidiBand(b.band));
   const [, lfoTick] = useState(0);
   useEffect(() => { if (!hasLfo) return; const id = window.setInterval(() => lfoTick(n => n + 1), 100); return () => window.clearInterval(id); }, [hasLfo]);
   const bandLevel = (band: AudioBinding['band']) =>
-    isLfoBand(band) ? lfoValue(parseLfo(band)!, performance.now() / 1000) :
+    isLfoBand(band) ? lfoValue(parseLfo(band)!, performance.now() / 1000) : isMidiBand(band) ? getMidiValue(band) :
     band === 'sub' ? liveSubBassLevel : band === 'mids' ? liveMidsLevel : band === 'treble' ? liveTrebleLevel
       : Math.max(liveSubBassLevel, liveBassLevel, liveMidsLevel, liveTrebleLevel);
 
@@ -300,6 +319,7 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
                 FX below are the finer controls on top of this. */}
             <MotionControls />
             <PitchControls />
+            <MidiControls />
 
             {/* Four bands. The bar is both the live level and the gain: drag it to set how hard the band reacts. */}
             <div className="flex gap-2.5 items-start overflow-hidden">
@@ -417,15 +437,15 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
                           <div className="flex flex-wrap items-center gap-2">
                           <select
                             aria-label={`Source for ${bindingName}`}
-                            value={isLfoBand(b.band) ? 'lfo' : b.band}
-                            onChange={(e) => setAudioBindings(prev => prev.map(x => x.id === b.id ? { ...x, band: e.target.value === 'lfo' ? lfoBand('sine', 0.25) : e.target.value } : x))}
+                            value={sourceValue(b.band)}
+                            onChange={(e) => setAudioBindings(prev => prev.map(x => x.id === b.id ? { ...x, band: bandForSource(e.target.value) } : x))}
                             className="text-[10px] text-white bg-wav-field border border-wav-line rounded px-1 py-0.5 flex-shrink-0"
                           >
-                            {(Object.keys(BAND_LABELS)).map(band => (
-                              <option key={band} value={band}>{BAND_LABELS[band as keyof typeof BAND_LABELS]}</option>
-                            ))}
-                            <option value="lfo">LFO</option>
+                            <SourceOptions />
                           </select>
+                          {parseMidi(b.band) && parseMidi(b.band)!.kind !== 'bend' && (
+                            <MidiLearnButton band={b.band} onLearned={(band) => setAudioBindings(prev => prev.map(x => x.id === b.id ? { ...x, band } : x))} />
+                          )}
                           {parseLfo(b.band) && (() => {
                             const l = parseLfo(b.band)!;
                             return (<>
@@ -461,14 +481,11 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
                 <div className="flex items-center gap-1">
                   <select
                     aria-label="Modulation source"
-                    value={isLfoBand(modBand) ? 'lfo' : modBand}
-                    onChange={(e) => setModBand(e.target.value === 'lfo' ? lfoBand('sine', 0.25) : e.target.value)}
+                    value={sourceValue(modBand)}
+                    onChange={(e) => setModBand(bandForSource(e.target.value))}
                     className="text-[10px] text-white bg-wav-field border border-wav-line rounded px-1 py-1 flex-shrink-0"
                   >
-                    {(Object.keys(BAND_LABELS)).map(band => (
-                      <option key={band} value={band}>{BAND_LABELS[band as keyof typeof BAND_LABELS]}</option>
-                    ))}
-                    <option value="lfo">LFO</option>
+                    <SourceOptions />
                   </select>
                   <button
                     onClick={() => setAudioBindings(prev => [...prev, { id: `${Date.now()}-${Math.random()}`, param: modParam, band: modBand, amount: NEW_BINDING_AMOUNT }])}
@@ -577,6 +594,49 @@ function PitchControls() {
         onChange={(v: PitchMode) => setMode(v)}
       />
       {readout && <p className="text-[10px] text-wav-text-3">{readout}</p>}
+    </div>
+  );
+}
+
+
+// Learn button for a MIDI binding: press it, then move a knob or press a key on the controller. Shows what it is set to.
+function MidiLearnButton({ band, onLearned }: { band: string; onLearned: (band: string) => void }) {
+  const midi = useMidiState();
+  const [armed, setArmed] = useState(false);
+  useEffect(() => () => { if (armed) cancelMidiLearn(); }, [armed]);
+  const m = parseMidi(band)!;
+  const set = m.num !== null;
+  const start = async () => {
+    if (armed) { cancelMidiLearn(); setArmed(false); return; }
+    if (midi.status !== 'ready') await enableMidi();
+    setArmed(true);
+    armMidiLearn((t) => { setArmed(false); onLearned(midiBand(m.kind === 'bend' ? t.kind : m.kind === 'note' ? 'note' : 'cc', t.num)); });
+  };
+  return (
+    <button
+      onClick={start}
+      className={`text-[10px] px-1.5 py-0.5 border flex-shrink-0 transition-all ${armed ? 'bg-[#a855f7] border-[#a855f7] text-white animate-pulse' : 'border-wav-line text-white hover:bg-wav-hover'}`}
+      title={m.kind === 'cc' ? 'Press, then move a knob or fader on your controller' : 'Press, then press a key on your controller'}
+      aria-label={armed ? 'Listening for MIDI, press to cancel' : `Learn MIDI control (${midiLabel(band)})`}
+    >{armed ? 'Listening…' : set ? midiLabel(band).replace('MIDI ', '') : 'Learn'}</button>
+  );
+}
+
+// Turns MIDI input on and says what it can hear.
+function MidiControls() {
+  const midi = useMidiState();
+  const on = midi.status === 'ready';
+  const note = midi.status === 'unsupported' ? 'This browser has no MIDI. Use Chrome or Edge on a computer or Android phone.'
+    : midi.status === 'denied' ? 'MIDI was blocked. Allow it for this site in the browser, then try again.'
+    : on ? (midi.devices.length ? `Hearing ${midi.devices.join(', ')}` : 'On. Plug in a controller.')
+    : 'Plug in a controller, turn on, then add a binding with the MIDI source and press Learn.';
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-center justify-between gap-2">
+        <label className="text-[10px] text-wav-text-2 font-medium" title="Use knobs, faders and keys on a MIDI controller to move any slider">MIDI input</label>
+        <Switch on={on} onChange={(v: boolean) => { if (v) void enableMidi(); else disableMidi(); }} label="MIDI input" />
+      </div>
+      <p className="text-[10px] text-wav-text-3">{note}</p>
     </div>
   );
 }
