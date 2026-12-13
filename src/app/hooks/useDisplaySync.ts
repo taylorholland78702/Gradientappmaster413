@@ -184,6 +184,31 @@ export function useDisplaySync({
     };
   }, []);
 
+  // The live output window is for a projector or a capture app: double-click takes it full screen, and the pointer hides itself
+  // a couple of seconds after it stops moving so it never shows in the picture.
+  useEffect(() => {
+    if (!IS_DISPLAY_MODE) return;
+    let hideTimer: ReturnType<typeof setTimeout> | undefined;
+    const showThenHide = () => {
+      document.body.style.cursor = '';
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => { document.body.style.cursor = 'none'; }, 2000);
+    };
+    const toggleFullscreen = () => {
+      if (document.fullscreenElement) void document.exitFullscreen?.();
+      else void document.documentElement.requestFullscreen?.().catch(() => {});
+    };
+    showThenHide();
+    window.addEventListener('mousemove', showThenHide);
+    window.addEventListener('dblclick', toggleFullscreen);
+    return () => {
+      clearTimeout(hideTimer);
+      document.body.style.cursor = '';
+      window.removeEventListener('mousemove', showThenHide);
+      window.removeEventListener('dblclick', toggleFullscreen);
+    };
+  }, []);
+
   // Open the broadcast channel once for the controller's lifetime.
   useEffect(() => {
     if (IS_DISPLAY_MODE) return;

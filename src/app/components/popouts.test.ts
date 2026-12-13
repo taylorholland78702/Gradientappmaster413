@@ -72,6 +72,11 @@ describe('ExportPopout', () => {
     expect(groupLabels(html, 'GIF loop')).toEqual(['Manual', '3s', '5s', '8s']);
   });
 
+  it('offers a live output window on desktop only', () => {
+    expect(html).toContain('Open window');
+    expect(renderToStaticMarkup(createElement(ExportPopout, exportProps({ isMobile: true })))).not.toContain('Live output');
+  });
+
   it('offers a 4K / 8K video size on desktop only, with the chosen one pressed', () => {
     expect(groupLabels(html, 'Video size')).toEqual(['4K', '8K']);
     expect(html).toMatch(/aria-pressed="true"[^>]*title="Up to 4K, with a high bitrate"/);
