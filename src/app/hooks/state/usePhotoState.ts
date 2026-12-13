@@ -14,9 +14,13 @@ export function usePhotoState() {
   const photoImageRef = useRef<HTMLImageElement | HTMLCanvasElement | HTMLVideoElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
 
-  const [photoLook, setPhotoLook] = useState<'clean' | 'herringbone' | 'scanlines' | 'tear' | 'ghost' | 'chroma'>('clean');
+  const [photoLook, setPhotoLook] = useState<'clean' | 'herringbone' | 'scanlines' | 'tear' | 'ghost' | 'chroma' | 'relief' | 'contour'>('clean');
   const [photoLookAmount, setPhotoLookAmount] = useState(0.5);
   const [photoLookSize, setPhotoLookSize] = useState(1);
+
+  const [photoLookPhase, setPhotoLookPhase] = useState(0);
+  const [photoLookChroma, setPhotoLookChroma] = useState(1);
+  const [photoLookGlow, setPhotoLookGlow] = useState(0);
 
   return {
     photoBlendMode,
@@ -35,5 +39,11 @@ export function usePhotoState() {
     setPhotoLookAmount,
     photoLookSize,
     setPhotoLookSize,
+    photoLookPhase,
+    setPhotoLookPhase,
+    photoLookChroma,
+    setPhotoLookChroma,
+    photoLookGlow,
+    setPhotoLookGlow,
   };
 }
