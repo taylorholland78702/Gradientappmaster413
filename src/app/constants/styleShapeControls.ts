@@ -130,6 +130,8 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   beadspokes: [{ label: 'Spokes', hint: 'How many spokes radiate out' }, { label: 'Beads', hint: 'How big the beads at the tips are' }],
   linemaze: [{ label: 'Cells', hint: 'How many cells the maze has' }, { label: 'Weight', hint: 'How thick the strokes are' }],
   isogrid: [{ label: 'Size', hint: 'How many cubes fit across' }, { label: 'Shade', hint: 'How different the light and dark faces are' }],
+  softbarrel: [{ label: 'Bands', hint: 'How many soft squares fit across' }, { label: 'Bulge', hint: 'How strongly the grid bulges outward' }],
+  gzhelbrush: [{ label: 'Petals', hint: 'How many strokes are in each ring' }, { label: 'Curl', hint: 'How far the strokes curl as they grow' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],

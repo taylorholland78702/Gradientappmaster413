@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons' | 'overlaprosette' | 'sawswirl' | 'breathingorb' | 'orbfield' | 'echostack' | 'overlapdots' | 'shearquad' | 'fanfold' | 'brushbloom' | 'beadspokes' | 'linemaze' | 'isogrid';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons' | 'overlaprosette' | 'sawswirl' | 'breathingorb' | 'orbfield' | 'echostack' | 'overlapdots' | 'shearquad' | 'fanfold' | 'brushbloom' | 'beadspokes' | 'linemaze' | 'isogrid' | 'softbarrel' | 'gzhelbrush';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -3568,6 +3568,51 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.12);
 }`;
 
+// A soft chequerboard of palette colour bulging outward like a barrel-distorted lens, drifting slowly. The bulge swells a little on every kick.
+const SOFTBARREL = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float n = clamp(floor(3.0 + 3.0 * uA * uScale + 0.5), 3.0, 14.0);
+  float k = 0.15 + 0.7 * clamp((uB - 0.2) / 1.8, 0.0, 1.0) + 0.1 * uBass;
+  vec2 b = q * (1.0 + k * dot(q, q));
+  float v = sin(b.x * n * 1.5708 + t * 0.2) * sin(b.y * n * 1.5708 - t * 0.15 + uSeed);
+  float s = 0.5 + 0.5 * v;
+  float vig = 1.0 - 0.18 * smoothstep(0.4, 1.8, length(q));
+  return getMappedColor(0.08 + 0.88 * s) * vig * (1.0 + uBass * 0.1);
+}`;
+
+// Two rings of curling teardrop brush strokes in the manner of Gzhel blue-and-white china, dark at the root and fading to a pale tip, turning slowly against each other. The strokes lengthen a little on every kick.
+const GZHEL = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float N = clamp(floor(6.0 + 3.0 * uA * uScale + 0.5), 6.0, 20.0);
+  float curl = 0.1 + 0.9 * clamp((uB - 0.2) / 1.8, 0.0, 1.0);
+  float sector = 6.2832 / N;
+  float r = length(q);
+  float ang = atan(q.y, q.x);
+  float aa = 2.0 / uSize.y;
+  vec3 col = getMappedColor(0.96);
+  for (int l = 0; l < 2; l++) {
+    float fl = float(l);
+    float r0 = l == 0 ? 0.12 : 0.34;
+    float len = l == 0 ? 0.3 : 0.62 + 0.08 * uBass;
+    float along = r - r0;
+    if (along > 0.0 && along < len) {
+      float a2 = ang - curl * along * (l == 0 ? 1.0 : -1.0) - t * 0.05 * (1.0 - 2.0 * fl);
+      float base = floor(a2 / sector + 0.5);
+      float fr = a2 / sector - base;
+      float x = along / len;
+      float hw = (0.36 + 0.08 * (l == 0 ? 0.0 : 1.0)) * pow(1.0 - x, 0.9) * sqrt(clamp(x / 0.12, 0.0, 1.0));
+      float perp = abs(fr) - hw;
+      float cov = smoothstep(aa * 12.0 / (r * N + 0.5), -aa * 12.0 / (r * N + 0.5), perp);
+      float tone = 0.1 + 0.8 * x + 0.1 * hash21(vec2(base, fl + uSeed));
+      float vein = 1.0 - 0.25 * smoothstep(0.0, 0.1, abs(fr));
+      col = mix(col, getMappedColor(clamp(1.0 - tone, 0.04, 0.9)) * vein, cov);
+    }
+  }
+  return col * (1.0 + uBass * 0.08);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -3936,6 +3981,8 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  gzhelbrush: GZHEL,
+  softbarrel: SOFTBARREL,
   isogrid: ISOGRID,
   linemaze: LINEMAZE,
   beadspokes: BEADSPOKES,
