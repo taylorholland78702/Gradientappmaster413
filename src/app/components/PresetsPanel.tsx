@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { FloppyDisk, PencilSimple, Minus, FolderSimple, FolderPlus, CaretDown, Plus, LinkSimple, Check, SignOut, MonitorPlay, Play, Stop } from '@phosphor-icons/react';
 import { ChoiceChips } from './choice';
+import { ShowsSection } from './ShowsSection';
 import { usePlaylist, playFolder, stopPlaylist, setPlaylistHold, setPlaylistOrder, PLAYLIST_HOLDS, PLAYLIST_ORDERS, PLAYLIST_MIN_LOOKS } from '../hooks/usePlaylist';
 import { shareParam } from '../utils/shareLink';
 import { RAT_PACK_FOLDER } from '../constants/ratPackPresets';
@@ -26,6 +27,8 @@ interface AuthUser {
 const UNCATEGORIZED = 'Uncategorized';
 
 export interface PresetsPanelProps {
+  // The settings of what is on screen now, for adding it to a saved show.
+  getCurrentLook: () => unknown;
   isMobile: boolean;
   isPresetsDropdownOpen: boolean;
   openNewPresetSignal: number;
@@ -71,6 +74,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
   setRenamingPresetId,
   setRenamingPresetValue,
   loadPreset,
+  getCurrentLook,
   deletePreset,
   renamePreset,
   updatePreset,
@@ -294,6 +298,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
           <ChoiceChips ariaLabel="Show order" options={PLAYLIST_ORDERS.map(o => ({ id: o.id, label: o.label, title: o.hint }))} value={playlist.order} onChange={setPlaylistOrder} />
         </div>
       )}
+      <ShowsSection getCurrentLook={getCurrentLook} folders={grouped.map(g => ({ folder: g.folder, items: g.items.map(p => ({ name: p.name, data: p.data, builtin: p.builtin })) }))} />
       {/* Sign-in — anonymous sessions already save presets, but only in
           this browser; signing in with email lets the same presets follow
           you across devices. */}
