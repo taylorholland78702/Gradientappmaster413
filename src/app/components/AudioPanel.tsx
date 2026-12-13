@@ -14,6 +14,7 @@ import { TAB_AUDIO_ID } from '../constants/audioInput';
 import { useLearn, BAND_LABELS as LEARN_LABELS, BAND_COLORS, NEW_BINDING_AMOUNT } from './LearnContext';
 import { randomBindings } from '../utils/randomBindings';
 import { usePitchMode, PITCH_MODES, audioPitch, type PitchMode } from '../utils/audioPitch';
+import { LFO_SHAPES, LFO_MIN_HZ, LFO_MAX_HZ, parseLfo, lfoBand, lfoValue, roundHz, isLfoBand, type LfoShape } from '../utils/modSources';
 import { useAudioSync, AUDIO_SYNC_MAX_MS } from '../hooks/useAudioSync';
 
 const BAND_LABELS: Record<AudioBinding['band'], string> = {
@@ -182,7 +183,11 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
   // Sharing a tab's or the screen's sound needs a desktop browser (phones have no screen-share API).
   const canShareTabAudio = typeof navigator !== 'undefined' && typeof navigator.mediaDevices?.getDisplayMedia === 'function';
   // The live level of whatever band a binding listens to, for the bar on its row.
+  const hasLfo = audioBindings.some(b => isLfoBand(b.band));
+  const [, lfoTick] = useState(0);
+  useEffect(() => { if (!hasLfo) return; const id = window.setInterval(() => lfoTick(n => n + 1), 100); return () => window.clearInterval(id); }, [hasLfo]);
   const bandLevel = (band: AudioBinding['band']) =>
+    isLfoBand(band) ? lfoValue(parseLfo(band)!, performance.now() / 1000) :
     band === 'sub' ? liveSubBassLevel : band === 'mids' ? liveMidsLevel : band === 'treble' ? liveTrebleLevel
       : Math.max(liveSubBassLevel, liveBassLevel, liveMidsLevel, liveTrebleLevel);
 
@@ -409,19 +414,40 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
                               <X weight="bold" className="w-3 h-3" />
                             </button>
                           </div>
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                           <select
-                            aria-label={`Audio band for ${bindingName}`}
-                            value={b.band}
-                            onChange={(e) => setAudioBindings(prev => prev.map(x => x.id === b.id ? { ...x, band: e.target.value as AudioBinding['band'] } : x))}
+                            aria-label={`Source for ${bindingName}`}
+                            value={isLfoBand(b.band) ? 'lfo' : b.band}
+                            onChange={(e) => setAudioBindings(prev => prev.map(x => x.id === b.id ? { ...x, band: e.target.value === 'lfo' ? lfoBand('sine', 0.25) : e.target.value } : x))}
                             className="text-[10px] text-white bg-wav-field border border-wav-line rounded px-1 py-0.5 flex-shrink-0"
                           >
-                            {(Object.keys(BAND_LABELS) as AudioBinding['band'][]).map(band => (
-                              <option key={band} value={band}>{BAND_LABELS[band]}</option>
+                            {(Object.keys(BAND_LABELS)).map(band => (
+                              <option key={band} value={band}>{BAND_LABELS[band as keyof typeof BAND_LABELS]}</option>
                             ))}
+                            <option value="lfo">LFO</option>
                           </select>
+                          {parseLfo(b.band) && (() => {
+                            const l = parseLfo(b.band)!;
+                            return (<>
+                              <select
+                                aria-label={`LFO shape for ${bindingName}`}
+                                value={l.shape}
+                                onChange={(e) => setAudioBindings(prev => prev.map(x => x.id === b.id ? { ...x, band: lfoBand(e.target.value as LfoShape, l.hz) } : x))}
+                                className="text-[10px] text-white bg-wav-field border border-wav-line rounded px-1 py-0.5 flex-shrink-0"
+                              >
+                                {LFO_SHAPES.map(sh => <option key={sh.id} value={sh.id}>{sh.label}</option>)}
+                              </select>
+                              <input
+                                type="number" min={LFO_MIN_HZ} max={LFO_MAX_HZ} step={0.05} value={l.hz}
+                                aria-label={`LFO rate in hertz for ${bindingName}`}
+                                title="How many times a second the LFO repeats"
+                                onChange={(e) => { const v = Number(e.target.value); if (Number.isFinite(v)) setAudioBindings(prev => prev.map(x => x.id === b.id ? { ...x, band: lfoBand(l.shape, roundHz(v)) } : x)); }}
+                                className="w-12 text-[10px] text-white bg-wav-field border border-wav-line rounded px-1 py-0.5 flex-shrink-0"
+                              />
+                            </>);
+                          })()}
                           {/* What it is doing right now: the band's live level times the amount. */}
-                          <div className="flex-1 min-w-0 h-1.5 bg-wav-hover overflow-hidden" role="img" aria-label={`${bindingName} live drive`} title="Live drive: the band's level times the amount">
+                          <div className="flex-1 min-w-[48px] h-1.5 bg-wav-hover overflow-hidden" role="img" aria-label={`${bindingName} live drive`} title="Live drive: the band's level times the amount">
                             <div className={`h-full ${b.amount < 0 ? 'bg-wav-recording' : 'bg-wav-ok'}`} style={{ width: `${Math.min(100, bandLevel(b.band) * Math.abs(b.amount) * 100)}%` }} />
                           </div>
                           <AmountScrub value={b.amount} label={`Amount for ${bindingName}`} onChange={(v) => setAudioBindings(prev => prev.map(x => x.id === b.id ? { ...x, amount: v } : x))} title="Amount — multiplies the band's live level before adding it to the control's base value. Drag sideways to change." />
@@ -434,14 +460,15 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
                 <AudioParamPicker value={modParam} onChange={setModParam} gradientType={gradientType} activeEffects={activeEffects} />
                 <div className="flex items-center gap-1">
                   <select
-                    aria-label="Audio band"
-                    value={modBand}
-                    onChange={(e) => setModBand(e.target.value as AudioBinding['band'])}
+                    aria-label="Modulation source"
+                    value={isLfoBand(modBand) ? 'lfo' : modBand}
+                    onChange={(e) => setModBand(e.target.value === 'lfo' ? lfoBand('sine', 0.25) : e.target.value)}
                     className="text-[10px] text-white bg-wav-field border border-wav-line rounded px-1 py-1 flex-shrink-0"
                   >
-                    {(Object.keys(BAND_LABELS) as AudioBinding['band'][]).map(band => (
-                      <option key={band} value={band}>{BAND_LABELS[band]}</option>
+                    {(Object.keys(BAND_LABELS)).map(band => (
+                      <option key={band} value={band}>{BAND_LABELS[band as keyof typeof BAND_LABELS]}</option>
                     ))}
+                    <option value="lfo">LFO</option>
                   </select>
                   <button
                     onClick={() => setAudioBindings(prev => [...prev, { id: `${Date.now()}-${Math.random()}`, param: modParam, band: modBand, amount: NEW_BINDING_AMOUNT }])}

@@ -5,10 +5,14 @@ import { useState } from 'react';
 // audioSubBassLevel/audioMidsLevel/audioTrebleLevel — there's no separate
 // shaped "bass" level (only a live meter for display), so 'energy' (overall
 // loudness, also already in P) stands in as the fourth option instead.
+export type AudioBand = 'sub' | 'mids' | 'treble' | 'energy';
+
+// `band` is one of the four audio bands, or a self-describing low-frequency oscillator such as 'lfo:sine:0.25' (shape and rate
+// travel with the binding, so a saved preset or share link carries its LFOs). See utils/modSources.ts.
 export interface AudioBinding {
   id: string;
   param: string;
-  band: 'sub' | 'mids' | 'treble' | 'energy';
+  band: AudioBand | string;
   amount: number;
 }
 
