@@ -7,11 +7,13 @@ import { BandMeter } from './BandMeter';
 import { AmountScrub } from './AmountScrub';
 import { choice } from './choice';
 import { Switch } from './Switch';
+import { SliderRow } from './SliderRow';
 import { ChoiceChips } from './choice';
 import { MOTION_LEVELS, motionSettings, setMotionSettings, audioMotion, type MotionLevel } from '../utils/audioMotion';
 import { TAB_AUDIO_ID } from '../constants/audioInput';
 import { useLearn, BAND_LABELS as LEARN_LABELS, BAND_COLORS, NEW_BINDING_AMOUNT } from './LearnContext';
 import { randomBindings } from '../utils/randomBindings';
+import { useAudioSync, AUDIO_SYNC_MAX_MS } from '../hooks/useAudioSync';
 
 const BAND_LABELS: Record<AudioBinding['band'], string> = {
   sub: 'Sub', mids: 'Mids', treble: 'Treble', energy: 'Energy',
@@ -133,6 +135,7 @@ function LearnRow() {
 }
 
 const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
+  const [syncMs, setSyncMs] = useAudioSync();
   const {
     isMicActive, micError, audioInputDevices, selectedAudioDeviceId,
     autoGainEnabled, audioHueDrift, depthLayerEnabled, depthLayerStrength, bassMultiplier, midsMultiplier, trebleMultiplier,
@@ -326,11 +329,8 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
                 <label className="text-[10px] text-wav-text-2" title="Mutes shake, palette snaps, treble colour flips, and softens and slows the contrast and zoom pulses">Reduce flashing</label>
                 <Switch on={reduceFlash} onChange={setReduceFlash} label="Reduce flashing" />
               </div>
-              <div className="flex items-center justify-between gap-2 pt-1">
-                <label htmlFor="audio-hue-drift" className="text-[10px] text-wav-text-2" title="While sound plays, the palette slowly turns through the hues. Turn it down to keep your colours exactly as you chose them.">Colour drift</label>
-                <span className="text-[10px] text-white">{audioHueDrift <= 0.01 ? 'Off' : `${Math.round(audioHueDrift * 100)}%`}</span>
-              </div>
-              <input id="audio-hue-drift" type="range" min={0} max={100} value={Math.round(audioHueDrift * 100)} onChange={(e) => setAudioHueDrift(Number(e.target.value) / 100)} className="w-full" aria-label="Colour drift" />
+              <SliderRow label="Colour drift" title="While sound plays, the palette slowly turns through the hues. Turn it down to keep your colours exactly as you chose them." value={audioHueDrift} onChange={setAudioHueDrift} min={0} max={1} step={0.01} />
+              <SliderRow label="Sync delay" title="If the picture moves before you hear the sound (Bluetooth speakers or headphones, a TV, AirPlay), raise this until they line up. It can only delay the picture, never move it earlier." value={syncMs} onChange={setSyncMs} min={0} max={AUDIO_SYNC_MAX_MS} step={10} />
             </div>
 
             {/* Learn: pick a band, then touch any slider in the app to bind it. */}
