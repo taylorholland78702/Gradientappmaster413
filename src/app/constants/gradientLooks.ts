@@ -774,6 +774,22 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Ink Brush', colors: ['#101010', '#444444', '#a8a8a0', '#f6f4ee'] },
     { name: 'Ember Brush', colors: ['#5a1a0a', '#c4571a', '#f0b070', '#fbf4e8'] },
   ],
+  capsulestack: [
+    { name: 'Timbro Red', colors: ['#1a0505', '#c4220f', '#ff8a1f', '#ffd23a'] },
+    { name: 'Molten Gold', colors: ['#120a02', '#b8620f', '#f2b134', '#fff1c9'] },
+    { name: 'Lagoon Tubes', colors: ['#04141a', '#0f6a8a', '#23c4d8', '#e6faff'] },
+    { name: 'Pink Candy', colors: ['#240f1c', '#c4358a', '#ff8fc0', '#ffe6f2'] },
+    { name: 'Graphite', colors: ['#0a0a0a', '#3a3a38', '#a8a8a0', '#f4f1ea'] },
+    { name: 'Emerald', colors: ['#04140c', '#0f7a4a', '#3fd0a0', '#e8f6ee'] },
+  ],
+  litcaps: [
+    { name: 'Furnace', colors: ['#1a0505', '#c4220f', '#ff8a1f', '#ffd23a'] },
+    { name: 'Brass Ports', colors: ['#120a02', '#b8620f', '#f2b134', '#fff1c9'] },
+    { name: 'Sonar', colors: ['#04141a', '#0f6a8a', '#23c4d8', '#e6faff'] },
+    { name: 'Rose Lamps', colors: ['#240f1c', '#c4358a', '#ff8fc0', '#ffe6f2'] },
+    { name: 'Night Windows', colors: ['#080d24', '#2f5fe0', '#f0b429', '#fff3c4'] },
+    { name: 'Green Room', colors: ['#04140c', '#0f7a4a', '#3fd0a0', '#e8f6ee'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
