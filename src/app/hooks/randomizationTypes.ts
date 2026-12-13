@@ -157,6 +157,9 @@ export interface RandomizationParams {
   setSlitScanDirection: (value: SetStateAction<"radial" | "horizontal" | "vertical" | "circular">) => void;
   setSlitScanHistory: (value: SetStateAction<number>) => void;
   setSlitScanSpeed: (value: SetStateAction<number>) => void;
+  setPhotoLook: (value: SetStateAction<"clean" | "herringbone" | "scanlines" | "tear" | "ghost" | "chroma">) => void;
+  setPhotoLookAmount: (value: SetStateAction<number>) => void;
+  setPhotoLookSize: (value: SetStateAction<number>) => void;
   setVignetteMode: (value: SetStateAction<"edge" | "spotlight">) => void;
   setVignetteSpotSize: (value: SetStateAction<number>) => void;
   setVignetteSpotSpeed: (value: SetStateAction<number>) => void;
