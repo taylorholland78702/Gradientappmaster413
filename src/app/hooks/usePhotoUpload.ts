@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type MutableRefObject } from 'react';
 import { startCamera, stopCamera, type CameraFacing } from '../utils/cameraSource';
+import { startCameraSignals, stopCameraSignals } from '../utils/cameraSignals';
 import { totalCost, costOf, MULTI_FX_COST_BUDGET } from '../constants/effectCost';
 import { notify } from '../utils/notify';
 import type { EffectType } from '../constants/gradientEffects';
@@ -107,6 +108,7 @@ export function usePhotoUpload({ photoFileName, setPhotoFileName, setPhotoVersio
   // Camera as the picture: a live video takes the place of the photo, so the Photo effect (blend, opacity, bass shatter) works on it.
   const [cameraFacing, setCameraFacing] = useState<CameraFacing | null>(null);
   const stopCameraSource = useCallback(() => {
+    stopCameraSignals();
     stopCamera(photoImageRef.current);
     if (photoImageRef.current && typeof HTMLVideoElement !== 'undefined' && photoImageRef.current instanceof HTMLVideoElement) {
       photoImageRef.current = null;
@@ -120,6 +122,7 @@ export function usePhotoUpload({ photoFileName, setPhotoFileName, setPhotoVersio
       const video = await startCamera(facing);
       stopCamera(photoImageRef.current);
       photoImageRef.current = video;
+      startCameraSignals(video, facing === 'user');
       setPhotoFileName('Camera');
       setCameraFacing(facing);
       setPhotoVersion(v => v + 1);
@@ -133,6 +136,6 @@ export function usePhotoUpload({ photoFileName, setPhotoFileName, setPhotoVersio
     }
   }, [isMultiFxMode, photoImageRef, setActiveEffects, setPhotoFileName, setPhotoVersion]);
   // Closing the page's camera when the app unmounts keeps the camera light from staying on.
-  useEffect(() => () => stopCamera(photoImageRef.current), [photoImageRef]);
+  useEffect(() => () => { stopCameraSignals(); stopCamera(photoImageRef.current); }, [photoImageRef]);
   return { loadPhotoFile, handlePhotoFileChange, cameraFacing, startCameraSource, stopCameraSource };
 }

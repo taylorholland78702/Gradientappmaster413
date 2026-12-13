@@ -16,6 +16,7 @@ import { randomBindings } from '../utils/randomBindings';
 import { usePitchMode, PITCH_MODES, audioPitch, type PitchMode } from '../utils/audioPitch';
 import { LFO_SHAPES, LFO_MIN_HZ, LFO_MAX_HZ, parseLfo, lfoBand, lfoValue, roundHz, isLfoBand, type LfoShape } from '../utils/modSources';
 import { getMidiValue, isMidiBand, useMidiState, enableMidi, disableMidi, armMidiLearn, cancelMidiLearn, parseMidi, midiBand, midiLabel } from '../utils/midiBus';
+import { CAMERA_BANDS, CAMERA_BAND_LABELS, isCameraBand, getCameraValue, useCameraActive } from '../utils/cameraSignals';
 import { useAudioSync, AUDIO_SYNC_MAX_MS } from '../hooks/useAudioSync';
 
 const BAND_LABELS: Record<AudioBinding['band'], string> = {
@@ -38,6 +39,7 @@ const SourceOptions = () => (<>
   <option value="midi-cc">MIDI knob</option>
   <option value="midi-note">MIDI key</option>
   <option value="midi-bend">MIDI pitch wheel</option>
+  {CAMERA_BANDS.map(b => (<option key={b} value={b}>{CAMERA_BAND_LABELS[b]}</option>))}
 </>);
 
 // Beat controls: off is a quiet outline, on is filled with the same purple as the top of the level meters, so a lit
@@ -202,11 +204,12 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
   // Sharing a tab's or the screen's sound needs a desktop browser (phones have no screen-share API).
   const canShareTabAudio = typeof navigator !== 'undefined' && typeof navigator.mediaDevices?.getDisplayMedia === 'function';
   // The live level of whatever band a binding listens to, for the bar on its row.
-  const hasLfo = audioBindings.some(b => isLfoBand(b.band) || isMidiBand(b.band));
+  const hasLfo = audioBindings.some(b => isLfoBand(b.band) || isMidiBand(b.band) || isCameraBand(b.band));
+  const cameraActive = useCameraActive();
   const [, lfoTick] = useState(0);
   useEffect(() => { if (!hasLfo) return; const id = window.setInterval(() => lfoTick(n => n + 1), 100); return () => window.clearInterval(id); }, [hasLfo]);
   const bandLevel = (band: AudioBinding['band']) =>
-    isLfoBand(band) ? lfoValue(parseLfo(band)!, performance.now() / 1000) : isMidiBand(band) ? getMidiValue(band) :
+    isLfoBand(band) ? lfoValue(parseLfo(band)!, performance.now() / 1000) : isMidiBand(band) ? getMidiValue(band) : isCameraBand(band) ? getCameraValue(band) :
     band === 'sub' ? liveSubBassLevel : band === 'mids' ? liveMidsLevel : band === 'treble' ? liveTrebleLevel
       : Math.max(liveSubBassLevel, liveBassLevel, liveMidsLevel, liveTrebleLevel);
 
@@ -443,6 +446,9 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
                           >
                             <SourceOptions />
                           </select>
+                          {isCameraBand(b.band) && !cameraActive && (
+                            <span className="text-[10px] text-wav-text-3">Turn on Use camera in Effects, Photo.</span>
+                          )}
                           {parseMidi(b.band) && parseMidi(b.band)!.kind !== 'bend' && (
                             <MidiLearnButton band={b.band} onLearned={(band) => setAudioBindings(prev => prev.map(x => x.id === b.id ? { ...x, band } : x))} />
                           )}
