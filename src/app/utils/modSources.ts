@@ -1,4 +1,5 @@
 import type { AudioBand } from '../hooks/state/useAudioBindingsState';
+import { getMidiValue, isMidiBand } from './midiBus';
 
 // What a modulation binding can listen to: one of the four audio bands, or a low-frequency oscillator (LFO).
 // An LFO is written into the binding's band as 'lfo:<shape>:<hertz>' (for example 'lfo:tri:0.25'), so the shape and rate are
@@ -49,9 +50,10 @@ export function lfoValue(l: Lfo, tSec: number): number {
   }
 }
 
-// One number for any band: the audio level if it is an audio band, the LFO's value if it is an LFO.
+// One number for any band: the audio level if it is an audio band, the LFO's value if it is an LFO, or a MIDI control's value.
 export function modLevel(band: string, audio: Record<AudioBand, number>, tSec: number): number {
   if (isAudioBand(band)) return audio[band] ?? 0;
+  if (isMidiBand(band)) return getMidiValue(band, tSec);
   const l = parseLfo(band);
   return l ? lfoValue(l, tSec) : 0;
 }
