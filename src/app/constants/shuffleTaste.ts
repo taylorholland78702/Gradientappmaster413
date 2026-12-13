@@ -16,7 +16,7 @@ const KIND_MEMBERS: Record<Exclude<GradientKind, 'smooth'>, GradientType[]> = {
   'dark-ground': ['bokeh', 'eclipse', 'edge-glow', 'embers', 'rays', 'vortex', 'curtains', 'lava-lamp', 'tunnel', 'corridor', 'globe', 'wormhole', 'horizon', 'shells', 'linefield', 'globedots', 'globewire', 'globecheck', 'orb', 'growth', 'planet', 'wires', 'globemirror', 'curtainrain', 'dotrings', 'orbits', 'urchin', 'globecraters', 'globecontour', 'metasplit', 'ripples', 'bubbles', 'discoballs', 'specbars', 'specscope', 'specring', 'rosecurves', 'dotmandala', 'slice', 'beams', 'spectral', 'particlering', 'glassblob', 'bubblering', 'crumple', 'beadcorridor', 'gyro', 'hextunnel', 'bokehhex', 'bokehring', 'bokehclear', 'ptsphere', 'pttorus', 'orbitgrid', 'arccells', 'glyphfield', 'ptvase', 'dotdissolve', 'fibsphere', 'armillary', 'starfield', 'constellation', 'breathingorb'],
   pattern: ['grid', 'shapes', 'tiling', 'truchet', 'voronoi', 'topographic', 'windmill', 'julia', 'reaction-diffusion', 'radial-burst', 'automata', 'flowlines', 'isoblocks', 'sprouts',
     // Flat, hard-edged shapes in a few distinct colours (and the stripe and ring fields built the same way).
-    'warpgrid', 'petaltiles', 'crossstitch', 'splitrings', 'halfmoons', 'overlaprosette', 'sawswirl', 'orbfield', 'echostack', 'overlapdots', 'shearquad', 'fanfold', 'brushbloom', 'beadspokes'],
+    'warpgrid', 'petaltiles', 'crossstitch', 'splitrings', 'halfmoons', 'overlaprosette', 'sawswirl', 'orbfield', 'echostack', 'overlapdots', 'shearquad', 'fanfold', 'brushbloom', 'beadspokes', 'linemaze', 'isogrid'],
   particles: ['particles', 'attractor', 'fireworks', 'lightning'],
 };
 
