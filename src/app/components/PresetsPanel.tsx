@@ -1,5 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { FloppyDisk, PencilSimple, Minus, FolderSimple, FolderPlus, CaretDown, Plus, LinkSimple, Check, SignOut, MonitorPlay } from '@phosphor-icons/react';
+import { FloppyDisk, PencilSimple, Minus, FolderSimple, FolderPlus, CaretDown, Plus, LinkSimple, Check, SignOut, MonitorPlay, Play, Stop } from '@phosphor-icons/react';
+import { ChoiceChips } from './choice';
+import { usePlaylist, playFolder, stopPlaylist, setPlaylistHold, setPlaylistOrder, PLAYLIST_HOLDS, PLAYLIST_ORDERS, PLAYLIST_MIN_LOOKS } from '../hooks/usePlaylist';
 import { shareParam } from '../utils/shareLink';
 import { RAT_PACK_FOLDER } from '../constants/ratPackPresets';
 import { FRESH_LOOKS_FOLDER } from '../constants/freshLooksPresets';
@@ -110,6 +112,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
   React.useEffect(() => {
     onAddingPresetChange?.(isAddingPreset);
   }, [isAddingPreset, onAddingPresetChange]);
+  const playlist = usePlaylist();
   const [isAddingFolder, setIsAddingFolder] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
   const [collapsedFolders, setCollapsedFolders] = useState<Set<string>>(new Set());
@@ -280,6 +283,17 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
     // that surface. Used to double up into a visible card-in-a-card when
     // the drawer wrapped this component.
     <div className="w-full">
+      {playlist.folder && (
+        <div className="flex flex-col gap-1 border-b border-wav-line-strong px-3 py-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] text-wav-text-2 truncate">Playing <span className="text-white font-semibold">{playlist.folder}</span>{playlist.now ? ` · ${playlist.now}` : ''}</span>
+            <button onClick={stopPlaylist} className="text-[10px] text-wav-text-3 hover:text-white transition-colors flex-shrink-0">Stop</button>
+          </div>
+          <span className="text-[10px] text-wav-text-3" title="How long each look is held">Hold each look</span>
+          <ChoiceChips ariaLabel="Hold each look" options={PLAYLIST_HOLDS.map(n => ({ id: n, label: `${n}s`, title: `Holds each look for ${n} seconds` }))} value={playlist.hold} onChange={setPlaylistHold} />
+          <ChoiceChips ariaLabel="Show order" options={PLAYLIST_ORDERS.map(o => ({ id: o.id, label: o.label, title: o.hint }))} value={playlist.order} onChange={setPlaylistOrder} />
+        </div>
+      )}
       {/* Sign-in — anonymous sessions already save presets, but only in
           this browser; signing in with email lets the same presets follow
           you across devices. */}
@@ -463,6 +477,16 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
                     <span className="flex-1 text-left truncate">{folder}</span>
                     <span className="text-wav-text-3">{items.length}</span>
                     <CaretDown weight="regular" className={`w-3 h-3 flex-shrink-0 transition-transform ${isCollapsed ? '-rotate-90' : ''}`} />
+                  </button>
+                )}
+                {items.length >= PLAYLIST_MIN_LOOKS && renamingFolder !== folder && (
+                  <button
+                    onClick={() => (playlist.folder === folder ? stopPlaylist() : playFolder(folder))}
+                    title={playlist.folder === folder ? 'Stop the show' : `Play this folder as a show: each look in turn, ${playlist.hold} seconds each`}
+                    aria-label={playlist.folder === folder ? `Stop playing ${folder}` : `Play ${folder} as a show`}
+                    className={`flex items-center justify-center w-6 h-6 flex-shrink-0 transition-colors ${playlist.folder === folder ? 'text-white' : 'text-wav-text-3 hover:text-white'}`}
+                  >
+                    {playlist.folder === folder ? <Stop weight="fill" className="w-3.5 h-3.5" /> : <Play weight="regular" className="w-3.5 h-3.5" />}
                   </button>
                 )}
                 {!isUncategorized && folder !== RAT_PACK_FOLDER && folder !== FRESH_LOOKS_FOLDER && renamingFolder !== folder && (
