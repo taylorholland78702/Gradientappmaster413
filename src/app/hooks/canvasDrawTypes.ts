@@ -226,7 +226,7 @@ export interface CanvasDrawParams {
   noiseType: "smooth" | "ridged" | "turbulence";
   noiseWarp: number;
   photoBlendMode: "source-over" | "multiply" | "screen" | "overlay";
-  photoImageRef: MutableRefObject<HTMLCanvasElement | HTMLImageElement>;
+  photoImageRef: MutableRefObject<HTMLCanvasElement | HTMLImageElement | HTMLVideoElement>;
   photoOpacity: number;
   pixelSize: number;
   polygon2Sides: number;

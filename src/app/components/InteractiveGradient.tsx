@@ -449,7 +449,7 @@ export function InteractiveGradient() {
   // File input refs for uploads
   const handleAudioFileClick = useCallback(() => fileInputRef.current?.click(), []);
   const handlePhotoFileClick = useCallback(() => photoInputRef.current?.click(), []);
-  const { handlePhotoFileChange } = usePhotoUpload({ photoFileName, setPhotoFileName, setPhotoVersion, photoImageRef, setActiveEffects, isMultiFxMode });
+  const { handlePhotoFileChange, cameraFacing, startCameraSource, stopCameraSource } = usePhotoUpload({ photoFileName, setPhotoFileName, setPhotoVersion, photoImageRef, setActiveEffects, isMultiFxMode });
 
   // Memoized helper for generating random hex colors
   const randomHexColor = useCallback(() => {
@@ -1292,7 +1292,7 @@ export function InteractiveGradient() {
     emojiSizeVariation, setEmojiSizeVariation, emojiOffsetX, setEmojiOffsetX,
     isEmojiPickerOpen, setIsEmojiPickerOpen, emojiPickerSearch, setEmojiPickerSearch,
     liquidStrength, crtIntensity, setCrtIntensity, crtScanlineSpacing, setCrtScanlineSpacing,
-    setLiquidStrength, liquidScale, setLiquidScale, handlePhotoFileClick, photoFileName,
+    setLiquidStrength, liquidScale, setLiquidScale, handlePhotoFileClick, photoFileName, cameraFacing, startCameraSource, stopCameraSource,
     photoBlendMode, setPhotoBlendMode, photoOpacity, setPhotoOpacity,
     chromaticTrailsDecay, setChromaticTrailsDecay, chromaticTrailsOffset, setChromaticTrailsOffset,
     pixelSize, setPixelSize, triangleSize, triangulateVariation, setTriangulateVariation, setTriangleSize,

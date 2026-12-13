@@ -1,4 +1,5 @@
-import { useCallback, useEffect, type MutableRefObject } from 'react';
+import { useCallback, useEffect, useState, type MutableRefObject } from 'react';
+import { startCamera, stopCamera, type CameraFacing } from '../utils/cameraSource';
 import { totalCost, costOf, MULTI_FX_COST_BUDGET } from '../constants/effectCost';
 import { notify } from '../utils/notify';
 import type { EffectType } from '../constants/gradientEffects';
@@ -103,5 +104,35 @@ export function usePhotoUpload({ photoFileName, setPhotoFileName, setPhotoVersio
       window.removeEventListener('drop', onDrop);
     };
   }, [loadPhotoFile]);
-  return { loadPhotoFile, handlePhotoFileChange };
+  // Camera as the picture: a live video takes the place of the photo, so the Photo effect (blend, opacity, bass shatter) works on it.
+  const [cameraFacing, setCameraFacing] = useState<CameraFacing | null>(null);
+  const stopCameraSource = useCallback(() => {
+    stopCamera(photoImageRef.current);
+    if (photoImageRef.current && typeof HTMLVideoElement !== 'undefined' && photoImageRef.current instanceof HTMLVideoElement) {
+      photoImageRef.current = null;
+      setPhotoFileName('');
+    }
+    setCameraFacing(null);
+    setPhotoVersion(v => v + 1);
+  }, [photoImageRef, setPhotoFileName, setPhotoVersion]);
+  const startCameraSource = useCallback(async (facing: CameraFacing) => {
+    try {
+      const video = await startCamera(facing);
+      stopCamera(photoImageRef.current);
+      photoImageRef.current = video;
+      setPhotoFileName('Camera');
+      setCameraFacing(facing);
+      setPhotoVersion(v => v + 1);
+      setActiveEffects(prev => {
+        if (prev.includes('photo')) return prev;
+        if (isMultiFxMode) return totalCost(prev) + costOf('photo') > MULTI_FX_COST_BUDGET ? prev : [...prev, 'photo'];
+        return ['photo'];
+      });
+    } catch (err) {
+      notify((err as Error).message);
+    }
+  }, [isMultiFxMode, photoImageRef, setActiveEffects, setPhotoFileName, setPhotoVersion]);
+  // Closing the page's camera when the app unmounts keeps the camera light from staying on.
+  useEffect(() => () => stopCamera(photoImageRef.current), [photoImageRef]);
+  return { loadPhotoFile, handlePhotoFileChange, cameraFacing, startCameraSource, stopCameraSource };
 }
