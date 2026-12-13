@@ -1,3 +1,4 @@
+import { audioPitch, getPitchMode } from '../utils/audioPitch';
 import { getSwitchTransition, pushOffsets, PUSH_MS, growRadius, GROW_MS } from './useSwitchTransition';
 import { isFlashReduced } from './useReduceFlash';
 import type { CanvasDrawParams, DrawCtx, EffectCtx } from './canvasDrawTypes';
@@ -280,7 +281,10 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     // Read animated values from refs (updated every frame without React state changes)
     const gradientColors = gradientColorsRef.current;
     const gradientAngle = gradientAngleRef.current;
-    const zoom = zoomRef.current * audioMotion.zoom;
+    // Follow the note (Audio panel): low notes swell the picture and high ones shrink it, when that is switched on.
+    const pitchMode = getPitchMode();
+    const pitchOn = pitchMode !== 'off' && audioPitch.active;
+    const zoom = zoomRef.current * audioMotion.zoom * (pitchOn && pitchMode !== 'colour' ? audioPitch.size : 1);
     // These 12 anim-time clocks used to be read directly from React state
     // (via `params`, destructured from the props this hook was called
     // with). Each ticks via its own ~60fps setInterval/RAF-loop setState in
@@ -545,7 +549,8 @@ export function useCanvasDraw(params: CanvasDrawParams) {
       // palette spinning rather than drifting.
       hueDriftRef.current += (0.08 + Math.min(1, audioMidsLevel) * 0.15) * musicIntensity * audioIntensityFraction * driftDtScale * Math.max(0, Math.min(1, params.audioHueDrift ?? 1));
     }
-    const driftedColors = audioActiveForDrift ? rotateHue(gradientColors, hueDriftRef.current) : gradientColors;
+    const pitchHue = pitchOn && pitchMode !== 'size' ? audioPitch.hue : 0;
+    const driftedColors = audioActiveForDrift || pitchHue ? rotateHue(gradientColors, (audioActiveForDrift ? hueDriftRef.current : 0) + pitchHue) : gradientColors;
     // Every palette interpolation site (CPU lerps + GL shaders) reads this.
     setActivePaletteMap(params.paletteStops, params.paletteBias, params.paletteSharp);
     // Calm turns the picture's reaction to sound down, and slows the clocks the effects keep for themselves.

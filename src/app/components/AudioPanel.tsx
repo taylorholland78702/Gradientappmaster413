@@ -13,6 +13,7 @@ import { MOTION_LEVELS, motionSettings, setMotionSettings, audioMotion, type Mot
 import { TAB_AUDIO_ID } from '../constants/audioInput';
 import { useLearn, BAND_LABELS as LEARN_LABELS, BAND_COLORS, NEW_BINDING_AMOUNT } from './LearnContext';
 import { randomBindings } from '../utils/randomBindings';
+import { usePitchMode, PITCH_MODES, audioPitch, type PitchMode } from '../utils/audioPitch';
 import { useAudioSync, AUDIO_SYNC_MAX_MS } from '../hooks/useAudioSync';
 
 const BAND_LABELS: Record<AudioBinding['band'], string> = {
@@ -293,6 +294,7 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
             {/* Motion: the simple way. Whenever sound is arriving the picture moves with it, with no other switch to set. The faders and
                 FX below are the finer controls on top of this. */}
             <MotionControls />
+            <PitchControls />
 
             {/* Four bands. The bar is both the live level and the gain: drag it to set how hard the band reacts. */}
             <div className="flex gap-2.5 items-start overflow-hidden">
@@ -525,6 +527,29 @@ function MotionControls() {
         <Switch on={lock} onChange={(v: boolean) => { setLock(v); setMotionSettings({ tempoLock: v }); }} label="Tempo lock" />
       </div>
       <p className="text-[10px] text-wav-text-3">{readout}</p>
+    </div>
+  );
+}
+
+
+// Follow the note: the picture's colour and size answer the pitch of what is being sung or played.
+function PitchControls() {
+  const [mode, setMode] = usePitchMode();
+  const [, tick] = useState(0);
+  useEffect(() => { const id = window.setInterval(() => tick(n => n + 1), 250); return () => window.clearInterval(id); }, []);
+  const readout = mode === 'off' ? ''
+    : audioPitch.active ? `Hearing ${audioPitch.note}`
+    : 'Listening for a clear note (works best with one voice or instrument)';
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-[10px] text-wav-text-2 font-medium" title="Sing or play a note and the picture follows it: each note has its own colour, and low notes make the picture bigger">Follow the note</span>
+      <ChoiceChips
+        ariaLabel="Follow the note"
+        options={PITCH_MODES.map(m => ({ id: m.id, label: m.label, title: m.hint }))}
+        value={mode}
+        onChange={(v: PitchMode) => setMode(v)}
+      />
+      {readout && <p className="text-[10px] text-wav-text-3">{readout}</p>}
     </div>
   );
 }
