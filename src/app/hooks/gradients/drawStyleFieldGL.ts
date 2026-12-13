@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons' | 'overlaprosette' | 'sawswirl' | 'breathingorb' | 'orbfield' | 'echostack' | 'overlapdots' | 'shearquad' | 'fanfold';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons' | 'overlaprosette' | 'sawswirl' | 'breathingorb' | 'orbfield' | 'echostack' | 'overlapdots' | 'shearquad' | 'fanfold' | 'brushbloom' | 'beadspokes';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -3445,6 +3445,80 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.1);
 }`;
 
+// Soft, round-tipped petals flaring from the middle in two layers that turn against each other, each in its own palette colour so the overlaps mix like wet paint. Few petals read as a flower; many read as a dense starburst. Petals reach out on every kick, and bright sounds thin them and sharpen their edges.
+const BRUSHBLOOM = `
+vec3 bbPick(float h) { return getMappedColor(0.14 + 0.84 * h); }
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float N = clamp(floor(6.0 + 8.0 * uA * uScale + 0.5), 6.0, 36.0);
+  float soft = clamp(uB, 0.3, 2.0);
+  float sector = 6.2832 / N;
+  float ang = atan(q.y, q.x);
+  vec3 col = getMappedColor(0.04);
+  for (int l = 0; l < 2; l++) {
+    float fl = float(l);
+    float dir = l == 0 ? 1.0 : -1.0;
+    float rot = t * 0.07 * dir + uSeed + fl * 0.9;
+    float base = floor((ang - rot) / sector + 0.5);
+    for (int k = -2; k <= 2; k++) {
+      float idx = base + float(k);
+      float a = idx * sector + rot;
+      float hi = mod(idx, N);
+      vec2 d = vec2(cos(a), sin(a));
+      float h1 = hash21(vec2(hi, fl + uSeed));
+      float h2 = hash21(vec2(hi + 17.0, fl * 3.0 + uSeed));
+      float h3 = hash21(vec2(hi + 41.0, fl * 5.0 + uSeed));
+      float len = 0.5 + 0.55 * h1 + 0.1 * sin(t * 0.45 + hi * 1.7) + 0.16 * uBass;
+      float hw = clamp(2.0 / N, 0.03, 0.2) * (0.6 + 0.7 * h2) * (1.0 - 0.45 * clamp(uTreble, 0.0, 1.0));
+      float along = dot(q, d);
+      float perp = dot(q, vec2(-d.y, d.x));
+      vec2 sg = vec2(along - clamp(along, 0.05, len - hw), perp);
+      float sd = length(sg) - hw * (0.45 + 0.55 * smoothstep(0.0, len, along));
+      float blur = (0.012 + 0.05 * soft) * (1.0 - 0.6 * clamp(uTreble, 0.0, 1.0));
+      float cov = smoothstep(blur, -blur, sd) * 0.9;
+      col = mix(col, bbPick(h3), cov);
+    }
+  }
+  return col * (1.0 + uBass * 0.12);
+}`;
+
+// Hundreds of hair-thin spokes radiating from the middle, each ending in a round bead, in two layers drifting in opposite directions. Spokes lengthen on every kick, and bright sounds make them and their beads bolder.
+const BEADSPOKES = `
+vec3 bsPick(float h) { return getMappedColor(0.14 + 0.84 * h); }
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float N = clamp(floor(24.0 + 24.0 * uA * uScale + 0.5), 24.0, 120.0);
+  float br = 0.012 + 0.03 * clamp((uB - 0.2) / 1.8, 0.0, 1.0);
+  float sector = 6.2832 / N;
+  float ang = atan(q.y, q.x);
+  float aa = 2.0 / uSize.y;
+  vec3 col = getMappedColor(0.04);
+  for (int l = 0; l < 2; l++) {
+    float fl = float(l);
+    float dir = l == 0 ? 1.0 : -1.0;
+    float rot = t * 0.05 * dir + uSeed + fl * 0.37;
+    float base = floor((ang - rot) / sector + 0.5);
+    for (int k = -2; k <= 2; k++) {
+      float idx = base + float(k);
+      float a = idx * sector + rot;
+      float hi = mod(idx, N);
+      vec2 d = vec2(cos(a), sin(a));
+      float h1 = hash21(vec2(hi, fl + uSeed));
+      float h3 = hash21(vec2(hi + 41.0, fl * 5.0 + uSeed));
+      float len = 0.35 + 1.0 * h1 + 0.12 * sin(t * 0.5 + hi * 2.1) + 0.18 * uBass;
+      float along = dot(q, d);
+      float perp = dot(q, vec2(-d.y, d.x));
+      float rw = 0.0035 * (1.0 + 0.8 * clamp(uTreble, 0.0, 1.0));
+      float ray = smoothstep(rw + aa, rw - aa, abs(perp)) * step(0.0, along) * step(along, len);
+      float bead = smoothstep(aa, -aa, length(vec2(along - len, perp)) - br * (0.6 + 0.8 * h1) * (1.0 + 0.35 * clamp(uTreble, 0.0, 1.0)));
+      vec3 pc = bsPick(h3);
+      col = mix(col, pc, ray * 0.8);
+      col = mix(col, pc, bead);
+    }
+  }
+  return col * (1.0 + uBass * 0.12);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -3813,6 +3887,8 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  beadspokes: BEADSPOKES,
+  brushbloom: BRUSHBLOOM,
   fanfold: FANFOLD,
   shearquad: SHEARQUAD,
   overlapdots: OVERLAPDOTS,

@@ -726,6 +726,22 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Cobalt Bloom', colors: ['#080d24', '#2f5fe0', '#eef0f8', '#f0b429'] },
     { name: 'Bone & Ink', colors: ['#0c0c0c', '#efe9dc', '#7a7468', '#2a2825'] },
   ],
+  brushbloom: [
+    { name: 'Colour Cycles', colors: ['#e4d6b8', '#e8433a', '#2f6fd0', '#f2a516'] },
+    { name: 'Poppy Field', colors: ['#efe4cc', '#d8372b', '#f08a24', '#7a1f3d'] },
+    { name: 'Lagoon Bloom', colors: ['#e6ecdd', '#23a6b8', '#1f5fe0', '#f0b429'] },
+    { name: 'Dark Bloom', colors: ['#0e0b14', '#ff4f81', '#ffb429', '#33c4d6'] },
+    { name: 'Candy Wash', colors: ['#f1e4dc', '#f08fb5', '#7a5fe0', '#3fbf9a'] },
+    { name: 'Ink & Rust', colors: ['#ece3d0', '#1f2a44', '#c4571a', '#7a7468'] },
+  ],
+  beadspokes: [
+    { name: 'Spoke Dust', colors: ['#e4d6b8', '#e8433a', '#2f6fd0', '#f2a516'] },
+    { name: 'Ember Spokes', colors: ['#120b0b', '#ff6a2a', '#ffd27a', '#c62a5a'] },
+    { name: 'Pearl Wheel', colors: ['#efe9dc', '#2a2825', '#a8386a', '#23a6b8'] },
+    { name: 'Night Beads', colors: ['#080d24', '#2f5fe0', '#f0b429', '#f08fb5'] },
+    { name: 'Mint Wheel', colors: ['#e6efe4', '#3fbf9a', '#e8795a', '#1f2a44'] },
+    { name: 'Marigold', colors: ['#1f1405', '#f2a516', '#fff1c9', '#c4571a'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
