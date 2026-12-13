@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
+import { getShow } from './useShows';
 
 // Playlists: any Presets folder can be played as a show. The player loads each look in turn, holds it for a while, then moves on,
 // handing over with the chosen gradient switch (Fade, Push, Grow or Snap) just as Shuffle does. How long to hold and whether to go in
@@ -13,7 +14,7 @@ export const PLAYLIST_ORDERS: { id: PlaylistOrder; label: string; hint: string }
 ];
 export const PLAYLIST_MIN_LOOKS = 2;
 
-type State = { folder: string | null; now: string | null; hold: PlaylistHold; order: PlaylistOrder };
+type State = { folder: string | null; showId: string | null; now: string | null; hold: PlaylistHold; order: PlaylistOrder };
 const KEY = 'wavPlaylist';
 
 function read(): Pick<State, 'hold' | 'order'> {
@@ -25,22 +26,24 @@ function read(): Pick<State, 'hold' | 'order'> {
     };
   } catch { return { hold: 15, order: 'order' }; }
 }
-let state: State = { folder: null, now: null, ...read() };
+let state: State = { folder: null, showId: null, now: null, ...read() };
 const listeners = new Set<() => void>();
 function set(next: Partial<State>): void {
   const merged = { ...state, ...next };
-  if (merged.folder === state.folder && merged.now === state.now && merged.hold === state.hold && merged.order === state.order) return;
+  if (merged.folder === state.folder && merged.showId === state.showId && merged.now === state.now && merged.hold === state.hold && merged.order === state.order) return;
   state = merged;
   try { localStorage.setItem(KEY, JSON.stringify({ hold: state.hold, order: state.order })); } catch { /* not saved this time */ }
   listeners.forEach(l => l());
 }
 export const getPlaylist = (): State => state;
-export const playFolder = (folder: string): void => set({ folder, now: null });
-export const stopPlaylist = (): void => set({ folder: null, now: null });
+export const playFolder = (folder: string): void => set({ folder, showId: null, now: null });
+// A saved show plays its own steps, each for its own hold time.
+export const playShow = (showId: string): void => set({ showId, folder: null, now: null });
+export const stopPlaylist = (): void => set({ folder: null, showId: null, now: null });
 export const setPlaylistHold = (hold: PlaylistHold): void => set({ hold });
 export const setPlaylistOrder = (order: PlaylistOrder): void => set({ order });
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
-const SERVER: State = { folder: null, now: null, hold: 15, order: 'order' };
+const SERVER: State = { folder: null, showId: null, now: null, hold: 15, order: 'order' };
 
 export function usePlaylist(): State {
   return useSyncExternalStore(subscribe, getPlaylist, () => SERVER);
@@ -79,6 +82,24 @@ export function usePlaylistPlayer<T extends PlaylistItem>(presets: T[], load: (p
     loadRef.current(items[cur.i]);
     set({ now: items[cur.i].name });
   }, []);
+  // A saved show: each step is held for its own time, then the next is loaded.
+  const { showId } = usePlaylist();
+  useEffect(() => {
+    if (!showId) return;
+    let cur = -1;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const run = () => {
+      const show = getShow(showId);
+      if (!show || show.steps.length === 0) { stopPlaylist(); return; }
+      cur = nextIndex(show.steps.length, cur, show.order);
+      const step = show.steps[cur];
+      loadRef.current({ name: step.name, data: step.data, builtin: step.builtin } as unknown as T);
+      set({ now: step.name });
+      timer = setTimeout(run, step.hold * 1000);
+    };
+    run();
+    return () => { if (timer) clearTimeout(timer); };
+  }, [showId]);
   useEffect(() => {
     if (!folder) return;
     const cur = { i: -1 };

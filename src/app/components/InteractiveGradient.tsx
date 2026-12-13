@@ -1323,7 +1323,7 @@ export function InteractiveGradient() {
     isMobile,
     // Presets
     isPresetsDropdownOpen, openNewPresetSignal, savedPresets: presetsWithBuiltIns, renamingPresetId, renamingPresetValue, folderNames,
-    setIsPresetsDropdownOpen, setRenamingPresetId, setRenamingPresetValue, loadPreset: loadPresetAndHoldColours, deletePreset, renamePreset,
+    setIsPresetsDropdownOpen, setRenamingPresetId, setRenamingPresetValue, loadPreset: loadPresetAndHoldColours, getCurrentLook: () => buildSnapshot(), deletePreset, renamePreset,
     updatePreset, savePresetWithName, onAddingPresetChange: setIsNewPresetPending, movePresetToFolder, addFolder,
     renameFolder, deleteFolder,
     authUser: authState.user, isAnonymous: authState.isAnonymous, authBusy: authState.authBusy, authError: authState.authError,
