@@ -204,6 +204,8 @@ export const MODULATABLE_PARAMS: ModulatableParam[] = [
   { key: 'liquidSpeed', label: 'Liquid Speed', category: 'Liquid', min: 0.0, max: 4.0 },
   { key: 'halftoneMoveSpeed', label: 'Halftone Move Speed', category: 'Halftone', min: 0.0, max: 4.0 },
   { key: 'slitScanSpeed', label: 'Slit Scan Speed', category: 'Slit-Scan', min: 0.0, max: 4.0 },
+  { key: 'vignetteSpotSize', label: 'Vignette Spot Size', category: 'Vignette', min: 0.15, max: 1.0 },
+  { key: 'vignetteSpotSpeed', label: 'Vignette Roam Speed', category: 'Vignette', min: 0.0, max: 2.0 },
   { key: 'rowSlideCount', label: 'Row Slide Strips', category: 'Row Slide', min: 3.0, max: 24.0 },
   { key: 'rowSlideSpeed', label: 'Row Slide Speed', category: 'Row Slide', min: 0.0, max: 2.0 },
   { key: 'rowSlideStagger', label: 'Row Slide Stagger', category: 'Row Slide', min: 0.0, max: 1.0 },

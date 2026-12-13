@@ -157,6 +157,9 @@ export interface RandomizationParams {
   setSlitScanDirection: (value: SetStateAction<"radial" | "horizontal" | "vertical" | "circular">) => void;
   setSlitScanHistory: (value: SetStateAction<number>) => void;
   setSlitScanSpeed: (value: SetStateAction<number>) => void;
+  setVignetteMode: (value: SetStateAction<"edge" | "spotlight">) => void;
+  setVignetteSpotSize: (value: SetStateAction<number>) => void;
+  setVignetteSpotSpeed: (value: SetStateAction<number>) => void;
   setRowSlideMode: (value: SetStateAction<"rows" | "columns">) => void;
   setRowSlideCount: (value: SetStateAction<number>) => void;
   setRowSlideSpeed: (value: SetStateAction<number>) => void;
