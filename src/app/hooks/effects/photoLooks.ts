@@ -1,7 +1,11 @@
 // Video-style looks for the Photo effect, like the bent-TV looks of a circuit-bent set: the picture is drawn into a layer of its own
 // (a camera frame, or a still), bent there, and the layer is then blended onto the gradient with the Photo effect's own blend and
 // opacity. Everything is plain 2D canvas, so it works the same on every browser.
-export type PhotoLook = 'clean' | 'herringbone' | 'scanlines' | 'tear' | 'ghost' | 'chroma';
+export type PhotoLook = 'clean' | 'herringbone' | 'scanlines' | 'tear' | 'ghost' | 'chroma' | 'relief' | 'contour';
+export const PHOTO_LOOKS: { id: PhotoLook; label: string }[] = [
+  { id: 'clean', label: 'Clean' }, { id: 'herringbone', label: 'Herringbone' }, { id: 'scanlines', label: 'Scan lines' }, { id: 'tear', label: 'Tear' },
+  { id: 'ghost', label: 'Ghost' }, { id: 'chroma', label: 'Chroma' }, { id: 'relief', label: 'Relief' }, { id: 'contour', label: 'Contour' },
+];
 
 // A cheap repeatable 0 to 1 from two numbers, so a band keeps its place for as long as its slice of time lasts.
 const hash = (a: number, b: number): number => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -18,9 +22,11 @@ export function tearBands(t: number, amount: number): { top: number; height: num
   return bands;
 }
 
-let layer: HTMLCanvasElement | null = null;
-let tint: HTMLCanvasElement | null = null;
-let ghost: HTMLCanvasElement | null = null;
+// The scratch canvases a look draws with. The picture itself has one set; each preview in the look strip has its own, so a trail
+// kept for Ghost in one preview never leaks into another.
+export interface LookBuffers { layer: HTMLCanvasElement | null; tint: HTMLCanvasElement | null; ghost: HTMLCanvasElement | null; small: HTMLCanvasElement | null; glow: HTMLCanvasElement | null }
+export const createLookBuffers = (): LookBuffers => ({ layer: null, tint: null, ghost: null, small: null, glow: null });
+const mainBuffers = createLookBuffers();
 const sized = (c: HTMLCanvasElement | null, w: number, h: number): HTMLCanvasElement => {
   const out = c ?? document.createElement('canvas');
   if (out.width !== w || out.height !== h) { out.width = w; out.height = h; }
@@ -28,17 +34,48 @@ const sized = (c: HTMLCanvasElement | null, w: number, h: number): HTMLCanvasEle
 };
 
 export interface LookRect { dx: number; dy: number; dw: number; dh: number }
+export interface LookSettings { look: PhotoLook; amount: number; size: number; phase: number; chroma: number; glow: number }
 
-// Draws `src` bent by `look` into a layer the size of the output canvas and returns it, or null for Clean (draw the picture as it is).
-// Coordinates are in the same units as the rest of the Photo effect (display pixels); `pixelW` and `pixelH` are the canvas's real size.
+// Relief and Contour read the picture's pixels: it is shrunk to a small grey picture, its edges are found, and the result is blown
+// back up. Relief lights the edges like an embossed plate; Contour draws them as thin bright lines on a dark ground.
+export function edgePixels(grey: Float32Array, w: number, h: number, look: 'relief' | 'contour', amount: number, out: Uint8ClampedArray): void {
+  const at = (x: number, y: number) => grey[Math.max(0, Math.min(h - 1, y)) * w + Math.max(0, Math.min(w - 1, x))];
+  const gain = 1.5 + amount * 5;
+  const thr = 0.55 - 0.45 * amount;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const o = (y * w + x) * 4;
+      if (look === 'relief') {
+        const d = at(x + 1, y + 1) - at(x - 1, y - 1);
+        const v = Math.max(0, Math.min(255, 128 + d * 255 * gain * 0.5));
+        out[o] = v * 0.92; out[o + 1] = v * 0.98; out[o + 2] = Math.min(255, v * 1.12); out[o + 3] = 255;
+      } else {
+        const gx = at(x + 1, y - 1) + 2 * at(x + 1, y) + at(x + 1, y + 1) - at(x - 1, y - 1) - 2 * at(x - 1, y) - at(x - 1, y + 1);
+        const gy = at(x - 1, y + 1) + 2 * at(x, y + 1) + at(x + 1, y + 1) - at(x - 1, y - 1) - 2 * at(x, y - 1) - at(x + 1, y - 1);
+        const m = Math.min(1, Math.sqrt(gx * gx + gy * gy) * 0.5);
+        const l = Math.max(0, Math.min(1, (m - thr) / 0.2));
+        out[o] = 8 + 200 * l; out[o + 1] = 10 + 245 * l; out[o + 2] = 22 + 233 * l; out[o + 3] = 255;
+      }
+    }
+  }
+}
+
+// Draws `src` bent by the look into a layer the size of the output canvas and returns it, or null when nothing needs doing (Clean
+// with the console untouched). Coordinates are display pixels; `pixelW` and `pixelH` are the canvas's real size.
 export function renderLook(
-  src: CanvasImageSource, r: LookRect, look: PhotoLook, amount: number, size: number, t: number,
+  buf: LookBuffers, src: CanvasImageSource, r: LookRect, set: LookSettings, t: number,
   displayW: number, displayH: number, pixelW: number, pixelH: number,
 ): HTMLCanvasElement | null {
-  if (look === 'clean' || pixelW <= 0 || pixelH <= 0) return null;
-  const a = Math.max(0, Math.min(1, amount));
-  const sz = Math.max(0.5, size);
-  layer = sized(layer, pixelW, pixelH);
+  const { look } = set;
+  const phase = Math.max(0, Math.min(1, set.phase));
+  const chroma = Math.max(0, Math.min(2, set.chroma));
+  const glow = Math.max(0, Math.min(1, set.glow));
+  const touched = phase > 0 || Math.abs(chroma - 1) > 0.01 || glow > 0;
+  if ((look === 'clean' && !touched) || pixelW <= 0 || pixelH <= 0) return null;
+  const a = Math.max(0, Math.min(1, set.amount));
+  const sz = Math.max(0.5, set.size);
+  buf.layer = sized(buf.layer, pixelW, pixelH);
+  const layer = buf.layer;
   const L = layer.getContext('2d');
   if (!L) return null;
   L.setTransform(pixelW / displayW, 0, 0, pixelH / displayH, 0, 0);
@@ -49,7 +86,9 @@ export function renderLook(
   const sw = (src as { videoWidth?: number }).videoWidth || (src as { width: number }).width || 1;
   const sh = (src as { videoHeight?: number }).videoHeight || (src as { height: number }).height || 1;
 
-  if (look === 'herringbone') {
+  if (look === 'clean') {
+    L.drawImage(src, dx, dy, dw, dh);
+  } else if (look === 'herringbone') {
     // Rows of the picture shoved sideways in alternating directions, with a slow ripple through them, like interference on a tube.
     const strip = Math.max(3, Math.round(2 + sz * 3));
     const amp = a * 14 * sz;
@@ -74,19 +113,19 @@ export function renderLook(
     }
   } else if (look === 'ghost') {
     // The last few frames linger: each new frame is mixed into a buffer instead of replacing it, so movement leaves a trail.
-    ghost = sized(ghost, pixelW, pixelH);
-    const G = ghost.getContext('2d');
+    buf.ghost = sized(buf.ghost, pixelW, pixelH);
+    const G = buf.ghost.getContext('2d');
     if (!G) return null;
     G.setTransform(pixelW / displayW, 0, 0, pixelH / displayH, 0, 0);
     G.globalCompositeOperation = 'source-over';
     G.globalAlpha = Math.max(0.04, 1 - (0.5 + 0.47 * a));
     G.drawImage(src, dx, dy, dw, dh);
-    L.drawImage(ghost, 0, 0, pixelW, pixelH, 0, 0, displayW, displayH);
-  } else {
-    // Chroma: the red, green and blue of the picture drawn apart from each other.
+    L.drawImage(buf.ghost, 0, 0, pixelW, pixelH, 0, 0, displayW, displayH);
+  } else if (look === 'chroma') {
+    // The red, green and blue of the picture drawn apart from each other.
     const k = a * 10 * sz;
-    tint = sized(tint, pixelW, pixelH);
-    const T = tint.getContext('2d');
+    buf.tint = sized(buf.tint, pixelW, pixelH);
+    const T = buf.tint.getContext('2d');
     if (!T) return null;
     L.fillStyle = '#000';
     L.fillRect(0, 0, displayW, displayH);
@@ -100,8 +139,63 @@ export function renderLook(
       T.fillStyle = color;
       T.fillRect(0, 0, displayW, displayH);
       L.globalCompositeOperation = 'lighter';
-      L.drawImage(tint, 0, 0, pixelW, pixelH, off, 0, displayW, displayH);
+      L.drawImage(buf.tint, 0, 0, pixelW, pixelH, off, 0, displayW, displayH);
+    }
+  } else {
+    // Relief and Contour: find the edges on a small copy and blow it back up.
+    const sw2 = Math.max(48, Math.round(240 / sz));
+    const sh2 = Math.max(27, Math.round((sw2 * displayH) / displayW));
+    buf.small = sized(buf.small, sw2, sh2);
+    const S = buf.small.getContext('2d', { willReadFrequently: true });
+    if (!S) return null;
+    S.setTransform(sw2 / displayW, 0, 0, sh2 / displayH, 0, 0);
+    S.clearRect(0, 0, displayW, displayH);
+    S.drawImage(src, dx, dy, dw, dh);
+    const img = S.getImageData(0, 0, sw2, sh2);
+    const grey = new Float32Array(sw2 * sh2);
+    for (let i = 0; i < grey.length; i++) grey[i] = (img.data[i * 4] * 0.299 + img.data[i * 4 + 1] * 0.587 + img.data[i * 4 + 2] * 0.114) / 255;
+    edgePixels(grey, sw2, sh2, look, a, img.data);
+    S.setTransform(1, 0, 0, 1, 0, 0);
+    S.putImageData(img, 0, 0);
+    L.imageSmoothingEnabled = true;
+    L.drawImage(buf.small, 0, 0, sw2, sh2, 0, 0, displayW, displayH);
+  }
+
+  // The console: colour phase, chroma and glow, using only blend modes every browser's canvas has.
+  if (chroma < 0.99) {
+    L.globalCompositeOperation = 'saturation';
+    L.globalAlpha = 1 - chroma;
+    L.fillStyle = 'hsl(0, 0%, 50%)';
+    L.fillRect(0, 0, displayW, displayH);
+  } else if (chroma > 1.01) {
+    L.globalCompositeOperation = 'saturation';
+    L.globalAlpha = Math.min(1, (chroma - 1) * 1.5);
+    L.fillStyle = 'hsl(0, 100%, 50%)';
+    L.fillRect(0, 0, displayW, displayH);
+  }
+  if (phase > 0) {
+    L.globalCompositeOperation = 'color';
+    L.globalAlpha = 0.55;
+    L.fillStyle = `hsl(${Math.round(phase * 360)}, 85%, 50%)`;
+    L.fillRect(0, 0, displayW, displayH);
+  }
+  if (glow > 0) {
+    const gw = Math.max(8, Math.round(pixelW / 12));
+    const gh = Math.max(8, Math.round(pixelH / 12));
+    buf.glow = sized(buf.glow, gw, gh);
+    const G = buf.glow.getContext('2d');
+    if (G) {
+      G.setTransform(1, 0, 0, 1, 0, 0);
+      G.globalCompositeOperation = 'copy';
+      G.imageSmoothingEnabled = true;
+      G.drawImage(layer, 0, 0, pixelW, pixelH, 0, 0, gw, gh);
+      L.globalCompositeOperation = 'lighter';
+      L.globalAlpha = glow * 0.7;
+      L.imageSmoothingEnabled = true;
+      L.drawImage(buf.glow, 0, 0, gw, gh, 0, 0, displayW, displayH);
     }
   }
+  L.globalAlpha = 1;
+  L.globalCompositeOperation = 'source-over';
   return layer;
 }

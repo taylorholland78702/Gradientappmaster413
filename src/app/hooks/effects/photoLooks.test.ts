@@ -11,3 +11,25 @@ describe('photo looks', () => {
     for (const b of tearBands(3.3, 1)) { expect(b.top).toBeGreaterThanOrEqual(0); expect(b.top).toBeLessThan(1); expect(Math.abs(b.push)).toBeLessThanOrEqual(0.3); }
   });
 });
+
+import { edgePixels, PHOTO_LOOKS } from './photoLooks';
+
+describe('edge looks', () => {
+  // A picture that is dark on the left and bright on the right, so there is one vertical edge down the middle.
+  const w = 8; const h = 4;
+  const grey = new Float32Array(w * h).map((_, i) => ((i % w) >= 4 ? 1 : 0));
+  it('Contour draws the edge bright and leaves flat areas dark', () => {
+    const out = new Uint8ClampedArray(w * h * 4);
+    edgePixels(grey, w, h, 'contour', 0.6, out);
+    expect(out[(1 * w + 4) * 4 + 1]).toBeGreaterThan(150);
+    expect(out[(1 * w + 1) * 4 + 1]).toBeLessThan(40);
+    expect(out[(1 * w + 6) * 4 + 1]).toBeLessThan(40);
+  });
+  it('Relief stays mid-grey on flat areas and lights an edge', () => {
+    const out = new Uint8ClampedArray(w * h * 4);
+    edgePixels(grey, w, h, 'relief', 0.6, out);
+    expect(Math.abs(out[(1 * w + 1) * 4 + 1] - 128)).toBeLessThan(10);
+    expect(out[(1 * w + 4) * 4 + 1]).not.toBe(out[(1 * w + 1) * 4 + 1]);
+  });
+  it('lists an even number of looks', () => { expect(PHOTO_LOOKS.length % 2).toBe(0); });
+});
