@@ -181,6 +181,27 @@ export function applyVignette(P: EffectCtx): void {
     audioModulation,
     imageData
   } = P;
+            // Spotlight: instead of darkening the edges evenly, one pool of light wanders over the picture on a slow looping path
+            // and everything outside it falls into shadow. Intensity sets how dark the shadow is (never lighter than a dim room, so
+            // the pool always reads), Spot size the width of the pool, and Roam speed how fast it wanders (0 holds it centred).
+            // Kicks open the pool a little (the audio modulation the edge mode uses for its strength).
+            if (P.vignetteMode === 'spotlight') {
+              const t = performance.now() / 1000 * (P.vignetteSpotSpeed ?? 0.6) * 0.35;
+              const roam = (P.vignetteSpotSpeed ?? 0.6) > 0 ? 1 : 0;
+              const sx = displayWidth * (0.5 + roam * 0.3 * Math.sin(t * 1.3 + 0.7));
+              const sy = displayHeight * (0.5 + roam * 0.28 * Math.sin(t * 0.9));
+              const short = Math.min(displayWidth, displayHeight);
+              const open = 1 + (isFirstEffect ? audioModulation * 0.25 : 0);
+              const outer = Math.max(8, short * (0.25 + 0.75 * (P.vignetteSpotSize ?? 0.5)) * open);
+              const inner = outer * (0.15 + 0.7 * (vignetteSoftness / 100));
+              const shade = 0.55 + 0.45 * Math.max(0, Math.min(1, vignetteStrength));
+              const g = ctx.createRadialGradient(sx, sy, Math.min(inner, outer - 1), sx, sy, outer);
+              g.addColorStop(0, 'rgba(0,0,0,0)');
+              g.addColorStop(1, `rgba(0,0,0,${shade})`);
+              ctx.fillStyle = g;
+              ctx.fillRect(0, 0, displayWidth, displayHeight);
+              return;
+            }
             // Darken edges
             const vigRadius = Math.max(0, Math.max(displayWidth, displayHeight) / 1.5);
             const vigInnerRadius = vigRadius * (vignetteSoftness / 100);
