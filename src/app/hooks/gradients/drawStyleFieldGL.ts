@@ -25,7 +25,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons' | 'overlaprosette' | 'sawswirl' | 'breathingorb' | 'orbfield' | 'echostack' | 'overlapdots' | 'shearquad' | 'fanfold' | 'brushbloom' | 'beadspokes' | 'linemaze' | 'isogrid' | 'softbarrel' | 'gzhelbrush' | 'capsulestack' | 'litcaps' | 'epicycle' | 'phyllo' | 'wirereveal' | 'facetdrift';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons' | 'overlaprosette' | 'sawswirl' | 'breathingorb' | 'orbfield' | 'echostack' | 'overlapdots' | 'shearquad' | 'fanfold' | 'brushbloom' | 'beadspokes' | 'linemaze' | 'isogrid' | 'softbarrel' | 'gzhelbrush' | 'capsulestack' | 'litcaps' | 'epicycle' | 'phyllo' | 'wirereveal' | 'facetdrift' | 'lightrails' | 'prismspokes';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -3812,6 +3812,59 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.1);
 }`;
 
+// Tapered rails of rainbow light running out from a vanishing point, with black petal shapes between them, the colour sliding out along each rail. The petals pulse on every kick.
+const LIGHTRAILS = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float N = 2.0 * floor(5.0 + 2.0 * uA * uScale);
+  N = clamp(N, 8.0, 24.0);
+  float hn = clamp((uB - 0.2) / 1.8, 0.0, 1.0);
+  float r = length(q);
+  float a = atan(q.y, q.x) * N / 6.2831853 + t * 0.03 + uSeed * 0.1;
+  float s = fract(a);
+  float idx = mod(floor(a), N);
+  float d = min(s, 1.0 - s);
+  float aa = (1.5 / uSize.y) / max(r, 0.03) * N / 6.2831853;
+  float railW = 0.045 + 0.02 * uBass;
+  float rail = smoothstep(railW + aa, railW - aa, d) * smoothstep(0.0, 0.1, r);
+  float v = fract(r * (0.5 + 0.3 * hn) - t * 0.05 + hash21(vec2(idx, 3.1)) * 0.3);
+  float pe = abs(s - 0.5) * 2.0;
+  float half_ = (0.82 - 0.18 * uBass) * pow(max(sin(3.14159 * v), 0.0), 0.7);
+  float leaf = smoothstep(half_ + aa * 2.0, half_ - aa * 2.0, pe) * smoothstep(0.02, 0.12, r);
+  vec3 ground = getMappedColor(0.05) * 0.8;
+  vec3 glow = getMappedColor(0.12 + 0.3 * (1.0 - pe)) * (0.25 + 0.5 * (1.0 - pe));
+  vec3 col = mix(ground + glow * 0.5, vec3(0.015), leaf);
+  float rk = fract(r * 0.45 - t * 0.07 + hash21(vec2(idx, 7.7)) * 0.4);
+  vec3 railCol = getMappedColor(0.2 + 0.75 * rk) * (1.25 + 0.3 * uBass);
+  col = mix(col, railCol, rail);
+  col += getMappedColor(0.9) * exp(-r * 7.0) * 0.7;
+  return col;
+}`;
+
+// Wedges of colour fanning out from the centre, narrow at the middle and opening wider toward the edge, the palette turning around the wheel with ripples of light running outward. The wedges open on every kick.
+const PRISMSPOKES = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float N = clamp(floor(8.0 + 4.0 * uA * uScale + 0.5), 8.0, 28.0);
+  float hn = clamp((uB - 0.2) / 1.8, 0.0, 1.0);
+  float r = length(q);
+  float a = atan(q.y, q.x) * N / 6.2831853 - t * 0.04 + uSeed * 0.1;
+  float s = fract(a);
+  float idx = mod(floor(a), N);
+  float pe = abs(s - 0.5) * 2.0;
+  float open = min(0.3 + (0.42 + 0.2 * hn + 0.1 * uBass) * smoothstep(0.0, 1.2, r), 0.96);
+  float aa = (1.5 / uSize.y) / max(r, 0.03) * N / 3.14159;
+  float wedge = smoothstep(open + aa, open - aa, pe) * smoothstep(0.0, 0.06, r);
+  float kk = fract(idx / N + r * 0.18 - t * 0.04);
+  float k = abs(kk * 2.0 - 1.0);
+  vec3 col = getMappedColor(0.12 + 0.82 * k);
+  col *= 0.8 + 0.2 * sin(r * 16.0 - t * 1.6 + idx) * (1.0 - pe) + 0.25 * (1.0 - pe);
+  vec3 ground = getMappedColor(0.03);
+  vec3 outc = mix(ground, col, wedge);
+  outc += getMappedColor(0.95) * exp(-r * 6.0) * 0.6;
+  return outc * (1.0 + uBass * 0.1);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -4180,6 +4233,8 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  prismspokes: PRISMSPOKES,
+  lightrails: LIGHTRAILS,
   facetdrift: FACETDRIFT,
   wirereveal: WIREREVEAL,
   phyllo: PHYLLO,
