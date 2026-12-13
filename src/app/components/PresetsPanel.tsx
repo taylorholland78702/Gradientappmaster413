@@ -2,6 +2,7 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { FloppyDisk, PencilSimple, Minus, FolderSimple, FolderPlus, CaretDown, Plus, LinkSimple, Check, SignOut, MonitorPlay } from '@phosphor-icons/react';
 import { shareParam } from '../utils/shareLink';
 import { RAT_PACK_FOLDER } from '../constants/ratPackPresets';
+import { FRESH_LOOKS_FOLDER } from '../constants/freshLooksPresets';
 
 interface Preset {
   id: string;
@@ -464,7 +465,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
                     <CaretDown weight="regular" className={`w-3 h-3 flex-shrink-0 transition-transform ${isCollapsed ? '-rotate-90' : ''}`} />
                   </button>
                 )}
-                {!isUncategorized && folder !== RAT_PACK_FOLDER && renamingFolder !== folder && (
+                {!isUncategorized && folder !== RAT_PACK_FOLDER && folder !== FRESH_LOOKS_FOLDER && renamingFolder !== folder && (
                   <div className={`flex items-center transition-opacity flex-shrink-0 ${isMobile ? 'opacity-60' : 'opacity-0 group-hover:opacity-100'}`}>
                     <button
                       onClick={(e) => { e.stopPropagation(); setRenamingFolder(folder); setRenamingFolderValue(folder); }}
