@@ -1,0 +1,59 @@
+import type { AudioBand } from '../hooks/state/useAudioBindingsState';
+
+// What a modulation binding can listen to: one of the four audio bands, or a low-frequency oscillator (LFO).
+// An LFO is written into the binding's band as 'lfo:<shape>:<hertz>' (for example 'lfo:tri:0.25'), so the shape and rate are
+// saved, shared and loaded with the binding and need no state of their own. An LFO swings between 0 and 1 and is drawn from
+// the clock, so it works with no sound at all.
+export const AUDIO_BANDS: AudioBand[] = ['sub', 'mids', 'treble', 'energy'];
+export const isAudioBand = (band: string): band is AudioBand => (AUDIO_BANDS as string[]).includes(band);
+
+export type LfoShape = 'sine' | 'tri' | 'saw' | 'square' | 'steps';
+export const LFO_SHAPES: { id: LfoShape; label: string }[] = [
+  { id: 'sine', label: 'Sine' }, { id: 'tri', label: 'Triangle' }, { id: 'saw', label: 'Saw' }, { id: 'square', label: 'Square' }, { id: 'steps', label: 'Steps' },
+];
+export const LFO_MIN_HZ = 0.02;
+export const LFO_MAX_HZ = 8;
+
+export interface Lfo { shape: LfoShape; hz: number }
+const clampHz = (hz: number) => (Number.isFinite(hz) ? Math.min(LFO_MAX_HZ, Math.max(LFO_MIN_HZ, hz)) : 0.25);
+// Rate steps are a little coarser the faster it goes, so the control feels even across 0.02 to 8 Hz.
+export const roundHz = (hz: number) => { const c = clampHz(hz); return c < 0.5 ? Math.round(c * 100) / 100 : c < 2 ? Math.round(c * 20) / 20 : Math.round(c * 10) / 10; };
+
+export function lfoBand(shape: LfoShape, hz: number): string { return `lfo:${shape}:${roundHz(hz)}`; }
+export function parseLfo(band: string): Lfo | null {
+  if (!band.startsWith('lfo:')) return null;
+  const [, shape, hz] = band.split(':');
+  if (!LFO_SHAPES.some(s => s.id === shape)) return null;
+  return { shape: shape as LfoShape, hz: clampHz(Number(hz)) };
+}
+export const isLfoBand = (band: string): boolean => parseLfo(band) !== null;
+export const bandLabel = (band: string): string => {
+  const l = parseLfo(band);
+  if (l) return `LFO ${LFO_SHAPES.find(s => s.id === l.shape)!.label} ${l.hz} Hz`;
+  return band.charAt(0).toUpperCase() + band.slice(1);
+};
+
+// A tiny repeatable hash so Steps picks the same random level for the same step every time.
+const stepHash = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+// The LFO's value, 0 to 1, at `tSec` seconds on the clock.
+export function lfoValue(l: Lfo, tSec: number): number {
+  const ph = tSec * l.hz;
+  const f = ph - Math.floor(ph);
+  switch (l.shape) {
+    case 'sine': return 0.5 - 0.5 * Math.cos(f * Math.PI * 2);
+    case 'tri': return f < 0.5 ? f * 2 : 2 - f * 2;
+    case 'saw': return f;
+    case 'square': return f < 0.5 ? 1 : 0;
+    case 'steps': return stepHash(Math.floor(ph));
+  }
+}
+
+// One number for any band: the audio level if it is an audio band, the LFO's value if it is an LFO.
+export function modLevel(band: string, audio: Record<AudioBand, number>, tSec: number): number {
+  if (isAudioBand(band)) return audio[band] ?? 0;
+  const l = parseLfo(band);
+  return l ? lfoValue(l, tSec) : 0;
+}
+// Whether any binding listens to something other than sound, so the draw must apply bindings even with audio off.
+export const hasSoundlessSource = (bindings: { band: string }[] | undefined): boolean => !!bindings && bindings.some(b => !isAudioBand(b.band));

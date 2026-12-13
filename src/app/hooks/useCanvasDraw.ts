@@ -1,4 +1,5 @@
 import { audioPitch, getPitchMode } from '../utils/audioPitch';
+import { modLevel, hasSoundlessSource } from '../utils/modSources';
 import { getSwitchTransition, pushOffsets, PUSH_MS, growRadius, GROW_MS } from './useSwitchTransition';
 import { isFlashReduced } from './useReduceFlash';
 import type { CanvasDrawParams, DrawCtx, EffectCtx } from './canvasDrawTypes';
@@ -115,13 +116,13 @@ function getScratchOffscreen(key: string, width: number, height: number): Offscr
 // without wiring a bind-icon onto each individual slider row — the context
 // already holds every slider value under that same key via the `...params`
 // spread the caller built it with.
-export function applyAudioBindings(targetObj: object, bindings: { param: string; band: string; amount: number }[], levels: { sub: number; mids: number; treble: number; energy: number }) {
+export function applyAudioBindings(targetObj: object, bindings: { param: string; band: string; amount: number }[], levels: { sub: number; mids: number; treble: number; energy: number }, tSec = 0) {
   const target = targetObj as Record<string, unknown>;
   for (const binding of bindings) {
     const key = resolveModulationKey(binding.param);
     const base = target[key];
     if (typeof base !== 'number') continue;
-    const level = levels[binding.band as keyof typeof levels] ?? 0;
+    const level = modLevel(binding.band, levels, tSec);
     target[key] = base + level * binding.amount * (MODULATION_GAIN[binding.param] ?? 1);
   }
 }
@@ -134,14 +135,14 @@ export function applyAudioBindings(targetObj: object, bindings: { param: string;
 // result into each effect's context avoids re-running the same bindings
 // lookup+math once per active effect for a result that never changes within
 // the frame.
-function computeAudioBoundOverrides(baseObj: object, bindings: { param: string; band: string; amount: number }[], levels: { sub: number; mids: number; treble: number; energy: number }): Record<string, number> {
+function computeAudioBoundOverrides(baseObj: object, bindings: { param: string; band: string; amount: number }[], levels: { sub: number; mids: number; treble: number; energy: number }, tSec = 0): Record<string, number> {
   const base = baseObj as Record<string, unknown>;
   const overrides: Record<string, number> = {};
   for (const binding of bindings) {
     const key = resolveModulationKey(binding.param);
     const value = base[key];
     if (typeof value !== 'number') continue;
-    const level = levels[binding.band as keyof typeof levels] ?? 0;
+    const level = modLevel(binding.band, levels, tSec);
     // Several entries can share one target (every styled gradient's Scale ->
     // fieldScale); their contributions stack on the same base value.
     overrides[key] = (overrides[key] ?? value) + level * binding.amount * (MODULATION_GAIN[binding.param] ?? 1);
@@ -557,7 +558,9 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     const calmNow = getCalm();
     const calmAudioK = calmAudio(calmNow.audio);
     const boundLevels = { sub: (audioSubBassLevel || 0) * calmAudioK, mids: (audioMidsLevel || 0) * calmAudioK, treble: (audioTrebleLevel || 0) * calmAudioK, energy: (audioEnergy || 0) * calmAudioK };
-    const audioBound = !!(isAudioEnabled && isAudioReactive && audioBindings && audioBindings.length > 0);
+    // Bindings to an LFO (or any non-sound source) apply even with audio off; audio bands then read as zero.
+    const modClock = performance.now() / 1000;
+    const audioBound = !!(audioBindings && audioBindings.length > 0 && ((isAudioEnabled && isAudioReactive) || hasSoundlessSource(audioBindings)));
     const renderColors = driftedColors;
 
     const drawCtx: DrawCtx = {
@@ -575,7 +578,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
       resolutionMultiplier: effectiveResolutionMultiplier,
     };
 
-    if (audioBound) applyAudioBindings(drawCtx, audioBindings, boundLevels);
+    if (audioBound) applyAudioBindings(drawCtx, audioBindings, boundLevels, modClock);
     setTileWallSource(drawCtx);
     // The styled-field clock (advanced in InteractiveGradient.tsx) scales its rate by
     // the Speed this frame actually drew with, so an audio binding on Speed steers it.
@@ -601,8 +604,8 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     // than before (moved up from just before the effects loop) so the
     // gradient-pipeline eligibility check below can peek at upcoming
     // effects' contexts before any of them, or the gradient, actually draws.
-    const audioBoundOverrides = (isAudioEnabled && isAudioReactive && audioBindings && audioBindings.length > 0)
-      ? computeAudioBoundOverrides(params, audioBindings, { sub: audioSubBassLevel || 0, mids: audioMidsLevel || 0, treble: audioTrebleLevel || 0, energy: audioEnergy || 0 })
+    const audioBoundOverrides = audioBound
+      ? computeAudioBoundOverrides(params, audioBindings, { sub: audioSubBassLevel || 0, mids: audioMidsLevel || 0, treble: audioTrebleLevel || 0, energy: audioEnergy || 0 }, modClock)
       : null;
 
     // Builds the same per-effect context the old forEach built inline —
