@@ -17,8 +17,9 @@ export const SWITCH_TRANSITIONS: { id: SwitchTransition; label: string; hint: st
 const KEY = 'wavSwitchTransition';
 const valid = (v: unknown): v is SwitchTransition => v === 'fade' || v === 'push' || v === 'snap' || v === 'grow';
 
+// There is no longer a setting for this in the app, so a choice saved by an earlier version is dropped and everything fades.
 function read(): SwitchTransition {
-  try { const s = localStorage.getItem(KEY); if (valid(s)) return s; } catch { /* storage blocked: fall through */ }
+  try { localStorage.removeItem(KEY); } catch { /* storage blocked: nothing to clear */ }
   return 'fade';
 }
 let value: SwitchTransition = read();
