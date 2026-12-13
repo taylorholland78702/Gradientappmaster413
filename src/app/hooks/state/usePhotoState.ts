@@ -11,7 +11,7 @@ export function usePhotoState() {
   // ever reads .width/.height and passes this straight to ctx.drawImage(),
   // both of which HTMLCanvasElement supports identically to
   // HTMLImageElement, so no downstream code needs to care which it got.
-  const photoImageRef = useRef<HTMLImageElement | HTMLCanvasElement | null>(null);
+  const photoImageRef = useRef<HTMLImageElement | HTMLCanvasElement | HTMLVideoElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
 
   return {

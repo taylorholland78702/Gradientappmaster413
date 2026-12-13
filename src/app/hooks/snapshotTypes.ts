@@ -315,7 +315,7 @@ export type SnapshotSetters = {
 };
 
 export type SnapshotParams = SnapshotValues & SnapshotSetters & {
-  photoImageRef: MutableRefObject<HTMLCanvasElement | HTMLImageElement>;
+  photoImageRef: MutableRefObject<HTMLCanvasElement | HTMLImageElement | HTMLVideoElement>;
 };
 
 // What buildSnapshot returns and applySnapshot accepts: any subset of the saved values (older presets lack newer fields).

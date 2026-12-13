@@ -1,3 +1,4 @@
+import { isCameraSupported } from '../utils/cameraSource';
 import React, { useMemo, useState } from 'react';
 import { Shuffle } from '@phosphor-icons/react';
 import { type EffectType } from '../constants/gradientEffects';
@@ -51,6 +52,9 @@ export interface EffectsTabProps {
   // Photo
   handlePhotoFileClick: () => void;
   photoFileName: string;
+  cameraFacing: 'user' | 'environment' | null;
+  startCameraSource: (facing: 'user' | 'environment') => void;
+  stopCameraSource: () => void;
   photoBlendMode: 'source-over' | 'multiply' | 'screen' | 'overlay'; setPhotoBlendMode: (v: 'source-over' | 'multiply' | 'screen' | 'overlay') => void;
   photoOpacity: number; setPhotoOpacity: (v: number) => void;
   // Chromatic Trails
@@ -311,7 +315,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
     isEmojiPickerOpen, setIsEmojiPickerOpen, emojiPickerSearch, setEmojiPickerSearch,
     liquidStrength, setLiquidStrength, liquidScale, setLiquidScale,
     crtIntensity, setCrtIntensity, crtScanlineSpacing, setCrtScanlineSpacing,
-    handlePhotoFileClick, photoFileName, photoBlendMode, setPhotoBlendMode, photoOpacity, setPhotoOpacity,
+    handlePhotoFileClick, photoFileName, cameraFacing, startCameraSource, stopCameraSource, photoBlendMode, setPhotoBlendMode, photoOpacity, setPhotoOpacity,
     chromaticTrailsDecay, setChromaticTrailsDecay, chromaticTrailsOffset, setChromaticTrailsOffset,
     pixelSize, setPixelSize, triangleSize, setTriangleSize, triangulateVariation, setTriangulateVariation,
     chromaticOffset, setChromaticOffset, chromaticAngle, setChromaticAngle,
@@ -1070,6 +1074,22 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                       title={photoFileName || 'Upload a photo'}
                     >{photoFileName ? `📷 ${photoFileName}` : 'Upload Photo…'}</button>
                   </div>
+                  {isCameraSupported() && (
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => (cameraFacing ? stopCameraSource() : startCameraSource('user'))}
+                        className="flex-1 px-2 py-1 text-[10px] font-semibold bg-wav-hover text-white hover:bg-wav-active transition-all truncate"
+                        title={cameraFacing ? 'Turn the camera off' : 'Use the camera as the picture, live'}
+                      >{cameraFacing ? 'Stop camera' : 'Use camera'}</button>
+                      {cameraFacing && (
+                        <button
+                          onClick={() => startCameraSource(cameraFacing === 'user' ? 'environment' : 'user')}
+                          className="px-2 py-1 text-[10px] font-semibold bg-wav-hover text-white hover:bg-wav-active transition-all"
+                          title="Switch between the front and back camera"
+                        >Flip</button>
+                      )}
+                    </div>
+                  )}
                   <TabGrid ariaLabel="photoBlendMode" value={photoBlendMode} onChange={setPhotoBlendMode} options={[{ id: 'overlay', label: 'Overlay' }, { id: 'multiply', label: 'Multiply' }, { id: 'screen', label: 'Screen' }, { id: 'source-over', label: 'Normal' }]} />
                   <SliderRow label="Opacity:" value={photoOpacity} onChange={setPhotoOpacity} min="0" max="100" />
                 </EffectSection>

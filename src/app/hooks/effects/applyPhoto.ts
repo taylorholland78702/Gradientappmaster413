@@ -1,4 +1,5 @@
 import type { EffectCtx } from '../canvasDrawTypes';
+import { sourceSize, isMirrored } from '../../utils/cameraSource';
 // Deterministic pseudo-random in [0,1) from two integers — used so each
 // shatter tile always flies in the same direction/distance ratio every
 // frame (only the overall magnitude changes with the live bass level),
@@ -215,7 +216,9 @@ export function applyPhoto(P: EffectCtx): void {
             ctx.globalAlpha = Math.max(0, Math.min(1, photoOpacity / 100 + photoAudioOpacityBoost));
             ctx.globalCompositeOperation = photoBlendMode;
             const canvasAspect = displayWidth / displayHeight;
-            const imgAspect = photoImg.width / photoImg.height;
+            const photoSize = sourceSize(photoImg as { width: number; height: number; videoWidth?: number; videoHeight?: number });
+            const imgAspect = photoSize.w / photoSize.h;
+            if (isMirrored(photoImg)) { ctx.translate(displayWidth, 0); ctx.scale(-1, 1); }
             let dw, dh, dx, dy;
             if (imgAspect > canvasAspect) {
               dh = displayHeight;
@@ -250,10 +253,10 @@ export function applyPhoto(P: EffectCtx): void {
                   const destTileX = dx + tx * tileSize;
                   const destTileW = Math.min(tileSize, dx + dw - destTileX);
                   if (destTileW <= 0) continue;
-                  const srcTileX = ((destTileX - dx) / dw) * photoImg.width;
-                  const srcTileY = ((destTileY - dy) / dh) * photoImg.height;
-                  const srcTileW = (destTileW / dw) * photoImg.width;
-                  const srcTileH = (destTileH / dh) * photoImg.height;
+                  const srcTileX = ((destTileX - dx) / dw) * photoSize.w;
+                  const srcTileY = ((destTileY - dy) / dh) * photoSize.h;
+                  const srcTileW = (destTileW / dw) * photoSize.w;
+                  const srcTileH = (destTileH / dh) * photoSize.h;
                   const angle = tileHash(tx, ty) * Math.PI * 2;
                   const mag = 0.4 + tileHash(tx + 1000, ty + 1000) * 0.6;
                   const offX = Math.cos(angle) * maxDisplacement * mag;
