@@ -64,6 +64,7 @@ export function ExportPopout({
         )}
       </div>
       <GifLoopRow />
+      {!isMobile && <LiveOutputRow copiedKey={copiedKey} copyText={copyText} />}
       {!isMobile && !aimed && (
         <div className="flex flex-col gap-1 pt-1 border-t border-wav-line">
           <span className="text-[10px] text-wav-text-2" title="How big the Record button's video is">Video size</span>
@@ -104,6 +105,29 @@ function GifLoopRow() {
         onChange={setLoop}
       />
       {loop > 0 && <p className="text-[10px] text-wav-text-3">Stops by itself and loops cleanly. Turn the sound off for the cleanest result.</p>}
+    </div>
+  );
+}
+
+// A second window that mirrors this one with no controls, for a projector or a capture app (OBS, a virtual camera).
+const liveOutputUrl = () => `${window.location.origin}${window.location.pathname}?display=1`;
+function LiveOutputRow({ copiedKey, copyText }: { copiedKey: string | null; copyText: (key: string, text: string) => void }) {
+  return (
+    <div className="flex flex-col gap-1 pt-1 border-t border-wav-line">
+      <span className="text-[10px] text-wav-text-2" title="A clean second window that follows this one live">Live output</span>
+      <div className="flex gap-1">
+        <button
+          onClick={() => { window.open(liveOutputUrl(), 'wavLiveOutput', 'popup,width=1280,height=720'); }}
+          title="Opens a window with no controls that follows everything you change here"
+          className={choice(false, 'flex-1')}
+        >Open window</button>
+        <button
+          onClick={() => copyText('live-output', liveOutputUrl())}
+          title="Copy the link to open it on another screen"
+          className={choice(copiedKey === 'live-output', 'flex-1')}
+        >{copiedKey === 'live-output' ? 'Copied' : 'Copy link'}</button>
+      </div>
+      <p className="text-[10px] text-wav-text-3">Double-click it for full screen. To stream, capture that window in OBS or your video-call app.</p>
     </div>
   );
 }
