@@ -57,3 +57,14 @@ describe('echo wall frame choice', () => {
   });
   it('falls back to the oldest frame when the history is too short', () => { expect(echoIndex(times, 0.4, 5)).toBe(0); expect(echoIndex([], 1, 0)).toBe(0); });
 });
+
+import { mosaicDeal } from './photoLooks';
+describe('mosaic deal', () => {
+  it('gives every cell a different look and hands them along each round', () => {
+    for (const n of [2, 3]) {
+      const a = mosaicDeal(n, 0);
+      expect(new Set(a).size).toBe(n * n);
+      expect(mosaicDeal(n, 1)).not.toEqual(a);
+    }
+  });
+});
