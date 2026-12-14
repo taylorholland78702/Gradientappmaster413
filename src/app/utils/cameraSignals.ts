@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { findBlobs, trackBlobs, type Blob } from './blobTracker';
 
 // The camera as a modulation source. While the camera is on, each frame is shrunk to a small grey picture and compared with the one
 // before, which gives four signals, each 0 to 1, that any binding can listen to like a sound band, an LFO or a MIDI control:
@@ -43,6 +44,11 @@ const values: Record<CameraBand, number> = { 'cam:motion': 0, 'cam:light': 0, 'c
 export const getCameraValue = (band: string): number => (isCameraBand(band) ? values[band] : 0);
 export const resetCameraValues = (): void => { values['cam:motion'] = 0; values['cam:light'] = 0; values['cam:x'] = 0.5; values['cam:y'] = 0.5; };
 
+// The moving regions of the latest frame, for the Blobs and Tracer looks.
+let blobs: Blob[] = [];
+const blobIds = { n: 1 };
+export const getBlobs = (): Blob[] => blobs;
+
 let active = false;
 const listeners = new Set<() => void>();
 const setActive = (a: boolean) => { if (a !== active) { active = a; listeners.forEach(l => l()); } };
@@ -69,6 +75,7 @@ export function startCameraSignals(video: HTMLVideoElement, mirrored: boolean): 
     const cur = new Uint8Array(W * H);
     for (let i = 0; i < cur.length; i++) cur[i] = (px[i * 4] * 77 + px[i * 4 + 1] * 150 + px[i * 4 + 2] * 29) >> 8;
     const s = analyzeFrames(prev, cur);
+    blobs = trackBlobs(blobs, prev ? findBlobs(prev, cur, W, H) : [], blobIds);
     prev = cur;
     // Quick to rise, slower to fall, so a wave reads as a swell and not a flicker.
     const a = s.motion > values['cam:motion'] ? 0.6 : 0.15;
@@ -87,5 +94,6 @@ export function startCameraSignals(video: HTMLVideoElement, mirrored: boolean): 
 export function stopCameraSignals(): void {
   if (timer !== undefined) { window.clearInterval(timer); timer = undefined; }
   resetCameraValues();
+  blobs = [];
   setActive(false);
 }

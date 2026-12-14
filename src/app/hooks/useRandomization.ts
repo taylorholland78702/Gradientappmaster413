@@ -338,7 +338,7 @@ export function useRandomization(params: RandomizationParams) {
     setPhotoLookGlow(0);
 
     // Photo effect
-    setPhotoLook((['clean', 'herringbone', 'scanlines', 'tear', 'ghost', 'chroma', 'relief', 'contour', 'goop', 'jelly'] as const)[Math.floor(Math.random() * 10)]);
+    setPhotoLook((['clean', 'herringbone', 'scanlines', 'tear', 'ghost', 'chroma', 'relief', 'contour', 'goop', 'jelly', 'blobs', 'tracer'] as const)[Math.floor(Math.random() * 12)]);
     setPhotoLookAmount(Math.round((0.3 + Math.random() * 0.6) * 20) / 20);
     setPhotoLookSize(Math.round((0.7 + Math.random() * 1.5) * 10) / 10);
 
