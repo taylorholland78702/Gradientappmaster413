@@ -157,6 +157,13 @@ export interface RandomizationParams {
   setSlitScanDirection: (value: SetStateAction<"radial" | "horizontal" | "vertical" | "circular">) => void;
   setSlitScanHistory: (value: SetStateAction<number>) => void;
   setSlitScanSpeed: (value: SetStateAction<number>) => void;
+  setSplitMode: (value: SetStateAction<"bars" | "diagonal">) => void;
+  setSplitStyle: (value: SetStateAction<number>) => void;
+  setSplitSize: (value: SetStateAction<number>) => void;
+  setSplitOpacity: (value: SetStateAction<number>) => void;
+  setLayerMode: (value: SetStateAction<"screen" | "multiply">) => void;
+  setLayerStyle: (value: SetStateAction<number>) => void;
+  setLayerOpacity: (value: SetStateAction<number>) => void;
   setPhotoLookPhase: (value: SetStateAction<number>) => void;
   setPhotoLookChroma: (value: SetStateAction<number>) => void;
   setPhotoLookGlow: (value: SetStateAction<number>) => void;

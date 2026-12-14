@@ -188,6 +188,8 @@
   "posterize": "Posterize",
   "shift": "Shift",
   "slit-scan": "Slit-Scan",
+  "layersplit": "Layer Split",
+  "layer": "Layer",
   "row-slide": "Row Slide",
   "tile-wall": "Tile Wall",
   "glass-lens": "Glass Lens",
