@@ -164,6 +164,7 @@ import { useFullscreenSync } from '../hooks/useFullscreenSync';
 import { useFullscreenMode } from '../hooks/useFullscreenMode';
 import { RAT_PACK_PRESETS } from '../constants/ratPackPresets';
 import { FRESH_LOOKS_PRESETS } from '../constants/freshLooksPresets';
+import { usePacks, installedPackPresets } from '../hooks/usePacks';
 import { useResolutionBudget } from '../hooks/useResolutionBudget';
 import { GradientAppView } from './GradientAppView';
 import { useMasterClock } from '../hooks/useMasterClock';
@@ -652,7 +653,8 @@ export function InteractiveGradient() {
     deleteFolder,
   } = presets;
   // The built-in Rat Pack presets are listed first; the preset functions only ever touch the saved ones (they look them up by id).
-  const presetsWithBuiltIns = useMemo(() => [...RAT_PACK_PRESETS, ...FRESH_LOOKS_PRESETS, ...savedPresets], [savedPresets]);
+  const packs = usePacks();
+  const presetsWithBuiltIns = useMemo(() => [...RAT_PACK_PRESETS, ...FRESH_LOOKS_PRESETS, ...installedPackPresets(packs), ...savedPresets], [savedPresets, packs]);
   // A built-in look is a curated palette, so loading one also stops Auto colour from wandering it off the chosen colours.
   const loadPresetAndHoldColours = (preset: Parameters<typeof loadPreset>[0]) => {
     loadPreset(preset);
