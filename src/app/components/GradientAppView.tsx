@@ -189,7 +189,7 @@ export function GradientAppView(p: GradientAppViewParams) {
         <input
           ref={photoInputRef}
           type="file"
-          accept="image/*"
+          accept="image/*,video/*"
           onChange={handlePhotoFileChange}
           className="hidden"
         />

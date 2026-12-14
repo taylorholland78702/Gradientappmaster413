@@ -1079,8 +1079,8 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                     <button
                       onClick={handlePhotoFileClick}
                       className="flex-1 px-2 py-1 text-[10px] font-semibold bg-wav-hover text-white hover:bg-wav-active transition-all truncate"
-                      title={photoFileName || 'Upload a photo'}
-                    >{photoFileName ? `📷 ${photoFileName}` : 'Upload Photo…'}</button>
+                      title={photoFileName || 'Upload a photo or a video'}
+                    >{photoFileName ? `📷 ${photoFileName}` : 'Upload Photo or Video…'}</button>
                   </div>
                   {isCameraSupported() && (
                     <div className="flex items-center gap-1">
