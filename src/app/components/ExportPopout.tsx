@@ -2,17 +2,18 @@ import { ChoiceChips, choice } from './choice';
 import { useGifLoop, GIF_LOOP_LENGTHS } from '../hooks/useGifLoop';
 import { AudioMeter } from './AudioMeter';
 import { PictureRate } from './PictureRate';
+import { cssBlock, svgFile, lottieJson, tokensJson, handoffShape, type HandoffLook } from '../utils/handoff';
 import { embedSnippet, type EmbedKind } from '../utils/shareExport';
 import { AUDIO_OFFSETS_MS } from '../utils/videoEncoding';
 import { wallpaperTarget, VIDEO_SIZES, VIDEO_TARGETS, TAKE_LENGTHS, INSTAGRAM_VIDEO, estimateTakeMegabytes, videoTargetById, type VideoSize, type VideoTargetId, type TakeLength } from '../constants/exportOptions';
 
 // The "Save & share" popout: one Save PNG button (an 8K image shaped like this screen) and the embed snippets.
 export function ExportPopout({
-  isMobile, closePopover, copiedKey, copyText, currentPlayerUrl, saveWallpaper, videoSize, setVideoSize, videoTarget, setVideoTarget, takeLength, setTakeLength, audioOffset, setAudioOffset, audioHasSource, getAudioAnalyser,
+  isMobile, closePopover, copiedKey, copyText, currentPlayerUrl, getHandoffLook, saveWallpaper, videoSize, setVideoSize, videoTarget, setVideoTarget, takeLength, setTakeLength, audioOffset, setAudioOffset, audioHasSource, getAudioAnalyser,
 }: {
   isMobile: boolean;
   closePopover: () => void;
-  copiedKey: string | null; copyText: (key: string, text: string) => void; currentPlayerUrl: () => string;
+  copiedKey: string | null; copyText: (key: string, text: string) => void; currentPlayerUrl: () => string; getHandoffLook: () => HandoffLook;
   saveWallpaper: () => void;
   videoSize: VideoSize; setVideoSize: (v: VideoSize) => void;
   videoTarget: VideoTargetId; setVideoTarget: (v: VideoTargetId) => void;
@@ -76,6 +77,7 @@ export function ExportPopout({
           />
         </div>
       )}
+      <HandoffRow getLook={getHandoffLook} copiedKey={copiedKey} copyText={copyText} />
       <div className="flex flex-col gap-1 pt-1 border-t border-wav-line">
         <span className="text-[10px] text-wav-text-2" title="A snippet that shows this look, live, on any web page">Embed on a website</span>
         <div className="flex gap-1">
@@ -128,6 +130,31 @@ function LiveOutputRow({ copiedKey, copyText }: { copiedKey: string | null; copy
         >{copiedKey === 'live-output' ? 'Copied' : 'Copy link'}</button>
       </div>
       <p className="text-[10px] text-wav-text-3">Double-click it for full screen. To stream, capture that window in OBS or your video-call app.</p>
+    </div>
+  );
+}
+
+// Design handoff: this look's palette and shape as CSS, SVG, Lottie or tokens, for dropping into a design tool or a site.
+const saveText = (name: string, text: string, type: string) => {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+};
+function HandoffRow({ getLook, copiedKey, copyText }: { getLook: () => HandoffLook; copiedKey: string | null; copyText: (key: string, text: string) => void }) {
+  const shape = handoffShape(getLook().gradientType);
+  const hint = shape === 'conic' ? 'a sweep (Lottie shows it as a turning ramp)' : shape === 'radial' ? 'a glow from the middle' : 'a ramp at this angle';
+  return (
+    <div className="flex flex-col gap-1 pt-1 border-t border-wav-line">
+      <span className="text-[10px] text-wav-text-2" title="This look's colours and overall shape, for a design tool or a website">Design handoff</span>
+      <div className="grid grid-cols-2 gap-1">
+        <button onClick={() => copyText('handoff-css', cssBlock(getLook()))} title="CSS custom properties and the gradient" className={choice(copiedKey === 'handoff-css', 'min-w-0')}>{copiedKey === 'handoff-css' ? 'Copied' : 'Copy CSS'}</button>
+        <button onClick={() => copyText('handoff-tokens', tokensJson(getLook()))} title="The palette as design tokens (JSON)" className={choice(copiedKey === 'handoff-tokens', 'min-w-0')}>{copiedKey === 'handoff-tokens' ? 'Copied' : 'Copy tokens'}</button>
+        <button onClick={() => saveText('wav-gradient.svg', svgFile(getLook()), 'image/svg+xml')} title="A 1920 × 1080 vector file" className={choice(false, 'min-w-0')}>Save SVG</button>
+        <button onClick={() => saveText('wav-gradient.json', lottieJson(getLook()), 'application/json')} title="A 4 second looping Lottie animation" className={choice(false, 'min-w-0')}>Save Lottie</button>
+      </div>
+      <p className="text-[10px] text-wav-text-3">Colours and shape only: {hint}. The live pattern is drawn by the app and cannot be written out.</p>
     </div>
   );
 }

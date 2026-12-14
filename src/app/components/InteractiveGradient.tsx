@@ -1418,7 +1418,7 @@ export function InteractiveGradient() {
     audioPanelState={audioPanelState} audioRef={audioRef} autoShuffleIntervalSec={autoShuffleIntervalSec} autoShufflePopoverAnchor={autoShufflePopoverAnchor}
     autoShufflePopoverRef={autoShufflePopoverRef} autoShuffleScope={autoShuffleScope} canvasRef={canvasRef} containerRef={containerRef}
     controlDrawerTabProps={controlDrawerTabProps} controlRailProps={controlRailProps} copiedKey={copiedKey} copyText={copyText}
-    currentPlayerUrl={currentPlayerUrl} dismissWavHint={dismissWavHint} drawerRef={drawerRef} exportAsPNG={exportAsPNG} saveWallpaper={saveWallpaper}
+    currentPlayerUrl={currentPlayerUrl} getHandoffLook={() => ({ colors: gradientColors, stops: paletteStops, gradientType, angle: gradientAngle })} dismissWavHint={dismissWavHint} drawerRef={drawerRef} exportAsPNG={exportAsPNG} saveWallpaper={saveWallpaper}
     exportAspect={exportAspect} exportSize={exportSize} videoSize={videoSize} setVideoSize={setVideoSize} videoTarget={videoTarget} setVideoTarget={setVideoTarget} takeLength={takeLength} setTakeLength={setTakeLength} audioOffset={audioOffset} setAudioOffset={setAudioOffset} audioHasSource={!!audioFile || isMicActive} getAudioAnalyser={() => analyserRef.current} fileInputRef={fileInputRef} handleFileUpload={handleFileUpload}
     handleMouseDown={handleMouseDown} handleMouseMove={handleMouseMove} handleMouseUp={handleMouseUp} handlePhotoFileChange={handlePhotoFileChange}
     handleTouchCancel={handleTouchCancel} handleTouchEnd={handleTouchEnd} handleTouchMove={handleTouchMove} handleTouchStart={handleTouchStart}
