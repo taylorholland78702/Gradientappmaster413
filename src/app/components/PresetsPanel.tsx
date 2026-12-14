@@ -6,6 +6,8 @@ import { usePlaylist, playFolder, stopPlaylist, setPlaylistHold, setPlaylistOrde
 import { shareParam } from '../utils/shareLink';
 import { RAT_PACK_FOLDER } from '../constants/ratPackPresets';
 import { FRESH_LOOKS_FOLDER } from '../constants/freshLooksPresets';
+import { STARTER_PACK_FOLDER } from '../constants/starterPackPresets';
+import { PacksSection } from './PacksSection';
 
 interface Preset {
   id: string;
@@ -298,6 +300,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
           <ChoiceChips ariaLabel="Show order" options={PLAYLIST_ORDERS.map(o => ({ id: o.id, label: o.label, title: o.hint }))} value={playlist.order} onChange={setPlaylistOrder} />
         </div>
       )}
+      <PacksSection />
       <ShowsSection getCurrentLook={getCurrentLook} folders={grouped.map(g => ({ folder: g.folder, items: g.items.map(p => ({ name: p.name, data: p.data, builtin: p.builtin })) }))} />
       {/* Sign-in — anonymous sessions already save presets, but only in
           this browser; signing in with email lets the same presets follow
@@ -494,7 +497,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
                     {playlist.folder === folder ? <Stop weight="fill" className="w-3.5 h-3.5" /> : <Play weight="regular" className="w-3.5 h-3.5" />}
                   </button>
                 )}
-                {!isUncategorized && folder !== RAT_PACK_FOLDER && folder !== FRESH_LOOKS_FOLDER && renamingFolder !== folder && (
+                {!isUncategorized && folder !== RAT_PACK_FOLDER && folder !== FRESH_LOOKS_FOLDER && folder !== STARTER_PACK_FOLDER && renamingFolder !== folder && (
                   <div className={`flex items-center transition-opacity flex-shrink-0 ${isMobile ? 'opacity-60' : 'opacity-0 group-hover:opacity-100'}`}>
                     <button
                       onClick={(e) => { e.stopPropagation(); setRenamingFolder(folder); setRenamingFolderValue(folder); }}
