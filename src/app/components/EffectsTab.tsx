@@ -141,7 +141,7 @@ export interface EffectsTabProps {
   photoLookPhase: number; setPhotoLookPhase: (v: number) => void;
   photoLookChroma: number; setPhotoLookChroma: (v: number) => void;
   photoLookGlow: number; setPhotoLookGlow: (v: number) => void;
-  photoLook: "clean" | "herringbone" | "scanlines" | "tear" | "ghost" | "chroma" | "relief" | "contour" | "goop" | "jelly" | "blobs" | "tracer"; setPhotoLook: (v: "clean" | "herringbone" | "scanlines" | "tear" | "ghost" | "chroma" | "relief" | "contour" | "goop" | "jelly" | "blobs" | "tracer") => void;
+  photoLook: "clean" | "herringbone" | "scanlines" | "tear" | "ghost" | "chroma" | "relief" | "contour" | "goop" | "jelly" | "blobs" | "tracer" | "echo" | "echoquad"; setPhotoLook: (v: "clean" | "herringbone" | "scanlines" | "tear" | "ghost" | "chroma" | "relief" | "contour" | "goop" | "jelly" | "blobs" | "tracer" | "echo" | "echoquad") => void;
   photoLookAmount: number; setPhotoLookAmount: (v: number) => void;
   photoLookSize: number; setPhotoLookSize: (v: number) => void;
   vignetteMode: "edge" | "spotlight"; setVignetteMode: (v: "edge" | "spotlight") => void;
