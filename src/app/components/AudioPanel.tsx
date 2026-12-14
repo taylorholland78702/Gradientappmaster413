@@ -14,7 +14,7 @@ import { TAB_AUDIO_ID } from '../constants/audioInput';
 import { useLearn, BAND_LABELS as LEARN_LABELS, BAND_COLORS, NEW_BINDING_AMOUNT } from './LearnContext';
 import { randomBindings } from '../utils/randomBindings';
 import { usePitchMode, PITCH_MODES, audioPitch, type PitchMode } from '../utils/audioPitch';
-import { LFO_SHAPES, LFO_MIN_HZ, LFO_MAX_HZ, parseLfo, lfoBand, lfoValue, roundHz, isLfoBand, type LfoShape } from '../utils/modSources';
+import { LFO_SHAPES, LFO_MIN_HZ, LFO_MAX_HZ, LFO_SYNC_RATES, parseLfo, lfoBand, lfoSyncBand, modLevel, roundHz, isLfoBand, type LfoShape } from '../utils/modSources';
 import { getMidiValue, isMidiBand, useMidiState, enableMidi, disableMidi, armMidiLearn, cancelMidiLearn, parseMidi, midiBand, midiLabel } from '../utils/midiBus';
 import { CAMERA_BANDS, CAMERA_BAND_LABELS, isCameraBand, getCameraValue, useCameraActive } from '../utils/cameraSignals';
 import { useAudioSync, AUDIO_SYNC_MAX_MS } from '../hooks/useAudioSync';
@@ -209,7 +209,7 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
   const [, lfoTick] = useState(0);
   useEffect(() => { if (!hasLfo) return; const id = window.setInterval(() => lfoTick(n => n + 1), 100); return () => window.clearInterval(id); }, [hasLfo]);
   const bandLevel = (band: AudioBinding['band']) =>
-    isLfoBand(band) ? lfoValue(parseLfo(band)!, performance.now() / 1000) : isMidiBand(band) ? getMidiValue(band) : isCameraBand(band) ? getCameraValue(band) :
+    isLfoBand(band) ? modLevel(band, { sub: 0, mids: 0, treble: 0, energy: 0 }, performance.now() / 1000) : isMidiBand(band) ? getMidiValue(band) : isCameraBand(band) ? getCameraValue(band) :
     band === 'sub' ? liveSubBassLevel : band === 'mids' ? liveMidsLevel : band === 'treble' ? liveTrebleLevel
       : Math.max(liveSubBassLevel, liveBassLevel, liveMidsLevel, liveTrebleLevel);
 
@@ -458,18 +458,30 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
                               <select
                                 aria-label={`LFO shape for ${bindingName}`}
                                 value={l.shape}
-                                onChange={(e) => setAudioBindings(prev => prev.map(x => x.id === b.id ? { ...x, band: lfoBand(e.target.value as LfoShape, l.hz) } : x))}
+                                onChange={(e) => setAudioBindings(prev => prev.map(x => x.id === b.id ? { ...x, band: l.sync ? lfoSyncBand(e.target.value as LfoShape, l.sync) : lfoBand(e.target.value as LfoShape, l.hz) } : x))}
                                 className="text-[10px] text-white bg-wav-field border border-wav-line rounded px-1 py-0.5 flex-shrink-0"
                               >
                                 {LFO_SHAPES.map(sh => <option key={sh.id} value={sh.id}>{sh.label}</option>)}
                               </select>
-                              <input
-                                type="number" min={LFO_MIN_HZ} max={LFO_MAX_HZ} step={0.05} value={l.hz}
-                                aria-label={`LFO rate in hertz for ${bindingName}`}
-                                title="How many times a second the LFO repeats"
-                                onChange={(e) => { const v = Number(e.target.value); if (Number.isFinite(v)) setAudioBindings(prev => prev.map(x => x.id === b.id ? { ...x, band: lfoBand(l.shape, roundHz(v)) } : x)); }}
-                                className="w-12 text-[10px] text-white bg-wav-field border border-wav-line rounded px-1 py-0.5 flex-shrink-0"
-                              />
+                              <select
+                                aria-label={`LFO rate mode for ${bindingName}`}
+                                value={l.sync ? String(l.sync) : 'free'}
+                                title="Free runs at a set speed; the others lock to the music's tempo and make one cycle in that length of time (120 BPM until a tempo is heard)"
+                                onChange={(e) => setAudioBindings(prev => prev.map(x => x.id === b.id ? { ...x, band: e.target.value === 'free' ? lfoBand(l.shape, l.hz || 0.25) : lfoSyncBand(l.shape, Number(e.target.value)) } : x))}
+                                className="text-[10px] text-white bg-wav-field border border-wav-line rounded px-1 py-0.5 flex-shrink-0"
+                              >
+                                <option value="free">Hz</option>
+                                {LFO_SYNC_RATES.map(r => <option key={r.cycles} value={String(r.cycles)}>{r.label}</option>)}
+                              </select>
+                              {!l.sync && (
+                                <input
+                                  type="number" min={LFO_MIN_HZ} max={LFO_MAX_HZ} step={0.05} value={l.hz}
+                                  aria-label={`LFO rate in hertz for ${bindingName}`}
+                                  title="How many times a second the LFO repeats"
+                                  onChange={(e) => { const v = Number(e.target.value); if (Number.isFinite(v)) setAudioBindings(prev => prev.map(x => x.id === b.id ? { ...x, band: lfoBand(l.shape, roundHz(v)) } : x)); }}
+                                  className="w-12 text-[10px] text-white bg-wav-field border border-wav-line rounded px-1 py-0.5 flex-shrink-0"
+                                />
+                              )}
                             </>);
                           })()}
                           {/* What it is doing right now: the band's live level times the amount. */}

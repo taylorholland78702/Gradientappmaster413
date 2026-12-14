@@ -41,3 +41,28 @@ describe('LFO sources', () => {
     expect(ctx2.fieldScale).toBeCloseTo(1, 6);
   });
 });
+
+import { lfoSyncBand, LFO_SYNC_RATES, lfoValue as lfoV, barPosition } from './modSources';
+import { audioMotion as am, NEUTRAL_MOTION } from './audioMotion';
+
+describe('tempo-synced LFO', () => {
+  it('round-trips through the band string', () => {
+    for (const r of LFO_SYNC_RATES) { const l = parseLfo(lfoSyncBand('tri', r.cycles))!; expect(l.sync).toBe(r.cycles); expect(l.shape).toBe('tri'); }
+    expect(parseLfo('lfo:sine:b3')).toBeNull();
+    expect(parseLfo('lfo:sine:0.5')!.sync).toBeUndefined();
+  });
+  it('makes the set number of cycles per bar', () => {
+    const l = parseLfo(lfoSyncBand('saw', 4))!;
+    expect(lfoV(l, 0, 0)).toBeCloseTo(0); expect(lfoV(l, 0, 0.125)).toBeCloseTo(0.5); expect(lfoV(l, 0, 0.25)).toBeCloseTo(0);
+    expect(lfoV(parseLfo(lfoSyncBand('saw', 0.5))!, 0, 1)).toBeCloseTo(0.5);
+  });
+  it('follows the beat grid when locked and the clock otherwise', () => {
+    Object.assign(am, NEUTRAL_MOTION, { locked: true, bpm: 120, barPhase: 0.25 });
+    const a = barPosition(10);
+    am.barPhase = 0.9; expect(barPosition(10.1)).toBeCloseTo(a + 0.65);
+    am.barPhase = 0.05; expect(barPosition(10.2)).toBeCloseTo(1.05);
+    Object.assign(am, NEUTRAL_MOTION);
+    const before = barPosition(20); const after = barPosition(22);
+    expect(after - before).toBeCloseTo(1, 1);
+  });
+});

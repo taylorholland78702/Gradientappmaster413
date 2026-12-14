@@ -1,6 +1,7 @@
 import type { AudioBand } from '../hooks/state/useAudioBindingsState';
 import { getMidiValue, isMidiBand } from './midiBus';
 import { getCameraValue, isCameraBand } from './cameraSignals';
+import { audioMotion } from './audioMotion';
 
 // What a modulation binding can listen to: one of the four audio bands, or a low-frequency oscillator (LFO).
 // An LFO is written into the binding's band as 'lfo:<shape>:<hertz>' (for example 'lfo:tri:0.25'), so the shape and rate are
@@ -16,22 +17,32 @@ export const LFO_SHAPES: { id: LfoShape; label: string }[] = [
 export const LFO_MIN_HZ = 0.02;
 export const LFO_MAX_HZ = 8;
 
-export interface Lfo { shape: LfoShape; hz: number }
+// `sync` set means the LFO is locked to the music's tempo: it makes that many cycles per bar, instead of `hz` cycles a second.
+export interface Lfo { shape: LfoShape; hz: number; sync?: number }
+export const LFO_SYNC_RATES: { cycles: number; label: string }[] = [
+  { cycles: 0.25, label: '4 bars' }, { cycles: 0.5, label: '2 bars' }, { cycles: 1, label: '1 bar' },
+  { cycles: 2, label: '1/2 bar' }, { cycles: 4, label: '1 beat' }, { cycles: 8, label: '1/2 beat' },
+];
 const clampHz = (hz: number) => (Number.isFinite(hz) ? Math.min(LFO_MAX_HZ, Math.max(LFO_MIN_HZ, hz)) : 0.25);
 // Rate steps are a little coarser the faster it goes, so the control feels even across 0.02 to 8 Hz.
 export const roundHz = (hz: number) => { const c = clampHz(hz); return c < 0.5 ? Math.round(c * 100) / 100 : c < 2 ? Math.round(c * 20) / 20 : Math.round(c * 10) / 10; };
 
 export function lfoBand(shape: LfoShape, hz: number): string { return `lfo:${shape}:${roundHz(hz)}`; }
+export function lfoSyncBand(shape: LfoShape, cycles: number): string { return `lfo:${shape}:b${cycles}`; }
 export function parseLfo(band: string): Lfo | null {
   if (!band.startsWith('lfo:')) return null;
-  const [, shape, hz] = band.split(':');
+  const [, shape, rate] = band.split(':');
   if (!LFO_SHAPES.some(s => s.id === shape)) return null;
-  return { shape: shape as LfoShape, hz: clampHz(Number(hz)) };
+  if (rate && rate.startsWith('b')) {
+    const cycles = LFO_SYNC_RATES.find(r => r.cycles === Number(rate.slice(1)));
+    return cycles ? { shape: shape as LfoShape, hz: 0, sync: cycles.cycles } : null;
+  }
+  return { shape: shape as LfoShape, hz: clampHz(Number(rate)) };
 }
 export const isLfoBand = (band: string): boolean => parseLfo(band) !== null;
 export const bandLabel = (band: string): string => {
   const l = parseLfo(band);
-  if (l) return `LFO ${LFO_SHAPES.find(s => s.id === l.shape)!.label} ${l.hz} Hz`;
+  if (l) return `LFO ${LFO_SHAPES.find(s => s.id === l.shape)!.label} ${l.sync ? LFO_SYNC_RATES.find(r => r.cycles === l.sync)!.label : `${l.hz} Hz`}`;
   return band.charAt(0).toUpperCase() + band.slice(1);
 };
 
@@ -39,8 +50,8 @@ export const bandLabel = (band: string): string => {
 const stepHash = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
 // The LFO's value, 0 to 1, at `tSec` seconds on the clock.
-export function lfoValue(l: Lfo, tSec: number): number {
-  const ph = tSec * l.hz;
+export function lfoValue(l: Lfo, tSec: number, bars = 0): number {
+  const ph = l.sync ? bars * l.sync : tSec * l.hz;
   const f = ph - Math.floor(ph);
   switch (l.shape) {
     case 'sine': return 0.5 - 0.5 * Math.cos(f * Math.PI * 2);
@@ -52,12 +63,34 @@ export function lfoValue(l: Lfo, tSec: number): number {
 }
 
 // One number for any band: the audio level if it is an audio band, the LFO's value if it is an LFO, or a MIDI control's value.
+// Where we are in the music, counted in bars, for tempo-synced LFOs. Locked to the beat grid when a tempo has been found, so a
+// cycle starts on the beat; otherwise it runs from the clock at the last tempo heard (120 BPM if none yet).
+const FALLBACK_BPM = 120;
+let barCount = 0;
+let lastBarPhase = 0;
+let freeBars = 0;
+let freeAt = 0;
+let lastBpm = FALLBACK_BPM;
+export function barPosition(tSec: number): number {
+  const m = audioMotion;
+  if (m.locked && m.bpm > 0) {
+    if (m.barPhase < lastBarPhase - 0.5) barCount++;
+    lastBarPhase = m.barPhase;
+    lastBpm = m.bpm;
+    freeBars = barCount + m.barPhase;
+    freeAt = tSec;
+    return freeBars;
+  }
+  if (freeAt > 0 && tSec > freeAt) freeBars += (tSec - freeAt) * (lastBpm / 240);
+  freeAt = tSec;
+  return freeBars;
+}
 export function modLevel(band: string, audio: Record<AudioBand, number>, tSec: number): number {
   if (isAudioBand(band)) return audio[band] ?? 0;
   if (isMidiBand(band)) return getMidiValue(band, tSec);
   if (isCameraBand(band)) return getCameraValue(band);
   const l = parseLfo(band);
-  return l ? lfoValue(l, tSec) : 0;
+  return l ? lfoValue(l, tSec, l.sync ? barPosition(tSec) : 0) : 0;
 }
 // Whether any binding listens to something other than sound, so the draw must apply bindings even with audio off.
 export const hasSoundlessSource = (bindings: { band: string }[] | undefined): boolean => !!bindings && bindings.some(b => !isAudioBand(b.band));
