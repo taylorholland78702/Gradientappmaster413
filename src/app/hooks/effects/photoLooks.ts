@@ -1,10 +1,12 @@
 // Video-style looks for the Photo effect, like the bent-TV looks of a circuit-bent set: the picture is drawn into a layer of its own
 // (a camera frame, or a still), bent there, and the layer is then blended onto the gradient with the Photo effect's own blend and
 // opacity. Everything is plain 2D canvas, so it works the same on every browser.
-export type PhotoLook = 'clean' | 'herringbone' | 'scanlines' | 'tear' | 'ghost' | 'chroma' | 'relief' | 'contour';
+import { getCameraValue } from '../../utils/cameraSignals';
+export type PhotoLook = 'clean' | 'herringbone' | 'scanlines' | 'tear' | 'ghost' | 'chroma' | 'relief' | 'contour' | 'goop' | 'jelly';
 export const PHOTO_LOOKS: { id: PhotoLook; label: string }[] = [
   { id: 'clean', label: 'Clean' }, { id: 'herringbone', label: 'Herringbone' }, { id: 'scanlines', label: 'Scan lines' }, { id: 'tear', label: 'Tear' },
   { id: 'ghost', label: 'Ghost' }, { id: 'chroma', label: 'Chroma' }, { id: 'relief', label: 'Relief' }, { id: 'contour', label: 'Contour' },
+  { id: 'goop', label: 'Goop' }, { id: 'jelly', label: 'Jelly' },
 ];
 
 // A cheap repeatable 0 to 1 from two numbers, so a band keeps its place for as long as its slice of time lasts.
@@ -38,7 +40,7 @@ export interface LookSettings { look: PhotoLook; amount: number; size: number; p
 
 // Relief and Contour read the picture's pixels: it is shrunk to a small grey picture, its edges are found, and the result is blown
 // back up. Relief lights the edges like an embossed plate; Contour draws them as thin bright lines on a dark ground.
-export function edgePixels(grey: Float32Array, w: number, h: number, look: 'relief' | 'contour', amount: number, out: Uint8ClampedArray): void {
+export function edgePixels(grey: Float32Array, w: number, h: number, look: 'relief' | 'contour' | 'goop' | 'jelly', amount: number, out: Uint8ClampedArray): void {
   const at = (x: number, y: number) => grey[Math.max(0, Math.min(h - 1, y)) * w + Math.max(0, Math.min(w - 1, x))];
   const gain = 1.5 + amount * 5;
   const thr = 0.55 - 0.45 * amount;
@@ -59,6 +61,16 @@ export function edgePixels(grey: Float32Array, w: number, h: number, look: 'reli
     }
   }
 }
+
+// How far a column of Goop has slid down at time `t`: a slow wandering value per column that only ever grows, so the picture drips
+// and never springs back. 0 to 1.
+export function goopDrip(col: number, t: number): number {
+  const base = 0.5 + 0.5 * Math.sin(col * 0.37 + t * 0.6) * Math.sin(col * 0.113 - t * 0.41 + 1.7);
+  return Math.max(0, Math.min(1, base * base * (0.55 + 0.45 * hash(col, 7))));
+}
+
+// How much the picture is moving: the camera's motion when a camera or a clip is the source, else nothing (a still goops gently).
+const liveMotion = (): number => getCameraValue('cam:motion');
 
 // Draws `src` bent by the look into a layer the size of the output canvas and returns it, or null when nothing needs doing (Clean
 // with the console untouched). Coordinates are display pixels; `pixelW` and `pixelH` are the canvas's real size.
@@ -140,6 +152,40 @@ export function renderLook(
       T.fillRect(0, 0, displayW, displayH);
       L.globalCompositeOperation = 'lighter';
       L.drawImage(buf.tint, 0, 0, pixelW, pixelH, off, 0, displayW, displayH);
+    }
+  } else if (look === 'goop') {
+    // The picture melts: every thin column slides down by its own amount and the gap it leaves is smeared from the column's top
+    // edge, so colour runs down like paint. Motion in the frame makes it run harder; a still drips slowly.
+    const strength = a * (0.35 + 1.4 * liveMotion());
+    const colW = Math.max(2, Math.round(2 + sz * 2));
+    for (let x = 0, i = 0; x < dw; x += colW, i++) {
+      const w = Math.min(colW, dw - x);
+      const drop = goopDrip(i, t) * strength * dh * 0.45;
+      const sx = (x / dw) * sw;
+      const swd = Math.max(1, (w / dw) * sw);
+      if (drop > 0.5) L.drawImage(src, sx, 0, swd, Math.max(1, sh / 400), dx + x, dy, w + 0.5, drop + 1);
+      L.drawImage(src, sx, 0, swd, sh, dx + x, dy + drop, w + 0.5, dh - drop);
+    }
+  } else if (look === 'jelly') {
+    // The whole picture wobbles like set jelly: rows sway sideways, then columns bob up and down, and a hand moving in the frame
+    // shakes it harder.
+    const amp = a * (0.3 + 1.2 * liveMotion()) * 18 * sz;
+    buf.tint = sized(buf.tint, pixelW, pixelH);
+    const T = buf.tint.getContext('2d');
+    if (!T) return null;
+    T.setTransform(pixelW / displayW, 0, 0, pixelH / displayH, 0, 0);
+    T.globalCompositeOperation = 'source-over';
+    T.clearRect(0, 0, displayW, displayH);
+    const strip = 4;
+    for (let y = 0; y < dh; y += strip) {
+      const h = Math.min(strip, dh - y);
+      const off = amp * (Math.sin(y * 0.021 + t * 2.3) + 0.5 * Math.sin(y * 0.047 - t * 3.1));
+      T.drawImage(src, 0, (y / dh) * sh, sw, (h / dh) * sh, dx + off, dy + y, dw, h);
+    }
+    const colW = 4;
+    for (let x = 0; x < displayW; x += colW) {
+      const off = amp * 0.7 * (Math.sin(x * 0.017 - t * 2.7) + 0.5 * Math.sin(x * 0.041 + t * 1.9));
+      L.drawImage(buf.tint, x * (pixelW / displayW), 0, colW * (pixelW / displayW), pixelH, x, off, colW + 0.5, displayH);
     }
   } else {
     // Relief and Contour: find the edges on a small copy and blow it back up.

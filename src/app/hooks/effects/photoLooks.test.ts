@@ -33,3 +33,16 @@ describe('edge looks', () => {
   });
   it('lists an even number of looks', () => { expect(PHOTO_LOOKS.length % 2).toBe(0); });
 });
+
+import { goopDrip, PHOTO_LOOKS as LOOKS } from './photoLooks';
+describe('Goop and Jelly', () => {
+  it('are listed, keeping the look count even', () => {
+    expect(LOOKS.map(l => l.id)).toEqual(expect.arrayContaining(['goop', 'jelly']));
+    expect(LOOKS.length % 2).toBe(0);
+  });
+  it('drip stays between 0 and 1 and differs between columns', () => {
+    const v = Array.from({ length: 40 }, (_, i) => goopDrip(i, 3.3));
+    expect(v.every(x => x >= 0 && x <= 1)).toBe(true);
+    expect(new Set(v.map(x => x.toFixed(3))).size).toBeGreaterThan(20);
+  });
+});
