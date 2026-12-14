@@ -13,6 +13,8 @@ import lookNames from '../../../api/_lookNames.json';
 // gradient cannot quietly miss one of them.
 const NEW_EFFECT_PARAMS: Record<string, string[]> = {
   stipple: ['stippleSize', 'stippleDensity'],
+  'layersplit': ['splitStyle', 'splitSize', 'splitOpacity'],
+  'layer': ['layerStyle', 'layerOpacity'],
   'row-slide': ['rowSlideCount', 'rowSlideSpeed', 'rowSlideStagger'],
   'tile-wall': ['tileWallGrid', 'tileWallGap', 'tileWallSpread'],
   'glass-lens': ['glassLensSize', 'glassLensPower', 'glassLensDrift'],

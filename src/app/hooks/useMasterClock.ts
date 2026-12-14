@@ -204,6 +204,12 @@ export function useMasterClock(p: UseMasterClockParams) {
       if (activeEffectsRef.current.includes('slit-scan')) {
         drawParamsDirtyRef.current = true;
       }
+      if (activeEffectsRef.current.includes('layersplit')) {
+        drawParamsDirtyRef.current = true;
+      }
+      if (activeEffectsRef.current.includes('layer')) {
+        drawParamsDirtyRef.current = true;
+      }
       if (activeEffectsRef.current.includes('row-slide')) {
         drawParamsDirtyRef.current = true;
       }

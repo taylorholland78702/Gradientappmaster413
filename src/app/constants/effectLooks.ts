@@ -180,3 +180,17 @@ export const ROW_SLIDE_LOOKS: EffectLook[] = [
   { name: 'Conveyor', values: { rowSlideCount: 10, rowSlideSpeed: 1.2, rowSlideStagger: 0 } },
   { name: 'Shuffle Deck', values: { rowSlideCount: 14, rowSlideSpeed: 0.8, rowSlideStagger: 1 } },
 ];
+
+export const LAYER_LOOKS: EffectLook[] = [
+  { name: 'Light Over', values: { layerStyle: 1, layerOpacity: 0.6 } },
+  { name: 'Dark Fans', values: { layerStyle: 2, layerOpacity: 0.8 } },
+  { name: 'Starry', values: { layerStyle: 3, layerOpacity: 0.5 } },
+  { name: 'Flower Glow', values: { layerStyle: 5, layerOpacity: 0.7 } },
+];
+
+export const LAYER_SPLIT_LOOKS: EffectLook[] = [
+  { name: 'Venetian', values: { splitStyle: 1, splitSize: 0.3, splitOpacity: 0.9 } },
+  { name: 'Wide Sweep', values: { splitStyle: 6, splitSize: 0.7, splitOpacity: 0.8 } },
+  { name: 'Thin Bars', values: { splitStyle: 4, splitSize: 0.12, splitOpacity: 1 } },
+  { name: 'Half Light', values: { splitStyle: 2, splitSize: 0.5, splitOpacity: 0.9 } },
+];
