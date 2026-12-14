@@ -14,7 +14,7 @@ export function usePhotoState() {
   const photoImageRef = useRef<HTMLImageElement | HTMLCanvasElement | HTMLVideoElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
 
-  const [photoLook, setPhotoLook] = useState<'clean' | 'herringbone' | 'scanlines' | 'tear' | 'ghost' | 'chroma' | 'relief' | 'contour'>('clean');
+  const [photoLook, setPhotoLook] = useState<'clean' | 'herringbone' | 'scanlines' | 'tear' | 'ghost' | 'chroma' | 'relief' | 'contour' | 'goop' | 'jelly'>('clean');
   const [photoLookAmount, setPhotoLookAmount] = useState(0.5);
   const [photoLookSize, setPhotoLookSize] = useState(1);
 
