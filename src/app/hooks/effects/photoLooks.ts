@@ -3,13 +3,14 @@
 // opacity. Everything is plain 2D canvas, so it works the same on every browser.
 import { isMirrored } from '../../utils/cameraSource';
 import { getCameraValue, getBlobs } from '../../utils/cameraSignals';
-export type PhotoLook = 'clean' | 'herringbone' | 'scanlines' | 'tear' | 'ghost' | 'chroma' | 'relief' | 'contour' | 'goop' | 'jelly' | 'blobs' | 'tracer' | 'echo' | 'echoquad';
+export type PhotoLook = 'clean' | 'herringbone' | 'scanlines' | 'tear' | 'ghost' | 'chroma' | 'relief' | 'contour' | 'goop' | 'jelly' | 'blobs' | 'tracer' | 'echo' | 'echoquad' | 'mosaic' | 'mosaicquad';
 export const PHOTO_LOOKS: { id: PhotoLook; label: string }[] = [
   { id: 'clean', label: 'Clean' }, { id: 'herringbone', label: 'Herringbone' }, { id: 'scanlines', label: 'Scan lines' }, { id: 'tear', label: 'Tear' },
   { id: 'ghost', label: 'Ghost' }, { id: 'chroma', label: 'Chroma' }, { id: 'relief', label: 'Relief' }, { id: 'contour', label: 'Contour' },
   { id: 'goop', label: 'Goop' }, { id: 'jelly', label: 'Jelly' },
   { id: 'blobs', label: 'Blobs' }, { id: 'tracer', label: 'Tracer' },
   { id: 'echo', label: 'Echo wall' }, { id: 'echoquad', label: 'Echo quad' },
+  { id: 'mosaic', label: 'Mosaic' }, { id: 'mosaicquad', label: 'Mosaic quad' },
 ];
 
 // A cheap repeatable 0 to 1 from two numbers, so a band keeps its place for as long as its slice of time lasts.
@@ -41,8 +42,18 @@ export function echoIndex(times: number[], now: number, delay: number): number {
   return 0;
 }
 
-export interface LookBuffers { layer: HTMLCanvasElement | null; tint: HTMLCanvasElement | null; ghost: HTMLCanvasElement | null; small: HTMLCanvasElement | null; glow: HTMLCanvasElement | null; hist: EchoFrame[] }
-export const createLookBuffers = (): LookBuffers => ({ layer: null, tint: null, ghost: null, small: null, glow: null, hist: [] });
+// The looks Mosaic can deal to its cells: every look that bends the picture by itself (not the ones that need movement or a history).
+export const MOSAIC_POOL: PhotoLook[] = ['herringbone', 'scanlines', 'tear', 'ghost', 'chroma', 'relief', 'contour', 'goop', 'jelly', 'clean'];
+export const MOSAIC_SECONDS = 8;
+// Deals one look to each of the n x n cells. The deal is fixed for a few seconds, then every cell is handed the next look along, so
+// no two cells share a look and the whole wall slowly changes hands.
+export function mosaicDeal(n: number, round: number): PhotoLook[] {
+  const cells = n * n;
+  return Array.from({ length: cells }, (_, k) => MOSAIC_POOL[(k * 3 + round) % MOSAIC_POOL.length]);
+}
+
+export interface LookBuffers { layer: HTMLCanvasElement | null; tint: HTMLCanvasElement | null; ghost: HTMLCanvasElement | null; small: HTMLCanvasElement | null; glow: HTMLCanvasElement | null; hist: EchoFrame[]; cells: LookBuffers[] }
+export const createLookBuffers = (): LookBuffers => ({ layer: null, tint: null, ghost: null, small: null, glow: null, hist: [], cells: [] });
 const mainBuffers = createLookBuffers();
 const sized = (c: HTMLCanvasElement | null, w: number, h: number): HTMLCanvasElement => {
   const out = c ?? document.createElement('canvas');
@@ -55,7 +66,7 @@ export interface LookSettings { look: PhotoLook; amount: number; size: number; p
 
 // Relief and Contour read the picture's pixels: it is shrunk to a small grey picture, its edges are found, and the result is blown
 // back up. Relief lights the edges like an embossed plate; Contour draws them as thin bright lines on a dark ground.
-export function edgePixels(grey: Float32Array, w: number, h: number, look: 'relief' | 'contour' | 'goop' | 'jelly' | 'blobs' | 'tracer' | 'echo' | 'echoquad', amount: number, out: Uint8ClampedArray): void {
+export function edgePixels(grey: Float32Array, w: number, h: number, look: 'relief' | 'contour' | 'goop' | 'jelly' | 'blobs' | 'tracer' | 'echo' | 'echoquad' | 'mosaic' | 'mosaicquad', amount: number, out: Uint8ClampedArray): void {
   const at = (x: number, y: number) => grey[Math.max(0, Math.min(h - 1, y)) * w + Math.max(0, Math.min(w - 1, x))];
   const gain = 1.5 + amount * 5;
   const thr = 0.55 - 0.45 * amount;
@@ -281,6 +292,25 @@ export function renderLook(
       L.drawImage(f.canvas, (fw - cropW) / 2, (fh - cropH) / 2, cropW, cropH, cx, cy, cw, ch);
     }
     L.globalAlpha = 1;
+  } else if (look === 'mosaic' || look === 'mosaicquad') {
+    // A wall of cells, each showing the picture through a different look. The console's colour controls are applied once to the
+    // whole wall, not per cell.
+    const n = look === 'mosaic' ? 3 : 2;
+    const deal = mosaicDeal(n, Math.floor(t / MOSAIC_SECONDS));
+    const gap = 2;
+    const cw = (displayW - gap * (n - 1)) / n, ch = (displayH - gap * (n - 1)) / n;
+    const cpw = Math.max(1, Math.round(pixelW / n)), cph = Math.max(1, Math.round(pixelH / n));
+    const cover = Math.max(cw / sw, ch / sh);
+    const rect = { dx: (cw - sw * cover) / 2, dy: (ch - sh * cover) / 2, dw: sw * cover, dh: sh * cover };
+    L.fillStyle = '#000';
+    L.fillRect(0, 0, displayW, displayH);
+    for (let k = 0; k < n * n; k++) {
+      const cb = (buf.cells[k] ??= createLookBuffers());
+      const x = (k % n) * (cw + gap), y = Math.floor(k / n) * (ch + gap);
+      const sub = renderLook(cb, src, rect, { look: deal[k], amount: a, size: sz, phase: 0, chroma: 1, glow: 0 }, t, cw, ch, cpw, cph);
+      if (sub) L.drawImage(sub, 0, 0, sub.width, sub.height, x, y, cw, ch);
+      else L.drawImage(src, 0, 0, sw, sh, x + rect.dx, y + rect.dy, rect.dw, rect.dh);
+    }
   } else {
     // Relief and Contour: find the edges on a small copy and blow it back up.
     const sw2 = Math.max(48, Math.round(240 / sz));
