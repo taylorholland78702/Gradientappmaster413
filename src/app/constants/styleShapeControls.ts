@@ -140,6 +140,8 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   facetdrift: [{ label: 'Facets', hint: 'How many facets fill the picture' }, { label: 'Drift', hint: 'How fast the facet corners wander' }],
   lightrails: [{ label: 'Rails', hint: 'How many rails run out from the centre' }, { label: 'Petals', hint: 'How long the petals run' }],
   prismspokes: [{ label: 'Spokes', hint: 'How many wedges fan out' }, { label: 'Open', hint: 'How wide the wedges open' }],
+  contentcorridor: [{ label: 'Section', hint: 'How long each repeat of the picture is' }, { label: 'Tint', hint: 'How much the palette colours the picture. Load a picture in Effects, Photo.' }],
+  contentdrum: [{ label: 'Repeats', hint: 'How many copies of the picture go around the tube' }, { label: 'Tint', hint: 'How much the palette colours the picture. Load a picture in Effects, Photo.' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],

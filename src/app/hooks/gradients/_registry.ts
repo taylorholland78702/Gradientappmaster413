@@ -285,6 +285,8 @@ export const GRADIENT_DRAW_FNS: Record<string, (P: DrawCtx) => CanvasGradient | 
   'truchet': drawTruchet,
   'tunnel': (P) => styleFieldAuto('tunnel', P),
   'corridor': (P) => styleFieldAuto('corridor', P),
+  'contentdrum': (P) => styleFieldAuto('contentdrum', P),
+  'contentcorridor': (P) => styleFieldAuto('contentcorridor', P),
   'prismspokes': (P) => styleFieldAuto('prismspokes', P),
   'lightrails': (P) => styleFieldAuto('lightrails', P),
   'facetdrift': (P) => styleFieldAuto('facetdrift', P),

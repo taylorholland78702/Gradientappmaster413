@@ -838,6 +838,22 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Mint Fan', colors: ['#02100f', '#0fa88a', '#59e0b8', '#f4ffd9'] },
     { name: 'Candy Fan', colors: ['#240f1c', '#c4358a', '#ff8fc0', '#ffe6f2'] },
   ],
+  contentcorridor: [
+    { name: 'Night Hall', colors: ['#05060f', '#2a3fa8', '#7fa8ff', '#e6f0ff'] },
+    { name: 'Sodium Tunnel', colors: ['#120a02', '#b8620f', '#f2b134', '#fff1c9'] },
+    { name: 'Neon Tube', colors: ['#07020f', '#e0338a', '#ff8f1f', '#ffe24a'] },
+    { name: 'Cold Storage', colors: ['#04141a', '#0f6a8a', '#23c4d8', '#e6faff'] },
+    { name: 'Moss Hall', colors: ['#02100f', '#0fa88a', '#59e0b8', '#f4ffd9'] },
+    { name: 'Violet Passage', colors: ['#0a0420', '#5a2fe0', '#e03fd0', '#ffd9f7'] },
+  ],
+  contentdrum: [
+    { name: 'Night Hall', colors: ['#05060f', '#2a3fa8', '#7fa8ff', '#e6f0ff'] },
+    { name: 'Sodium Tunnel', colors: ['#120a02', '#b8620f', '#f2b134', '#fff1c9'] },
+    { name: 'Neon Tube', colors: ['#07020f', '#e0338a', '#ff8f1f', '#ffe24a'] },
+    { name: 'Cold Storage', colors: ['#04141a', '#0f6a8a', '#23c4d8', '#e6faff'] },
+    { name: 'Moss Hall', colors: ['#02100f', '#0fa88a', '#59e0b8', '#f4ffd9'] },
+    { name: 'Violet Passage', colors: ['#0a0420', '#5a2fe0', '#e03fd0', '#ffd9f7'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

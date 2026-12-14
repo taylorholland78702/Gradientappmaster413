@@ -19,13 +19,14 @@
 import { FULLSCREEN_VERT_SRC, JS_MOD_GLSL, colorMappingGLSL, linkProgram, drawFieldFullscreen, setColorUniforms, detectFieldGLSupport, DITHER_GLSL, setSizeUniform, getSharedFieldGL } from './glShared';
 import type { DrawCtx } from '../canvasDrawTypes';
 import { audioSpectrum } from '../../utils/audioSpectrum';
+import { isMirrored } from '../../utils/cameraSource';
 
 export type StyleFieldId =
   | 'smoke' | 'glass' | 'mesh' | 'mercury' | 'contour' | 'tunnel'
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons' | 'overlaprosette' | 'sawswirl' | 'breathingorb' | 'orbfield' | 'echostack' | 'overlapdots' | 'shearquad' | 'fanfold' | 'brushbloom' | 'beadspokes' | 'linemaze' | 'isogrid' | 'softbarrel' | 'gzhelbrush' | 'capsulestack' | 'litcaps' | 'epicycle' | 'phyllo' | 'wirereveal' | 'facetdrift' | 'lightrails' | 'prismspokes';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons' | 'overlaprosette' | 'sawswirl' | 'breathingorb' | 'orbfield' | 'echostack' | 'overlapdots' | 'shearquad' | 'fanfold' | 'brushbloom' | 'beadspokes' | 'linemaze' | 'isogrid' | 'softbarrel' | 'gzhelbrush' | 'capsulestack' | 'litcaps' | 'epicycle' | 'phyllo' | 'wirereveal' | 'facetdrift' | 'lightrails' | 'prismspokes' | 'contentcorridor' | 'contentdrum';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -50,6 +51,9 @@ uniform float uB;
 uniform float uSpec[32];   // live spectrum, 0-1 per band (low to high); a stand-in animation when no sound is arriving
 uniform float uWave[64];   // live waveform, -1 to 1
 uniform float uSpecOn;     // 1 while sound is arriving
+uniform sampler2D uTex;   // the Photo source (a picture, a clip or the camera), for the few gradients that show it
+uniform float uTexOn;     // 1 once a source has been loaded into uTex
+uniform float uTexFlip;   // 1 to flip left and right (the front camera)
 uniform float uC; // a third shape control, for the few gradients that have one (Sides)
 uniform float uSwirl; // twist of the drawing plane about the center (0 = none)
 float gTime = 0.0;    // the time the current sample is being drawn at (set in main)
@@ -3865,6 +3869,73 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return outc * (1.0 + uBass * 0.1);
 }`;
 
+// A square corridor you fly down, its four walls papered with your picture (the Photo source: a photo, a clip or the camera), repeated section by section into the distance and fading into the palette. Until a picture is loaded it shows a palette test pattern.
+const CONTENTCORRIDOR = `
+vec3 pickContent(vec2 st) {
+  if (uTexOn > 0.5) {
+    vec2 s = vec2(uTexFlip > 0.5 ? 1.0 - st.x : st.x, st.y);
+    return texture(uTex, s).rgb;
+  }
+  float chk = mod(floor(st.x * 8.0) + floor(st.y * 6.0), 2.0);
+  return mix(getMappedColor(0.25 + 0.5 * st.x), getMappedColor(0.55 + 0.4 * st.y), chk * 0.7) * (0.7 + 0.3 * chk);
+}
+
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float tint = clamp((uB - 0.2) / 1.8, 0.0, 1.0);
+  float ax = abs(q.x), ay = abs(q.y);
+  float d = max(max(ax, ay), 0.02);
+  float depth = 1.0 / d;
+  float per = 0.35 + 0.3 * uA * uScale / 3.0;
+  float z = depth * per - t * 0.18;
+  bool side = ax > ay;
+  vec2 st = side ? vec2(0.5 + 0.5 * q.y / max(ax, 0.001) * (q.x > 0.0 ? -1.0 : 1.0), fract(z))
+                 : vec2(0.5 + 0.5 * q.x / max(ay, 0.001) * (q.y > 0.0 ? 1.0 : -1.0), fract(z));
+  vec3 pic = pickContent(st);
+  float lum = dot(pic, vec3(0.299, 0.587, 0.114));
+  vec3 tinted = mix(pic, getMappedColor(0.15 + 0.8 * lum) * (0.6 + 0.8 * lum), tint);
+  float seam = smoothstep(0.035, 0.0, min(fract(z), 1.0 - fract(z)) * 1.0);
+  float fog = exp(-max(0.0, depth - 1.0) * 0.045 * (1.0 + 0.8 * uBass));
+  vec3 col = tinted * (0.55 + 0.5 * fog);
+  col = mix(getMappedColor(0.04), col, fog);
+  col += getMappedColor(0.9) * seam * 0.35 * fog;
+  col += getMappedColor(0.95) * exp(-d * 5.0) * 0.12 * (1.0 + uBass);
+  return col;
+}`;
+
+// A round tube you fly down, your picture (the Photo source: a photo, a clip or the camera) wrapped around the inside, mirrored at the seams so it joins cleanly, and fading into the palette. Until a picture is loaded it shows a palette test pattern.
+const CONTENTDRUM = `
+vec3 pickContent(vec2 st) {
+  if (uTexOn > 0.5) {
+    vec2 s = vec2(uTexFlip > 0.5 ? 1.0 - st.x : st.x, st.y);
+    return texture(uTex, s).rgb;
+  }
+  float chk = mod(floor(st.x * 8.0) + floor(st.y * 6.0), 2.0);
+  return mix(getMappedColor(0.25 + 0.5 * st.x), getMappedColor(0.55 + 0.4 * st.y), chk * 0.7) * (0.7 + 0.3 * chk);
+}
+
+vec3 shade(vec2 p, vec2 uv, float t) {
+  vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
+  float tint = clamp((uB - 0.2) / 1.8, 0.0, 1.0);
+  float r = max(length(q), 0.02);
+  float depth = 1.0 / r;
+  float rep = clamp(floor(1.0 + 2.0 * uA * uScale / 3.0 + 0.5), 1.0, 5.0);
+  float a = atan(q.y, q.x) / 6.2831853 + 0.5 + t * 0.012;
+  float tri = abs(fract(a * rep) * 2.0 - 1.0);
+  float z = depth * 0.3 - t * 0.16;
+  vec2 st = vec2(tri, fract(z));
+  vec3 pic = pickContent(st);
+  float lum = dot(pic, vec3(0.299, 0.587, 0.114));
+  vec3 tinted = mix(pic, getMappedColor(0.15 + 0.8 * lum) * (0.6 + 0.8 * lum), tint);
+  float seam = smoothstep(0.035, 0.0, min(fract(z), 1.0 - fract(z)));
+  float fog = exp(-max(0.0, depth - 1.0) * 0.05 * (1.0 + 0.8 * uBass));
+  vec3 col = tinted * (0.55 + 0.5 * fog);
+  col = mix(getMappedColor(0.04), col, fog);
+  col += getMappedColor(0.9) * seam * 0.3 * fog;
+  col += getMappedColor(0.95) * exp(-r * 6.0) * 0.12 * (1.0 + uBass);
+  return col;
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -4233,6 +4304,8 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  contentdrum: CONTENTDRUM,
+  contentcorridor: CONTENTCORRIDOR,
   prismspokes: PRISMSPOKES,
   lightrails: LIGHTRAILS,
   facetdrift: FACETDRIFT,
@@ -4377,6 +4450,44 @@ function getProgram(gl: WebGL2RenderingContext, id: StyleFieldId): WebGLProgram 
   return program;
 }
 
+// Gradients that show the Photo source inside themselves. The source is uploaded to a texture for them (and only them).
+const TEXTURED = new Set<string>(['contentcorridor', 'contentdrum']);
+export const isTexturedStyle = (id: string): boolean => TEXTURED.has(id);
+let texGL: WebGL2RenderingContext | null = null;
+let tex: WebGLTexture | null = null;
+let texSource: unknown = null;
+let texLoaded = false;
+
+// Puts the Photo source into texture unit 0. A picture is uploaded once; a clip or the camera every frame. Returns whether a
+// picture is there to show (the shaders draw a palette test pattern when it is not).
+function bindPhotoTexture(gl: WebGL2RenderingContext, source: unknown): boolean {
+  if (texGL !== gl) { texGL = gl; tex = null; texSource = null; texLoaded = false; }
+  if (!tex) {
+    tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  const isVideo = typeof HTMLVideoElement !== 'undefined' && source instanceof HTMLVideoElement;
+  if (!source) { texLoaded = false; texSource = null; return false; }
+  if (isVideo) {
+    if ((source as HTMLVideoElement).readyState < 2 || !(source as HTMLVideoElement).videoWidth) return texLoaded;
+  } else if (texSource === source && texLoaded) {
+    return true;
+  }
+  try {
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source as TexImageSource);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    texSource = source; texLoaded = true;
+  } catch { texLoaded = false; }
+  return texLoaded;
+}
+
 export function drawStyleFieldGL(id: StyleFieldId, P: DrawCtx): CanvasGradient | undefined {
   const {
     canvas, ctx, displayWidth, displayHeight, gradientColors, fieldContrast, paletteMode, paletteBands,
@@ -4419,6 +4530,13 @@ export function drawStyleFieldGL(id: StyleFieldId, P: DrawCtx): CanvasGradient |
   gl.uniform1f(gl.getUniformLocation(program, 'uBass'), audio ? Math.min(1, audioSubBassLevel / 5) : 0);
   gl.uniform1f(gl.getUniformLocation(program, 'uMids'), audio ? Math.min(1, audioMidsLevel / 5) : 0);
   gl.uniform1f(gl.getUniformLocation(program, 'uTreble'), audio ? Math.min(1, audioTrebleLevel / 5) : 0);
+  if (TEXTURED.has(id)) {
+    const src = P.photoImageRef?.current ?? null;
+    const on = bindPhotoTexture(gl, src);
+    gl.uniform1i(gl.getUniformLocation(program, 'uTex'), 0);
+    gl.uniform1f(gl.getUniformLocation(program, 'uTexOn'), on ? 1 : 0);
+    gl.uniform1f(gl.getUniformLocation(program, 'uTexFlip'), isMirrored(src) ? 1 : 0);
+  }
   setColorUniforms(gl, program, gradientColors, fieldContrast, paletteMode, paletteBands);
   drawFieldFullscreen(gl);
 
