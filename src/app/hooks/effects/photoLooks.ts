@@ -1,12 +1,14 @@
 // Video-style looks for the Photo effect, like the bent-TV looks of a circuit-bent set: the picture is drawn into a layer of its own
 // (a camera frame, or a still), bent there, and the layer is then blended onto the gradient with the Photo effect's own blend and
 // opacity. Everything is plain 2D canvas, so it works the same on every browser.
-import { getCameraValue } from '../../utils/cameraSignals';
-export type PhotoLook = 'clean' | 'herringbone' | 'scanlines' | 'tear' | 'ghost' | 'chroma' | 'relief' | 'contour' | 'goop' | 'jelly';
+import { isMirrored } from '../../utils/cameraSource';
+import { getCameraValue, getBlobs } from '../../utils/cameraSignals';
+export type PhotoLook = 'clean' | 'herringbone' | 'scanlines' | 'tear' | 'ghost' | 'chroma' | 'relief' | 'contour' | 'goop' | 'jelly' | 'blobs' | 'tracer';
 export const PHOTO_LOOKS: { id: PhotoLook; label: string }[] = [
   { id: 'clean', label: 'Clean' }, { id: 'herringbone', label: 'Herringbone' }, { id: 'scanlines', label: 'Scan lines' }, { id: 'tear', label: 'Tear' },
   { id: 'ghost', label: 'Ghost' }, { id: 'chroma', label: 'Chroma' }, { id: 'relief', label: 'Relief' }, { id: 'contour', label: 'Contour' },
   { id: 'goop', label: 'Goop' }, { id: 'jelly', label: 'Jelly' },
+  { id: 'blobs', label: 'Blobs' }, { id: 'tracer', label: 'Tracer' },
 ];
 
 // A cheap repeatable 0 to 1 from two numbers, so a band keeps its place for as long as its slice of time lasts.
@@ -40,7 +42,7 @@ export interface LookSettings { look: PhotoLook; amount: number; size: number; p
 
 // Relief and Contour read the picture's pixels: it is shrunk to a small grey picture, its edges are found, and the result is blown
 // back up. Relief lights the edges like an embossed plate; Contour draws them as thin bright lines on a dark ground.
-export function edgePixels(grey: Float32Array, w: number, h: number, look: 'relief' | 'contour' | 'goop' | 'jelly', amount: number, out: Uint8ClampedArray): void {
+export function edgePixels(grey: Float32Array, w: number, h: number, look: 'relief' | 'contour' | 'goop' | 'jelly' | 'blobs' | 'tracer', amount: number, out: Uint8ClampedArray): void {
   const at = (x: number, y: number) => grey[Math.max(0, Math.min(h - 1, y)) * w + Math.max(0, Math.min(w - 1, x))];
   const gain = 1.5 + amount * 5;
   const thr = 0.55 - 0.45 * amount;
@@ -187,6 +189,55 @@ export function renderLook(
       const off = amp * 0.7 * (Math.sin(x * 0.017 - t * 2.7) + 0.5 * Math.sin(x * 0.041 + t * 1.9));
       L.drawImage(buf.tint, x * (pixelW / displayW), 0, colW * (pixelW / displayW), pixelH, x, off, colW + 0.5, displayH);
     }
+  } else if (look === 'blobs' || look === 'tracer') {
+    // Tracking overlays on a dimmed picture. Blobs boxes each moving region, labels it, and strings the boxes together with lines;
+    // Tracer follows each region's centre and leaves its path behind. Both need movement in a camera or clip source to show anything.
+    L.drawImage(src, dx, dy, dw, dh);
+    L.fillStyle = `rgba(0,0,0,${(0.25 + 0.35 * a).toFixed(3)})`;
+    L.fillRect(0, 0, displayW, displayH);
+    const blobs = getBlobs();
+    const px = (v: number) => dx + v * dw, py = (v: number) => dy + v * dh;
+    const lw = Math.max(1, sz * 1.2);
+    L.lineWidth = lw; L.lineJoin = 'round'; L.lineCap = 'round';
+    L.strokeStyle = '#ffffff'; L.fillStyle = '#ffffff';
+    L.font = `${Math.round(9 + sz * 2)}px ui-monospace, monospace`;
+    // The front camera's picture is flipped when it is shown, so the words are drawn pre-flipped to read the right way round.
+    const flipped = isMirrored(src as HTMLVideoElement);
+    const label = (text: string, x: number, y: number) => {
+      L.save(); L.translate(x, y); if (flipped) L.scale(-1, 1); L.fillText(text, 0, 0); L.restore();
+    };
+    if (look === 'blobs') {
+      for (let i = 1; i < blobs.length; i++) {
+        L.globalAlpha = 0.6;
+        L.beginPath(); L.moveTo(px(blobs[i - 1].cx), py(blobs[i - 1].cy)); L.lineTo(px(blobs[i].cx), py(blobs[i].cy)); L.stroke();
+      }
+      L.globalAlpha = 1;
+      for (const b of blobs) {
+        const x = px(b.x), y = py(b.y), w = b.w * dw, h = b.h * dh, c = Math.min(w, h) * 0.25;
+        L.strokeRect(x, y, w, h);
+        L.lineWidth = lw * 2.2;
+        L.beginPath();
+        L.moveTo(x, y + c); L.lineTo(x, y); L.lineTo(x + c, y);
+        L.moveTo(x + w - c, y + h); L.lineTo(x + w, y + h); L.lineTo(x + w, y + h - c);
+        L.stroke();
+        L.lineWidth = lw;
+        L.beginPath(); L.arc(px(b.cx), py(b.cy), 2 + sz, 0, Math.PI * 2); L.fill();
+        label(`${String(b.id).padStart(2, '0')}  ${b.cx.toFixed(2)} ${b.cy.toFixed(2)}`, x, Math.max(10, y - 4));
+      }
+    } else {
+      for (const b of blobs) {
+        const tr = b.trail;
+        for (let i = 1; i < tr.length; i++) {
+          L.globalAlpha = (i / tr.length) * (0.35 + 0.65 * a);
+          L.lineWidth = lw * (0.6 + (i / tr.length) * 2);
+          L.beginPath(); L.moveTo(px(tr[i - 1].x), py(tr[i - 1].y)); L.lineTo(px(tr[i].x), py(tr[i].y)); L.stroke();
+        }
+        L.globalAlpha = 1;
+        L.beginPath(); L.arc(px(b.cx), py(b.cy), 3 + sz * 1.5, 0, Math.PI * 2); L.stroke();
+        label(String(b.id).padStart(2, '0'), px(b.cx) + 8 + sz * 2, py(b.cy) - 8);
+      }
+    }
+    L.globalAlpha = 1; L.lineWidth = 1;
   } else {
     // Relief and Contour: find the edges on a small copy and blow it back up.
     const sw2 = Math.max(48, Math.round(240 / sz));

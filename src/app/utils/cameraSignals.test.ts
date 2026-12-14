@@ -28,3 +28,24 @@ describe('camera signals', () => {
   });
   it('has an even number of signals', () => { expect(CAMERA_BANDS.length % 2).toBe(0); });
 });
+
+import { findBlobs, trackBlobs } from './blobTracker';
+describe('blob tracking', () => {
+  const W = 32, H = 24;
+  const frame = (boxes: [number, number, number, number][]) => { const f = new Uint8Array(W * H).fill(60); for (const [x, y, w, h] of boxes) for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) f[j * W + i] = 200; return f; };
+  it('finds nothing when the frame is still', () => { expect(findBlobs(frame([]), frame([]), W, H)).toEqual([]); });
+  it('finds two separate movers, biggest first', () => {
+    const b = findBlobs(frame([]), frame([[2, 2, 5, 5], [24, 15, 3, 3]]), W, H);
+    expect(b.length).toBe(2);
+    expect(b[0].size).toBeGreaterThan(b[1].size);
+    expect(b[0].cx).toBeLessThan(0.3); expect(b[1].cx).toBeGreaterThan(0.7);
+  });
+  it('keeps a blob\'s number and builds its trail as it moves', () => {
+    const ids = { n: 1 };
+    let t = trackBlobs([], findBlobs(frame([]), frame([[4, 4, 4, 4]]), W, H), ids);
+    const id = t[0].id;
+    t = trackBlobs(t, findBlobs(frame([]), frame([[6, 4, 4, 4]]), W, H), ids);
+    expect(t[0].id).toBe(id); expect(t[0].trail.length).toBe(2);
+    expect(trackBlobs(t, [], ids)).toEqual([]);
+  });
+});
