@@ -3,12 +3,13 @@
 // opacity. Everything is plain 2D canvas, so it works the same on every browser.
 import { isMirrored } from '../../utils/cameraSource';
 import { getCameraValue, getBlobs } from '../../utils/cameraSignals';
-export type PhotoLook = 'clean' | 'herringbone' | 'scanlines' | 'tear' | 'ghost' | 'chroma' | 'relief' | 'contour' | 'goop' | 'jelly' | 'blobs' | 'tracer';
+export type PhotoLook = 'clean' | 'herringbone' | 'scanlines' | 'tear' | 'ghost' | 'chroma' | 'relief' | 'contour' | 'goop' | 'jelly' | 'blobs' | 'tracer' | 'echo' | 'echoquad';
 export const PHOTO_LOOKS: { id: PhotoLook; label: string }[] = [
   { id: 'clean', label: 'Clean' }, { id: 'herringbone', label: 'Herringbone' }, { id: 'scanlines', label: 'Scan lines' }, { id: 'tear', label: 'Tear' },
   { id: 'ghost', label: 'Ghost' }, { id: 'chroma', label: 'Chroma' }, { id: 'relief', label: 'Relief' }, { id: 'contour', label: 'Contour' },
   { id: 'goop', label: 'Goop' }, { id: 'jelly', label: 'Jelly' },
   { id: 'blobs', label: 'Blobs' }, { id: 'tracer', label: 'Tracer' },
+  { id: 'echo', label: 'Echo wall' }, { id: 'echoquad', label: 'Echo quad' },
 ];
 
 // A cheap repeatable 0 to 1 from two numbers, so a band keeps its place for as long as its slice of time lasts.
@@ -28,8 +29,20 @@ export function tearBands(t: number, amount: number): { top: number; height: num
 
 // The scratch canvases a look draws with. The picture itself has one set; each preview in the look strip has its own, so a trail
 // kept for Ghost in one preview never leaks into another.
-export interface LookBuffers { layer: HTMLCanvasElement | null; tint: HTMLCanvasElement | null; ghost: HTMLCanvasElement | null; small: HTMLCanvasElement | null; glow: HTMLCanvasElement | null }
-export const createLookBuffers = (): LookBuffers => ({ layer: null, tint: null, ghost: null, small: null, glow: null });
+// Echo wall keeps a short history of small copies of the picture; each cell of the grid shows the one from a little further back.
+export interface EchoFrame { canvas: HTMLCanvasElement; t: number }
+export const ECHO_FPS = 15;
+export const ECHO_MAX_FRAMES = 60;
+
+// Which kept frame a cell shows: the newest one that is at least `delay` seconds old, or the oldest when the history is not that
+// long yet. `times` is the frames' capture times, oldest first.
+export function echoIndex(times: number[], now: number, delay: number): number {
+  for (let i = times.length - 1; i >= 0; i--) if (times[i] <= now - delay) return i;
+  return 0;
+}
+
+export interface LookBuffers { layer: HTMLCanvasElement | null; tint: HTMLCanvasElement | null; ghost: HTMLCanvasElement | null; small: HTMLCanvasElement | null; glow: HTMLCanvasElement | null; hist: EchoFrame[] }
+export const createLookBuffers = (): LookBuffers => ({ layer: null, tint: null, ghost: null, small: null, glow: null, hist: [] });
 const mainBuffers = createLookBuffers();
 const sized = (c: HTMLCanvasElement | null, w: number, h: number): HTMLCanvasElement => {
   const out = c ?? document.createElement('canvas');
@@ -42,7 +55,7 @@ export interface LookSettings { look: PhotoLook; amount: number; size: number; p
 
 // Relief and Contour read the picture's pixels: it is shrunk to a small grey picture, its edges are found, and the result is blown
 // back up. Relief lights the edges like an embossed plate; Contour draws them as thin bright lines on a dark ground.
-export function edgePixels(grey: Float32Array, w: number, h: number, look: 'relief' | 'contour' | 'goop' | 'jelly' | 'blobs' | 'tracer', amount: number, out: Uint8ClampedArray): void {
+export function edgePixels(grey: Float32Array, w: number, h: number, look: 'relief' | 'contour' | 'goop' | 'jelly' | 'blobs' | 'tracer' | 'echo' | 'echoquad', amount: number, out: Uint8ClampedArray): void {
   const at = (x: number, y: number) => grey[Math.max(0, Math.min(h - 1, y)) * w + Math.max(0, Math.min(w - 1, x))];
   const gain = 1.5 + amount * 5;
   const thr = 0.55 - 0.45 * amount;
@@ -238,6 +251,36 @@ export function renderLook(
       }
     }
     L.globalAlpha = 1; L.lineWidth = 1;
+  } else if (look === 'echo' || look === 'echoquad') {
+    // A grid of the same picture, each cell a little further in the past (the top left is live). Delay per step grows with Carrier
+    // size; Strength fades the older cells. With a still photo every cell matches, so it works best with a camera or a clip.
+    const n = look === 'echo' ? 3 : 2;
+    const fw = 256, fh = Math.max(16, Math.round((256 * sh) / sw));
+    const last = buf.hist[buf.hist.length - 1];
+    if (!last || t - last.t >= 1 / ECHO_FPS) {
+      const recycled = buf.hist.length >= ECHO_MAX_FRAMES ? buf.hist.shift()! : null;
+      const c = recycled?.canvas ?? document.createElement('canvas');
+      if (c.width !== fw || c.height !== fh) { c.width = fw; c.height = fh; }
+      const C = c.getContext('2d');
+      if (C) { C.setTransform(1, 0, 0, 1, 0, 0); C.drawImage(src, 0, 0, fw, fh); buf.hist.push({ canvas: c, t }); }
+    }
+    const times = buf.hist.map(f => f.t);
+    const step = (look === 'echo' ? 0.1 : 0.22) * sz;
+    const gap = 2;
+    const cw = (displayW - gap * (n - 1)) / n, ch = (displayH - gap * (n - 1)) / n;
+    L.fillStyle = '#000';
+    L.fillRect(0, 0, displayW, displayH);
+    for (let k = 0; k < n * n; k++) {
+      const f = buf.hist[echoIndex(times, t, k * step)];
+      if (!f) continue;
+      const cx = (k % n) * (cw + gap), cy = Math.floor(k / n) * (ch + gap);
+      // Crop the frame to the cell's shape, centred, so cells are not squashed.
+      const cellAspect = cw / ch, frameAspect = fw / fh;
+      const cropW = frameAspect > cellAspect ? fh * cellAspect : fw, cropH = frameAspect > cellAspect ? fh : fw / cellAspect;
+      L.globalAlpha = 1 - a * 0.6 * (k / (n * n - 1));
+      L.drawImage(f.canvas, (fw - cropW) / 2, (fh - cropH) / 2, cropW, cropH, cx, cy, cw, ch);
+    }
+    L.globalAlpha = 1;
   } else {
     // Relief and Contour: find the edges on a small copy and blow it back up.
     const sw2 = Math.max(48, Math.round(240 / sz));

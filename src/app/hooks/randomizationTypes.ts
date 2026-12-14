@@ -160,7 +160,7 @@ export interface RandomizationParams {
   setPhotoLookPhase: (value: SetStateAction<number>) => void;
   setPhotoLookChroma: (value: SetStateAction<number>) => void;
   setPhotoLookGlow: (value: SetStateAction<number>) => void;
-  setPhotoLook: (value: SetStateAction<"clean" | "herringbone" | "scanlines" | "tear" | "ghost" | "chroma" | "relief" | "contour" | "goop" | "jelly" | "blobs" | "tracer">) => void;
+  setPhotoLook: (value: SetStateAction<"clean" | "herringbone" | "scanlines" | "tear" | "ghost" | "chroma" | "relief" | "contour" | "goop" | "jelly" | "blobs" | "tracer" | "echo" | "echoquad">) => void;
   setPhotoLookAmount: (value: SetStateAction<number>) => void;
   setPhotoLookSize: (value: SetStateAction<number>) => void;
   setVignetteMode: (value: SetStateAction<"edge" | "spotlight">) => void;

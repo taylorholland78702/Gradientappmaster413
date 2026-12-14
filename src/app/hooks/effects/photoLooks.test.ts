@@ -46,3 +46,14 @@ describe('Goop and Jelly', () => {
     expect(new Set(v.map(x => x.toFixed(3))).size).toBeGreaterThan(20);
   });
 });
+
+import { echoIndex } from './photoLooks';
+describe('echo wall frame choice', () => {
+  const times = [0, 0.1, 0.2, 0.3, 0.4];
+  it('takes the newest frame for no delay and older ones for longer delays', () => {
+    expect(echoIndex(times, 0.4, 0)).toBe(4);
+    expect(echoIndex(times, 0.4, 0.2)).toBe(2);
+    expect(echoIndex(times, 0.4, 0.31)).toBe(0);
+  });
+  it('falls back to the oldest frame when the history is too short', () => { expect(echoIndex(times, 0.4, 5)).toBe(0); expect(echoIndex([], 1, 0)).toBe(0); });
+});
