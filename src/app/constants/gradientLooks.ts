@@ -854,6 +854,22 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Moss Hall', colors: ['#02100f', '#0fa88a', '#59e0b8', '#f4ffd9'] },
     { name: 'Violet Passage', colors: ['#0a0420', '#5a2fe0', '#e03fd0', '#ffd9f7'] },
   ],
+  oilcells: [
+    { name: 'Overhead Slide', colors: ['#120a1f', '#3a2cf0', '#e0338a', '#2fe0d0'] },
+    { name: 'Lava Lamp', colors: ['#1a0505', '#c4220f', '#ff8a1f', '#ffd23a'] },
+    { name: 'Oil on Water', colors: ['#04141a', '#0f6a8a', '#8a4fe0', '#7fe8d0'] },
+    { name: 'Pink Moon', colors: ['#240f1c', '#c4358a', '#ff8fc0', '#e6f0ff'] },
+    { name: 'Algae Bloom', colors: ['#02100f', '#0fa88a', '#59e0b8', '#f4ffd9'] },
+    { name: 'Cathode Reel', colors: ['#07020f', '#2a3fa8', '#ff3d8a', '#ffe24a'] },
+  ],
+  liquidlight: [
+    { name: 'Overhead Slide', colors: ['#120a1f', '#3a2cf0', '#e0338a', '#2fe0d0'] },
+    { name: 'Lava Lamp', colors: ['#1a0505', '#c4220f', '#ff8a1f', '#ffd23a'] },
+    { name: 'Oil on Water', colors: ['#04141a', '#0f6a8a', '#8a4fe0', '#7fe8d0'] },
+    { name: 'Pink Moon', colors: ['#240f1c', '#c4358a', '#ff8fc0', '#e6f0ff'] },
+    { name: 'Algae Bloom', colors: ['#02100f', '#0fa88a', '#59e0b8', '#f4ffd9'] },
+    { name: 'Cathode Reel', colors: ['#07020f', '#2a3fa8', '#ff3d8a', '#ffe24a'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },

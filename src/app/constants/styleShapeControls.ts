@@ -142,6 +142,8 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   prismspokes: [{ label: 'Spokes', hint: 'How many wedges fan out' }, { label: 'Open', hint: 'How wide the wedges open' }],
   contentcorridor: [{ label: 'Section', hint: 'How long each repeat of the picture is' }, { label: 'Tint', hint: 'How much the palette colours the picture. Load a picture in Effects, Photo.' }],
   contentdrum: [{ label: 'Repeats', hint: 'How many copies of the picture go around the tube' }, { label: 'Tint', hint: 'How much the palette colours the picture. Load a picture in Effects, Photo.' }],
+  oilcells: [{ label: 'Cells', hint: 'How many cells fill the picture' }, { label: 'Film', hint: 'How wide and bright the rainbow edges are' }],
+  liquidlight: [{ label: 'Stir', hint: 'How hard the colour is stirred' }, { label: 'Film', hint: 'How many contour lines there are, and how bright' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],

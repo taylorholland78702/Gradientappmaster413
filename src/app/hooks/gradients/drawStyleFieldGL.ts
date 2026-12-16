@@ -26,7 +26,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons' | 'overlaprosette' | 'sawswirl' | 'breathingorb' | 'orbfield' | 'echostack' | 'overlapdots' | 'shearquad' | 'fanfold' | 'brushbloom' | 'beadspokes' | 'linemaze' | 'isogrid' | 'softbarrel' | 'gzhelbrush' | 'capsulestack' | 'litcaps' | 'epicycle' | 'phyllo' | 'wirereveal' | 'facetdrift' | 'lightrails' | 'prismspokes' | 'contentcorridor' | 'contentdrum';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons' | 'overlaprosette' | 'sawswirl' | 'breathingorb' | 'orbfield' | 'echostack' | 'overlapdots' | 'shearquad' | 'fanfold' | 'brushbloom' | 'beadspokes' | 'linemaze' | 'isogrid' | 'softbarrel' | 'gzhelbrush' | 'capsulestack' | 'litcaps' | 'epicycle' | 'phyllo' | 'wirereveal' | 'facetdrift' | 'lightrails' | 'prismspokes' | 'contentcorridor' | 'contentdrum' | 'oilcells' | 'liquidlight';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -3936,6 +3936,58 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col;
 }`;
 
+// An overhead-projector oil slide: big soft cells of colour with thin dark walls between them, each wall edged in a rainbow film like oil on water. The cells drift, and the walls swell on every kick.
+const OILCELLS = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  float dens = clamp(0.7 + 1.1 * uA, 0.6, 3.2);
+  float rim = clamp((uB - 0.2) / 1.8, 0.0, 1.0);
+  vec2 q = p;
+  q += 0.7 * (vec2(fbm(q * 0.7 + t * 0.05 + uSeed), fbm(q * 0.7 + 7.0 - t * 0.04)) - 0.5);
+  q *= dens;
+  q += 0.25 * vec2(sin(q.y * 1.7 + t * 0.2), cos(q.x * 1.5 - t * 0.17));
+  vec2 ip = floor(q), fp = fract(q);
+  float f1 = 9.0, f2 = 9.0; vec2 cid = vec2(0.0);
+  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+    vec2 g = vec2(float(i), float(j));
+    vec2 h = hash22(ip + g);
+    vec2 o = 0.5 + 0.42 * sin(t * (0.12 + 0.2 * h.x) + 6.2831 * h);
+    float d = length(g + o - fp);
+    if (d < f1) { f2 = f1; f1 = d; cid = ip + g; } else if (d < f2) { f2 = d; }
+  }
+  float edge = f2 - f1;
+  float hc = hash21(cid + 3.7);
+  vec3 base = getMappedColor(0.08 + 0.84 * hc);
+  float body = smoothstep(0.0, 0.75, f1);
+  vec3 col = mix(base * 1.2, base * 0.55, body);
+  float w = (0.16 + 0.08 * rim) * (1.0 + 0.5 * uBass);
+  float film = smoothstep(w, 0.0, edge);
+  vec3 rainbow = 0.55 + 0.45 * cos(6.2831 * (edge * 2.5 + vec3(0.0, 0.33, 0.67) + t * 0.04 + hc));
+  col = mix(col, rainbow * (0.8 + 0.5 * rim), film * (0.55 + 0.4 * rim));
+  col *= 1.0 - smoothstep(0.035, 0.0, edge) * 0.8;
+  return col * (1.0 + uBass * 0.12);
+}`;
+
+// Stirred paint under a light: colour folded over itself into marbled swirls, with fine contour lines of rainbow film and a dark core line running along every fold. The stirring is slow and the lines brighten on every kick.
+const LIQUIDLIGHT = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  float stir = clamp(0.3 + 0.8 * uA, 0.3, 2.0);
+  float rim = clamp((uB - 0.2) / 1.8, 0.0, 1.0);
+  vec2 q = p * 0.6;
+  vec2 w1 = vec2(fbm(q + vec2(0.0, t * 0.05) + uSeed), fbm(q + vec2(5.2, 1.3 - t * 0.04)));
+  vec2 w2 = vec2(fbm(q + stir * 1.6 * w1 + vec2(1.7, 9.2)), fbm(q + stir * 1.6 * w1 + vec2(8.3, 2.8 + t * 0.03)));
+  float f = clamp((fbm(q + stir * 2.0 * w2) - 0.5) * 2.6 + 0.5, 0.0, 1.0);
+  float K = 5.0 + 4.0 * rim;
+  float band = f * K;
+  float dist = abs(fract(band) - 0.5);
+  vec3 base = getMappedColor(clamp(f * 1.4 - 0.1, 0.0, 1.0));
+  vec3 col = base * (0.75 + 0.5 * f);
+  vec3 film = 0.55 + 0.45 * cos(6.2831 * (band * 0.3 + vec3(0.0, 0.33, 0.67) + t * 0.03));
+  float lineMask = smoothstep(0.12 + 0.08 * rim, 0.0, 0.5 - dist);
+  col = mix(col, film * 1.2, lineMask * (0.5 + 0.4 * rim));
+  col *= 1.0 - smoothstep(0.03, 0.0, 0.5 - dist) * 0.7;
+  return col * (1.0 + uBass * 0.1);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -4304,6 +4356,8 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  liquidlight: LIQUIDLIGHT,
+  oilcells: OILCELLS,
   contentdrum: CONTENTDRUM,
   contentcorridor: CONTENTCORRIDOR,
   prismspokes: PRISMSPOKES,
