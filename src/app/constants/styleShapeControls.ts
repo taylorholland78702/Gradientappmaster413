@@ -144,6 +144,8 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   contentdrum: [{ label: 'Repeats', hint: 'How many copies of the picture go around the tube' }, { label: 'Tint', hint: 'How much the palette colours the picture. Load a picture in Effects, Photo.' }],
   oilcells: [{ label: 'Cells', hint: 'How many cells fill the picture' }, { label: 'Film', hint: 'How wide and bright the rainbow edges are' }],
   liquidlight: [{ label: 'Stir', hint: 'How hard the colour is stirred' }, { label: 'Film', hint: 'How many contour lines there are, and how bright' }],
+  wake: [{ label: 'Trail', hint: 'How long the fading trail behind each head is' }, { label: 'Glow', hint: 'How much light spills around the ring' }],
+  dandelion: [{ label: 'Bloom', hint: 'How far the filaments reach' }, { label: 'Beads', hint: 'How bright the beads and seed heads are' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
   holographic: [{ label: 'Film', hint: 'How many times the foil cycles through the palette' }, { label: 'Sparkle', hint: 'Strength of the glitter' }],
   waves: [{ label: 'Amplitude', hint: 'Height of the swells' }, { label: 'Thickness', hint: 'Thickness of each ribbon' }],

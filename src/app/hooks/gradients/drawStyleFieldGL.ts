@@ -26,7 +26,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons' | 'overlaprosette' | 'sawswirl' | 'breathingorb' | 'orbfield' | 'echostack' | 'overlapdots' | 'shearquad' | 'fanfold' | 'brushbloom' | 'beadspokes' | 'linemaze' | 'isogrid' | 'softbarrel' | 'gzhelbrush' | 'capsulestack' | 'litcaps' | 'epicycle' | 'phyllo' | 'wirereveal' | 'facetdrift' | 'lightrails' | 'prismspokes' | 'contentcorridor' | 'contentdrum' | 'oilcells' | 'liquidlight';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons' | 'overlaprosette' | 'sawswirl' | 'breathingorb' | 'orbfield' | 'echostack' | 'overlapdots' | 'shearquad' | 'fanfold' | 'brushbloom' | 'beadspokes' | 'linemaze' | 'isogrid' | 'softbarrel' | 'gzhelbrush' | 'capsulestack' | 'litcaps' | 'epicycle' | 'phyllo' | 'wirereveal' | 'facetdrift' | 'lightrails' | 'prismspokes' | 'contentcorridor' | 'contentdrum' | 'oilcells' | 'liquidlight' | 'wake' | 'dandelion';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -3988,6 +3988,78 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.1);
 }`;
 
+// A glowing ring with two bright heads circling it, each pulling a fading trail behind it like a boat's wake, with fainter rings inside following a beat later. The ring swells and the trails thicken on every kick.
+const WAKE = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  p *= 0.6;
+  float len = clamp(0.9 + 1.3 * uA, 0.8, 5.0);
+  float glow = clamp(uB / 2.0, 0.0, 1.0);
+  float r = length(p);
+  float ang = atan(p.y, p.x);
+  float head = t * 0.55;
+  float R = 0.46 + 0.02 * sin(t * 0.3) + 0.03 * uBass;
+  vec3 col = getMappedColor(0.0) * 0.22;
+  for (int k = 0; k < 3; k++) {
+    float fk = float(k);
+    float Rk = R * (1.0 - 0.27 * fk);
+    float lag = 0.5 * fk;
+    float d = mod(head - lag - ang + 0.4, 3.14159265) - 0.4;
+    float tr = d >= 0.0 ? exp(-d / len * 3.2) : exp(d * 14.0);
+    d = abs(d);
+    float dr = abs(r - Rk);
+    float w = mix(0.0035, 0.022, tr) * (1.0 + 0.8 * uBass);
+    float line = smoothstep(w, 0.0, dr) * tr;
+    float halo = exp(-dr * 22.0) * tr * (0.25 + 0.6 * glow);
+    float hue = clamp(0.95 - d / len * 0.45 - 0.12 * fk, 0.0, 1.0);
+    vec3 c = getMappedColor(hue);
+    float amp = 1.0 - 0.28 * fk;
+    col += c * (line * 1.5 + halo) * amp;
+    float hd = length(vec2(dr, Rk * d)) ;
+    col += vec3(1.0) * smoothstep(0.03, 0.0, hd) * (0.7 - 0.2 * fk) * (0.6 + glow);
+    col += c * 0.07 * smoothstep(0.004, 0.0, dr);
+  }
+  return col * (1.0 + uBass * 0.12);
+}`;
+
+// A dandelion seed head: fine beaded filaments run out from the middle, each ending in a bright seed. They sway, and bloom outward a little more on every kick.
+const DANDELION = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  p *= 0.62;
+  float reach = clamp(0.55 + 0.45 * uA, 0.4, 1.6);
+  float lume = clamp(uB / 2.0, 0.0, 1.0);
+  const float N = 56.0;
+  float TAU = 6.2831853;
+  float r = length(p);
+  float ang = atan(p.y, p.x);
+  float fi0 = floor(ang / TAU * N + 0.5);
+  vec3 col = getMappedColor(0.0) * 0.2;
+  float best = 0.0;
+  for (int s = -1; s <= 1; s++) {
+    float fi = fi0 + float(s);
+    float h = hash21(vec2(mod(fi, N), 4.0 + uSeed));
+    float h2 = hash21(vec2(mod(fi, N), 9.0 + uSeed));
+    float a0 = fi / N * TAU;
+    float bloom = 0.55 + 0.45 * sin(t * (0.25 + 0.2 * h) + 6.2831 * h2) + 0.25 * uBass;
+    float L = (0.22 + 0.3 * h) * reach * (0.6 + 0.6 * bloom);
+    float sway = 0.04 * sin(r * 9.0 - t * 0.8 + 6.2831 * h);
+    float da = (ang - a0 - sway);
+    da = mod(da + 3.14159265, TAU) - 3.14159265;
+    float perp = abs(da) * max(r, 0.001);
+    float inside = step(r, L) * smoothstep(0.0, 0.05, r);
+    float line = smoothstep(0.0035, 0.0, perp) * inside * 0.55;
+    float pitch = 0.04;
+    float bd = length(vec2(perp, (fract(r / pitch) - 0.5) * pitch));
+    float bead = smoothstep(0.0075, 0.0, bd) * inside;
+    float tipd = length(vec2(perp, r - L));
+    float tip = smoothstep(0.022, 0.0, tipd);
+    float tipGlow = exp(-tipd * 28.0) * (0.3 + 0.7 * lume);
+    float u = clamp(r / max(L, 0.001), 0.0, 1.0);
+    vec3 c = getMappedColor(clamp(0.2 + 0.7 * u + 0.1 * h, 0.0, 1.0));
+    col += c * (line + bead * (0.9 + 0.6 * lume)) + mix(c, vec3(1.0), 0.6) * tip * (0.9 + 0.6 * lume) + c * tipGlow * 0.5;
+  }
+  return col * (1.0 + uBass * 0.1);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -4356,6 +4428,8 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  dandelion: DANDELION,
+  wake: WAKE,
   liquidlight: LIQUIDLIGHT,
   oilcells: OILCELLS,
   contentdrum: CONTENTDRUM,
