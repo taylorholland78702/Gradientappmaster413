@@ -1,5 +1,6 @@
 import type { HandoffLook } from '../utils/handoff';
 import { useCalm, calmFilter } from '../hooks/useCalm';
+import { useKeepAwakeLock } from '../hooks/useKeepAwake';
 import { FlashWarning } from './FlashWarning';
 import React from 'react';
 import { VideoResultDialog, type VideoResult } from './VideoResultDialog';
@@ -99,6 +100,7 @@ export interface GradientAppViewParams {
 
 export function GradientAppView(p: GradientAppViewParams) {
   const [calm] = useCalm();
+  useKeepAwakeLock();
   const { saveWallpaper, aboutDialogRef, activeTab, audioFile, audioPanelActions, audioPanelState, audioRef, autoShuffleIntervalSec, autoShufflePopoverAnchor, autoShufflePopoverRef, autoShuffleScope, canvasRef, containerRef, controlDrawerTabProps, controlRailProps, copiedKey, copyText, currentPlayerUrl, getHandoffLook, dismissWavHint, drawerRef, exportAsPNG, exportAspect, exportSize, videoSize, setVideoSize, videoTarget, setVideoTarget, takeLength, setTakeLength, audioOffset, setAudioOffset, audioHasSource, getAudioAnalyser, fileInputRef, handleFileUpload, handleMouseDown, handleMouseMove, handleMouseUp, handlePhotoFileChange, handleTouchCancel, handleTouchEnd, handleTouchMove, handleTouchStart, handleWheel, hasRevealed, isAboutOpen, isAutoShuffleOn, isControlsVisible, isDisplayLinkCopied, isMobile, isRecording, mobilePanelMaxHeight, motionDenied, panelRef, photoInputRef, popoverMode, railRect, savePreview, videoResult, clearVideoResult, reduceFlash, setReduceFlash, shuffleIntensity, setShuffleIntensity, loadAudioFile, setAutoShuffleIntervalSec, setAutoShufflePopoverAnchor, setAutoShuffleScope, setExportAspect, setExportSize, setIsAboutOpen, setIsAutoShuffleOn, setSavePreview, shakeEnabled, shakeWrapperRef, showWavHint, startVideoTake, tiltEnabled, toggleMotion } = p;
   // Dropping an audio file anywhere on the page loads it and starts the music.
   const [isDraggingAudio, setIsDraggingAudio] = React.useState(false);
