@@ -18,6 +18,7 @@ import { LFO_SHAPES, LFO_MIN_HZ, LFO_MAX_HZ, LFO_SYNC_RATES, parseLfo, lfoBand, 
 import { getMidiValue, isMidiBand, useMidiState, enableMidi, disableMidi, armMidiLearn, cancelMidiLearn, parseMidi, midiBand, midiLabel } from '../utils/midiBus';
 import { CAMERA_BANDS, CAMERA_BAND_LABELS, isCameraBand, getCameraValue, useCameraActive } from '../utils/cameraSignals';
 import { useAudioSync, AUDIO_SYNC_MAX_MS } from '../hooks/useAudioSync';
+import { useNoiseFloor } from '../hooks/useNoiseFloor';
 
 const BAND_LABELS: Record<AudioBinding['band'], string> = {
   sub: 'Sub', mids: 'Mids', treble: 'Treble', energy: 'Energy',
@@ -159,6 +160,7 @@ function LearnRow() {
 
 const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
   const [syncMs, setSyncMs] = useAudioSync();
+  const [noiseFloor, setNoiseFloorValue] = useNoiseFloor();
   const {
     isMicActive, micError, audioInputDevices, selectedAudioDeviceId,
     autoGainEnabled, audioHueDrift, depthLayerEnabled, depthLayerStrength, bassMultiplier, midsMultiplier, trebleMultiplier,
@@ -360,6 +362,7 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
                 <Switch on={reduceFlash} onChange={setReduceFlash} label="Reduce flashing" />
               </div>
               <SliderRow label="Colour drift" title="While sound plays, the palette slowly turns through the hues. Turn it down to keep your colours exactly as you chose them." value={audioHueDrift} onChange={setAudioHueDrift} min={0} max={1} step={0.01} />
+              <SliderRow label="Noise floor" title="Steady background sound (room tone, a fan, a hissy mic) is ignored, so the picture settles in quiet passages and still moves on music, beats and voices. Raise it until a quiet room goes still." value={noiseFloor} onChange={setNoiseFloorValue} min={0} max={1} step={0.01} />
               <SliderRow label="Sync delay" title="If the picture moves before you hear the sound (Bluetooth speakers or headphones, a TV, AirPlay), raise this until they line up. It can only delay the picture, never move it earlier." value={syncMs} onChange={setSyncMs} min={0} max={AUDIO_SYNC_MAX_MS} step={10} />
             </div>
 

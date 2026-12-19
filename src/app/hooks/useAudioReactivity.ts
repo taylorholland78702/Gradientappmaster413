@@ -1,3 +1,4 @@
+import { gateLevel, getNoiseFloor } from './useNoiseFloor';
 import { TAB_AUDIO_ID } from '../constants/audioInput';
 import { useState, useEffect, useCallback, useRef, type ChangeEvent } from 'react';
 import { getAudioSyncMs, subscribeAudioSync } from './useAudioSync';
@@ -526,6 +527,7 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
       if (!isAudioEnabled || !isAudioReactive) return;
 
       analyser.getByteFrequencyData(dataArray);
+      const noiseFloor = getNoiseFloor();
 
       const now = performance.now();
       // Same 60fps-baseline dt conversion as InteractiveGradient.tsx's main
@@ -566,7 +568,7 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
       // ---- SUB-BASS (~20-60Hz — kick drum fundamental) ----
       let subBassSum = 0;
       for (let i = subBassLo; i < subBassHi; i++) subBassSum += dataArray[i];
-      const subBassAvgRaw = (subBassSum / (subBassHi - subBassLo)) / 255;
+      const subBassAvgRaw = gateLevel((subBassSum / (subBassHi - subBassLo)) / 255, noiseFloor);
       // Auto Gain: normalize against a slowly-decaying recent peak (release
       // ~0.999/frame ≈ 16s to fall to ~37%) so quiet passages still swing the
       // full 0-1 range instead of needing to hit the loudest moment in the
@@ -605,7 +607,7 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
       // ---- BASS (~60-250Hz) ----
       let bassSum = 0;
       for (let i = bassLo; i < bassHi; i++) bassSum += dataArray[i];
-      const bassAvgRaw = (bassSum / (bassHi - bassLo)) / 255; // 0-1
+      const bassAvgRaw = gateLevel((bassSum / (bassHi - bassLo)) / 255, noiseFloor); // 0-1
       bassPeakRef.current = Math.max(bassAvgRaw, bassPeakRef.current * dtDecay(0.999));
       const bassNorm = autoGainEnabled ? Math.min(1, bassAvgRaw / Math.max(bassPeakRef.current, 0.05)) : bassAvgRaw;
       liveBaseLevelRef.current = bassNorm;
@@ -692,7 +694,7 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
       // ---- MIDS (~250Hz-2kHz) ----
       let midsSum = 0;
       for (let i = midsLo; i < midsHi; i++) midsSum += dataArray[i];
-      const midsAvgRaw = (midsSum / (midsHi - midsLo)) / 255;
+      const midsAvgRaw = gateLevel((midsSum / (midsHi - midsLo)) / 255, noiseFloor);
       midsPeakRef.current = Math.max(midsAvgRaw, midsPeakRef.current * dtDecay(0.999));
       const midsNorm = autoGainEnabled ? Math.min(1, midsAvgRaw / Math.max(midsPeakRef.current, 0.05)) : midsAvgRaw;
       liveMidsLevelRef.current = midsNorm;
@@ -728,7 +730,7 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
       // ---- TREBLE (~2-8kHz — hi-hats, snare crack, presence) ----
       let trebleSum = 0;
       for (let i = trebleLo; i < trebleHi; i++) trebleSum += dataArray[i];
-      const trebleAvgRaw = (trebleSum / (trebleHi - trebleLo)) / 255;
+      const trebleAvgRaw = gateLevel((trebleSum / (trebleHi - trebleLo)) / 255, noiseFloor);
       treblePeakRef.current = Math.max(trebleAvgRaw, treblePeakRef.current * dtDecay(0.999));
       const trebleNorm = autoGainEnabled ? Math.min(1, trebleAvgRaw / Math.max(treblePeakRef.current, 0.05)) : trebleAvgRaw;
       liveTrebleLevelRef.current = trebleNorm;
