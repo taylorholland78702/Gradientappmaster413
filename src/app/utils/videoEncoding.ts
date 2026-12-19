@@ -76,6 +76,35 @@ export async function pickVideoMultiplier(
 // Save popout's Record button, cleared when the take ends.
 export const recordTarget: { current: { w: number; h: number } | null } = { current: null };
 
+// Intro / outro fade for a "Track to video" take: the picture (and the sound) rise from black over inSec and fall to black over
+// the last outSec of totalSec. All zero (the usual) means no fade. Set while such a take runs, cleared when it ends.
+// `clock` reads how far the track has played, so the picture fade follows the music rather than the recorder's own start;
+// `gain` is the sound's fade control, ramped by startFadeRamp the moment the track starts playing.
+export const recordFade: { inSec: number; outSec: number; totalSec: number; clock: (() => number) | null; gain: GainNode | null } =
+  { inSec: 0, outSec: 0, totalSec: 0, clock: null, gain: null };
+export const clearRecordFade = (): void => { recordFade.inSec = 0; recordFade.outSec = 0; recordFade.totalSec = 0; recordFade.clock = null; recordFade.gain = null; };
+/** Schedules the sound's fade-in and fade-out, counting from `ctxTime` on the gain's audio clock. */
+export function startFadeRamp(ctxTime: number): void {
+  const g = recordFade.gain;
+  if (!g) return;
+  const { inSec, outSec, totalSec } = recordFade;
+  g.gain.cancelScheduledValues(ctxTime);
+  g.gain.setValueAtTime(inSec > 0 ? 0 : 1, ctxTime);
+  if (inSec > 0) g.gain.linearRampToValueAtTime(1, ctxTime + inSec);
+  if (outSec > 0) {
+    g.gain.setValueAtTime(1, ctxTime + Math.max(inSec, totalSec - outSec));
+    g.gain.linearRampToValueAtTime(0, ctxTime + totalSec);
+  }
+}
+export const FADE_CHOICES = [0, 1, 2, 3] as const;
+/** How visible the take is at `t` seconds in, 0 (black) to 1 (clear). */
+export function fadeLevel(t: number, inSec: number, outSec: number, totalSec: number): number {
+  let v = 1;
+  if (inSec > 0) v = Math.min(v, t / inSec);
+  if (outSec > 0 && totalSec > 0) v = Math.min(v, (totalSec - t) / outSec);
+  return Math.max(0, Math.min(1, v));
+}
+
 // H.264 for Instagram at exactly w x h: High profile level 4.2 first (hardware where there is any), then Main at a slightly lower
 // rate for encoders that will not do High. Each is offered with and without the MP4 stream-description field, as above.
 export function instagramEncoderCandidates(width: number, height: number): VideoEncoderConfig[] {

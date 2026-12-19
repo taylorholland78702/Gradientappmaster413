@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef, type RefObject } from 'react';
-import { videoEncoderCandidates, instagramEncoderCandidates, recordTarget, recordAudioOffset, audioShiftPlan, videoCodecKind, VIDEO_FPS } from '../utils/videoEncoding';
+import { videoEncoderCandidates, instagramEncoderCandidates, recordTarget, recordFade, fadeLevel, recordAudioOffset, audioShiftPlan, videoCodecKind, VIDEO_FPS } from '../utils/videoEncoding';
 import { centerCrop } from '../constants/exportOptions';
 import { isTouchPlatform } from '../utils/touchPlatform';
 import { Muxer, ArrayBufferTarget } from 'mp4-muxer';
@@ -224,7 +224,17 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
       let audioStream: MediaStream | null = null;
       if (audioFile && audioContextRef.current && analyserRef.current) {
         const dest = audioContextRef.current.createMediaStreamDestination();
-        analyserRef.current.connect(dest);
+        if (recordFade.totalSec > 0 && (recordFade.inSec > 0 || recordFade.outSec > 0)) {
+          // Track to video: the sound fades in and out with the picture.
+          const ctx = audioContextRef.current;
+          const gain = ctx.createGain();
+          gain.gain.value = recordFade.inSec > 0 ? 0 : 1; // the ramp is scheduled when the track starts playing
+          recordFade.gain = gain;
+          analyserRef.current.connect(gain);
+          gain.connect(dest);
+        } else {
+          analyserRef.current.connect(dest);
+        }
         if (dest.stream.getAudioTracks().length > 0) audioStream = dest.stream;
       } else if (streamRef.current) {
         const tracks = streamRef.current.getAudioTracks();
@@ -318,10 +328,11 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
     const tgt = recordTarget.current;
     let outCanvas: HTMLCanvasElement | null = null;
     let outCtx: CanvasRenderingContext2D | null = null;
-    if (tgt) {
+    const fadeOn = recordFade.totalSec > 0 && (recordFade.inSec > 0 || recordFade.outSec > 0);
+    if (tgt || fadeOn) {
       outCanvas = document.createElement('canvas');
-      outCanvas.width = tgt.w;
-      outCanvas.height = tgt.h;
+      outCanvas.width = tgt ? tgt.w : canvas.width;
+      outCanvas.height = tgt ? tgt.h : canvas.height;
       outCtx = outCanvas.getContext('2d');
       if (outCtx) { outCtx.imageSmoothingEnabled = true; outCtx.imageSmoothingQuality = 'high'; }
     }
@@ -382,9 +393,17 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
         if (encoder.encodeQueueSize <= 6) {
           // Safari's encoder passes the frame's duration through as-is, and the mp4 writer rejects chunks without one.
           let source: HTMLCanvasElement = canvas;
-          if (tgt && outCanvas && outCtx) {
-            const crop = centerCrop(canvas.width, canvas.height, tgt.w / tgt.h);
-            outCtx.drawImage(canvas, crop.x, crop.y, crop.w, crop.h, 0, 0, tgt.w, tgt.h);
+          if (outCanvas && outCtx) {
+            if (tgt) {
+              const crop = centerCrop(canvas.width, canvas.height, tgt.w / tgt.h);
+              outCtx.drawImage(canvas, crop.x, crop.y, crop.w, crop.h, 0, 0, tgt.w, tgt.h);
+            } else {
+              outCtx.drawImage(canvas, 0, 0);
+            }
+            if (fadeOn) {
+              const lvl = fadeLevel(recordFade.clock ? recordFade.clock() : (timestamp - recordingStartTimestampRef.current) / 1000, recordFade.inSec, recordFade.outSec, recordFade.totalSec);
+              if (lvl < 1) { outCtx.fillStyle = `rgba(0,0,0,${(1 - lvl).toFixed(3)})`; outCtx.fillRect(0, 0, outCanvas.width, outCanvas.height); }
+            }
             source = outCanvas;
           }
           const frame = new VideoFrame(source, { timestamp: frameTimestampUs, duration: Math.round(FRAME_INTERVAL_MS * 1000) });

@@ -1,14 +1,32 @@
 import { describe, it, expect } from 'vitest';
 import { VIDEO_TARGETS, videoTargetById, targetMultiplier, estimateTakeMegabytes, INSTAGRAM_VIDEO, TAKE_LENGTHS, centerCrop } from './exportOptions';
-import { instagramEncoderCandidates } from '../utils/videoEncoding';
+import { instagramEncoderCandidates, fadeLevel } from '../utils/videoEncoding';
 
 describe('Instagram video outputs', () => {
   it('offers the screen shape, a 1080 square and a 1080 x 1350 portrait, with even sizes', () => {
-    expect(VIDEO_TARGETS.map(t => t.id)).toEqual(['screen', 'ig-square', 'ig-portrait']);
+    expect(VIDEO_TARGETS.map(t => t.id)).toEqual(['screen', 'ig-square', 'ig-portrait', 'reel']);
     expect(videoTargetById('ig-square')).toMatchObject({ w: 1080, h: 1080 });
     expect(videoTargetById('ig-portrait')).toMatchObject({ w: 1080, h: 1350 });
     for (const t of VIDEO_TARGETS) { expect(t.w % 2).toBe(0); expect(t.h % 2).toBe(0); }
     expect(videoTargetById('nonsense').id).toBe('screen');
+  });
+
+  it('9:16 is really 9:16 and fits H.264 level 4.2', () => {
+    const t = videoTargetById('reel');
+    expect(t).toMatchObject({ w: 1080, h: 1920 });
+    expect(t.w / t.h).toBeCloseTo(9 / 16, 6);
+    expect((t.w / 16) * (t.h / 16)).toBeLessThanOrEqual(8192);
+    expect(VIDEO_TARGETS.length % 2).toBe(0);
+  });
+
+  it('fades rise from black, hold, then fall to black', () => {
+    expect(fadeLevel(0, 2, 2, 20)).toBe(0);
+    expect(fadeLevel(1, 2, 2, 20)).toBeCloseTo(0.5);
+    expect(fadeLevel(10, 2, 2, 20)).toBe(1);
+    expect(fadeLevel(19, 2, 2, 20)).toBeCloseTo(0.5);
+    expect(fadeLevel(20, 2, 2, 20)).toBe(0);
+    expect(fadeLevel(0, 0, 0, 20)).toBe(1);
+    expect(fadeLevel(20, 0, 0, 20)).toBe(1);
   });
 
   it('4:5 is really 4:5', () => {
@@ -18,7 +36,7 @@ describe('Instagram video outputs', () => {
 
   it('renders the canvas big enough that the crop is never scaled up', () => {
     for (const [w, h] of [[1920, 1080], [1280, 720], [800, 1200], [390, 844], [1000, 1000]]) {
-      for (const id of ['ig-square', 'ig-portrait'] as const) {
+      for (const id of ['ig-square', 'ig-portrait', 'reel'] as const) {
         const t = videoTargetById(id);
         const mult = targetMultiplier(w, h, t.w, t.h);
         const crop = centerCrop(w * mult, h * mult, t.w / t.h);

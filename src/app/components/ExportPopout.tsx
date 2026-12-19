@@ -1,4 +1,5 @@
 import { ChoiceChips, choice } from './choice';
+import { FADE_CHOICES } from '../utils/videoEncoding';
 import { useGifLoop, GIF_LOOP_LENGTHS } from '../hooks/useGifLoop';
 import { AudioMeter } from './AudioMeter';
 import { PictureRate } from './PictureRate';
@@ -9,7 +10,7 @@ import { wallpaperTarget, VIDEO_SIZES, VIDEO_TARGETS, TAKE_LENGTHS, INSTAGRAM_VI
 
 // The "Save & share" popout: one Save PNG button (an 8K image shaped like this screen) and the embed snippets.
 export function ExportPopout({
-  isMobile, closePopover, copiedKey, copyText, currentPlayerUrl, getHandoffLook, saveWallpaper, videoSize, setVideoSize, videoTarget, setVideoTarget, takeLength, setTakeLength, audioOffset, setAudioOffset, audioHasSource, getAudioAnalyser,
+  isMobile, closePopover, copiedKey, copyText, currentPlayerUrl, getHandoffLook, saveWallpaper, videoSize, setVideoSize, videoTarget, setVideoTarget, takeLength, setTakeLength, audioOffset, setAudioOffset, fadeIn, setFadeIn, fadeOut, setFadeOut, startTrackTake, hasTrackFile, audioHasSource, getAudioAnalyser,
 }: {
   isMobile: boolean;
   closePopover: () => void;
@@ -19,6 +20,8 @@ export function ExportPopout({
   videoTarget: VideoTargetId; setVideoTarget: (v: VideoTargetId) => void;
   takeLength: TakeLength; setTakeLength: (v: TakeLength) => void;
   audioOffset: number; setAudioOffset: (v: number) => void;
+  fadeIn: number; setFadeIn: (v: number) => void; fadeOut: number; setFadeOut: (v: number) => void;
+  startTrackTake: () => Promise<void>; hasTrackFile: boolean;
   audioHasSource: boolean; getAudioAnalyser: () => AnalyserNode | null;
 }) {
   const png = wallpaperTarget(window.screen.width, window.screen.height);
@@ -60,6 +63,28 @@ export function ExportPopout({
           value={audioOffset}
           onChange={setAudioOffset}
         />
+        {hasTrackFile && (<>
+          <span className="text-[10px] text-wav-text-2 pt-1" title="Records the loaded track from its first second to its last, fading in and out, and stops when it ends">Track to video</span>
+          <ChoiceChips
+            ariaLabel="Intro fade"
+            options={FADE_CHOICES.map(n => ({ id: n, label: n === 0 ? 'In: none' : `In ${n}s`, title: n === 0 ? 'Starts at full picture and sound' : `Picture and sound rise from black over ${n} seconds` }))}
+            value={fadeIn}
+            onChange={setFadeIn}
+          />
+          <ChoiceChips
+            ariaLabel="Outro fade"
+            options={FADE_CHOICES.map(n => ({ id: n, label: n === 0 ? 'Out: none' : `Out ${n}s`, title: n === 0 ? 'Ends at full picture and sound' : `Picture and sound fall to black over the last ${n} seconds` }))}
+            value={fadeOut}
+            onChange={setFadeOut}
+          />
+          <button
+            type="button"
+            onClick={() => { void startTrackTake(); }}
+            title="Plays the loaded track from the start and records it to the end, using the shape set above"
+            className="wav-choice text-[11px] font-semibold transition-all bg-white text-black"
+          >Record whole track</button>
+          <p className="text-[10px] text-wav-text-3">Plays in real time, so it takes as long as the track. Keep this tab open and visible.</p>
+        </>)}
         {aimed && takeLength > 0 && (
           <p className="text-[10px] text-wav-text-3">About {estimateTakeMegabytes(takeLength)} MB for {takeLength} seconds with sound.</p>
         )}
