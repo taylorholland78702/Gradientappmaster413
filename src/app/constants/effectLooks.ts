@@ -194,3 +194,19 @@ export const LAYER_SPLIT_LOOKS: EffectLook[] = [
   { name: 'Thin Bars', values: { splitStyle: 4, splitSize: 0.12, splitOpacity: 1 } },
   { name: 'Half Light', values: { splitStyle: 2, splitSize: 0.5, splitOpacity: 0.9 } },
 ];
+
+export const BACKDROP_LOOKS: EffectLook[] = [
+  { name: 'Glass', values: { backdropTheme: 1, backdropAmount: 0.6 } },
+  { name: 'Dawn', values: { backdropTheme: 2, backdropAmount: 0.6 } },
+  { name: 'Dusk', values: { backdropTheme: 3, backdropAmount: 0.6 } },
+  { name: 'Aurora', values: { backdropTheme: 4, backdropAmount: 0.6 } },
+  { name: 'Grove', values: { backdropTheme: 5, backdropAmount: 0.6 } },
+  { name: 'Ember', values: { backdropTheme: 6, backdropAmount: 0.6 } },
+];
+
+export const FROST_LOOKS: EffectLook[] = [
+  { name: 'Light Frost', values: { frostBlur: 0.25, frostAmount: 0.7 } },
+  { name: 'Deep Frost', values: { frostBlur: 0.8, frostAmount: 0.9 } },
+  { name: 'Fogged Window', values: { frostBlur: 0.55, frostAmount: 1 } },
+  { name: 'Slight Haze', values: { frostBlur: 0.4, frostAmount: 0.45 } },
+];

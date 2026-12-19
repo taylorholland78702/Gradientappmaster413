@@ -64,6 +64,8 @@ import { applyTileWall } from '../hooks/effects/applyTileWall';
 import { applyRowSlide } from '../hooks/effects/applyRowSlide';
 import { applyLayer } from '../hooks/effects/applyLayer';
 import { applyLayerSplit } from '../hooks/effects/applyLayerSplit';
+import { applyBackdrop } from '../hooks/effects/applyBackdrop';
+import { applyFrost } from '../hooks/effects/applyFrost';
 import { applyOilPaint } from '../hooks/effects/applyOilPaint';
 import { applyPhoto } from '../hooks/effects/applyPhoto';
 import { applyPixelate } from '../hooks/effects/applyPixelate';
@@ -234,6 +236,8 @@ const EFFECT_REGISTRY = {
   'row-slide': { drawFn: applyRowSlide, label: 'Row Slide', cost: 2, category: ['Row Slide'], audio: false },
   'layer': { drawFn: applyLayer, label: 'Layer', cost: 3, category: ['Layer'], audio: false },
   'layersplit': { drawFn: applyLayerSplit, label: 'Layer Split', cost: 3, category: ['Layer Split'], audio: false },
+  'backdrop': { drawFn: applyBackdrop, label: 'Backdrop', cost: 2, category: ['Backdrop'], audio: false },
+  'frostglass': { drawFn: applyFrost, label: 'Frosted Glass', cost: 3, category: ['Frosted Glass'], audio: false },
   impasto: { drawFn: applyImpasto, label: 'Impasto', cost: 4, category: ['Impasto'], audio: false },
   invert: { drawFn: applyInvert, label: 'Invert', cost: 1, category: ['Invert'], audio: false },
   kaleidoscope: { drawFn: applyKaleidoscope, label: 'Kaleido', cost: 1, category: ['Kaleidoscope'], audio: true },
