@@ -157,6 +157,12 @@ export interface RandomizationParams {
   setSlitScanDirection: (value: SetStateAction<"radial" | "horizontal" | "vertical" | "circular">) => void;
   setSlitScanHistory: (value: SetStateAction<number>) => void;
   setSlitScanSpeed: (value: SetStateAction<number>) => void;
+  setFrostMode: (value: SetStateAction<"frosted" | "milky">) => void;
+  setFrostBlur: (value: SetStateAction<number>) => void;
+  setFrostAmount: (value: SetStateAction<number>) => void;
+  setBackdropMode: (value: SetStateAction<"glow" | "tint">) => void;
+  setBackdropTheme: (value: SetStateAction<number>) => void;
+  setBackdropAmount: (value: SetStateAction<number>) => void;
   setSplitMode: (value: SetStateAction<"bars" | "diagonal">) => void;
   setSplitStyle: (value: SetStateAction<number>) => void;
   setSplitSize: (value: SetStateAction<number>) => void;
