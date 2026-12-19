@@ -4,7 +4,7 @@ import {
   EXPORT_MAX_EDGE, EXPORT_MAX_PIXELS, wallpaperTarget, VIDEO_TARGETS, videoTargetById, TAKE_LENGTHS, targetMultiplier,
 } from '../constants/exportOptions';
 import { exportRender } from './useCanvasDraw';
-import { videoEncoderCandidates, instagramEncoderCandidates, pickVideoMultiplier, recordTarget, recordAudioOffset, AUDIO_OFFSETS_MS, VIDEO_FPS, PHONE_VIDEO_MAX_EDGE, VIDEO_MAX_EDGE, VIDEO_STANDARD_EDGE } from '../utils/videoEncoding';
+import { videoEncoderCandidates, instagramEncoderCandidates, pickVideoMultiplier, recordTarget, recordFade, clearRecordFade, startFadeRamp, FADE_CHOICES, recordAudioOffset, AUDIO_OFFSETS_MS, VIDEO_FPS, PHONE_VIDEO_MAX_EDGE, VIDEO_MAX_EDGE, VIDEO_STANDARD_EDGE } from '../utils/videoEncoding';
 import { isTouchPlatform } from '../utils/touchPlatform';
 import { shareParam } from '../utils/shareLink';
 import { shuffleLearning } from '../utils/shuffleLearning';
@@ -16,8 +16,10 @@ type MiscState = ReturnType<typeof useMiscState>;
 // Everything behind the Save & share popout: PNG / video-take export and the
 // copy-to-clipboard share buttons, with their persisted settings.
 export function useExportControls({
-  canvasRef, drawParamsDirtyRef, buildSnapshot, isRecording, toggleVCRRecording,
+  canvasRef, drawParamsDirtyRef, buildSnapshot, isRecording, toggleVCRRecording, audioRef, audioFile,
 }: {
+  audioRef: { current: HTMLAudioElement | null };
+  audioFile: unknown;
   canvasRef: ReturnType<typeof useCanvasState>['canvasRef'];
   drawParamsDirtyRef: MiscState['drawParamsDirtyRef'];
   buildSnapshot: () => unknown;
@@ -40,6 +42,12 @@ export function useExportControls({
     try { const n = Number(localStorage.getItem('takeLength')); return (TAKE_LENGTHS as readonly number[]).includes(n) ? (n as TakeLength) : 0; } catch { return 0; }
   });
   const setTakeLength = (v: TakeLength) => { setTakeLengthState(v); try { localStorage.setItem('takeLength', String(v)); } catch { /* not saved */ } };
+  // Track to video: how long the picture and sound take to rise from black at the start and fall to black at the end. Remembered.
+  const readFade = (key: string): number => { try { const n = Number(localStorage.getItem(key)); return (FADE_CHOICES as readonly number[]).includes(n) ? n : 0; } catch { return 0; } };
+  const [fadeIn, setFadeInState] = useState<number>(() => readFade('trackFadeIn'));
+  const [fadeOut, setFadeOutState] = useState<number>(() => readFade('trackFadeOut'));
+  const setFadeIn = (v: number) => { setFadeInState(v); try { localStorage.setItem('trackFadeIn', String(v)); } catch { /* not saved */ } };
+  const setFadeOut = (v: number) => { setFadeOutState(v); try { localStorage.setItem('trackFadeOut', String(v)); } catch { /* not saved */ } };
   // How far to delay the soundtrack so it lines up with the picture (see utils/videoEncoding.ts). Remembered.
   const [audioOffset, setAudioOffsetState] = useState<number>(() => {
     try { const n = Number(localStorage.getItem('audioOffsetMs')); const v = (AUDIO_OFFSETS_MS as readonly number[]).includes(n) ? n : 0; recordAudioOffset.ms = v; return v; } catch { return 0; }
@@ -54,7 +62,7 @@ export function useExportControls({
   exportSettingsRef.current = { size: exportSize, aspect: exportAspect };
   // True from the moment a take is started from the Save popout until it ends, so the larger render
   // size can be put back and the length timer cleared however the take stops.
-  const videoTakeRef = useRef<{ sized: boolean } | null>(null);
+  const videoTakeRef = useRef<{ sized: boolean; track?: boolean } | null>(null);
   const isRecordingNowRef = useRef(false);
   isRecordingNowRef.current = isRecording;
   // "Copied" feedback for the share buttons in the Save popout: which one, for a moment.
@@ -159,7 +167,7 @@ export function useExportControls({
 
   // Starts (or stops) a video take. It records at 4K (8K when chosen, on a desktop that can encode it), so the artwork is re-rendered at that size first,
   // since the encoder is fixed to the canvas size at the moment recording begins.
-  const startVideoTake = async () => {
+  const startVideoTake = async (opts?: { track?: boolean }) => {
     if (isRecording) { toggleVCRRecording(); return; }
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -204,7 +212,7 @@ export function useExportControls({
       await nextFrame();
       await nextFrame();
     }
-    videoTakeRef.current = { sized };
+    videoTakeRef.current = { sized, track: opts?.track };
     toggleVCRRecording();
     // If recording never actually began (encoders unavailable, permission refused), put the size back.
     setTimeout(() => {
@@ -223,15 +231,33 @@ export function useExportControls({
     videoTakeRef.current = null;
     if (take.sized) { exportRender.multiplier = 0; drawParamsDirtyRef.current = true; }
     recordTarget.current = null;
+    clearRecordFade();
   }, [isRecording]);
   // A take with a length set stops itself. It counts from the moment recording really begins, and only for takes started here.
   useEffect(() => {
-    if (!isRecording || !takeLength || !videoTakeRef.current) return;
+    if (!isRecording || !takeLength || !videoTakeRef.current || videoTakeRef.current.track) return;
     const id = window.setTimeout(() => { if (isRecordingNowRef.current) toggleVCRRecording(); }, takeLength * 1000);
     return () => window.clearTimeout(id);
   }, [isRecording, takeLength]);
 
+  // Records the loaded audio file from its first second to its last, with the chosen fades, and stops by itself when it ends.
+  const startTrackTake = async () => {
+    const audio = audioRef.current;
+    if (isRecording || !audio || !audioFile || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+    audio.pause();
+    audio.currentTime = 0;
+    recordFade.inSec = fadeIn; recordFade.outSec = fadeOut; recordFade.totalSec = audio.duration; recordFade.clock = () => audio.currentTime;
+    await startVideoTake({ track: true });
+    // Wait for the recorder to really be running, then let the track play; its end ends the take.
+    for (let i = 0; i < 60 && !isRecordingNowRef.current; i++) await new Promise(r => setTimeout(r, 50));
+    if (!isRecordingNowRef.current) { clearRecordFade(); return; }
+    const onEnded = () => { audio.removeEventListener('ended', onEnded); if (isRecordingNowRef.current) toggleVCRRecording(); };
+    audio.addEventListener('ended', onEnded);
+    try { await audio.play(); if (recordFade.gain) startFadeRamp(recordFade.gain.context.currentTime); } catch { audio.removeEventListener('ended', onEnded); if (isRecordingNowRef.current) toggleVCRRecording(); }
+  };
+
   return {
+    fadeIn, setFadeIn, fadeOut, setFadeOut, startTrackTake,
     exportSize, setExportSize, exportAspect, setExportAspect, videoSize, setVideoSize,
     videoTarget, setVideoTarget, takeLength, setTakeLength, audioOffset, setAudioOffset,
     copiedKey, copyText, currentPlayerUrl,

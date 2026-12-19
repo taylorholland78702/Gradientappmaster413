@@ -49,14 +49,15 @@ export function centerCrop(srcW: number, srcH: number, ratio: number): { x: numb
 }
 
 // Instagram outputs for Record Video. Instagram re-encodes everything it is given and shows at most 1080 pixels across, so the
-// useful sizes are exactly these: a square and a 4:5 portrait (the tallest feed shape), 1080 wide. Larger files only get
+// useful sizes are exactly these: a square, a 4:5 portrait (the tallest feed shape) and a 9:16 tall frame for Reels, 1080 wide. Larger files only get
 // scaled down again and lose detail to its recompression, which is hardest on the smooth gradients and fine grain this app makes.
-export type VideoTargetId = 'screen' | 'ig-square' | 'ig-portrait';
+export type VideoTargetId = 'screen' | 'ig-square' | 'ig-portrait' | 'reel';
 export interface VideoTarget { id: VideoTargetId; label: string; w: number; h: number; title: string }
 export const VIDEO_TARGETS: VideoTarget[] = [
   { id: 'screen', label: 'Screen', w: 0, h: 0, title: 'The shape of this window, recorded at 4K (8K on a computer that can)' },
   { id: 'ig-square', label: 'Square', w: 1080, h: 1080, title: 'Instagram square, 1080 x 1080 (1:1)' },
   { id: 'ig-portrait', label: '4:5', w: 1080, h: 1350, title: 'Instagram portrait, 1080 x 1350 (4:5), the tallest shape the feed shows uncropped' },
+  { id: 'reel', label: '9:16', w: 1080, h: 1920, title: 'Reels, Stories and TikTok, 1080 x 1920 (9:16)' },
 ];
 export const videoTargetById = (id: string | null | undefined): VideoTarget =>
   VIDEO_TARGETS.find(t => t.id === id) ?? VIDEO_TARGETS[0];

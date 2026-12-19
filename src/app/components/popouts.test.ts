@@ -13,7 +13,7 @@ const exportProps = (over: Partial<Parameters<typeof ExportPopout>[0]> = {}) => 
   copiedKey: null, copyText: noop, currentPlayerUrl: () => 'http://x/?display=1',
   saveWallpaper: noop,
   videoSize: '4k' as const, setVideoSize: noop,
-  videoTarget: 'screen' as const, setVideoTarget: noop, takeLength: 0 as const, setTakeLength: noop, audioOffset: 0, setAudioOffset: noop, audioHasSource: false, getAudioAnalyser: () => null,
+  videoTarget: 'screen' as const, setVideoTarget: noop, takeLength: 0 as const, setTakeLength: noop, audioOffset: 0, setAudioOffset: noop, fadeIn: 0, setFadeIn: noop, fadeOut: 0, setFadeOut: noop, startTrackTake: async () => {}, hasTrackFile: false, audioHasSource: false, getAudioAnalyser: () => null,
   getHandoffLook: () => ({ colors: [{ r: 255, g: 0, b: 0 }, { r: 0, g: 0, b: 255 }], stops: null, gradientType: 'angle', angle: 90 }),
   ...over,
 });
@@ -34,14 +34,23 @@ describe('ExportPopout', () => {
     for (const l of ['Copy CSS', 'Copy tokens', 'Save SVG', 'Save Lottie']) expect(html).toContain(l);
   });
 
-  it('offers Record shape (screen, square, 4:5) and a Stop after length on every device, with the chosen ones pressed', () => {
+  it('offers Record shape (screen, square, 4:5, 9:16) and a Stop after length on every device, with the chosen ones pressed', () => {
     for (const isMobile of [false, true]) {
       const html = renderToStaticMarkup(createElement(ExportPopout, exportProps({ isMobile, videoTarget: 'ig-portrait', takeLength: 30 })));
-      expect(groupLabels(html, 'Record shape')).toEqual(['Screen', 'Square', '4:5']);
+      expect(groupLabels(html, 'Record shape')).toEqual(['Screen', 'Square', '4:5', '9:16']);
       expect(groupLabels(html, 'Stop after')).toEqual(['Manual', '15s', '30s', '60s', '90s']);
       expect(html).toContain('1080 × 1350');
       expect(html).toContain('About 46 MB');
     }
+  });
+
+  it('offers Track to video (with fades) only when a track is loaded', () => {
+    const without = renderToStaticMarkup(createElement(ExportPopout, exportProps()));
+    expect(without).not.toContain('Record whole track');
+    const withFile = renderToStaticMarkup(createElement(ExportPopout, exportProps({ hasTrackFile: true })));
+    expect(withFile).toContain('Record whole track');
+    expect(groupLabels(withFile, 'Intro fade')).toEqual(['In: none', 'In 1s', 'In 2s', 'In 3s']);
+    expect(groupLabels(withFile, 'Outro fade')).toEqual(['Out: none', 'Out 1s', 'Out 2s', 'Out 3s']);
   });
 
   it('shows a sound meter and warns when there is no source', () => {
