@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Switch } from './Switch';
+import { useKeepAwakeSetting, canKeepAwake } from '../hooks/useKeepAwake';
 import { REDUCED_FLASH_MAX_INTENSITY } from '../hooks/useShuffleIntensity';
 import { useCalm, CALM_KEYS, type CalmChannels } from '../hooks/useCalm';
 
@@ -44,6 +45,7 @@ export function IntensityPopout({ shuffleIntensity, setShuffleIntensity, reduceF
 }) {
   const [calm, setCalm] = useCalm();
   const [open, setOpen] = useState(false);
+  const [keepAwake, setKeepAwake] = useKeepAwakeSetting();
   const i = shuffleIntensity;
   const matches = matchesMaster(i, calm);
   const master = (next: number) => {
@@ -101,6 +103,12 @@ export function IntensityPopout({ shuffleIntensity, setShuffleIntensity, reduceF
           <button type="button" onClick={() => master(i)} className="self-start text-[10px] text-wav-text-2 underline hover:text-white">Reset to the Intensity slider</button>
         )}
       </div>)}
+      {canKeepAwake() && (
+        <div className="flex items-center justify-between gap-2 border-t border-wav-line pt-2">
+          <label className="text-[10px] text-wav-text-2" title="Stops the screen dimming or locking while WĀV is open and visible">Keep screen awake</label>
+          <Switch on={keepAwake} onChange={setKeepAwake} label="Keep screen awake" />
+        </div>
+      )}
       <span className="text-[10px] text-wav-text-3">
         Intense runs faster, busier, bolder shuffles. Toward Calm everything eases{reduceFlash && i > REDUCED_FLASH_MAX_INTENSITY ? '; shuffles are held back while Reduce flashing is on' : ''}. Saved on this device; it never changes a look or an export.
       </span>
