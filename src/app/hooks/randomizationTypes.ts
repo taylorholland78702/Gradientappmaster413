@@ -157,6 +157,13 @@ export interface RandomizationParams {
   setSlitScanDirection: (value: SetStateAction<"radial" | "horizontal" | "vertical" | "circular">) => void;
   setSlitScanHistory: (value: SetStateAction<number>) => void;
   setSlitScanSpeed: (value: SetStateAction<number>) => void;
+  setLossMode: (value: SetStateAction<"tape" | "broadcast">) => void;
+  setLossSlip: (value: SetStateAction<number>) => void;
+  setLossStatic: (value: SetStateAction<number>) => void;
+  setPedalMode: (value: SetStateAction<"warm" | "cold">) => void;
+  setPedalBias: (value: SetStateAction<number>) => void;
+  setPedalGain: (value: SetStateAction<number>) => void;
+  setPedalFeedback: (value: SetStateAction<number>) => void;
   setFrostMode: (value: SetStateAction<"frosted" | "milky">) => void;
   setFrostBlur: (value: SetStateAction<number>) => void;
   setFrostAmount: (value: SetStateAction<number>) => void;

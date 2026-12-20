@@ -204,6 +204,12 @@ export function useMasterClock(p: UseMasterClockParams) {
       if (activeEffectsRef.current.includes('slit-scan')) {
         drawParamsDirtyRef.current = true;
       }
+      if (activeEffectsRef.current.includes('signalloss')) {
+        drawParamsDirtyRef.current = true;
+      }
+      if (activeEffectsRef.current.includes('pedal')) {
+        drawParamsDirtyRef.current = true;
+      }
       if (activeEffectsRef.current.includes('frostglass')) {
         drawParamsDirtyRef.current = true;
       }

@@ -66,6 +66,8 @@ import { applyLayer } from '../hooks/effects/applyLayer';
 import { applyLayerSplit } from '../hooks/effects/applyLayerSplit';
 import { applyBackdrop } from '../hooks/effects/applyBackdrop';
 import { applyFrost } from '../hooks/effects/applyFrost';
+import { applyPedal } from '../hooks/effects/applyPedal';
+import { applyLoss } from '../hooks/effects/applyLoss';
 import { applyOilPaint } from '../hooks/effects/applyOilPaint';
 import { applyPhoto } from '../hooks/effects/applyPhoto';
 import { applyPixelate } from '../hooks/effects/applyPixelate';
@@ -238,6 +240,8 @@ const EFFECT_REGISTRY = {
   'layersplit': { drawFn: applyLayerSplit, label: 'Layer Split', cost: 3, category: ['Layer Split'], audio: false },
   'backdrop': { drawFn: applyBackdrop, label: 'Backdrop', cost: 2, category: ['Backdrop'], audio: false },
   'frostglass': { drawFn: applyFrost, label: 'Frosted Glass', cost: 3, category: ['Frosted Glass'], audio: false },
+  'pedal': { drawFn: applyPedal, label: 'Pedal', cost: 3, category: ['Pedal'], audio: false },
+  'signalloss': { drawFn: applyLoss, label: 'Signal Loss', cost: 3, category: ['Signal Loss'], audio: false },
   impasto: { drawFn: applyImpasto, label: 'Impasto', cost: 4, category: ['Impasto'], audio: false },
   invert: { drawFn: applyInvert, label: 'Invert', cost: 1, category: ['Invert'], audio: false },
   kaleidoscope: { drawFn: applyKaleidoscope, label: 'Kaleido', cost: 1, category: ['Kaleidoscope'], audio: true },
