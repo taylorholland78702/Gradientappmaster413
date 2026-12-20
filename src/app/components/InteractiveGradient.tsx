@@ -205,6 +205,7 @@ import { EffectSection } from './EffectSection';
 import { EMOJI_PICKER_CATEGORIES, pickRandomEmojiSet, splitGraphemes } from '../constants/emojiPicker';
 import { IS_DISPLAY_MODE } from '../constants/displayMode';
 import { usePlaylistPlayer } from '../hooks/usePlaylist';
+import { useSharedShowLink } from '../hooks/useSharedShowLink';
 import { useAudioSpectrum } from '../hooks/useAudioSpectrum';
 import { useAudioMotion } from '../hooks/useAudioMotion';
 import { useAudioPitch } from '../hooks/useAudioPitch';
@@ -678,6 +679,7 @@ export function InteractiveGradient() {
   };
   // Playing a Presets folder as a show (see usePlaylist).
   usePlaylistPlayer(presetsWithBuiltIns, loadPresetAndHoldColours);
+  useSharedShowLink();
 
   // ─── End Custom Hooks ────────────────────────────────────────────────────────
 

@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Play, Stop, Plus, CaretDown, ArrowUp, ArrowDown, X, Trash, PencilSimple } from '@phosphor-icons/react';
 import { ChoiceChips } from './choice';
 import { usePlaylist, playShow, stopPlaylist, PLAYLIST_ORDERS } from '../hooks/usePlaylist';
-import { useShows, createShow, renameShow, deleteShow, setShowOrder, addSteps, removeStep, moveStep, setStepHold, stepHold, showSeconds, formatDuration, type Show } from '../hooks/useShows';
+import { showToParam, showToFile, showFromFile, MAX_SHOW_LINK_CHARS } from '../utils/showShare';
+import { notify } from '../utils/notify';
+import { useShows, createShow, renameShow, deleteShow, setShowOrder, addSteps, removeStep, moveStep, setStepHold, stepHold, setStepBars, stepBars, setShowTiming, showLength, importShow, formatDuration, formatBars, type Show } from '../hooks/useShows';
 
 type FolderItems = { folder: string; items: { name: string; data: unknown; builtin?: boolean }[] };
 
@@ -41,9 +43,15 @@ function ShowEditor({ show, getCurrentLook, folders }: { show: Show; getCurrentL
         <div key={st.id} className="flex items-center gap-1">
           <span className="w-4 text-[10px] text-wav-text-3 text-right flex-shrink-0">{i + 1}</span>
           <span className="flex-1 min-w-0 truncate text-[10px] text-wav-text-2" title={st.name}>{st.name}</span>
-          <button onClick={() => setStepHold(show.id, st.id, stepHold(st.hold, -1))} aria-label={`Shorter hold for ${st.name}`} title="Hold it for less time" className={iconBtn}>−</button>
-          <span className="w-9 text-center text-[10px] text-white tabular-nums" title="How long this look is held">{formatDuration(st.hold)}</span>
-          <button onClick={() => setStepHold(show.id, st.id, stepHold(st.hold, 1))} aria-label={`Longer hold for ${st.name}`} title="Hold it for longer" className={iconBtn}>+</button>
+          {show.timing === 'bars' ? (<>
+            <button onClick={() => setStepBars(show.id, st.id, stepBars(st.bars, -1))} aria-label={`Fewer bars for ${st.name}`} title="Hold it for fewer bars" className={iconBtn}>−</button>
+            <span className="w-12 text-center text-[10px] text-white tabular-nums" title="How many bars of the music this look is held">{formatBars(st.bars)}</span>
+            <button onClick={() => setStepBars(show.id, st.id, stepBars(st.bars, 1))} aria-label={`More bars for ${st.name}`} title="Hold it for more bars" className={iconBtn}>+</button>
+          </>) : (<>
+            <button onClick={() => setStepHold(show.id, st.id, stepHold(st.hold, -1))} aria-label={`Shorter hold for ${st.name}`} title="Hold it for less time" className={iconBtn}>−</button>
+            <span className="w-12 text-center text-[10px] text-white tabular-nums" title="How long this look is held">{formatDuration(st.hold)}</span>
+            <button onClick={() => setStepHold(show.id, st.id, stepHold(st.hold, 1))} aria-label={`Longer hold for ${st.name}`} title="Hold it for longer" className={iconBtn}>+</button>
+          </>)}
           <button onClick={() => moveStep(show.id, st.id, -1)} disabled={i === 0} aria-label={`Move ${st.name} up`} title="Move up" className={iconBtn}><ArrowUp weight="regular" className="w-3 h-3" /></button>
           <button onClick={() => moveStep(show.id, st.id, 1)} disabled={i === show.steps.length - 1} aria-label={`Move ${st.name} down`} title="Move down" className={iconBtn}><ArrowDown weight="regular" className="w-3 h-3" /></button>
           <button onClick={() => removeStep(show.id, st.id)} aria-label={`Remove ${st.name}`} title="Remove from the show" className={iconBtn}><X weight="bold" className="w-3 h-3" /></button>
@@ -68,8 +76,36 @@ function ShowEditor({ show, getCurrentLook, folders }: { show: Show; getCurrentL
           {folders.filter(f => f.items.length > 0).map(f => <option key={f.folder} value={f.folder}>{f.folder} ({f.items.length})</option>)}
         </select>
       </div>
+      <ChoiceChips ariaLabel="Show timing" options={[
+        { id: 'time', label: 'Seconds', title: 'Each look is held for a number of seconds' },
+        { id: 'bars', label: 'Bars', title: 'Each look is held for a number of bars of the music, so it changes on the downbeat. Uses the detected tempo, or 120 BPM when there is no music' },
+      ]} value={show.timing} onChange={(t) => setShowTiming(show.id, t)} />
       <ChoiceChips ariaLabel="Show order" options={PLAYLIST_ORDERS.map(o => ({ id: o.id, label: o.label, title: o.hint }))} value={show.order} onChange={(o) => setShowOrder(show.id, o)} />
-      <p className="text-[10px] text-wav-text-3" aria-live="polite">{note || `${show.steps.length} ${show.steps.length === 1 ? 'look' : 'looks'}${show.steps.length ? ` · ${formatDuration(showSeconds(show))} in all` : ''}`}</p>
+      <div className="flex items-center gap-1">
+        <button
+          disabled={show.steps.length === 0}
+          onClick={() => {
+            const url = `${window.location.origin}${window.location.pathname}?show=${showToParam(show)}`;
+            if (url.length > MAX_SHOW_LINK_CHARS) { flash('Too long for a link. Use Save file'); return; }
+            navigator.clipboard?.writeText(url).then(() => flash('Link copied'), () => flash('Could not copy the link'));
+          }}
+          title="Copy a link that adds this show to whoever opens it"
+          className="flex-1 px-2 py-1 text-[10px] font-semibold bg-wav-hover text-white hover:bg-wav-active transition-all disabled:opacity-30"
+        >Copy link</button>
+        <button
+          disabled={show.steps.length === 0}
+          onClick={() => {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([showToFile(show)], { type: 'application/json' }));
+            a.download = `${show.name.replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '') || 'show'}.wavshow.json`;
+            a.click();
+            window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+          }}
+          title="Save this show as a file you can send or keep"
+          className="flex-1 px-2 py-1 text-[10px] font-semibold bg-wav-hover text-white hover:bg-wav-active transition-all disabled:opacity-30"
+        >Save file</button>
+      </div>
+      <p className="text-[10px] text-wav-text-3" aria-live="polite">{note || `${show.steps.length} ${show.steps.length === 1 ? 'look' : 'looks'}${show.steps.length ? ` · ${showLength(show)} in all` : ''}`}</p>
     </div>
   );
 }
@@ -80,12 +116,25 @@ export function ShowsSection({ getCurrentLook, folders }: { getCurrentLook: () =
   const playing = usePlaylist();
   const [open, setOpen] = useState<Set<string>>(new Set());
   const toggle = (id: string) => setOpen(prev => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const fileRef = useRef<HTMLInputElement>(null);
+  const openFile = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const id = importShow(showFromFile(await file.text()));
+      if (id) { setOpen(prev => new Set(prev).add(id)); notify('Show added'); } else notify('That file has no looks in it, or the list of shows is full');
+    } catch { notify('That file is not a WĀV show'); }
+    if (fileRef.current) fileRef.current.value = '';
+  };
   const add = () => { const id = createShow(`Show ${shows.length + 1}`); if (id) setOpen(prev => new Set(prev).add(id)); };
   return (
     <div className="border-b border-wav-line-strong">
       <div className="flex items-center justify-between px-3 py-1">
         <span className="text-[10px] text-wav-text-2 font-medium">Shows</span>
-        <button onClick={add} title="Start a new show" aria-label="New show" className={iconBtn}><Plus weight="bold" className="w-3.5 h-3.5" /></button>
+        <div className="flex items-center">
+          <button onClick={() => fileRef.current?.click()} title="Add a show from a file" aria-label="Open a show file" className={`${iconBtn} w-auto px-1 text-[10px]`}>Open</button>
+          <button onClick={add} title="Start a new show" aria-label="New show" className={iconBtn}><Plus weight="bold" className="w-3.5 h-3.5" /></button>
+        </div>
+        <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={(e) => void openFile(e.target.files?.[0])} />
       </div>
       {shows.length === 0 && <p className="px-3 pb-2 text-[10px] text-wav-text-3 leading-snug">A show is a list of looks that plays by itself, each held for as long as you set. Press + to make one.</p>}
       {shows.map(show => {
