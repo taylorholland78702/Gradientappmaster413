@@ -1,6 +1,7 @@
 import { Fragment, type RefObject } from 'react';
 import { Eye, EyeSlash, ArrowUUpLeft, ArrowUUpRight, ArrowsClockwise, Shuffle, Gradient, MagicWand, SpeakerHigh, Palette, Camera, Gif, FloppyDisk, Circle, Play, Stop, Rewind, FastForward, ArrowClockwise, ArrowsOut, Infinity as InfinityIcon } from '@phosphor-icons/react';
 import { Kbd } from './Kbd';
+import { InstallRow } from './InstallRow';
 import { Switch, SwitchTrack } from './Switch';
 import { TOUCH_GESTURES, KEY_GESTURES } from '../constants/gestureGuide';
 import { AUTO_SHUFFLE_MIN_SEC, AUTO_SHUFFLE_MAX_SEC } from '../constants/autoShuffle';
@@ -193,6 +194,8 @@ export function AboutPanel({
             <p className="flex items-center justify-between gap-2"><span>Toggle this cheat sheet</span><Kbd label="?" /></p>
             <p className="text-xs text-wav-text-3">Shortcuts are disabled while a text field is focused.</p>
           </div>
+
+          <InstallRow />
         </div>
         </div>
       </div>
