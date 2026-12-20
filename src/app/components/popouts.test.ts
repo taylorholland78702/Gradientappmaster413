@@ -13,7 +13,7 @@ const exportProps = (over: Partial<Parameters<typeof ExportPopout>[0]> = {}) => 
   copiedKey: null, copyText: noop, currentPlayerUrl: () => 'http://x/?display=1',
   saveWallpaper: noop,
   videoSize: '4k' as const, setVideoSize: noop,
-  videoTarget: 'screen' as const, setVideoTarget: noop, takeLength: 0 as const, setTakeLength: noop, audioOffset: 0, setAudioOffset: noop, fadeIn: 0, setFadeIn: noop, fadeOut: 0, setFadeOut: noop, startTrackTake: async () => {}, hasTrackFile: false, audioHasSource: false, getAudioAnalyser: () => null,
+  videoTarget: 'screen' as const, setVideoTarget: noop, takeLength: 0 as const, setTakeLength: noop, audioOffset: 0, setAudioOffset: noop, fadeIn: 0, setFadeIn: noop, fadeOut: 0, setFadeOut: noop, startTrackTake: async () => {}, hasTrackFile: false, savePoster: noop, audioHasSource: false, getAudioAnalyser: () => null,
   getHandoffLook: () => ({ colors: [{ r: 255, g: 0, b: 0 }, { r: 0, g: 0, b: 255 }], stops: null, gradientType: 'angle', angle: 90 }),
   ...over,
 });
@@ -51,6 +51,14 @@ describe('ExportPopout', () => {
     expect(withFile).toContain('Record whole track');
     expect(groupLabels(withFile, 'Intro fade')).toEqual(['In: none', 'In 1s', 'In 2s', 'In 3s']);
     expect(groupLabels(withFile, 'Outro fade')).toEqual(['Out: none', 'Out 1s', 'Out 2s', 'Out 3s']);
+  });
+
+  it('has a Poster row with headline, layout, type and shape', () => {
+    expect(html).toContain('Poster headline');
+    expect(groupLabels(html, 'Poster layout')).toEqual(['Off', 'Bottom', 'Centre', 'Top']);
+    expect(groupLabels(html, 'Poster type')).toEqual(['Bold', 'Light', 'Mono', 'Serif']);
+    expect(groupLabels(html, 'Poster shape')).toEqual(['4:5', '9:16', '1:1', '16:9']);
+    expect(html).toContain('Save poster');
   });
 
   it('shows a sound meter and warns when there is no source', () => {

@@ -1,4 +1,6 @@
 import { ChoiceChips, choice } from './choice';
+import { usePoster } from '../hooks/usePoster';
+import { POSTER_LAYOUTS, POSTER_TYPES, POSTER_SHAPES } from '../utils/poster';
 import { FADE_CHOICES } from '../utils/videoEncoding';
 import { useGifLoop, GIF_LOOP_LENGTHS } from '../hooks/useGifLoop';
 import { AudioMeter } from './AudioMeter';
@@ -10,7 +12,7 @@ import { wallpaperTarget, VIDEO_SIZES, VIDEO_TARGETS, TAKE_LENGTHS, INSTAGRAM_VI
 
 // The "Save & share" popout: one Save PNG button (an 8K image shaped like this screen) and the embed snippets.
 export function ExportPopout({
-  isMobile, closePopover, copiedKey, copyText, currentPlayerUrl, getHandoffLook, saveWallpaper, videoSize, setVideoSize, videoTarget, setVideoTarget, takeLength, setTakeLength, audioOffset, setAudioOffset, fadeIn, setFadeIn, fadeOut, setFadeOut, startTrackTake, hasTrackFile, audioHasSource, getAudioAnalyser,
+  isMobile, closePopover, copiedKey, copyText, currentPlayerUrl, getHandoffLook, saveWallpaper, videoSize, setVideoSize, videoTarget, setVideoTarget, takeLength, setTakeLength, audioOffset, setAudioOffset, fadeIn, setFadeIn, fadeOut, setFadeOut, startTrackTake, hasTrackFile, savePoster, audioHasSource, getAudioAnalyser,
 }: {
   isMobile: boolean;
   closePopover: () => void;
@@ -21,7 +23,7 @@ export function ExportPopout({
   takeLength: TakeLength; setTakeLength: (v: TakeLength) => void;
   audioOffset: number; setAudioOffset: (v: number) => void;
   fadeIn: number; setFadeIn: (v: number) => void; fadeOut: number; setFadeOut: (v: number) => void;
-  startTrackTake: () => Promise<void>; hasTrackFile: boolean;
+  startTrackTake: () => Promise<void>; hasTrackFile: boolean; savePoster: (w: number, h: number) => void;
   audioHasSource: boolean; getAudioAnalyser: () => AnalyserNode | null;
 }) {
   const png = wallpaperTarget(window.screen.width, window.screen.height);
@@ -89,6 +91,7 @@ export function ExportPopout({
           <p className="text-[10px] text-wav-text-3">About {estimateTakeMegabytes(takeLength)} MB for {takeLength} seconds with sound.</p>
         )}
       </div>
+      <PosterRow savePoster={savePoster} />
       <GifLoopRow />
       {!isMobile && <LiveOutputRow copiedKey={copiedKey} copyText={copyText} />}
       {!isMobile && !aimed && (
@@ -180,6 +183,29 @@ function HandoffRow({ getLook, copiedKey, copyText }: { getLook: () => HandoffLo
         <button onClick={() => saveText('wav-gradient.json', lottieJson(getLook()), 'application/json')} title="A 4 second looping Lottie animation" className={choice(false, 'min-w-0')}>Save Lottie</button>
       </div>
       <p className="text-[10px] text-wav-text-3">Colours and shape only: {hint}. The live pattern is drawn by the app and cannot be written out.</p>
+    </div>
+  );
+}
+
+// Poster mode: the look as a still print with a headline and a line under it, at a print-friendly size and shape.
+function PosterRow({ savePoster }: { savePoster: (w: number, h: number) => void }) {
+  const [poster, setPoster] = usePoster();
+  const shape = POSTER_SHAPES.find(x => x.id === poster.shape) ?? POSTER_SHAPES[0];
+  const field = 'w-full text-[11px] text-white bg-wav-field border border-wav-line rounded px-2 py-1 outline-none focus:border-white';
+  return (
+    <div className="flex flex-col gap-1 pt-1 border-t border-wav-line">
+      <span className="text-[10px] text-wav-text-2" title="Saves the look as a still print with type set over it">Poster</span>
+      <input aria-label="Poster headline" className={field} placeholder="Headline" maxLength={80} value={poster.headline} onChange={(e) => setPoster({ headline: e.target.value })} />
+      <input aria-label="Poster line" className={field} placeholder="A line under it (date, place, credits)" maxLength={160} value={poster.subline} onChange={(e) => setPoster({ subline: e.target.value })} />
+      <ChoiceChips ariaLabel="Poster layout" options={POSTER_LAYOUTS.map(o => ({ id: o.id, label: o.label, title: o.id === 'off' ? 'No type: just the picture at this shape' : `Type at the ${o.label.toLowerCase()}` }))} value={poster.layout} onChange={(v) => setPoster({ layout: v })} />
+      <ChoiceChips ariaLabel="Poster type" options={POSTER_TYPES.map(o => ({ id: o.id, label: o.label }))} value={poster.type} onChange={(v) => setPoster({ type: v })} />
+      <ChoiceChips ariaLabel="Poster shape" options={POSTER_SHAPES.map(o => ({ id: o.id, label: o.label, title: `${o.w} x ${o.h}` }))} value={poster.shape} onChange={(v) => setPoster({ shape: v })} />
+      <button
+        type="button"
+        onClick={() => savePoster(shape.w, shape.h)}
+        title={`Saves a ${shape.w} x ${shape.h} PNG of the look with this type over it`}
+        className="wav-choice text-[11px] font-semibold transition-all bg-white text-black"
+      >Save poster</button>
     </div>
   );
 }
