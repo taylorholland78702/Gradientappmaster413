@@ -206,6 +206,7 @@ import { EMOJI_PICKER_CATEGORIES, pickRandomEmojiSet, splitGraphemes } from '../
 import { IS_DISPLAY_MODE } from '../constants/displayMode';
 import { usePlaylistPlayer } from '../hooks/usePlaylist';
 import { useSharedShowLink } from '../hooks/useSharedShowLink';
+import { useDisplayPhoto } from '../hooks/useDisplayPhoto';
 import { useAudioSpectrum } from '../hooks/useAudioSpectrum';
 import { useAudioMotion } from '../hooks/useAudioMotion';
 import { useAudioPitch } from '../hooks/useAudioPitch';
@@ -469,6 +470,7 @@ export function InteractiveGradient() {
   const getPhotoSource = useCallback(() => photoImageRef.current as CanvasImageSource | null, []);
   const handlePhotoFileClick = useCallback(() => photoInputRef.current?.click(), []);
   const { handlePhotoFileChange, cameraFacing, startCameraSource, stopCameraSource } = usePhotoUpload({ photoFileName, setPhotoFileName, setPhotoVersion, photoImageRef, setActiveEffects, isMultiFxMode });
+  useDisplayPhoto({ photoImageRef, photoVersion, setPhotoVersion });
 
   // Memoized helper for generating random hex colors
   const randomHexColor = useCallback(() => {
