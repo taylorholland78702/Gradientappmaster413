@@ -204,6 +204,12 @@ export function useMasterClock(p: UseMasterClockParams) {
       if (activeEffectsRef.current.includes('slit-scan')) {
         drawParamsDirtyRef.current = true;
       }
+      if (activeEffectsRef.current.includes('focushunt')) {
+        drawParamsDirtyRef.current = true;
+      }
+      if (activeEffectsRef.current.includes('screenshot')) {
+        drawParamsDirtyRef.current = true;
+      }
       if (activeEffectsRef.current.includes('signalloss')) {
         drawParamsDirtyRef.current = true;
       }

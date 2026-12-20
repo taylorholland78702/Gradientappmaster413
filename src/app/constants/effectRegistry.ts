@@ -68,6 +68,8 @@ import { applyBackdrop } from '../hooks/effects/applyBackdrop';
 import { applyFrost } from '../hooks/effects/applyFrost';
 import { applyPedal } from '../hooks/effects/applyPedal';
 import { applyLoss } from '../hooks/effects/applyLoss';
+import { applyScreen } from '../hooks/effects/applyScreen';
+import { applyHunt } from '../hooks/effects/applyHunt';
 import { applyOilPaint } from '../hooks/effects/applyOilPaint';
 import { applyPhoto } from '../hooks/effects/applyPhoto';
 import { applyPixelate } from '../hooks/effects/applyPixelate';
@@ -242,6 +244,8 @@ const EFFECT_REGISTRY = {
   'frostglass': { drawFn: applyFrost, label: 'Frosted Glass', cost: 3, category: ['Frosted Glass'], audio: false },
   'pedal': { drawFn: applyPedal, label: 'Pedal', cost: 3, category: ['Pedal'], audio: false },
   'signalloss': { drawFn: applyLoss, label: 'Signal Loss', cost: 3, category: ['Signal Loss'], audio: false },
+  'screenshot': { drawFn: applyScreen, label: 'Filmed Screen', cost: 2, category: ['Filmed Screen'], audio: false },
+  'focushunt': { drawFn: applyHunt, label: 'Focus Hunt', cost: 3, category: ['Focus Hunt'], audio: false },
   impasto: { drawFn: applyImpasto, label: 'Impasto', cost: 4, category: ['Impasto'], audio: false },
   invert: { drawFn: applyInvert, label: 'Invert', cost: 1, category: ['Invert'], audio: false },
   kaleidoscope: { drawFn: applyKaleidoscope, label: 'Kaleido', cost: 1, category: ['Kaleidoscope'], audio: true },
