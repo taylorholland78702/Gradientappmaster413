@@ -15,6 +15,8 @@ interface LearnValue {
   bindings: AudioBinding[];
   // Binds (or, if already bound to this band, unbinds) a setting. Returns what happened.
   toggle: (param: string) => 'added' | 'removed' | null;
+  // Replaces the whole list from the previous one (used by templates that add several bindings at once).
+  setAll: (updater: (prev: AudioBinding[]) => AudioBinding[]) => void;
   notice: string | null;
   setNotice: (n: string | null) => void;
 }
@@ -62,6 +64,6 @@ export function LearnProvider({ bindings, setBindings, children }: {
     return () => window.clearTimeout(t);
   }, [notice]);
 
-  const value = useMemo(() => ({ band, setBand, bindings, toggle, notice, setNotice }), [band, bindings, toggle, notice]);
+  const value = useMemo(() => ({ band, setBand, bindings, toggle, setAll: setBindings, notice, setNotice }), [band, bindings, toggle, setBindings, notice]);
   return <LearnCtx.Provider value={value}>{children}</LearnCtx.Provider>;
 }
