@@ -886,6 +886,22 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Rose Gold', colors: ['#1a0a10', '#b03a60', '#ffa07a', '#fff2dc'] },
     { name: 'Mono Glass', colors: ['#05060a', '#3a4660', '#9fb4d0', '#ffffff'] },
   ],
+  parasite: [
+    { name: 'Night Pond', colors: ['#02070f', '#134a8a', '#38b6e0', '#f0fbff'] },
+    { name: 'Hot Ember', colors: ['#120303', '#b01c0b', '#ff7a1f', '#ffe08a'] },
+    { name: 'Violet Hour', colors: ['#0b0418', '#4a2bb0', '#d65fe0', '#ffe6ff'] },
+    { name: 'Moss Light', colors: ['#020f08', '#0f8a4a', '#7ae06a', '#fbffd6'] },
+    { name: 'Rose Gold', colors: ['#1a0a10', '#b03a60', '#ffa07a', '#fff2dc'] },
+    { name: 'Mono Glass', colors: ['#05060a', '#3a4660', '#9fb4d0', '#ffffff'] },
+  ],
+  anemone: [
+    { name: 'Night Pond', colors: ['#02070f', '#134a8a', '#38b6e0', '#f0fbff'] },
+    { name: 'Hot Ember', colors: ['#120303', '#b01c0b', '#ff7a1f', '#ffe08a'] },
+    { name: 'Violet Hour', colors: ['#0b0418', '#4a2bb0', '#d65fe0', '#ffe6ff'] },
+    { name: 'Moss Light', colors: ['#020f08', '#0f8a4a', '#7ae06a', '#fbffd6'] },
+    { name: 'Rose Gold', colors: ['#1a0a10', '#b03a60', '#ffa07a', '#fff2dc'] },
+    { name: 'Mono Glass', colors: ['#05060a', '#3a4660', '#9fb4d0', '#ffffff'] },
+  ],
   prism: [
     { name: 'Light Shaft', colors: ['#0b0f1a', '#4f7cff', '#ff5fa8', '#ffe66d'] },
     { name: 'Spectrum', colors: ['#ff3b3b', '#ffd23b', '#3bff8a', '#3b8aff', '#b03bff'], sharp: 0.35 },
