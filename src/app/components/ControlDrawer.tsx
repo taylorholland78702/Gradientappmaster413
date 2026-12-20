@@ -4,6 +4,7 @@ import { GradientsTab, type GradientsTabProps } from './GradientsTab';
 import { EffectsTab, type EffectsTabProps } from './EffectsTab';
 import type { PresetsPanelProps } from './PresetsPanel';
 import type { AudioPanelState, AudioPanelActions } from './AudioPanel';
+import { useMidiState } from '../utils/midiBus';
 import { LearnProvider, useLearn, BAND_LABELS, BAND_COLORS } from './LearnContext';
 
 const AudioPanel = lazy(() => import('./AudioPanel').then((m) => ({ default: m.AudioPanel })));
@@ -52,10 +53,19 @@ export interface ControlDrawerProps {
 // happened, and offer a way out.
 function LearnBanner() {
   const learn = useLearn();
+  const midi = useMidiState();
   if (!learn?.band) return null;
+  const hint = learn.band === 'midi'
+    ? midi.status === 'unsupported' ? 'This browser has no MIDI. Try Chrome or Edge on a computer.'
+      : midi.status === 'denied' ? 'MIDI access was blocked. Allow it in the browser to learn a knob.'
+      : midi.status !== 'ready' ? 'Turning on MIDI…'
+      : learn.waiting ? 'Now move a knob or press a key on your controller'
+      : 'Touch a slider, then move a knob on your controller'
+    : learn.band === 'lfo' ? 'Touch any slider to give it an LFO'
+    : `Touch any slider to bind it to ${BAND_LABELS[learn.band]}`;
   return (
     <div className="w-full flex items-center justify-between gap-2 px-3 py-1.5 text-[10px] text-white" role="status" style={{ borderTop: `2px solid ${BAND_COLORS[learn.band]}` }}>
-      <span className="min-w-0 truncate">{learn.notice ?? `Touch any slider to bind it to ${BAND_LABELS[learn.band]}`}</span>
+      <span className="min-w-0 truncate">{learn.waiting || !learn.notice ? hint : learn.notice}</span>
       <button onClick={() => learn.setBand(null)} className="shrink-0 px-2 py-0.5 bg-white text-black font-bold">Done</button>
     </div>
   );
