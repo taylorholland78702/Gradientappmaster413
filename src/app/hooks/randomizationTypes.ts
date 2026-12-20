@@ -157,6 +157,13 @@ export interface RandomizationParams {
   setSlitScanDirection: (value: SetStateAction<"radial" | "horizontal" | "vertical" | "circular">) => void;
   setSlitScanHistory: (value: SetStateAction<number>) => void;
   setSlitScanSpeed: (value: SetStateAction<number>) => void;
+  setHuntMode: (value: SetStateAction<"smooth" | "snappy">) => void;
+  setHuntBlur: (value: SetStateAction<number>) => void;
+  setHuntPace: (value: SetStateAction<number>) => void;
+  setScreenMode: (value: SetStateAction<"slow" | "fast">) => void;
+  setScreenBar: (value: SetStateAction<number>) => void;
+  setScreenPump: (value: SetStateAction<number>) => void;
+  setScreenVignette: (value: SetStateAction<number>) => void;
   setLossMode: (value: SetStateAction<"tape" | "broadcast">) => void;
   setLossSlip: (value: SetStateAction<number>) => void;
   setLossStatic: (value: SetStateAction<number>) => void;

@@ -13,6 +13,8 @@ import lookNames from '../../../api/_lookNames.json';
 // gradient cannot quietly miss one of them.
 const NEW_EFFECT_PARAMS: Record<string, string[]> = {
   stipple: ['stippleSize', 'stippleDensity'],
+  'focushunt': ['huntBlur', 'huntPace'],
+  'screenshot': ['screenBar', 'screenPump', 'screenVignette'],
   'signalloss': ['lossSlip', 'lossStatic'],
   'pedal': ['pedalBias', 'pedalGain', 'pedalFeedback'],
   'frostglass': ['frostBlur', 'frostAmount'],

@@ -224,3 +224,17 @@ export const SIGNAL_LOSS_LOOKS: EffectLook[] = [
   { name: 'Slight Tracking', values: { lossSlip: 0.15, lossStatic: 0.05 } },
   { name: 'Dead Channel', values: { lossSlip: 1, lossStatic: 1 } },
 ];
+
+export const SCREEN_LOOKS: EffectLook[] = [
+  { name: 'Phone Off Tube', values: { screenBar: 0.6, screenPump: 0.4, screenVignette: 0.5 } },
+  { name: 'Slow Roll', values: { screenBar: 0.8, screenPump: 0.1, screenVignette: 0.3 } },
+  { name: 'Hunting Exposure', values: { screenBar: 0.2, screenPump: 0.9, screenVignette: 0.4 } },
+  { name: 'Dim Room', values: { screenBar: 0.3, screenPump: 0.3, screenVignette: 0.9 } },
+];
+
+export const HUNT_LOOKS: EffectLook[] = [
+  { name: 'Lazy Lens', values: { huntBlur: 0.4, huntPace: 0.2 } },
+  { name: 'Cheap Phone', values: { huntBlur: 0.8, huntPace: 0.6 } },
+  { name: 'Barely Soft', values: { huntBlur: 0.15, huntPace: 0.4 } },
+  { name: 'Lost Focus', values: { huntBlur: 1, huntPace: 0.3 } },
+];
