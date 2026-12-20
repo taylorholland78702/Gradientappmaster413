@@ -210,3 +210,17 @@ export const FROST_LOOKS: EffectLook[] = [
   { name: 'Fogged Window', values: { frostBlur: 0.55, frostAmount: 1 } },
   { name: 'Slight Haze', values: { frostBlur: 0.4, frostAmount: 0.45 } },
 ];
+
+export const PEDAL_LOOKS: EffectLook[] = [
+  { name: 'Clean Boost', values: { pedalBias: 0, pedalGain: 0.6, pedalFeedback: 0.1 } },
+  { name: 'Tape Warmth', values: { pedalBias: 0.5, pedalGain: 0.35, pedalFeedback: 0.3 } },
+  { name: 'Tunnel Vision', values: { pedalBias: 0.15, pedalGain: 0.5, pedalFeedback: 0.9 } },
+  { name: 'Blown Out', values: { pedalBias: 0.3, pedalGain: 1, pedalFeedback: 0.6 } },
+];
+
+export const SIGNAL_LOSS_LOOKS: EffectLook[] = [
+  { name: 'Worn Tape', values: { lossSlip: 0.3, lossStatic: 0.2 } },
+  { name: 'Bad Reception', values: { lossSlip: 0.7, lossStatic: 0.7 } },
+  { name: 'Slight Tracking', values: { lossSlip: 0.15, lossStatic: 0.05 } },
+  { name: 'Dead Channel', values: { lossSlip: 1, lossStatic: 1 } },
+];
