@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
-import { PACKS, getPack, STARTER_LOOPS } from '../constants/packs';
+import { PACKS, getPack, STARTER_LOOPS, ANALOG_LOOPS } from '../constants/packs';
 import { STARTER_PACK_PRESETS } from '../constants/starterPackPresets';
+import { ANALOG_PACK_PRESETS } from '../constants/analogPackPresets';
 import { createShow, addSteps, setShowOrder, deleteShow, getShows } from './useShows';
 
 // Which packs this device has added, and the shows each one created (so removing the pack takes its loops away again, and nothing
@@ -33,17 +34,23 @@ export function usePacks(): PackRecord { return useSyncExternalStore(subscribe, 
 export const isPackInstalled = (id: string): boolean => !!installed[id];
 
 // The built-in presets of every pack that has been added.
-export const installedPackPresets = (rec: PackRecord = installed) => (rec.starter ? STARTER_PACK_PRESETS : []);
+export const installedPackPresets = (rec: PackRecord = installed) => [...(rec.starter ? STARTER_PACK_PRESETS : []), ...(rec.analog ? ANALOG_PACK_PRESETS : [])];
+// What each pack that ships with the app is made of: its looks and the loops that play them.
+const CONTENT: Record<string, { presets: typeof STARTER_PACK_PRESETS; loops: typeof STARTER_LOOPS; prefix: string }> = {
+  starter: { presets: STARTER_PACK_PRESETS, loops: STARTER_LOOPS, prefix: 'builtin-starter-' },
+  analog: { presets: ANALOG_PACK_PRESETS, loops: ANALOG_LOOPS, prefix: 'builtin-analog-' },
+};
 
 export function installPack(id: string): boolean {
   const p = getPack(id);
   if (!p || p.price !== 'free' || installed[id]) return false;
   const showIds: string[] = [];
-  if (id === 'starter') {
-    for (const loop of STARTER_LOOPS) {
+  const content = CONTENT[id];
+  if (content) {
+    for (const loop of content.loops) {
       const sid = createShow(loop.name);
       if (!sid) continue;
-      const steps = loop.slugs.map(sl => STARTER_PACK_PRESETS.find(x => x.id === `builtin-starter-${sl}`)).filter((x): x is NonNullable<typeof x> => !!x);
+      const steps = loop.slugs.map(sl => content.presets.find(x => x.id === `${content.prefix}${sl}`)).filter((x): x is NonNullable<typeof x> => !!x);
       addSteps(sid, steps.map(s => ({ name: s.name, data: s.data, builtin: true })), loop.hold);
       setShowOrder(sid, loop.order);
       showIds.push(sid);

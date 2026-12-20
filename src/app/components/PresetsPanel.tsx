@@ -6,7 +6,7 @@ import { usePlaylist, playFolder, stopPlaylist, setPlaylistHold, setPlaylistOrde
 import { shareParam } from '../utils/shareLink';
 import { RAT_PACK_FOLDER } from '../constants/ratPackPresets';
 import { FRESH_LOOKS_FOLDER } from '../constants/freshLooksPresets';
-import { STARTER_PACK_FOLDER } from '../constants/starterPackPresets';
+import { PACK_FOLDERS } from '../constants/packs';
 import { PacksSection } from './PacksSection';
 
 interface Preset {
@@ -497,7 +497,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
                     {playlist.folder === folder ? <Stop weight="fill" className="w-3.5 h-3.5" /> : <Play weight="regular" className="w-3.5 h-3.5" />}
                   </button>
                 )}
-                {!isUncategorized && folder !== RAT_PACK_FOLDER && folder !== FRESH_LOOKS_FOLDER && folder !== STARTER_PACK_FOLDER && renamingFolder !== folder && (
+                {!isUncategorized && folder !== RAT_PACK_FOLDER && folder !== FRESH_LOOKS_FOLDER && !PACK_FOLDERS.includes(folder) && renamingFolder !== folder && (
                   <div className={`flex items-center transition-opacity flex-shrink-0 ${isMobile ? 'opacity-60' : 'opacity-0 group-hover:opacity-100'}`}>
                     <button
                       onClick={(e) => { e.stopPropagation(); setRenamingFolder(folder); setRenamingFolderValue(folder); }}
