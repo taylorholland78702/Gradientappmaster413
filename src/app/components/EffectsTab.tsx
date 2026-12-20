@@ -1,3 +1,4 @@
+import { PedalKnobs } from './PedalKnobs';
 import { LookStrip } from './LookStrip';
 import { isCameraSupported } from '../utils/cameraSource';
 import React, { useMemo, useState } from 'react';
@@ -1070,6 +1071,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                   <SliderRow label="Bias:" title="Lifts the blacks and tints them, warm or cold. Up high the whole picture goes milky." value={pedalBias} onChange={setPedalBias} min="0" max="1" step="0.05" />
                   <SliderRow label="Gain:" title="Pushes contrast and punch: darks go deeper, lights burn." value={pedalGain} onChange={setPedalGain} min="0" max="1" step="0.05" />
                   <SliderRow label="Feedback:" title="Feeds the last frame back in, slightly bigger and turned, so bright parts smear into trails and tunnels." value={pedalFeedback} onChange={setPedalFeedback} min="0" max="1" step="0.05" />
+                                  <PedalKnobs />
                 </EffectSection>
               )}
               {activeEffects.includes('signalloss') && (
