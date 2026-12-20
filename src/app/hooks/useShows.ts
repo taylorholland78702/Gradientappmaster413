@@ -3,18 +3,25 @@ import { useSyncExternalStore } from 'react';
 // Shows: scenes you put together yourself and keep. A show is a named list of steps; each step is a look (a full copy of its
 // settings, so the show keeps working if a preset is later renamed or deleted) and how long to hold it. Kept per device, like
 // the other settings that are about how you watch. Playing one is done by usePlaylistPlayer.
-export interface ShowStep { id: string; name: string; data: unknown; builtin?: boolean; hold: number }
+// A step is held for `hold` seconds, or, when its show is timed in bars, for `bars` bars of the music (the detected tempo, or 120 BPM
+// when there is no music), so a look changes on the downbeat instead of at some arbitrary second.
+export interface ShowStep { id: string; name: string; data: unknown; builtin?: boolean; hold: number; bars: number }
 export type ShowOrder = 'order' | 'shuffle';
-export interface Show { id: string; name: string; order: ShowOrder; steps: ShowStep[] }
+export type ShowTiming = 'time' | 'bars';
+export interface Show { id: string; name: string; order: ShowOrder; timing: ShowTiming; steps: ShowStep[] }
 
 export const STEP_HOLDS = [4, 8, 15, 30, 60, 120] as const;
+export const STEP_BARS = [1, 2, 4, 8, 16, 32] as const;
 export const DEFAULT_STEP_HOLD = 15;
+export const DEFAULT_STEP_BARS = 8;
 const KEY = 'wavShows';
 const MAX_SHOWS = 40;
 const MAX_STEPS = 60;
 
 const uid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 const validHold = (n: unknown): number => (typeof n === 'number' && Number.isFinite(n) ? Math.min(600, Math.max(1, Math.round(n))) : DEFAULT_STEP_HOLD);
+
+const validBars = (n: unknown): number => (typeof n === 'number' && Number.isFinite(n) ? Math.min(64, Math.max(1, Math.round(n))) : DEFAULT_STEP_BARS);
 
 export function sanitizeShows(raw: unknown): Show[] {
   if (!Array.isArray(raw)) return [];
@@ -26,9 +33,10 @@ export function sanitizeShows(raw: unknown): Show[] {
       id: show.id,
       name: typeof show.name === 'string' && show.name.trim() ? show.name.slice(0, 60) : 'Untitled show',
       order: show.order === 'shuffle' ? 'shuffle' : 'order',
+      timing: show.timing === 'bars' ? 'bars' : 'time',
       steps: show.steps.slice(0, MAX_STEPS)
         .filter(st => st && typeof st === 'object' && typeof st.id === 'string' && st.data && typeof st.data === 'object')
-        .map(st => ({ id: st.id, name: typeof st.name === 'string' ? st.name.slice(0, 60) : 'Look', data: st.data, builtin: !!st.builtin, hold: validHold(st.hold) })),
+        .map(st => ({ id: st.id, name: typeof st.name === 'string' ? st.name.slice(0, 60) : 'Look', data: st.data, builtin: !!st.builtin, hold: validHold(st.hold), bars: validBars(st.bars) })),
     });
   }
   return out;
@@ -54,12 +62,13 @@ const edit = (id: string, f: (s: Show) => Show) => commit(shows.map(s => (s.id =
 export function createShow(name: string): string | null {
   if (shows.length >= MAX_SHOWS) return null;
   const id = uid();
-  commit([...shows, { id, name: name.trim().slice(0, 60) || 'New show', order: 'order', steps: [] }]);
+  commit([...shows, { id, name: name.trim().slice(0, 60) || 'New show', order: 'order', timing: 'time', steps: [] }]);
   return id;
 }
 export const renameShow = (id: string, name: string) => { if (name.trim()) edit(id, s => ({ ...s, name: name.trim().slice(0, 60) })); };
 export const deleteShow = (id: string) => commit(shows.filter(s => s.id !== id));
 export const setShowOrder = (id: string, order: ShowOrder) => edit(id, s => ({ ...s, order }));
+export const setShowTiming = (id: string, timing: ShowTiming) => edit(id, s => ({ ...s, timing }));
 
 export function addSteps(id: string, items: { name: string; data: unknown; builtin?: boolean }[], hold = DEFAULT_STEP_HOLD): number {
   let added = 0;
@@ -67,7 +76,7 @@ export function addSteps(id: string, items: { name: string; data: unknown; built
     const room = Math.max(0, MAX_STEPS - s.steps.length);
     const take = items.slice(0, room);
     added = take.length;
-    return { ...s, steps: [...s.steps, ...take.map(i => ({ id: uid(), name: i.name, data: i.data, builtin: !!i.builtin, hold: validHold(hold) }))] };
+    return { ...s, steps: [...s.steps, ...take.map(i => ({ id: uid(), name: i.name, data: i.data, builtin: !!i.builtin, hold: validHold(hold), bars: DEFAULT_STEP_BARS }))] };
   });
   return added;
 }
@@ -88,6 +97,27 @@ export function stepHold(hold: number, dir: -1 | 1): number {
   const i = (STEP_HOLDS as readonly number[]).findIndex(h => h >= hold);
   const cur = i < 0 ? STEP_HOLDS.length - 1 : i;
   return STEP_HOLDS[Math.max(0, Math.min(STEP_HOLDS.length - 1, cur + dir))];
+}
+export const setStepBars = (id: string, stepId: string, bars: number) => edit(id, s => ({ ...s, steps: s.steps.map(x => (x.id === stepId ? { ...x, bars: validBars(bars) } : x)) }));
+// The next length in bars from the list of choices, up or down, stopping at the ends.
+export function stepBars(bars: number, dir: -1 | 1): number {
+  const i = (STEP_BARS as readonly number[]).findIndex(b => b >= bars);
+  const cur = i < 0 ? STEP_BARS.length - 1 : i;
+  return STEP_BARS[Math.max(0, Math.min(STEP_BARS.length - 1, cur + dir))];
+}
+export const showBars = (s: Show): number => s.steps.reduce((t, x) => t + x.bars, 0);
+export const formatBars = (n: number): string => `${n} ${n === 1 ? 'bar' : 'bars'}`;
+// How long a show runs, in the unit it is timed in.
+export const showLength = (s: Show): string => (s.timing === 'bars' ? formatBars(showBars(s)) : formatDuration(showSeconds(s)));
+// A show's own copy of what a link or file carries, given fresh ids. Null when nothing usable is in it.
+export function importShow(raw: unknown): string | null {
+  if (shows.length >= MAX_SHOWS || !raw || typeof raw !== 'object') return null;
+  const r = raw as Partial<Show>;
+  const [clean] = sanitizeShows([{ ...r, id: 'import', steps: (Array.isArray(r.steps) ? r.steps : []).map((st, i) => ({ ...st, id: `i${i}` })) }]);
+  if (!clean || clean.steps.length === 0) return null;
+  const id = uid();
+  commit([...shows, { ...clean, id, steps: clean.steps.map(st => ({ ...st, id: uid() })) }]);
+  return id;
 }
 export const showSeconds = (s: Show): number => s.steps.reduce((t, x) => t + x.hold, 0);
 export const formatDuration = (sec: number): string => (sec < 60 ? `${sec}s` : `${Math.floor(sec / 60)}m${sec % 60 ? ` ${sec % 60}s` : ''}`);

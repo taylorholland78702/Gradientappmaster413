@@ -58,12 +58,12 @@ export function compactLook(snapshot: Snapshot): Snapshot {
   return out;
 }
 
-const toB64Url = (bytes: Uint8Array) => {
+export const toB64Url = (bytes: Uint8Array) => {
   let s = '';
   for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 };
-const fromB64Url = (text: string) => {
+export const fromB64Url = (text: string) => {
   const p = text.replace(/-/g, '+').replace(/_/g, '/');
   const bin = atob(p + '='.repeat((4 - (p.length % 4)) % 4));
   return Uint8Array.from(bin, c => c.charCodeAt(0));
@@ -74,7 +74,7 @@ export function shareParam(snapshot: Snapshot): string {
   return V2 + toB64Url(deflateSync(new TextEncoder().encode(JSON.stringify(compactLook(snapshot))), { level: 9 }));
 }
 
-function inflateCapped(bytes: Uint8Array): Uint8Array {
+export function inflateCapped(bytes: Uint8Array): Uint8Array {
   const chunks: Uint8Array[] = [];
   let total = 0;
   const stream = new Inflate((chunk) => {

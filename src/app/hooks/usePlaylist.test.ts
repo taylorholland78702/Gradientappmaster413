@@ -18,3 +18,13 @@ describe('playlist', () => {
   });
   it('offers an even number of holds and orders', () => { expect(PLAYLIST_HOLDS.length % 2).toBe(0); expect(PLAYLIST_ORDERS.length % 2).toBe(0); });
 });
+
+import { barsDue, BAR_POLL_MS } from './usePlaylist';
+describe('bar-timed steps', () => {
+  it('is due once the bar count has moved on by the step length', () => {
+    expect(barsDue(10, 13.9, 4)).toBe(false);
+    expect(barsDue(10, 14, 4)).toBe(true);
+    expect(barsDue(10.5, 18.5, 8)).toBe(true);
+  });
+  it('polls often enough to land close to the downbeat', () => { expect(BAR_POLL_MS).toBeLessThanOrEqual(100); });
+});

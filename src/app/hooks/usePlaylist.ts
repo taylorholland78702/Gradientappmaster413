@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { getShow } from './useShows';
+import { barPosition } from '../utils/modSources';
 
 // Playlists: any Presets folder can be played as a show. The player loads each look in turn, holds it for a while, then moves on,
 // handing over with the chosen gradient switch (Fade, Push, Grow or Snap) just as Shuffle does. How long to hold and whether to go in
@@ -49,6 +50,10 @@ export function usePlaylist(): State {
   return useSyncExternalStore(subscribe, getPlaylist, () => SERVER);
 }
 
+// A bar-timed step is over once the bar count has moved on by its length.
+export const BAR_POLL_MS = 100;
+export const barsDue = (start: number, now: number, bars: number): boolean => now - start >= bars;
+
 // The next look to play: the one after `cur` in order (wrapping), or a random other one when shuffling.
 export function nextIndex(len: number, cur: number, order: PlaylistOrder, rnd: () => number = Math.random): number {
   if (len <= 1) return 0;
@@ -95,10 +100,14 @@ export function usePlaylistPlayer<T extends PlaylistItem>(presets: T[], load: (p
       const step = show.steps[cur];
       loadRef.current({ name: step.name, data: step.data, builtin: step.builtin } as unknown as T);
       set({ now: step.name });
-      timer = setTimeout(run, step.hold * 1000);
+      if (show.timing === 'bars') {
+        // Held for a number of bars: watch the music's bar count and move on when it has come round.
+        const start = barPosition(performance.now() / 1000);
+        timer = setInterval(() => { if (barsDue(start, barPosition(performance.now() / 1000), step.bars)) { clearInterval(timer); run(); } }, BAR_POLL_MS);
+      } else timer = setTimeout(run, step.hold * 1000);
     };
     run();
-    return () => { if (timer) clearTimeout(timer); };
+    return () => { if (timer) { clearTimeout(timer); clearInterval(timer); } };
   }, [showId]);
   useEffect(() => {
     if (!folder) return;
