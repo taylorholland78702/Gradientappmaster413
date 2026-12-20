@@ -26,7 +26,7 @@ export type StyleFieldId =
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
   | 'vortex' | 'spectral' | 'drape' | 'flow-mesh'
-  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons' | 'overlaprosette' | 'sawswirl' | 'breathingorb' | 'orbfield' | 'echostack' | 'overlapdots' | 'shearquad' | 'fanfold' | 'brushbloom' | 'beadspokes' | 'linemaze' | 'isogrid' | 'softbarrel' | 'gzhelbrush' | 'capsulestack' | 'litcaps' | 'epicycle' | 'phyllo' | 'wirereveal' | 'facetdrift' | 'lightrails' | 'prismspokes' | 'contentcorridor' | 'contentdrum' | 'oilcells' | 'liquidlight' | 'wake' | 'dandelion';
+  | 'ribbon' | 'iridescent' | 'embers' | 'bands' | 'corridor' | 'globe' | 'wormhole' | 'horizon' | 'shells' | 'linefield' | 'globedots' | 'globewire' | 'globecheck' | 'orb' | 'automata' | 'growth' | 'growthink' | 'discs' | 'planet' | 'wires' | 'isoblocks' | 'colony' | 'sprouts' | 'globemirror' | 'meshweave' | 'glassdrops' | 'prismfold' | 'curtainrain' | 'dotrings' | 'orbits' | 'urchin' | 'flowlines' | 'globecraters' | 'globecontour' | 'pearlblob' | 'squircles' | 'softcells' | 'lozenges' | 'scales' | 'paperwires' | 'pastelmaze' | 'metasplit' | 'strata' | 'ripples' | 'shards' | 'lenses' | 'bubbles' | 'discoballs' | 'chains' | 'gradstripes' | 'specbars' | 'specscope' | 'specring' | 'rosecurves' | 'dotmandala' | 'slice' | 'beams' | 'particlering' | 'inkplume' | 'inkblots' | 'satin' | 'cloth' | 'glassblob' | 'bubblering' | 'crumple' | 'beadcorridor' | 'skyline' | 'blinds' | 'terrace' | 'frost' | 'glassbricks' | 'gyro' | 'hextunnel' | 'bokehhex' | 'bokehring' | 'bokehclear' | 'ptsphere' | 'pttorus' | 'orbitgrid' | 'arccells' | 'glyphfield' | 'glyphtiles' | 'ptvase' | 'dotdissolve' | 'fibsphere' | 'armillary' | 'washes' | 'colorblocks' | 'starfield' | 'constellation' | 'warpgrid' | 'petaltiles' | 'tullecurtain' | 'crossstitch' | 'splitrings' | 'halfmoons' | 'overlaprosette' | 'sawswirl' | 'breathingorb' | 'orbfield' | 'echostack' | 'overlapdots' | 'shearquad' | 'fanfold' | 'brushbloom' | 'beadspokes' | 'linemaze' | 'isogrid' | 'softbarrel' | 'gzhelbrush' | 'capsulestack' | 'litcaps' | 'epicycle' | 'phyllo' | 'wirereveal' | 'facetdrift' | 'lightrails' | 'prismspokes' | 'contentcorridor' | 'contentdrum' | 'oilcells' | 'liquidlight' | 'wake' | 'dandelion' | 'parasite' | 'anemone';
 
 // Shared noise toolkit + the per-pixel entry point. Each style supplies
 // `vec3 shade(vec2 p, vec2 uv, float t)`:
@@ -4060,6 +4060,78 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   return col * (1.0 + uBass * 0.1);
 }`;
 
+// Seven tentacles curl out from a glowing core, tapering to a point and studded with pale suckers. They writhe slowly, and every kick makes them reach further.
+const PARASITE = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  p *= 0.62;
+  float reach = clamp(0.6 + 0.5 * uA, 0.4, 1.8);
+  float lume = clamp(uB / 2.0, 0.0, 1.0);
+  float TAU = 6.2831853;
+  float r = length(p);
+  float ang = atan(p.y, p.x);
+  vec3 col = getMappedColor(0.0) * 0.2;
+  for (int k = 0; k < 7; k++) {
+    float fk = float(k);
+    float h = hash21(vec2(fk, 3.0 + uSeed));
+    float a0 = fk / 7.0 * TAU + t * 0.07 * (h - 0.5);
+    float L = (0.3 + 0.4 * h) * reach * (0.55 + 0.35 * sin(t * (0.3 + 0.3 * h) + TAU * h) + 0.6 * uBass);
+    float aT = a0 + 0.9 * r * sin(r * 6.0 - t * (0.9 + h) + TAU * h) + 0.5 * r;
+    float da = mod(ang - aT + 3.14159265, TAU) - 3.14159265;
+    float perp = abs(da) * max(r, 0.001);
+    float u = clamp(r / max(L, 0.001), 0.0, 1.0);
+    float w = mix(0.045, 0.004, pow(u, 0.7));
+    float inside = step(r, L) * smoothstep(0.0, 0.03, r);
+    float body = smoothstep(w, w * 0.55, perp) * inside;
+    float rim = smoothstep(w * 1.5, w, perp) * inside;
+    vec2 sq = vec2(da * max(r, 0.001) + w * 0.55, (fract(r / 0.05) - 0.5) * 0.05);
+    float sucker = smoothstep(w * 0.42, w * 0.2, length(sq)) * inside * step(0.02, u);
+    vec3 c = getMappedColor(clamp(0.25 + 0.65 * u + 0.1 * h, 0.0, 1.0));
+    col = mix(col, c * (0.45 + 0.35 * u), body);
+    col += c * rim * 0.18 * (0.5 + lume);
+    col = mix(col, mix(c, vec3(1.0), 0.65) * (0.8 + 0.5 * lume), sucker * body);
+    float tipd = length(vec2(perp, r - L));
+    col += mix(c, vec3(1.0), 0.5) * exp(-tipd * 40.0) * (0.35 + 0.7 * lume);
+  }
+  float core = exp(-r * 9.0);
+  col += getMappedColor(0.3) * core * (0.5 + 0.6 * uBass);
+  return col * (1.0 + uBass * 0.1);
+}`;
+
+// A sea anemone seen from above: a crown of soft, swaying arms with glowing tips around a bright mouth. The arms lengthen on every kick.
+const ANEMONE = `
+vec3 shade(vec2 p, vec2 uv, float t) {
+  p *= 0.62;
+  float sway = clamp(0.5 + 0.6 * uA, 0.2, 1.6);
+  float lume = clamp(uB / 2.0, 0.0, 1.0);
+  const float N = 28.0;
+  float TAU = 6.2831853;
+  float r = length(p);
+  float ang = atan(p.y, p.x);
+  float fi0 = floor(ang / TAU * N + 0.5);
+  vec3 col = getMappedColor(0.0) * 0.2;
+  float acc = 0.0;
+  for (int s = -1; s <= 1; s++) {
+    float fi = fi0 + float(s);
+    float h = hash21(vec2(mod(fi, N), 2.0 + uSeed));
+    float a0 = fi / N * TAU;
+    float L = (0.2 + 0.22 * h) * (0.8 + 0.5 * uBass);
+    float bend = sway * 0.5 * sin(t * (0.5 + 0.4 * h) + r * 7.0 + TAU * h) * r;
+    float da = mod(ang - a0 - bend + 3.14159265, TAU) - 3.14159265;
+    float perp = abs(da) * max(r, 0.001);
+    float u = clamp(r / max(L, 0.001), 0.0, 1.0);
+    float w = mix(0.022, 0.006, u);
+    float inside = step(r, L) * smoothstep(0.02, 0.06, r);
+    float body = smoothstep(w, w * 0.3, perp) * inside;
+    float halo = exp(-perp * 60.0) * inside * 0.25;
+    vec3 c = getMappedColor(clamp(0.15 + 0.8 * u, 0.0, 1.0));
+    col += c * (body * (0.7 + 0.3 * u) + halo * (0.4 + lume));
+    float tipd = length(vec2(perp, r - L));
+    col += mix(c, vec3(1.0), 0.6) * (smoothstep(0.014, 0.0, tipd) + exp(-tipd * 45.0) * 0.5) * (0.6 + 0.8 * lume);
+  }
+  col += getMappedColor(0.25) * exp(-r * 14.0) * 0.8;
+  return col * (1.0 + uBass * 0.1);
+}`;
+
 // Light split by a faceted crystal: diagonal facets, each carrying its own
 // slice of the palette, with the red/green/blue channels sampled at slightly
 // different positions so edges fringe like real dispersion.
@@ -4428,6 +4500,8 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   embers: EMBERS,
   bands: BANDS,
   corridor: CORRIDOR,
+  anemone: ANEMONE,
+  parasite: PARASITE,
   dandelion: DANDELION,
   wake: WAKE,
   liquidlight: LIQUIDLIGHT,
