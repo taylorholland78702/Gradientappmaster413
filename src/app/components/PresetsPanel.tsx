@@ -8,6 +8,7 @@ import { RAT_PACK_FOLDER } from '../constants/ratPackPresets';
 import { FRESH_LOOKS_FOLDER } from '../constants/freshLooksPresets';
 import { PACK_FOLDERS } from '../constants/packs';
 import { PacksSection } from './PacksSection';
+import { PromptLookRow } from './PromptLookRow';
 
 interface Preset {
   id: string;
@@ -300,6 +301,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
           <ChoiceChips ariaLabel="Show order" options={PLAYLIST_ORDERS.map(o => ({ id: o.id, label: o.label, title: o.hint }))} value={playlist.order} onChange={setPlaylistOrder} />
         </div>
       )}
+      <PromptLookRow loadLook={(p) => handleLoadPreset(p as Preset)} />
       <PacksSection />
       <ShowsSection getCurrentLook={getCurrentLook} folders={grouped.map(g => ({ folder: g.folder, items: g.items.map(p => ({ name: p.name, data: p.data, builtin: p.builtin })) }))} />
       {/* Sign-in — anonymous sessions already save presets, but only in
