@@ -11,7 +11,7 @@ import { SliderRow } from './SliderRow';
 import { ChoiceChips } from './choice';
 import { MOTION_LEVELS, motionSettings, setMotionSettings, audioMotion, type MotionLevel } from '../utils/audioMotion';
 import { TAB_AUDIO_ID } from '../constants/audioInput';
-import { useLearn, BAND_LABELS as LEARN_LABELS, BAND_COLORS, NEW_BINDING_AMOUNT } from './LearnContext';
+import { useLearn, type LearnBand, BAND_LABELS as LEARN_LABELS, BAND_COLORS, NEW_BINDING_AMOUNT } from './LearnContext';
 import { randomBindings } from '../utils/randomBindings';
 import { usePitchMode, PITCH_MODES, audioPitch, type PitchMode } from '../utils/audioPitch';
 import { LFO_SHAPES, LFO_MIN_HZ, LFO_MAX_HZ, LFO_SYNC_RATES, parseLfo, lfoBand, lfoSyncBand, modLevel, roundHz, isLfoBand, type LfoShape } from '../utils/modSources';
@@ -133,20 +133,25 @@ interface AudioPanelProps {
 // LearnContext.tsx). Chips use the band's colour while learning, the same colour a bound slider's dot shows.
 function LearnRow() {
   const learn = useLearn();
+  const midi = useMidiState();
   if (!learn) return null;
+  const pick = (band: LearnBand, on: boolean) => {
+    if (!on && band === 'midi' && midi.status !== 'ready') void enableMidi();
+    learn.setBand(on ? null : band);
+  };
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex items-baseline justify-between gap-2">
         <label className="text-[10px] text-wav-text-2 font-medium">Bind a slider</label>
-        <span className="text-[9px] text-wav-text-3">{learn.band ? 'Now touch any slider' : 'Pick a band, then touch a slider'}</span>
+        <span className="text-[9px] text-wav-text-3">{learn.band ? 'Now touch any slider' : 'Pick a source, then touch a slider'}</span>
       </div>
-      <div className="flex gap-2" role="group" aria-label="Band to learn">
-        {(Object.keys(LEARN_LABELS) as AudioBinding['band'][]).map(band => {
+      <div className="flex gap-2" role="group" aria-label="Source to learn">
+        {(Object.keys(LEARN_LABELS) as LearnBand[]).map(band => {
           const on = learn.band === band;
           return (
             <button
               key={band}
-              onClick={() => learn.setBand(on ? null : band)}
+              onClick={() => pick(band, on)}
               aria-pressed={on}
               className={`wav-choice flex-1 px-1.5 text-[10px] transition-all ${on ? 'text-black font-bold' : 'border border-wav-line bg-transparent text-wav-text-2 hover:bg-wav-hover'}`}
               style={on ? { background: BAND_COLORS[band] } : { boxShadow: `inset 0 -2px 0 ${BAND_COLORS[band]}` }}
