@@ -47,6 +47,7 @@ export function SliderRow({ label, title, param: paramProp, value, onChange, onN
     <div
       onPointerDownCapture={learning ? onLearnTap : undefined}
       onClickCapture={learning ? (e) => { e.preventDefault(); e.stopPropagation(); } : undefined}
+      data-slider-row
       data-param={learn ? param ?? '' : undefined}
       className={`grid ${children ? 'grid-cols-[4.75rem_minmax(0,1fr)_3rem_auto]' : 'grid-cols-[4.75rem_minmax(0,1fr)_3rem]'} items-center gap-1 ${learning ? `cursor-pointer ${param ? 'outline outline-1 outline-[#a855f7]' : 'opacity-50'}` : ''}`} title={title}>
       <label className="text-[10px] text-white leading-[1.15]">
