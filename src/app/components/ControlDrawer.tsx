@@ -1,9 +1,12 @@
-import React, { forwardRef, lazy, Suspense, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import React, { useCallback, forwardRef, lazy, Suspense, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { ColorTab, type ColorTabProps } from './ColorTab';
 import { GradientsTab, type GradientsTabProps } from './GradientsTab';
 import { EffectsTab, type EffectsTabProps } from './EffectsTab';
 import type { PresetsPanelProps } from './PresetsPanel';
 import type { AudioPanelState, AudioPanelActions } from './AudioPanel';
+import { X } from '@phosphor-icons/react';
+import { SHEET_HEADER, type SheetHeights } from '../utils/sheet';
+import { useSheetDrag, useSlideAside } from '../hooks/useSheetDrag';
 import { useMidiState } from '../utils/midiBus';
 import { LearnProvider, useLearn, BAND_LABELS, BAND_COLORS } from './LearnContext';
 
@@ -33,16 +36,12 @@ const DESKTOP_DRAWER_CONTENT_W = 248;
 // their own guessed number.
 export const DESKTOP_DRAWER_SCALED_W = Math.round(DESKTOP_DRAWER_CONTENT_W * DESKTOP_DRAWER_SCALE);
 
-// The most of the phone panel the pinned effect settings may take, so some of the effect list always shows below them.
-const MOBILE_SETTINGS_SHARE = 0.55;
-
 export interface ControlDrawerProps {
   activeTab: TabId | null;
   isMobile: boolean;
-  // Visible-viewport-aware height budget for the mobile sheet — see its
-  // computation in InteractiveGradient.tsx (mobilePanelMaxHeight) for why
-  // this isn't just a CSS vh unit (a dvh-staleness bug on iOS Safari).
-  mobileMaxHeight: number;
+  // Phones: the panel's three heights (see utils/sheet.ts), and closing it from the panel itself.
+  sheet: SheetHeights;
+  onClose: () => void;
   // The union of every prop ColorTab/GradientsTab/EffectsTab/PresetsPanel need, passed through
   // unchanged from InteractiveGradient.tsx: each tab takes the names its own Props interface declares
   // and ignores the rest.
@@ -85,10 +84,10 @@ function LearnBanner() {
  * click dismiss and no close button.
  */
 export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(function ControlDrawer(
-  { activeTab, isMobile, mobileMaxHeight, tabProps, audioState, audioActions },
+  { activeTab, isMobile, sheet, onClose, tabProps, audioState, audioActions },
   forwardedRef
 ) {
-  const drawerRef = useRef<HTMLDivElement>(null);
+  const drawerRef = useRef<HTMLDivElement | null>(null);
   // The 1.3x scale below is a transform, which grows what you can scroll to but not
   // the wrapper's layout height — and the sticky title only stays pinned inside that
   // wrapper's layout box, so it let go partway down a long list. Adding the scaled
@@ -119,6 +118,18 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
     drawerRef.current?.scrollTo({ top: 0 });
   }, [activeTab]);
 
+  const { size, handle } = useSheetDrag({ drawerRef, heights: sheet, tab: activeTab, onClose });
+  const [phonePanel, setPhonePanel] = useState<HTMLDivElement | null>(null);
+  useSlideAside(phonePanel);
+  // The smallest size is for the sliders. Where a row of looks comes first (VHS) none would be showing, so bring them up.
+  useEffect(() => {
+    if (size !== 'peek' || !settingsSlot) return;
+    const box = settingsSlot.getBoundingClientRect();
+    const rows = [...settingsSlot.querySelectorAll('[data-slider-row]')].map(r => r.getBoundingClientRect());
+    if (rows.length && !rows.some(r => r.top >= box.top && r.bottom <= box.bottom)) settingsSlot.scrollTop += rows[0].top - box.top - 8;
+  }, [size, settingsSlot]);
+  const setDrawer = useCallback((el: HTMLDivElement | null) => { drawerRef.current = el; setPhonePanel(isMobile ? el : null); }, [isMobile]);
+
   if (!activeTab) return null;
 
   // In-flow now (a flex child of the dock wrapper, next to the rail) rather
@@ -129,13 +140,14 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
   return (
     <LearnProvider bindings={audioState.audioBindings} setBindings={audioActions.setAudioBindings}>
     <div
-      ref={drawerRef}
+      ref={setDrawer}
+      data-sheet-size={isMobile ? size : undefined}
       role="dialog"
       aria-label={`${TAB_LABELS[activeTab]} panel`}
-      style={isMobile ? { maxHeight: mobileMaxHeight, overflowAnchor: 'none' } : { width: DESKTOP_DRAWER_SCALED_W }}
+      style={isMobile ? { '--sheet-h': `${sheet[size]}px`, height: 'var(--sheet-h)', overflowAnchor: 'none' } as React.CSSProperties : { width: DESKTOP_DRAWER_SCALED_W }}
       className={
         isMobile
-          ? 'wav-mobile flex-shrink-0 w-full pointer-events-auto bg-wav-surface rounded-none overflow-y-auto overflow-x-hidden'
+          ? 'wav-mobile wav-sheet flex-shrink-0 w-full pointer-events-auto bg-wav-surface rounded-none overflow-y-auto overflow-x-hidden'
           : 'flex-shrink-0 h-full pointer-events-auto bg-wav-surface rounded-none overflow-y-auto overflow-x-hidden'
       }
     >
@@ -145,13 +157,21 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
         scale would have made it. */}
     <div
       className={`flex items-center justify-center sticky top-0 border-b border-wav-line-strong z-10 ${isMobile ? 'bg-black' : 'bg-wav-surface'}`}
-      style={isMobile ? { padding: '6px 12px' } : { padding: `${6 * DESKTOP_DRAWER_SCALE}px ${12 * DESKTOP_DRAWER_SCALE}px` }}
+      style={isMobile ? { height: SHEET_HEADER, paddingTop: 8 } : { padding: `${6 * DESKTOP_DRAWER_SCALE}px ${12 * DESKTOP_DRAWER_SCALE}px` }}
     >
       <span className="text-white font-semibold" style={{ fontSize: isMobile ? 15 : 15 * DESKTOP_DRAWER_SCALE }}>{TAB_LABELS[activeTab]}</span>
+      {isMobile && (<>
+        {/* The whole title bar is the handle: drag it, tap it, or use the arrow keys. touch-none keeps the panel's own
+            touch scrolling (useDrawerTouchScroll) out of it. */}
+        <button {...handle} aria-label={`Panel size: ${size}. Drag, or tap to change`} className="absolute inset-0 touch-none cursor-grab active:cursor-grabbing">
+          <span className="absolute top-1.5 left-1/2 -translate-x-1/2 w-11 h-1 rounded-full bg-wav-line-strong" />
+        </button>
+        <button onClick={onClose} aria-label="Close panel" className="absolute right-0 top-0 w-11 h-full flex items-center justify-center text-white"><X weight="bold" className="w-4 h-4" /></button>
+      </>)}
     </div>
-    <div className="sticky z-10 bg-black" style={{ top: isMobile ? 30 : 30 * DESKTOP_DRAWER_SCALE }}><LearnBanner />
+    <div className="sticky z-10 bg-black" style={{ top: isMobile ? SHEET_HEADER : 30 * DESKTOP_DRAWER_SCALE }}><LearnBanner />
       {isMobile && activeTab === 'effects' && (
-        <div ref={setSettingsSlot} data-panel-scroll className="wav-on-black overflow-y-auto overflow-x-hidden border-b border-wav-line-strong empty:border-0" style={{ maxHeight: Math.round(mobileMaxHeight * MOBILE_SETTINGS_SHARE) }} />
+        <div ref={setSettingsSlot} data-panel-scroll className="wav-on-black overflow-y-auto overflow-x-hidden border-b border-wav-line-strong empty:border-0" style={{ maxHeight: `max(var(--sheet-h) * 0.55, min(150px, var(--sheet-h) - ${SHEET_HEADER}px))` }} />
       )}
     </div>
     {/* Desktop-only 1.3x scale wrapper — see DESKTOP_DRAWER_SCALE comment
@@ -161,9 +181,8 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
       className={isMobile ? '' : 'origin-top-left'}
       style={!isMobile ? { transform: `scale(${DESKTOP_DRAWER_SCALE})`, width: DESKTOP_DRAWER_CONTENT_W, marginBottom: scaleGrowth } : undefined}
     >
-      {/* No close button — repressing the tab's own rail icon (a toggle,
-          see ControlRail's tab buttons) is the only way to close a drawer
-          now, so there's nothing here needing its own dismiss control.
+      {/* No close button on desktop — repressing the tab's own rail icon (a
+          toggle, see ControlRail's tab buttons) closes a drawer there, so there's nothing here needing its own dismiss control.
           Compact fixed padding now (was a much taller box sized to match
           the wordmark's 3-line stack height for vertical-center alignment
           — traded away in favor of a drastically tighter header). */}

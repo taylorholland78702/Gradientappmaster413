@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
+import { sheetHeights } from '../utils/sheet';
 
-// Height budget for the mobile drawer, from the visual viewport (the dvh unit goes stale on iOS Safari). Moved out of InteractiveGradient unchanged.
+// The phone panel's heights, from the visual viewport (the dvh unit goes stale on iOS Safari).
 export interface UseMobilePanelHeightParams {
   isMobile: boolean;
 }
@@ -37,14 +38,8 @@ export function useMobilePanelHeight(p: UseMobilePanelHeightParams) {
       vv.removeEventListener('scroll', onResize);
     };
   }, [isMobile]);
-  // The mobile drawer isn't scaled (unlike its desktop counterpart's
-  // scale-[1.15]), so this targets the visible height directly with no
-  // divisor. Dropped from 0.7 to 0.55 of visible height for a much bigger
-  // safety margin — on-device testing kept showing content visually
-  // crowding the bottom edge even when scrollHeight didn't (yet) exceed
-  // clientHeight, so this trades some drawer size for headroom rather than
-  // continuing to chase the exact pixel-perfect budget on a device this
-  // can't directly inspect.
-  const mobilePanelMaxHeight = Math.floor(visualViewportHeight * 0.55);
-  return { mobilePanelMaxHeight };
+  // #root pads itself by the safe-area insets (index.html), which is where script can read them.
+  const root = isMobile && typeof document !== 'undefined' ? document.getElementById('root') : null;
+  const pad = root ? getComputedStyle(root) : null;
+  return { sheet: sheetHeights(visualViewportHeight, parseFloat(pad?.paddingTop ?? '') || 0, parseFloat(pad?.paddingBottom ?? '') || 0) };
 }

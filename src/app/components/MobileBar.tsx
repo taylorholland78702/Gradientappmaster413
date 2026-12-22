@@ -68,7 +68,7 @@ export function CaptureButton({ isRecording, isEncoding, encodingProgress, isRec
       onClick={(e) => { if (isRecording) recordVideo(); else if (isRecordingGif) toggleGifRecording(); else openExportPopover(e.currentTarget); }}
       disabled={isBusy}
       aria-label={name}
-      className={`absolute right-4 bottom-full mb-4 w-[52px] h-[52px] rounded-full border-2 border-white flex items-center justify-center pointer-events-auto text-white ${isTaking && !isBusy ? 'bg-wav-recording' : 'bg-wav-surface'}`}
+      className={`absolute right-4 bottom-full mb-4 w-[52px] h-[52px] rounded-full border-2 border-white flex items-center justify-center pointer-events-auto text-white ${isTaking || isBusy ? '' : 'wav-capture-idle'} ${isTaking && !isBusy ? 'bg-wav-recording' : 'bg-wav-surface'}`}
     >
       {isEncoding ? <span className="text-[12px] font-semibold tabular-nums">{encodingProgress}%</span>
         : isFinalizingGif ? <span className="w-5 h-5 rounded-full border-2 border-wav-line-strong border-t-white animate-spin" />

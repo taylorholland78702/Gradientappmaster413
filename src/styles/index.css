@@ -535,6 +535,14 @@ input[type="range"]::-moz-range-thumb:hover {
 .wav-mobile input[type="search"], .wav-mobile textarea { font-size: 16px; }
 /* On solid black the darkening field fill is invisible, so chips and value boxes lighten instead. */
 .wav-on-black .bg-wav-field { background-color: var(--color-wav-hover); }
+/* The phone panel. It eases to its resting height, but follows the finger exactly while dragged. */
+@media (prefers-reduced-motion: no-preference) { .wav-sheet:not([data-dragging]) { transition: height 0.2s ease-out; } }
+/* A full panel leaves too little artwork for the round camera button, unless it is the stop button. */
+.wav-sheet[data-sheet-size="full"] ~ .wav-capture-idle { display: none; }
+/* While a slider is moved, only its row stays, on solid black so its name and number read over any pattern. */
+.wav-sheet[data-sliding], .wav-sheet[data-sliding] * { visibility: hidden; }
+.wav-sheet [data-sliding-row], .wav-sheet [data-sliding-row] * { visibility: visible; }
+.wav-sheet [data-sliding-row] { background: #000; box-shadow: 0 0 0 6px #000; }
 .wav-mobile .wav-hit::after { content: ''; position: absolute; inset: -10px; }
 
 /* ── Hide number input spinners ── */
