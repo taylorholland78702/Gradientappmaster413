@@ -533,10 +533,18 @@ input[type="range"]::-moz-range-thumb:hover {
 /* A text field under 16px makes iOS Safari zoom the whole page when it takes focus (and leave it zoomed). */
 .wav-mobile input[type="text"], .wav-mobile input[type="email"], .wav-mobile input[type="password"],
 .wav-mobile input[type="search"], .wav-mobile textarea { font-size: 16px; }
+/* The same zoom happens on a dropdown. */
+.wav-mobile .wav-sheet-settings select { font-size: 16px; min-height: 40px; }
 /* On solid black the darkening field fill is invisible, so chips and value boxes lighten instead. */
 .wav-on-black .bg-wav-field { background-color: var(--color-wav-hover); }
 /* The phone panel. It eases to its resting height, but follows the finger exactly while dragged. */
 @media (prefers-reduced-motion: no-preference) { .wav-sheet:not([data-dragging]) { transition: height 0.2s ease-out; } }
+/* A phone held sideways is too short to stack the pinned settings on the list, so they sit side by side. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .wav-sheet:has(.wav-sheet-settings:not(:empty)) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; align-items: start; }
+  .wav-sheet:has(.wav-sheet-settings:not(:empty)) > :first-child { grid-column: 1 / -1; }
+  .wav-sheet .wav-sheet-settings { max-height: calc(var(--sheet-h) - 44px) !important; border-bottom: 0; }
+}
 /* A full panel leaves too little artwork for the round camera button, unless it is the stop button. */
 .wav-sheet[data-sheet-size="full"] ~ .wav-capture-idle { display: none; }
 /* While a slider is moved, only its row stays, on solid black so its name and number read over any pattern. */
