@@ -44,6 +44,10 @@ const LooksMenuInner: React.FC<LooksMenuProps> = ({ gradientName, looks, gradien
     return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey, true); };
   }, [open]);
 
+  // On a phone this opens at the end of the pinned settings, mostly out of sight: bring it up.
+  const listRef = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => { if (open && listRef.current?.closest('.wav-mobile')) listRef.current.scrollIntoView({ block: 'nearest' }); }, [open]);
+
   // The closest Look or palette within tolerance, shown on the button.
   const active = React.useMemo(() => {
     let best: { name: string; colors: string[]; d: number } | null = null;
@@ -73,7 +77,7 @@ const LooksMenuInner: React.FC<LooksMenuProps> = ({ gradientName, looks, gradien
         <CaretDown weight="regular" className={`w-3 h-3 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div role="listbox" aria-label="Looks and palettes" className="absolute left-0 right-0 top-full mt-0.5 z-30 max-h-60 overflow-y-auto border border-wav-line shadow-lg"
+        <div ref={listRef} data-panel-scroll role="listbox" aria-label="Looks and palettes" className="absolute left-0 right-0 top-full mt-0.5 z-30 max-h-60 overflow-y-auto border border-wav-line shadow-lg"
           style={{ backgroundColor: '#0b0b10' }}>
           {looks.length > 0 && (
             <div>

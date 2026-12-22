@@ -94,8 +94,8 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
   // growth as bottom margin makes the wrapper as tall as it looks.
   const scaledRef = useRef<HTMLDivElement>(null);
   const [scaleGrowth, setScaleGrowth] = useState(0);
-  // Phones only: where EffectsTab puts the active effect's settings, pinned under the title so they are on screen as
-  // soon as an effect is tapped instead of below all 66 effects.
+  // Phones only: where the Effects and Gradient tabs put the settings of what is on, pinned under the title so they are
+  // on screen as soon as something is tapped instead of below the whole list.
   const [settingsSlot, setSettingsSlot] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
     const el = scaledRef.current;
@@ -170,8 +170,8 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
       </>)}
     </div>
     <div className="sticky z-10 bg-black" style={{ top: isMobile ? SHEET_HEADER : 30 * DESKTOP_DRAWER_SCALE }}><LearnBanner />
-      {isMobile && activeTab === 'effects' && (
-        <div ref={setSettingsSlot} data-panel-scroll className="wav-on-black overflow-y-auto overflow-x-hidden border-b border-wav-line-strong empty:border-0" style={{ maxHeight: `max(var(--sheet-h) * 0.55, min(150px, var(--sheet-h) - ${SHEET_HEADER}px))` }} />
+      {isMobile && (activeTab === 'effects' || activeTab === 'gradients') && (
+        <div ref={setSettingsSlot} data-panel-scroll className="wav-sheet-settings wav-on-black overflow-y-auto overflow-x-hidden border-b border-wav-line-strong empty:border-0" style={{ maxHeight: `max(var(--sheet-h) * 0.55, min(150px, var(--sheet-h) - ${SHEET_HEADER}px))` }} />
       )}
     </div>
     {/* Desktop-only 1.3x scale wrapper — see DESKTOP_DRAWER_SCALE comment
@@ -188,7 +188,7 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
           — traded away in favor of a drastically tighter header). */}
       <div className="flex flex-col gap-[6px] px-1.5 pb-2">
         {activeTab === 'color' && <ColorTab {...tabProps} />}
-        {activeTab === 'gradients' && <GradientsTab {...tabProps} />}
+        {activeTab === 'gradients' && <GradientsTab {...tabProps} isMobile={isMobile} settingsSlot={settingsSlot} />}
         {activeTab === 'effects' && <EffectsTab {...tabProps} settingsSlot={settingsSlot} />}
         {activeTab === 'audio' && (
           <Suspense fallback={null}>

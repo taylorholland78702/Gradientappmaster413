@@ -1,4 +1,6 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
+import { keepTapInView, listTap, type ListTap } from '../utils/keepInView';
 import { ArrowClockwise, ArrowCounterClockwise, Shuffle } from '@phosphor-icons/react';
 import { type ColorRGB, type GradientType, FULL_GRADIENT_TYPES, STYLE_FIELD_GRADIENT_TYPES, GRADIENT_FAMILIES, familyOf } from '../constants/gradientEffects';
 import { GRADIENT_LOOKS, type GradientLook } from '../constants/gradientLooks';
@@ -20,6 +22,9 @@ const ANIMATED_GRADIENTS: string[] = ['caustics', 'lava-lamp', 'marble', 'metaba
 
 
 export interface GradientsTabProps {
+  isMobile?: boolean;
+  /** Phones: the pinned area above the list that the settings are drawn into (see ControlDrawer). */
+  settingsSlot?: HTMLElement | null;
   gradientType: GradientType;
   setGradientType: (t: GradientType) => void;
   getGradientDisplayName: (t: GradientType) => string;
@@ -248,6 +253,7 @@ export interface GradientsTabProps {
 
 const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
   const {
+    isMobile, settingsSlot,
     gradientType, setGradientType, getGradientDisplayName, shuffleGradientType,
     rotationDirection, setRotationDirection,
     gridRows, setGridRows, gridColumns, setGridColumns, gridCellAngleStep, setGridCellAngleStep, gridHardEdge, setGridHardEdge,
@@ -353,62 +359,13 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
 
   // The audio settings this gradient's sliders belong to, so "learn" binding can tell what a slider is.
   const modCategories = React.useMemo(() => [...modCategoriesFor(gradientType, [], {})], [gradientType]);
-  return (
-    <ModCategoryCtx.Provider value={modCategories}>
 
-        {/* Gradient Type Buttons - one rounded rectangle, 2 columns, thin dividing lines */}
-        <div className="w-full">
-          {/* Shuffle — picks a random type and randomizes its own shape
-              params too (same shuffleGradientType used by the Shift+G
-              shortcut), matching Effects' own Shuffle button. */}
-          <button
-            onClick={shuffleGradientType}
-            className="wav-choice w-full px-1 py-1.5 text-[10px] font-semibold transition-all text-white hover:bg-wav-hover flex items-center justify-center gap-1.5 border-b border-wav-line-strong"
-            title="Shuffle Gradient Type"
-            aria-label="Shuffle Gradient Type"
-          ><Shuffle weight="regular" className="w-4 h-4" /></button>
-          {(() => {
-            const COLS = 2;
-            // One entry per family (its Mode switch lives below), one per gradient otherwise,
-            // alphabetical by what's shown.
-            const entries = FULL_GRADIENT_TYPES.reduce<{ key: string; label: string; types: GradientType[] }[]>((acc, type) => {
-              const fam = familyOf(type);
-              if (!fam) { acc.push({ key: type, label: getGradientDisplayName(type), types: [type] }); return acc; }
-              if (!acc.some(e => e.key === fam.id)) acc.push({ key: fam.id, label: fam.label, types: fam.members.map(m => m.type) });
-              return acc;
-            }, []).sort((a, b) => a.label.localeCompare(b.label));
-            const rows = Math.ceil(entries.length / COLS);
-            return (
-              <div className="grid grid-cols-2 gap-0" style={{ gridAutoFlow: 'column', gridTemplateRows: `repeat(${rows}, auto)` }}>
-                {entries.map((entry, i) => {
-                  const columnIndex = Math.floor(i / rows);
-                  const isLastColumn = columnIndex === COLS - 1;
-                  const active = entry.types.includes(gradientType);
-                  const fam = GRADIENT_FAMILIES.find(f => f.id === entry.key);
-                  return (
-                    <button
-                      key={entry.key}
-                      onClick={() => pickGradient(fam ? (lastFamilyMember.current[fam.id] ?? fam.members[0].type) : entry.types[0])}
-                      aria-pressed={active}
-                      className={`wav-choice px-1 py-1.5 lg:py-1 text-[10px] capitalize transition-all whitespace-nowrap border-b border-wav-line-strong ${!isLastColumn ? 'border-r border-wav-line-strong' : ''} ${
-                        active
-                          ? 'bg-white text-black font-bold'
-                          : 'text-white hover:bg-wav-hover'
-                      }`}
-                    >
-                      {entry.label}
-                    </button>
-                  );
-                })}
-              </div>
-            );
-          })()}
-        </div>
-
-        {/* Auto-rotate direction — shared across most gradient types
+  const modeOptions = currentFamily ? [...currentFamily.members].sort((a, b) => a.label.localeCompare(b.label)).map(m => ({ id: m.type, label: m.label })) : [];
+  /* Auto-rotate direction — shared across most gradient types
             (whichever ones animate gradientAngle on their own), so this
             sits above the per-type blocks rather than duplicated inside
-            each one. Previously only reachable via the D key. */}
+            each one. Previously only reachable via the D key. */
+  const rotateRow = (
         <div className="w-full flex items-center justify-between px-1.5 py-1">
           <label className="text-[10px] text-white">Rotate Direction:</label>
           <div className="flex gap-1">
@@ -426,23 +383,11 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
             ))}
           </div>
         </div>
-
-        {/* Gradient-specific Controls */}
-        {/* Grid Controls */}
-        {currentFamily && (
-          <div className="w-full flex items-center px-1.5 py-1">
-            {/* The same grid every row of tabs in the app uses: rows of three, a 2x2 for four. */}
-            <TabGrid
-              ariaLabel={`${currentFamily.label} mode`}
-              value={gradientType}
-              onChange={pickGradient}
-              options={[...currentFamily.members].sort((a, b) => a.label.localeCompare(b.label)).map(m => ({ id: m.type, label: m.label }))}
-            />
-          </div>
-        )}
-        {/* Looks and palettes, one dropdown: this gradient's own Looks (a palette plus a few
+  );
+  /* Looks and palettes, one dropdown: this gradient's own Looks (a palette plus a few
             of its settings, constants/gradientLooks.ts) first, then a large library of
-            colors-only palettes (constants/palettePresets.ts) that works with every gradient. */}
+            colors-only palettes (constants/palettePresets.ts) that works with every gradient. */
+  const looksRow = (
         <div className="w-full flex flex-col gap-1 px-1.5 py-1">
           <label className="text-[10px] text-wav-text-2 font-medium">Looks &amp; palettes</label>
           <div className="flex items-stretch gap-1">
@@ -463,6 +408,9 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
             ><Shuffle weight="regular" className="w-4 h-4" /></button>
           </div>
         </div>
+  );
+  const sliders = (
+      <>
         {/* One Speed for every animated gradient. */}
         {(STYLE_FIELD_GRADIENT_TYPES.includes(gradientType) || ANIMATED_GRADIENTS.includes(gradientType)) && (
           <div className="w-full flex flex-col gap-2 px-1.5 py-1">
@@ -856,9 +804,108 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
             <SliderRow label="Distortion:" value={voronoiDistortion} onChange={setVoronoiDistortion} min="0" max="100" />
           </div>
         )}
+      </>
+  );
 
+  // Phones: another entry's settings start from their top (another mode of the same one keeps its place).
+  const entryId = currentFamily?.id ?? gradientType;
+  React.useLayoutEffect(() => { if (settingsSlot) settingsSlot.scrollTop = 0; }, [entryId, settingsSlot]);
+  // ...and a tapped gradient stays under the finger.
+  const tapRef = React.useRef<ListTap | null>(null);
+  React.useLayoutEffect(() => {
+    const tap = tapRef.current;
+    tapRef.current = null;
+    if (tap) keepTapInView(tap, settingsSlot);
+  }, [gradientType, settingsSlot]);
+  // Phones: the settings sit above the list, sliders first. A family can have 20 modes, which as buttons would push the
+  // sliders off the screen, so there the mode is a dropdown on the name's row.
+  const pinned = isMobile && settingsSlot && createPortal(
+    <div className="w-full px-1.5 pt-1.5 pb-2">
+      <div className="flex items-center justify-between gap-3 px-1.5 min-h-8">
+        <span className="text-[10px] text-white font-bold capitalize whitespace-nowrap">{currentFamily?.label ?? getGradientDisplayName(gradientType)}</span>
+        {currentFamily && (
+          <select value={gradientType} onChange={e => pickGradient(e.target.value as GradientType)} aria-label={`${currentFamily.label} mode`}
+            className="min-w-0 w-1/2 px-2 py-1.5 text-[10px] text-white bg-wav-field border border-wav-line">
+            {modeOptions.map(m => <option key={m.id} value={m.id} className="bg-black text-white">{m.label}</option>)}
+          </select>
+        )}
+      </div>
+      {sliders}
+      {looksRow}
+      {rotateRow}
+    </div>, settingsSlot);
 
+  return (
+    <ModCategoryCtx.Provider value={modCategories}>
+        {pinned}
 
+        {/* Gradient Type Buttons - one rounded rectangle, 2 columns, thin dividing lines */}
+        <div className="w-full">
+          {/* Shuffle — picks a random type and randomizes its own shape
+              params too (same shuffleGradientType used by the Shift+G
+              shortcut), matching Effects' own Shuffle button. */}
+          <button
+            onClick={shuffleGradientType}
+            className="wav-choice w-full px-1 py-1.5 text-[10px] font-semibold transition-all text-white hover:bg-wav-hover flex items-center justify-center gap-1.5 border-b border-wav-line-strong"
+            title="Shuffle Gradient Type"
+            aria-label="Shuffle Gradient Type"
+          ><Shuffle weight="regular" className="w-4 h-4" /></button>
+          {(() => {
+            const COLS = 2;
+            // One entry per family (its Mode switch lives below), one per gradient otherwise,
+            // alphabetical by what's shown.
+            const entries = FULL_GRADIENT_TYPES.reduce<{ key: string; label: string; types: GradientType[] }[]>((acc, type) => {
+              const fam = familyOf(type);
+              if (!fam) { acc.push({ key: type, label: getGradientDisplayName(type), types: [type] }); return acc; }
+              if (!acc.some(e => e.key === fam.id)) acc.push({ key: fam.id, label: fam.label, types: fam.members.map(m => m.type) });
+              return acc;
+            }, []).sort((a, b) => a.label.localeCompare(b.label));
+            const rows = Math.ceil(entries.length / COLS);
+            return (
+              <div className="grid grid-cols-2 gap-0" style={{ gridAutoFlow: 'column', gridTemplateRows: `repeat(${rows}, auto)` }}>
+                {entries.map((entry, i) => {
+                  const columnIndex = Math.floor(i / rows);
+                  const isLastColumn = columnIndex === COLS - 1;
+                  const active = entry.types.includes(gradientType);
+                  const fam = GRADIENT_FAMILIES.find(f => f.id === entry.key);
+                  return (
+                    <button
+                      key={entry.key}
+                      onClick={e => { if (!active) tapRef.current = listTap(e.currentTarget); pickGradient(fam ? (lastFamilyMember.current[fam.id] ?? fam.members[0].type) : entry.types[0]); }}
+                      aria-pressed={active}
+                      className={`wav-choice px-1 py-1.5 lg:py-1 text-[10px] capitalize transition-all whitespace-nowrap border-b border-wav-line-strong ${!isLastColumn ? 'border-r border-wav-line-strong' : ''} ${
+                        active
+                          ? 'bg-white text-black font-bold'
+                          : 'text-white hover:bg-wav-hover'
+                      }`}
+                    >
+                      {entry.label}
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })()}
+        </div>
+
+        {!isMobile && (
+          <>
+            {rotateRow}
+            {currentFamily && (
+          <div className="w-full flex items-center px-1.5 py-1">
+            {/* The same grid every row of tabs in the app uses: rows of three, a 2x2 for four. */}
+            <TabGrid
+              ariaLabel={`${currentFamily.label} mode`}
+              value={gradientType}
+              onChange={pickGradient}
+              options={modeOptions}
+            />
+          </div>
+        )}
+            {looksRow}
+            {sliders}
+          </>
+        )}
     </ModCategoryCtx.Provider>
   );
 };
