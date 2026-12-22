@@ -13,7 +13,7 @@ const exportProps = (over: Partial<Parameters<typeof ExportPopout>[0]> = {}) => 
   copiedKey: null, copyText: noop, currentPlayerUrl: () => 'http://x/?display=1',
   saveWallpaper: noop,
   videoSize: '4k' as const, setVideoSize: noop,
-  videoTarget: 'screen' as const, setVideoTarget: noop, takeLength: 0 as const, setTakeLength: noop, audioOffset: 0, setAudioOffset: noop, fadeIn: 0, setFadeIn: noop, fadeOut: 0, setFadeOut: noop, startTrackTake: async () => {}, hasTrackFile: false, savePoster: noop, audioHasSource: false, getAudioAnalyser: () => null,
+  videoTarget: 'screen' as const, setVideoTarget: noop, takeLength: 0 as const, setTakeLength: noop, audioOffset: 0, setAudioOffset: noop, fadeIn: 0, setFadeIn: noop, fadeOut: 0, setFadeOut: noop, startTrackTake: async () => {}, hasTrackFile: false, savePoster: noop, audioHasSource: false, getAudioAnalyser: () => null, recordVideo: noop, toggleGifRecording: noop,
   getHandoffLook: () => ({ colors: [{ r: 255, g: 0, b: 0 }, { r: 0, g: 0, b: 255 }], stops: null, gradientType: 'angle', angle: 90 }),
   ...over,
 });

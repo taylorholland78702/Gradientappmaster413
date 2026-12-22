@@ -7,10 +7,8 @@ import {
 type TabId = 'gradients' | 'effects' | 'audio' | 'color' | 'presets';
 
 export interface ControlRailProps {
-  isMobile: boolean;
-
   // Wordmark — click opens About. No drag handle any more: the rail is a
-  // fixed docked sidebar (left edge on desktop, bottom edge on mobile),
+  // fixed docked sidebar on the left edge (phones have MobileBar instead),
   // not a repositionable floating panel.
   onWordmarkClick?: () => void;
 
@@ -60,14 +58,10 @@ export interface ControlRailProps {
   recordVideo: () => void;
 }
 
-// Short centered hairline between rail groups — a vertical pipe on mobile's
-// horizontal wrapped bar, a horizontal line on desktop's vertical column
-// (each orthogonal to the axis the buttons are stacked along).
-const RailSep: React.FC<{ isMobile?: boolean }> = ({ isMobile }) => (
-  <div className={isMobile ? 'w-px h-5 bg-wav-line-strong mx-0.5 flex-shrink-0' : 'w-5 h-px bg-wav-line-strong my-0.5 flex-shrink-0'} />
-);
+// Short centered hairline between rail groups.
+const RailSep = () => <div className="w-5 h-px bg-wav-line-strong my-0.5 flex-shrink-0" />;
 
-const railBtnBase = 'wav-rail-btn w-[30px] h-[30px] rounded-[8px] flex items-center justify-center flex-shrink-0 transition-all';
+const railBtnBase = 'w-[30px] h-[30px] rounded-[8px] flex items-center justify-center flex-shrink-0 transition-all';
 
 // Desktop rail is rendered at its normal (mobile-matching) size, then
 // visually scaled up 30% as a whole via CSS transform — a single knob
@@ -90,13 +84,11 @@ export const WORDMARK_BOX_H = 91;
  * The left-edge icon rail replacing the old draggable 3-row card. Every
  * control the card used to have is here — visibility, shuffle, export,
  * transport, then the 5 panel tabs — just regrouped into one strip.
- * Vertical on desktop, wraps into a horizontal bottom bar on mobile (see
- * the isMobile-driven classes below) rather than needing two components,
- * since it's the same set of buttons either way.
+ * Desktop only: phones have the six-button MobileBar.
  */
 export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function ControlRail(props, ref) {
   const {
-    isMobile, onWordmarkClick,
+    onWordmarkClick,
     handleWavClick, isWavPressed, isAutoShuffleOn, isNewPresetPending,
     autoShuffleIntervalSec, formatAutoShuffleInterval, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, openAutoShufflePopover, openExportPopover, openIntensityPopover, shuffleIntensity,
     exportAsPNG, toggleGifRecording, toggleFullscreenMode, isFinalizingGif, isRecordingGif,
@@ -107,10 +99,7 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
   const tabBtnClass = (tab: TabId) =>
     `${railBtnBase} ${activeTab === tab ? 'bg-wav-active text-white' : 'text-white hover:bg-wav-hover hover:text-white'}`;
 
-  // Mobile icons are 20% larger than desktop's (23px vs 19px) — set
-  // independently rather than scaling together, since desktop already
-  // gets its own separate 1.3x whole-rail transform.
-  const iconCls = isMobile ? 'w-[18px] h-[18px]' : 'w-[19px] h-[19px]';
+  const iconCls = 'w-[19px] h-[19px]';
 
   // No collapsed state any more — InteractiveGradient.tsx doesn't mount
   // ControlRail/ControlDrawer at all while isControlsVisible is false, so
@@ -123,30 +112,16 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
       ref={ref}
       data-role="panel"
       aria-label="wāv controls"
-      style={!isMobile ? { width: DESKTOP_RAIL_SCALED_W } : undefined}
-      className={
-        isMobile
-          // Docked flush to the bottom edge — square corners (it's the
-          // screen edge, not a floating card).
-          ? 'wav-mobile flex-shrink-0 w-full pointer-events-auto bg-wav-surface backdrop-blur-md'
-          // Docked flush to the left edge — full height, scrolls
-          // internally if content ever exceeds the viewport height rather
-          // than overflowing off-screen with no way to reach it.
-          : 'flex-shrink-0 h-full pointer-events-auto bg-black overflow-y-auto overflow-x-hidden'
-      }
+      style={{ width: DESKTOP_RAIL_SCALED_W }}
+      // Docked flush to the left edge, full height; scrolls inside itself on a short window.
+      className="flex-shrink-0 h-full pointer-events-auto bg-black overflow-y-auto overflow-x-hidden"
     >
-    {/* Desktop-only 1.3x scale wrapper — see DESKTOP_RAIL_SCALE comment
+    {/* 1.3x scale wrapper — see DESKTOP_RAIL_SCALE comment
         above. Rendered at natural size and blown up as a whole so every
-        button/icon/gap enlarges uniformly. Mobile keeps the plain
-        flex-row-wrap layout it always had, just moved down one level so
-        the <nav> above stays a pure sizing/background shell either way. */}
+        button/icon/gap enlarges uniformly. */}
     <div
-      className={
-        isMobile
-          ? 'flex flex-row flex-wrap items-center justify-center gap-x-0 gap-y-0 px-1 py-1'
-          : 'flex flex-col items-center gap-2 px-1 pt-0.5 pb-2 origin-top-left'
-      }
-      style={!isMobile ? { transform: `scale(${DESKTOP_RAIL_SCALE})`, width: DESKTOP_RAIL_CONTENT_W } : undefined}
+      className="flex flex-col items-center gap-2 px-1 pt-0.5 pb-2 origin-top-left"
+      style={{ transform: `scale(${DESKTOP_RAIL_SCALE})`, width: DESKTOP_RAIL_CONTENT_W }}
     >
       {/* Wordmark — click opens About. Stacked w/ā/v (rather than the
           single "w" this used to show) since the rail is a slim strip with
@@ -161,44 +136,28 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
           runtime. */}
       <button
         onClick={onWordmarkClick}
-        className={`wav-wordmark rounded-[8px] flex flex-col items-center justify-center flex-shrink-0 text-white font-black select-none leading-none ${isMobile ? 'h-[30px] px-1' : 'w-[30px] mb-0.5'}`}
+        className="wav-wordmark rounded-[8px] flex flex-col items-center justify-center flex-shrink-0 text-white font-black select-none leading-none w-[30px] mb-0.5"
         style={{
           fontFamily: "'Space Grotesk', sans-serif",
-          fontSize: isMobile ? 21 : 30,
-          height: isMobile ? undefined : WORDMARK_BOX_H,
-          marginTop: isMobile ? -2 : undefined,
+          fontSize: 30,
+          height: WORDMARK_BOX_H,
         } as React.CSSProperties}
         title="About wāv"
         aria-label="About wāv"
       >
-        {isMobile ? (
-          // Wrapped so the a-macron/v pair can be pulled a little closer
-          // together, same idea as the desktop stack's per-character
-          // spacing control, just horizontal instead of vertical. Each
-          // letter also gets its own staggered drop-in on mount (see
-          // .wav-letter-reveal in index.css).
-          <span style={{ whiteSpace: 'nowrap' }}>
-            <span className="wav-letter-reveal" style={{ animationDelay: '0ms' }}>w</span>
-            <span className="wav-letter-reveal" style={{ marginLeft: -1, animationDelay: '80ms' }}>ā</span>
-            <span className="wav-letter-reveal" style={{ marginLeft: -1, animationDelay: '160ms' }}>v</span>
-          </span>
-        ) : (
-          // Explicit lineHeight on each line (rather than relying on the
-          // font's own metrics) — "ā"'s macron gives it a taller natural
-          // glyph box than the plain "w"/"v", which without this made the
-          // 3-line stack's spacing visibly uneven between rows. Leading is
-          // deliberately asymmetric: looser between w/ā, tighter between
-          // ā/v, rather than one uniform gap throughout. Same staggered
-          // drop-in as mobile, top to bottom.
-          <>
-            <span className="wav-letter-reveal" style={{ display: 'block', lineHeight: '29px', animationDelay: '0ms' }}>w</span>
-            <span className="wav-letter-reveal" style={{ display: 'block', lineHeight: '29px', marginTop: -6, animationDelay: '80ms' }}>ā</span>
-            <span className="wav-letter-reveal" style={{ display: 'block', lineHeight: '29px', marginTop: -11, animationDelay: '160ms' }}>v</span>
-          </>
-        )}
-        </button>
-
-      {isMobile && <RailSep isMobile={isMobile} />}
+        {/* Explicit lineHeight on each line (rather than relying on the
+            font's own metrics) — "ā"'s macron gives it a taller natural
+            glyph box than the plain "w"/"v", which without this made the
+            3-line stack's spacing visibly uneven between rows. Leading is
+            deliberately asymmetric: looser between w/ā, tighter between
+            ā/v, rather than one uniform gap throughout. Each letter
+            drops in in turn (.wav-letter-reveal in index.css). */}
+        <>
+          <span className="wav-letter-reveal" style={{ display: 'block', lineHeight: '29px', animationDelay: '0ms' }}>w</span>
+          <span className="wav-letter-reveal" style={{ display: 'block', lineHeight: '29px', marginTop: -6, animationDelay: '80ms' }}>ā</span>
+          <span className="wav-letter-reveal" style={{ display: 'block', lineHeight: '29px', marginTop: -11, animationDelay: '160ms' }}>v</span>
+        </>
+      </button>
 
       <button
         onClick={handleWavClick}
@@ -227,7 +186,7 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
         <Gauge weight="regular" className={iconCls} />
       </button>
 
-      <RailSep isMobile={isMobile} />
+      <RailSep />
 
       <button onClick={() => setActiveTab(activeTab === 'gradients' ? null : 'gradients')} title="Gradient (G)" aria-label="Gradient tab" className={tabBtnClass('gradients')}>
         <Gradient weight="regular" className={iconCls} />
@@ -255,13 +214,7 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
         <FloppyDisk weight="regular" className={iconCls} />
       </button>
 
-      {/* Same divider as every other group boundary, mobile or desktop —
-          previously a forced row-break here instead, which always split
-          the bar into two rows regardless of whether everything actually
-          fit on one at the current viewport width. Natural flex-wrap on
-          the row (see the wrapper above) now decides that instead, so
-          the icons only wrap when they genuinely don't fit. */}
-      <RailSep isMobile={isMobile} />
+      <RailSep />
 
       {/* Record Video — moved ahead of Save PNG/Record GIF (was in a
           separate VCRControls sub-component alongside the now-removed

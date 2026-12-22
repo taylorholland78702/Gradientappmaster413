@@ -6,13 +6,18 @@ import { IS_DISPLAY_MODE } from '../constants/displayMode';
 // Where the browser has no fullscreen (iPhone Safari), it just hides the controls, which is still the clean view.
 export interface UseFullscreenModeParams {
   setIsControlsVisible: (value: SetStateAction<boolean>) => void;
+  isControlsVisible: boolean;
 }
 
 const fullscreenElement = (): Element | null => document.fullscreenElement ?? (document as unknown as { webkitFullscreenElement?: Element | null }).webkitFullscreenElement ?? null;
 
-export function useFullscreenMode({ setIsControlsVisible }: UseFullscreenModeParams): () => void {
+export function useFullscreenMode({ setIsControlsVisible, isControlsVisible }: UseFullscreenModeParams): () => void {
   // True while the controls are hidden by this mode, so leaving it (Esc or the toggle) shows them again and nothing else.
   const hidByMode = useRef(false);
+  // Pressing and holding the picture (or H) can bring the controls back without going through this mode. With no real
+  // fullscreen to leave (iPhone), that has already ended it, so the next press must enter again.
+  const visibleRef = useRef(isControlsVisible);
+  visibleRef.current = isControlsVisible;
 
   useEffect(() => {
     const onChange = () => {
@@ -33,7 +38,7 @@ export function useFullscreenMode({ setIsControlsVisible }: UseFullscreenModePar
     if (IS_DISPLAY_MODE) return;
     const root = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => Promise<void> | void };
     const doc = document as Document & { webkitExitFullscreen?: () => Promise<void> | void };
-    if (fullscreenElement() || hidByMode.current) {
+    if (fullscreenElement() || (hidByMode.current && !visibleRef.current)) {
       // Leave: the fullscreenchange listener shows the controls; with no fullscreen to leave (iPhone) show them here.
       const leaving = fullscreenElement();
       if (leaving) { try { void (doc.exitFullscreen?.() ?? doc.webkitExitFullscreen?.()); } catch { /* already out */ } }

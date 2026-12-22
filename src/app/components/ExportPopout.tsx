@@ -12,7 +12,7 @@ import { wallpaperTarget, VIDEO_SIZES, VIDEO_TARGETS, TAKE_LENGTHS, INSTAGRAM_VI
 
 // The "Save & share" popout: one Save PNG button (an 8K image shaped like this screen) and the embed snippets.
 export function ExportPopout({
-  isMobile, closePopover, copiedKey, copyText, currentPlayerUrl, getHandoffLook, saveWallpaper, videoSize, setVideoSize, videoTarget, setVideoTarget, takeLength, setTakeLength, audioOffset, setAudioOffset, fadeIn, setFadeIn, fadeOut, setFadeOut, startTrackTake, hasTrackFile, savePoster, audioHasSource, getAudioAnalyser,
+  isMobile, closePopover, copiedKey, copyText, currentPlayerUrl, getHandoffLook, saveWallpaper, videoSize, setVideoSize, videoTarget, setVideoTarget, takeLength, setTakeLength, audioOffset, setAudioOffset, fadeIn, setFadeIn, fadeOut, setFadeOut, startTrackTake, hasTrackFile, savePoster, audioHasSource, getAudioAnalyser, recordVideo, toggleGifRecording,
 }: {
   isMobile: boolean;
   closePopover: () => void;
@@ -25,6 +25,7 @@ export function ExportPopout({
   fadeIn: number; setFadeIn: (v: number) => void; fadeOut: number; setFadeOut: (v: number) => void;
   startTrackTake: () => Promise<void>; hasTrackFile: boolean; savePoster: (w: number, h: number) => void;
   audioHasSource: boolean; getAudioAnalyser: () => AnalyserNode | null;
+  recordVideo: () => void; toggleGifRecording: () => void;
 }) {
   const png = wallpaperTarget(window.screen.width, window.screen.height);
   const target = videoTargetById(videoTarget);
@@ -35,6 +36,13 @@ export function ExportPopout({
         title={`An 8K PNG shaped like this screen (${png.w}×${png.h})`}
         className="wav-choice text-[11px] font-semibold transition-all bg-white text-black"
       >Save PNG</button>
+      {/* The desktop rail has its own Record buttons; on a phone both start here and stop from the capture button. */}
+      {isMobile && (
+        <div className="grid grid-cols-2 gap-1">
+          <button onClick={() => { closePopover(); recordVideo(); }} className={choice(false, 'font-semibold')}>Record video</button>
+          <button onClick={() => { closePopover(); toggleGifRecording(); }} className={choice(false, 'font-semibold')}>Record GIF</button>
+        </div>
+      )}
       {!isMobile && <p className="text-[10px] text-wav-text-3">The S key saves it too.</p>}
       <div className="flex flex-col gap-1 pt-1 border-t border-wav-line">
         <span className="text-[10px] text-wav-text-2" title="The shape and size of the Record button's video">Record shape</span>
