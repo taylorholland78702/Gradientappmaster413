@@ -43,12 +43,16 @@ export function useDrawerTouchScroll(p: UseDrawerTouchScrollParams) {
     // A touch that starts on a control that is dragged itself (the 2D pads, the angle dial, the band meters: all marked
     // touch-none) belongs to that control for the whole gesture and must never scroll the panel.
     let ownedByControl = false;
+    // The pinned effect settings scroll on their own; a touch that starts there scrolls them, not the list below.
+    let scroller: HTMLElement = el;
     const onTouchStart = (e: TouchEvent) => {
       scrolling = false;
       ownedByControl = e.target instanceof Element && !!e.target.closest('.touch-none');
       startX = e.touches[0].clientX;
       startY = e.touches[0].clientY;
-      startScrollTop = el.scrollTop;
+      const pinned = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-panel-scroll]') : null;
+      scroller = pinned && pinned.scrollHeight > pinned.clientHeight ? pinned : el;
+      startScrollTop = scroller.scrollTop;
     };
     const onTouchMove = (e: TouchEvent) => {
       if (ownedByControl) return;
@@ -74,9 +78,9 @@ export function useDrawerTouchScroll(p: UseDrawerTouchScrollParams) {
         }
         scrolling = true;
       }
-      const maxScroll = el.scrollHeight - el.clientHeight;
+      const maxScroll = scroller.scrollHeight - scroller.clientHeight;
       if (maxScroll <= 0) return;
-      el.scrollTop = Math.max(0, Math.min(maxScroll, startScrollTop - dy));
+      scroller.scrollTop = Math.max(0, Math.min(maxScroll, startScrollTop - dy));
       e.preventDefault();
     };
     const onTouchEnd = () => { scrolling = false; };

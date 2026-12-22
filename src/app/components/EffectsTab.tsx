@@ -1,13 +1,15 @@
 import { PedalKnobs } from './PedalKnobs';
 import { LookStrip } from './LookStrip';
 import { isCameraSupported } from '../utils/cameraSource';
-import React, { useMemo, useState } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Shuffle } from '@phosphor-icons/react';
 import { type EffectType } from '../constants/gradientEffects';
 import { costOf, totalCost, MULTI_FX_COST_BUDGET } from '../constants/effectCost';
 import { EFFECTS_UI_LIST, EFFECT_LABELS } from '../constants/effectRegistry';
 import { EffectSection, EffectOrderCtx } from './EffectSection';
 import { moveItem } from '../utils/moveItem';
+import { keepInViewShift } from '../utils/keepInView';
 import { EMOJI_PICKER_CATEGORIES, isEmojiRenderable, pickRandomEmojiSet } from '../constants/emojiPicker';
 import { SliderRow } from './SliderRow';
 import { AngleDial } from './AngleDial';
@@ -22,6 +24,8 @@ import { VHS_LOOKS, CRT_LOOKS, STREAK_LOOKS, STIPPLE_LOOKS, HUNT_LOOKS, SCREEN_L
 
 export interface EffectsTabProps {
   isMobile: boolean;
+  /** Phones: the pinned area under the panel title that the active effect's settings are shown in. */
+  settingsSlot?: HTMLElement | null;
   activeEffects: EffectType[];
   setActiveEffects: (v: EffectType[]) => void;
   isMultiFxMode: boolean; setIsMultiFxMode: (v: boolean) => void;
@@ -342,7 +346,7 @@ export interface EffectsTabProps {
 
 const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
   const {
-    isMobile,
+    isMobile, settingsSlot,
     activeEffects, setActiveEffects, isMultiFxMode, setIsMultiFxMode, collapsedEffects, toggleEffectCollapsed, randomizeEffects,
     kaleidoscopeSegments, setKaleidoscopeSegments, kaleidoscopeRotateSpeed, setKaleidoscopeRotateSpeed,
     asciiSize, setAsciiSize, asciiChars, setAsciiChars, asciiColor, setAsciiColor,
@@ -410,6 +414,24 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
     };
     for (const key of Object.keys(values)) setters[key]?.(values[key]);
   };
+
+  // Phones: the settings open above the list, which would push the list down under the finger. Put the tapped effect
+  // back where it was (or just below the settings), and bring its own settings into view.
+  const tapRef = useRef<{ id: EffectType; button: HTMLElement; top: number } | null>(null);
+  useLayoutEffect(() => {
+    const tap = tapRef.current;
+    tapRef.current = null;
+    const drawer = settingsSlot?.closest<HTMLElement>('[role="dialog"]');
+    if (!tap || !settingsSlot || !drawer) return;
+    const box = tap.button.getBoundingClientRect();
+    drawer.scrollTop += keepInViewShift({
+      prevTop: tap.top, top: box.top, height: box.height,
+      limitTop: settingsSlot.getBoundingClientRect().bottom, limitBottom: drawer.getBoundingClientRect().bottom,
+    });
+    if (!activeEffects.includes(tap.id)) return;
+    const section = settingsSlot.querySelector<HTMLElement>(`[data-effect-section="${tap.id}"]`);
+    settingsSlot.scrollTop = section ? settingsSlot.scrollTop + section.getBoundingClientRect().top - settingsSlot.getBoundingClientRect().top : 0;
+  }, [activeEffects, settingsSlot]);
 
   return (
     <>
@@ -482,7 +504,8 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                       disabled={wouldExceedBudget}
                       title={wouldExceedBudget ? 'Effect stack is at its performance budget — remove one to add another' : undefined}
                       aria-pressed={isActive}
-                      onClick={() => {
+                      onClick={(e) => {
+                        tapRef.current = { id: effect.value, button: e.currentTarget, top: e.currentTarget.getBoundingClientRect().top };
                         // Turning Emoji on draws a fresh random set each time.
                         if (effect.value === 'emoji' && !isActive && (isMultiFxMode ? !wouldExceedBudget : true)) setEmojiChars(pickRandomEmojiSet(5));
                         if (isMultiFxMode) {
@@ -523,8 +546,14 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
         {activeEffects.length > 0 && (() => {
           const isMulti = activeEffects.length > 1;
 
-          return (
-          <div className="w-full px-1.5 pt-0 pb-1">
+          const settings = (
+          <div className={isMobile ? 'w-full px-3 pb-2' : 'w-full px-1.5 pt-0 pb-1'}>
+            {isMobile && !isMulti && (
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] text-white font-bold">{EFFECT_LABELS[activeEffects[0]]}</span>
+                <button onClick={() => setActiveEffects([])} aria-label={`Remove ${EFFECT_LABELS[activeEffects[0]]}`} className="wav-choice text-[10px] text-wav-text-2 hover:text-white">Remove</button>
+              </div>
+            )}
             <EffectOrderCtx.Provider value={isMulti ? { order: activeEffects, move: (id, to) => setActiveEffects(moveItem(activeEffects, activeEffects.indexOf(id as EffectType), to)) } : null}>
             <div className={`flex flex-col ${isMulti ? 'gap-0' : 'gap-2'}`}>
               {activeEffects.includes('annotate') && (
@@ -1315,6 +1344,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
             </EffectOrderCtx.Provider>
           </div>
           );
+          return isMobile ? settingsSlot && createPortal(settings, settingsSlot) : settings;
         })()}
 
     </>

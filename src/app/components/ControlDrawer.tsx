@@ -33,6 +33,9 @@ const DESKTOP_DRAWER_CONTENT_W = 248;
 // their own guessed number.
 export const DESKTOP_DRAWER_SCALED_W = Math.round(DESKTOP_DRAWER_CONTENT_W * DESKTOP_DRAWER_SCALE);
 
+// The most of the phone panel the pinned effect settings may take, so some of the effect list always shows below them.
+const MOBILE_SETTINGS_SHARE = 0.55;
+
 export interface ControlDrawerProps {
   activeTab: TabId | null;
   isMobile: boolean;
@@ -92,6 +95,9 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
   // growth as bottom margin makes the wrapper as tall as it looks.
   const scaledRef = useRef<HTMLDivElement>(null);
   const [scaleGrowth, setScaleGrowth] = useState(0);
+  // Phones only: where EffectsTab puts the active effect's settings, pinned under the title so they are on screen as
+  // soon as an effect is tapped instead of below all 66 effects.
+  const [settingsSlot, setSettingsSlot] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
     const el = scaledRef.current;
     if (!el || isMobile || typeof ResizeObserver === 'undefined') { setScaleGrowth(0); return; }
@@ -126,7 +132,7 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
       ref={drawerRef}
       role="dialog"
       aria-label={`${TAB_LABELS[activeTab]} panel`}
-      style={isMobile ? { maxHeight: mobileMaxHeight } : { width: DESKTOP_DRAWER_SCALED_W }}
+      style={isMobile ? { maxHeight: mobileMaxHeight, overflowAnchor: 'none' } : { width: DESKTOP_DRAWER_SCALED_W }}
       className={
         isMobile
           ? 'wav-mobile flex-shrink-0 w-full pointer-events-auto bg-wav-surface rounded-none overflow-y-auto overflow-x-hidden'
@@ -138,12 +144,16 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
         top by 30% of however far you'd scrolled. Sized by hand to match what the
         scale would have made it. */}
     <div
-      className="flex items-center justify-center sticky top-0 bg-wav-surface border-b border-wav-line-strong z-10"
+      className={`flex items-center justify-center sticky top-0 border-b border-wav-line-strong z-10 ${isMobile ? 'bg-black' : 'bg-wav-surface'}`}
       style={isMobile ? { padding: '6px 12px' } : { padding: `${6 * DESKTOP_DRAWER_SCALE}px ${12 * DESKTOP_DRAWER_SCALE}px` }}
     >
       <span className="text-white font-semibold" style={{ fontSize: isMobile ? 15 : 15 * DESKTOP_DRAWER_SCALE }}>{TAB_LABELS[activeTab]}</span>
     </div>
-    <div className="sticky z-10 bg-black" style={{ top: isMobile ? 30 : 30 * DESKTOP_DRAWER_SCALE }}><LearnBanner /></div>
+    <div className="sticky z-10 bg-black" style={{ top: isMobile ? 30 : 30 * DESKTOP_DRAWER_SCALE }}><LearnBanner />
+      {isMobile && activeTab === 'effects' && (
+        <div ref={setSettingsSlot} data-panel-scroll className="wav-on-black overflow-y-auto overflow-x-hidden border-b border-wav-line-strong empty:border-0" style={{ maxHeight: Math.round(mobileMaxHeight * MOBILE_SETTINGS_SHARE) }} />
+      )}
+    </div>
     {/* Desktop-only 1.3x scale wrapper — see DESKTOP_DRAWER_SCALE comment
         above. Mobile renders this content directly at natural size. */}
     <div
@@ -160,7 +170,7 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
       <div className="flex flex-col gap-[6px] px-1.5 pb-2">
         {activeTab === 'color' && <ColorTab {...tabProps} />}
         {activeTab === 'gradients' && <GradientsTab {...tabProps} />}
-        {activeTab === 'effects' && <EffectsTab {...tabProps} />}
+        {activeTab === 'effects' && <EffectsTab {...tabProps} settingsSlot={settingsSlot} />}
         {activeTab === 'audio' && (
           <Suspense fallback={null}>
             <AudioPanel state={audioState} actions={audioActions} />
