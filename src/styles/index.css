@@ -535,6 +535,8 @@ input[type="range"]::-moz-range-thumb:hover {
 /* A text field under 16px makes iOS Safari zoom the whole page when it takes focus (and leave it zoomed). */
 .wav-mobile input[type="text"], .wav-mobile input[type="email"], .wav-mobile input[type="password"],
 .wav-mobile input[type="search"], .wav-mobile textarea { font-size: 16px; }
+/* On solid black the darkening field fill is invisible, so chips and value boxes lighten instead. */
+.wav-on-black .bg-wav-field { background-color: var(--color-wav-hover); }
 .wav-mobile .wav-hit::after { content: ''; position: absolute; inset: -10px; }
 
 /* ── Hide number input spinners ── */
