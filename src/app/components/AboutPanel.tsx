@@ -64,12 +64,14 @@ export function AboutPanel({
 
         <div className="flex flex-col gap-8 text-sm text-wav-text-2 leading-relaxed mt-8">
           <div className="flex flex-col gap-3">
-            <p className="font-semibold text-white">Rail</p>
-            <p>Click the <strong>wāv</strong> mark at the top of the rail for this About screen.</p>
+            <p className="font-semibold text-white">{isMobile ? 'Bottom bar' : 'Rail'}</p>
+            {isMobile
+              ? <p>Presets, Intensity, Auto Shuffle, Fullscreen and Gestures are under <strong>More</strong>. The round camera button over the picture saves images and records video and GIFs; while it records, it is the stop button.</p>
+              : <p>Click the <strong>wāv</strong> mark at the top of the rail for this About screen.</p>}
           </div>
 
           <div className="flex flex-col gap-3">
-            <p className="font-semibold text-white">Rail buttons</p>
+            <p className="font-semibold text-white">{isMobile ? 'Buttons' : 'Rail buttons'}</p>
             <p className="flex items-center justify-between gap-2"><span className="flex items-center gap-2"><Shuffle weight="regular" className="w-4 h-4 shrink-0" /> Shuffle — remix everything at once: gradient, colors, and effects</span><Kbd label="Shift+W" /></p>
             <button
               onClick={() => setIsAutoShuffleOn(prev => !prev)}
