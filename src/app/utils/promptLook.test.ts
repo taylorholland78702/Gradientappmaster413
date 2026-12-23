@@ -8,7 +8,7 @@ describe('prompt to look', () => {
   it('returns nothing for an empty description', () => { expect(lookFromPrompt('   ')).toBeNull(); });
   it('reads colour, mood, effects and speed from the words', () => {
     const r = lookFromPrompt('slow dreamy ocean with film grain and glow')!;
-    expect(r.understood).toEqual(expect.arrayContaining(['ocean colours', 'dreamy mood', 'grain', 'glow', 'slow']));
+    expect(r.understood).toEqual(expect.arrayContaining(['ocean colors', 'dreamy mood', 'grain', 'glow', 'slow']));
     const d = r.data as Record<string, unknown>;
     expect(d.activeEffects).toEqual(expect.arrayContaining(['grain', 'bloom']));
     expect(r.matched).toBeGreaterThanOrEqual(4);
@@ -39,9 +39,9 @@ describe('prompt to look', () => {
     expect(stems('glowing')).toEqual(expect.arrayContaining(['glow', 'glowe']));
     expect(stems('embers')).toContain('ember');
     expect(stems('cloudy')).toContain('cloud');
-    expect(lookFromPrompt('golden hour on an old tv')!.understood).toEqual(expect.arrayContaining(['sunset colours', 'cathode screen']));
-    expect(lookFromPrompt('northern lights over the water')!.understood).toContain('aurora colours');
-    expect(lookFromPrompt('late night drive')!.understood).toContain('neon colours');
+    expect(lookFromPrompt('golden hour on an old tv')!.understood).toEqual(expect.arrayContaining(['sunset colors', 'cathode screen']));
+    expect(lookFromPrompt('northern lights over the water')!.understood).toContain('aurora colors');
+    expect(lookFromPrompt('late night drive')!.understood).toContain('neon colors');
     expect(lookFromPrompt('jellyfishes drifting')!.understood).toContain('organic mood');
   });
   it('leaves out what is negated', () => {

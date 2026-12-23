@@ -23,7 +23,7 @@ export const matchesMaster = (shuffle: number, calm: CalmChannels): boolean => {
 const PARTS: { key: keyof CalmChannels; label: string; title: string }[] = [
   { key: 'motion', label: 'Motion', title: 'How fast gradients and effects move' },
   { key: 'audio', label: 'Sound reaction', title: 'How hard the picture reacts to sound' },
-  { key: 'colour', label: 'Colour', title: 'Saturation and contrast' },
+  { key: 'colour', label: 'Color', title: 'Saturation and contrast' },
 ];
 
 function PartSlider({ label, title, value, text, left, right, onChange }: {
@@ -96,7 +96,7 @@ export function IntensityPopout({ shuffleIntensity, setShuffleIntensity, reduceF
           onChange={(v) => setShuffleIntensity(1 - v)}
         />
         <div className="flex items-center justify-between gap-2">
-          <label className="text-[10px] text-wav-text-2" title="Mutes shake, palette snaps and treble colour flips, and softens the pulses">Reduce flashing</label>
+          <label className="text-[10px] text-wav-text-2" title="Mutes shake, palette snaps and treble color flips, and softens the pulses">Reduce flashing</label>
           <Switch on={reduceFlash} onChange={setReduceFlash} label="Reduce flashing" />
         </div>
         {!matches && (
