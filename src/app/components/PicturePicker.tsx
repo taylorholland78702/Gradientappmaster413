@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { CaretLeft } from '@phosphor-icons/react';
 import { SHEET_HEADER } from '../utils/sheet';
 
 const CHIPS = 44;
@@ -37,11 +38,13 @@ export interface PicturePickerProps {
   badgeOf?: (id: string) => { text: string; title: string } | undefined;
   /** Stands in for an item that has no picture. */
   iconOf?: (id: string) => React.ReactNode;
+  /** For a list inside another, such as the modes of one gradient: a way back takes the place of the group names. */
+  back?: { label: string; onBack: () => void; note: string };
 }
 
 /** Choosing something on a phone by its picture. Below full height it is one sideways row for the chosen group, under the
  *  settings; at full height it is every group in a grid, and the group names jump to their part of it. */
-export function PicturePicker({ groupsLabel, groups, sheet, labelOf, active, isFull, onPick, onAdjust, blockedReason, badgeOf, iconOf }: PicturePickerProps) {
+export function PicturePicker({ groupsLabel, groups, sheet, labelOf, active, isFull, onPick, onAdjust, blockedReason, badgeOf, iconOf, back }: PicturePickerProps) {
   const groupOf = (id: string) => groups.find(g => g.items.includes(id))?.id;
   const rootRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
@@ -68,8 +71,16 @@ export function PicturePicker({ groupsLabel, groups, sheet, labelOf, active, isF
     if (isFull) jumpTo(next);
   }, [last, isFull]);
   useLayoutEffect(() => {
-    if (isFull) jumpTo(groupRef.current);
-    else panel()?.scrollTo({ top: 0 });
+    const el = panel();
+    if (!isFull) { el?.scrollTo({ top: 0 }); return; }
+    jumpTo(groupRef.current);
+    // A long group can still leave what is on below the fold.
+    const on = rootRef.current?.querySelector<HTMLElement>('section [aria-pressed="true"]')?.getBoundingClientRect();
+    if (!el || !on) return;
+    // The panel may still be growing, so measure against the height it is going to.
+    const height = parseFloat(el.style.getPropertyValue('--sheet-h')) || el.clientHeight;
+    const bottom = on.bottom - el.getBoundingClientRect().top;
+    if (bottom > height - CHIPS) el.scrollTop += bottom - height / 2;
   }, [isFull]);
   // The row starts at its first picture, or with what is on in the middle.
   useLayoutEffect(() => {
@@ -121,7 +132,10 @@ export function PicturePicker({ groupsLabel, groups, sheet, labelOf, active, isF
   return (
     <div ref={rootRef} className="min-w-0">
       <div role="group" aria-label={groupsLabel} className="sticky z-10 flex bg-black border-b border-wav-line-strong" style={{ top: SHEET_HEADER, height: CHIPS }}>
-        {groups.map(g => (
+        {back ? (<>
+          <button type="button" onClick={back.onBack} className="flex items-center gap-1 pl-2 pr-3 text-[12px] font-semibold text-white"><CaretLeft weight="bold" className="w-4 h-4" />{back.label}</button>
+          <span className="flex-1 self-center pr-3 text-right text-[12px] text-wav-text-2">{back.note}</span>
+        </>) : groups.map(g => (
           <button
             key={g.id}
             type="button"
@@ -135,8 +149,8 @@ export function PicturePicker({ groupsLabel, groups, sheet, labelOf, active, isF
         <div className="px-3 pb-3">
           {groups.map(g => (
             <section key={g.id} data-picture-group={g.id} aria-label={g.label}>
-              <h3 className="pt-3 pb-2 text-[12px] font-bold text-white">{g.label} <span className="font-normal text-wav-text-2">{g.items.length}</span></h3>
-              <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))' }}>{g.items.map(id => tile(id, 'min-w-0'))}</div>
+              <h3 className={back ? 'sr-only' : 'pt-3 pb-2 text-[12px] font-bold text-white'}>{g.label} <span className="font-normal text-wav-text-2">{g.items.length}</span></h3>
+              <div className={`grid gap-2 ${back ? 'pt-3' : ''}`} style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))' }}>{g.items.map(id => tile(id, 'min-w-0'))}</div>
             </section>
           ))}
         </div>

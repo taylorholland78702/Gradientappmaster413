@@ -533,8 +533,6 @@ input[type="range"]::-moz-range-thumb:hover {
 /* A text field under 16px makes iOS Safari zoom the whole page when it takes focus (and leave it zoomed). */
 .wav-mobile input[type="text"], .wav-mobile input[type="email"], .wav-mobile input[type="password"],
 .wav-mobile input[type="search"], .wav-mobile textarea { font-size: 16px; }
-/* The same zoom happens on a dropdown. */
-.wav-mobile .wav-sheet-settings select { font-size: 16px; min-height: 40px; }
 /* On solid black the darkening field fill is invisible, so chips and value boxes lighten instead. */
 .wav-on-black .bg-wav-field { background-color: var(--color-wav-hover); }
 /* The phone panel. It eases to its resting height, but follows the finger exactly while dragged. */
