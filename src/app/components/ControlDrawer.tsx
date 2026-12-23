@@ -7,6 +7,8 @@ import type { AudioPanelState, AudioPanelActions } from './AudioPanel';
 import { X } from '@phosphor-icons/react';
 import { SHEET_HEADER, type SheetHeights } from '../utils/sheet';
 import { useSheetDrag, useSlideAside } from '../hooks/useSheetDrag';
+import { useIsSideways } from '../hooks/useIsSideways';
+import { PICKER_ROW_HEIGHT } from './EffectPicker';
 import { useMidiState } from '../utils/midiBus';
 import { LearnProvider, useLearn, BAND_LABELS, BAND_COLORS } from './LearnContext';
 
@@ -118,7 +120,7 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
     drawerRef.current?.scrollTo({ top: 0 });
   }, [activeTab]);
 
-  const { size, handle } = useSheetDrag({ drawerRef, heights: sheet, tab: activeTab, onClose });
+  const { size, setSize, handle } = useSheetDrag({ drawerRef, heights: sheet, tab: activeTab, onClose });
   const [phonePanel, setPhonePanel] = useState<HTMLDivElement | null>(null);
   useSlideAside(phonePanel);
   // The smallest size is for the sliders. Where a row of looks comes first (VHS) none would be showing, so bring them up.
@@ -128,6 +130,15 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
     const rows = [...settingsSlot.querySelectorAll('[data-slider-row]')].map(r => r.getBoundingClientRect());
     if (rows.length && !rows.some(r => r.top >= box.top && r.bottom <= box.bottom)) settingsSlot.scrollTop += rows[0].top - box.top - 8;
   }, [size, settingsSlot]);
+  // Effects on a phone: the settings take whatever the group names and one row of pictures leave, so the pictures stay put
+  // whichever effect is on. At full height the pictures take over, except sideways, where the two are side by side.
+  const isSideways = useIsSideways();
+  const [headerSlot, setHeaderSlot] = useState<HTMLDivElement | null>(null);
+  const isSettingsHidden = isMobile && size === 'full' && !isSideways;
+  const besideHeader = `var(--sheet-h) - ${SHEET_HEADER}px`;
+  const aboveRow = `${besideHeader} - ${PICKER_ROW_HEIGHT}px`;
+  const effectSettingsStyle: React.CSSProperties | undefined = isSettingsHidden || isSideways ? undefined
+    : { height: tabProps.activeEffects.length ? `max(min(${size === 'peek' ? 152 : 104}px, ${besideHeader}), ${aboveRow})` : `max(0px, ${aboveRow})` };
   const setDrawer = useCallback((el: HTMLDivElement | null) => { drawerRef.current = el; setPhonePanel(isMobile ? el : null); }, [isMobile]);
 
   if (!activeTab) return null;
@@ -166,12 +177,13 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
         <button {...handle} aria-label={`Panel size: ${size}. Drag, or tap to change`} className="absolute inset-0 touch-none cursor-grab active:cursor-grabbing">
           <span className="absolute top-1.5 left-1/2 -translate-x-1/2 w-11 h-1 rounded-full bg-wav-line-strong" />
         </button>
+        <div ref={setHeaderSlot} className="absolute left-0 top-0 h-full flex items-center" />
         <button onClick={onClose} aria-label="Close panel" className="absolute right-0 top-0 w-11 h-full flex items-center justify-center text-white"><X weight="bold" className="w-4 h-4" /></button>
       </>)}
     </div>
     <div className="sticky z-10 bg-black" style={{ top: isMobile ? SHEET_HEADER : 30 * DESKTOP_DRAWER_SCALE }}><LearnBanner />
       {isMobile && (activeTab === 'effects' || activeTab === 'gradients') && (
-        <div ref={setSettingsSlot} data-panel-scroll className="wav-sheet-settings wav-on-black overflow-y-auto overflow-x-hidden border-b border-wav-line-strong empty:border-0" style={{ maxHeight: `max(var(--sheet-h) * 0.55, min(150px, var(--sheet-h) - ${SHEET_HEADER}px))` }} />
+        <div ref={setSettingsSlot} data-panel-scroll className="wav-sheet-settings wav-on-black overflow-y-auto overflow-x-hidden border-b border-wav-line-strong empty:border-0" style={activeTab === 'effects' ? effectSettingsStyle : { maxHeight: `max(var(--sheet-h) * 0.55, min(150px, var(--sheet-h) - ${SHEET_HEADER}px))` }} />
       )}
     </div>
     {/* Desktop-only 1.3x scale wrapper — see DESKTOP_DRAWER_SCALE comment
@@ -186,10 +198,10 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
           Compact fixed padding now (was a much taller box sized to match
           the wordmark's 3-line stack height for vertical-center alignment
           — traded away in favor of a drastically tighter header). */}
-      <div className="flex flex-col gap-[6px] px-1.5 pb-2">
+      <div className={isMobile && activeTab === 'effects' ? '' : 'flex flex-col gap-[6px] px-1.5 pb-2'}>
         {activeTab === 'color' && <ColorTab {...tabProps} />}
         {activeTab === 'gradients' && <GradientsTab {...tabProps} isMobile={isMobile} settingsSlot={settingsSlot} />}
-        {activeTab === 'effects' && <EffectsTab {...tabProps} settingsSlot={settingsSlot} />}
+        {activeTab === 'effects' && <EffectsTab {...tabProps} settingsSlot={settingsSlot} headerSlot={headerSlot} isPickerFull={size === 'full'} isSettingsHidden={isSettingsHidden} onAdjust={() => setSize('half')} />}
         {activeTab === 'audio' && (
           <Suspense fallback={null}>
             <AudioPanel state={audioState} actions={audioActions} />

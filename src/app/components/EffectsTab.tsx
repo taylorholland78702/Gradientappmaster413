@@ -9,9 +9,9 @@ import { costOf, totalCost, MULTI_FX_COST_BUDGET } from '../constants/effectCost
 import { EFFECTS_UI_LIST, EFFECT_LABELS } from '../constants/effectRegistry';
 import { EffectSection, EffectOrderCtx } from './EffectSection';
 import { moveItem } from '../utils/moveItem';
-import { keepTapInView, listTap, type ListTap } from '../utils/keepInView';
 import { EMOJI_PICKER_CATEGORIES, isEmojiRenderable, pickRandomEmojiSet } from '../constants/emojiPicker';
 import { SliderRow } from './SliderRow';
+import { EffectPicker } from './EffectPicker';
 import { AngleDial } from './AngleDial';
 import type { EffectSpeedKey, EffectSpeeds } from '../constants/effectSpeeds';
 import { decayToPosition, positionToDecay } from '../utils/trailScale';
@@ -26,6 +26,12 @@ export interface EffectsTabProps {
   isMobile: boolean;
   /** Phones: the pinned area under the panel title that the active effect's settings are shown in. */
   settingsSlot?: HTMLElement | null;
+  /** Phones: the left of the panel's title bar, for Shuffle and Multi. */
+  headerSlot?: HTMLElement | null;
+  /** Phones: the panel is at full height, so the pictures are a grid; upright, that leaves no room for the settings. */
+  isPickerFull?: boolean;
+  isSettingsHidden?: boolean;
+  onAdjust?: () => void;
   activeEffects: EffectType[];
   setActiveEffects: (v: EffectType[]) => void;
   isMultiFxMode: boolean; setIsMultiFxMode: (v: boolean) => void;
@@ -346,7 +352,7 @@ export interface EffectsTabProps {
 
 const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
   const {
-    isMobile, settingsSlot,
+    isMobile, settingsSlot, headerSlot, isPickerFull = false, isSettingsHidden = false, onAdjust,
     activeEffects, setActiveEffects, isMultiFxMode, setIsMultiFxMode, collapsedEffects, toggleEffectCollapsed, randomizeEffects,
     kaleidoscopeSegments, setKaleidoscopeSegments, kaleidoscopeRotateSpeed, setKaleidoscopeRotateSpeed,
     asciiSize, setAsciiSize, asciiChars, setAsciiChars, asciiColor, setAsciiColor,
@@ -415,46 +421,53 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
     for (const key of Object.keys(values)) setters[key]?.(values[key]);
   };
 
-  // Phones: the settings open above the list, which would push the list down under the finger. Put the tapped effect
-  // back where it was (or just below the settings), and bring its own settings into view.
-  const tapRef = useRef<ListTap & { id: EffectType } | null>(null);
+  const wouldExceedBudget = (id: EffectType) => isMultiFxMode && !activeEffects.includes(id)
+    && totalCost(activeEffects) + costOf(id) > MULTI_FX_COST_BUDGET;
+  // Phones: the tapped effect's own settings come into view in the pinned area.
+  const tappedRef = useRef<EffectType | null>(null);
+  const pickEffect = (id: EffectType) => {
+    const isActive = activeEffects.includes(id);
+    if (wouldExceedBudget(id)) return;
+    tappedRef.current = id;
+    // Turning Emoji on draws a fresh random set each time.
+    if (id === 'emoji' && !isActive) setEmojiChars(pickRandomEmojiSet(5));
+    if (isMultiFxMode) setActiveEffects(isActive ? activeEffects.filter(e => e !== id) : [...activeEffects, id]);
+    // One at a time: the only active effect turns off, any other replaces what is on.
+    else setActiveEffects(isActive && activeEffects.length === 1 ? [] : [id]);
+  };
   useLayoutEffect(() => {
-    const tap = tapRef.current;
-    tapRef.current = null;
-    if (!tap || !settingsSlot) return;
-    keepTapInView(tap, settingsSlot);
-    if (!activeEffects.includes(tap.id)) return;
-    const section = settingsSlot.querySelector<HTMLElement>(`[data-effect-section="${tap.id}"]`);
+    const id = tappedRef.current;
+    tappedRef.current = null;
+    if (!id || !settingsSlot || !activeEffects.includes(id)) return;
+    const section = settingsSlot.querySelector<HTMLElement>(`[data-effect-section="${id}"]`);
     settingsSlot.scrollTop = section ? settingsSlot.scrollTop + section.getBoundingClientRect().top - settingsSlot.getBoundingClientRect().top : 0;
   }, [activeEffects, settingsSlot]);
+  // Turning Multi off keeps the first effect only, so what is marked as on always matches what one-at-a-time can do.
+  const toggleMulti = () => {
+    const next = !isMultiFxMode;
+    setIsMultiFxMode(next);
+    if (!next && activeEffects.length > 1) setActiveEffects([activeEffects[0]]);
+  };
 
   return (
     <>
+        {isMobile && (<>
+          {headerSlot && createPortal(<>
+            <button type="button" onClick={randomizeEffects} aria-label="Shuffle Effects" className="w-11 h-full flex items-center justify-center text-white"><Shuffle weight="regular" className="w-4 h-4" /></button>
+            <button type="button" onClick={toggleMulti} aria-pressed={isMultiFxMode} title="Stack more than one effect" className={`h-8 px-3 text-[11px] font-semibold ${isMultiFxMode ? 'bg-white text-black' : 'bg-wav-hover text-white'}`}>Multi</button>
+          </>, headerSlot)}
+          <EffectPicker activeEffects={activeEffects} isMulti={isMultiFxMode} isFull={isPickerFull} isBlocked={wouldExceedBudget} onPick={pickEffect} onAdjust={isSettingsHidden ? onAdjust : undefined} />
+          {!isSettingsHidden && settingsSlot && activeEffects.length === 0 && createPortal(<p className="px-3 py-3 text-[12px] text-wav-text-2">No effect is on. Tap a picture to add one.</p>, settingsSlot)}
+        </>)}
         {/* No own card chrome (bg/border/rounded/overflow-hidden) here —
             this renders inside ControlDrawer's own card now, which already
             provides that surface. Used to double up into a visible
             card-in-a-card when the drawer wrapped this component. */}
-        <div className="w-full">
+        {!isMobile && <div className="w-full">
           {/* Top row: MULTI + Shuffle + RESET — folded into the same rounded rectangle as the effects grid below */}
           <div className="w-full flex gap-0 border-b border-wav-line-strong">
             <button
-              onClick={() => {
-                const next = !isMultiFxMode;
-                setIsMultiFxMode(next);
-                // Turning Multi-FX off while several effects are stacked left
-                // activeEffects out of sync with what single-select mode can
-                // represent — the effect grid kept showing the whole stack
-                // highlighted, and the next click on any of them silently
-                // collapsed everything down to just that one (single-select's
-                // own click handler below always replaces). That read as an
-                // effect click randomly "wiping out" the others for no
-                // visible reason. Collapse right here, at the moment of the
-                // mode switch, so the highlighted state always matches what
-                // the current mode can actually do.
-                if (!next && activeEffects.length > 1) {
-                  setActiveEffects([activeEffects[0]]);
-                }
-              }}
+              onClick={toggleMulti}
               aria-pressed={isMultiFxMode}
               className={`wav-choice flex-1 px-0.5 py-1.5 text-[10px] font-semibold transition-all whitespace-nowrap border-r border-wav-line-strong ${isMultiFxMode ? 'bg-white text-black font-bold' : 'text-white hover:bg-wav-hover'}`}
               title="Toggle Multi-FX (M)"
@@ -491,40 +504,18 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                   // reported playback slowdowns. Once the budget's spent,
                   // remaining (not-yet-active) effects are disabled rather
                   // than silently letting the stack keep growing.
-                  const wouldExceedBudget = isMultiFxMode && !isActive
-                    && totalCost(activeEffects) + costOf(effect.value) > MULTI_FX_COST_BUDGET;
+                  const isBlocked = wouldExceedBudget(effect.value);
                   return (
                     <button
                       key={effect.value}
-                      disabled={wouldExceedBudget}
-                      title={wouldExceedBudget ? 'Effect stack is at its performance budget — remove one to add another' : undefined}
+                      disabled={isBlocked}
+                      title={isBlocked ? 'Effect stack is at its performance budget — remove one to add another' : undefined}
                       aria-pressed={isActive}
-                      onClick={(e) => {
-                        tapRef.current = { id: effect.value, ...listTap(e.currentTarget) };
-                        // Turning Emoji on draws a fresh random set each time.
-                        if (effect.value === 'emoji' && !isActive && (isMultiFxMode ? !wouldExceedBudget : true)) setEmojiChars(pickRandomEmojiSet(5));
-                        if (isMultiFxMode) {
-                          // Multi-FX mode: toggle effects on/off
-                          if (isActive) {
-                            setActiveEffects(activeEffects.filter(e => e !== effect.value));
-                          } else if (!wouldExceedBudget) {
-                            setActiveEffects([...activeEffects, effect.value]);
-                          }
-                        } else {
-                          // Single-FX mode: select only this effect
-                          if (isActive && activeEffects.length === 1) {
-                            // If clicking the only active effect, clear it
-                            setActiveEffects([]);
-                          } else {
-                            // Otherwise, set only this effect
-                            setActiveEffects([effect.value]);
-                          }
-                        }
-                      }}
+                      onClick={() => pickEffect(effect.value)}
                       className={`wav-choice px-1 py-1.5 lg:py-1 text-[10px] transition-all whitespace-nowrap border-b border-wav-line-strong ${isLeftColumn ? 'border-r border-wav-line-strong' : ''} ${
                         isActive
                           ? 'bg-white text-black font-bold'
-                          : wouldExceedBudget
+                          : isBlocked
                             ? 'text-wav-text-3 wav-disabled-text cursor-not-allowed'
                             : 'text-white hover:bg-wav-hover'
                       }`}
@@ -536,17 +527,17 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
               </div>
             );
           })()}
-        </div>
+        </div>}
 
-        {activeEffects.length > 0 && (() => {
+        {activeEffects.length > 0 && !(isMobile && isSettingsHidden) && (() => {
           const isMulti = activeEffects.length > 1;
 
           const settings = (
           <div className={isMobile ? 'w-full px-3 pb-2' : 'w-full px-1.5 pt-0 pb-1'}>
-            {isMobile && !isMulti && (
+            {isMobile && (
               <div className="flex items-center justify-between">
-                <span className="text-[10px] text-white font-bold">{EFFECT_LABELS[activeEffects[0]]}</span>
-                <button onClick={() => setActiveEffects([])} aria-label={`Remove ${EFFECT_LABELS[activeEffects[0]]}`} className="wav-choice text-[10px] text-wav-text-2 hover:text-white">Remove</button>
+                <span className="text-[10px] text-white font-bold">{isMulti ? `${activeEffects.length} effects` : EFFECT_LABELS[activeEffects[0]]}</span>
+                <button onClick={() => setActiveEffects([])} aria-label={isMulti ? 'Remove all effects' : `Remove ${EFFECT_LABELS[activeEffects[0]]}`} className="wav-choice text-[10px] text-wav-text-2 hover:text-white">{isMulti ? 'Remove all' : 'Remove'}</button>
               </div>
             )}
             <EffectOrderCtx.Provider value={isMulti ? { order: activeEffects, move: (id, to) => setActiveEffects(moveItem(activeEffects, activeEffects.indexOf(id as EffectType), to)) } : null}>
