@@ -1,33 +1,31 @@
 import type { EffectType } from './effectRegistry';
 
 /** The phone Effects panel sorts the effects into these groups. Every effect is in exactly one (see effectGroups.test.ts). */
-export const EFFECT_GROUPS: { id: string; label: string; effects: EffectType[] }[] = [
-  { id: 'light', label: 'Light', effects: [
+export const EFFECT_GROUPS: { id: string; label: string; items: EffectType[] }[] = [
+  { id: 'light', label: 'Light', items: [
     'aura-glow', 'bloom', 'chromatic', 'duotone', 'focushunt', 'heat-halo', 'invert', 'neon-edges',
     'point-bloom', 'posterize', 'thin-film', 'vignette',
   ] },
-  { id: 'screen', label: 'Screen', effects: [
+  { id: 'screen', label: 'Screen', items: [
     'crt', 'chromatic-trails', 'datamosh', 'film', 'screenshot', 'glitch', 'grain', 'pedal',
     'row-slide', 'shift', 'signalloss', 'vhs',
   ] },
-  { id: 'print', label: 'Print', effects: [
+  { id: 'print', label: 'Print', items: [
     'ascii', 'beads', 'dither', 'emoji', 'engrave', 'grid-effect', 'halftone', 'pixelate',
     'quad-mosaic', 'stipple', 'tile-wall', 'triangulate',
   ] },
-  { id: 'texture', label: 'Texture', effects: [
+  { id: 'texture', label: 'Texture', items: [
     'blur', 'frostglass', 'gesso', 'glass-lens', 'impasto', 'oil-paint', 'slats', 'smear',
   ] },
-  { id: 'warp', label: 'Warp', effects: [
+  { id: 'warp', label: 'Warp', items: [
     'checker-warp', 'droste', 'feedback', 'floor', 'kaleidoscope', 'liquid', 'mirror', 'nested-frames',
     'polar-warp', 'slit-scan', 'vanish', 'wave',
   ] },
-  { id: 'collage', label: 'Collage', effects: [
+  { id: 'collage', label: 'Collage', items: [
     'annotate', 'backdrop', 'caption', 'dada', 'layer', 'layersplit', 'photo', 'shatter',
     'tile-puzzle', 'track',
   ] },
 ];
-
-export const groupOfEffect = (id: string) => EFFECT_GROUPS.find(g => (g.effects as string[]).includes(id))?.id;
 
 /** Where each effect's picture is in src/assets/effect-pictures.webp: cells of 240 x 150, left to right, top to bottom. The
  *  pictures were taken in the app on the striped Globe, some with stronger settings than an effect starts with so that it

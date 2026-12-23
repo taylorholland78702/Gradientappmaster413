@@ -1,6 +1,8 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { keepTapInView, listTap, type ListTap } from '../utils/keepInView';
+import { PicturePicker, type PictureSheet } from './PicturePicker';
+import gradientPictures from '../../assets/gradient-pictures.webp';
+import { GRADIENT_GROUPS, GRADIENT_PICTURE_COLUMNS, GRADIENT_PICTURE_ORDER } from '../constants/gradientGroups';
 import { ArrowClockwise, ArrowCounterClockwise, Shuffle } from '@phosphor-icons/react';
 import { type ColorRGB, type GradientType, FULL_GRADIENT_TYPES, STYLE_FIELD_GRADIENT_TYPES, GRADIENT_FAMILIES, familyOf } from '../constants/gradientEffects';
 import { GRADIENT_LOOKS, type GradientLook } from '../constants/gradientLooks';
@@ -21,10 +23,17 @@ import { choice, TabGrid } from './choice';
 const ANIMATED_GRADIENTS: string[] = ['caustics', 'lava-lamp', 'marble', 'metaballs', 'truchet', 'attractor', 'particles', 'reaction-diffusion', 'julia', 'shapes', 'noise', 'radial', 'voronoi', 'angle', 'grid', 'windmill', 'radial-burst', 'tiling'];
 
 
+const GRADIENT_SHEET: PictureSheet = { url: gradientPictures, columns: GRADIENT_PICTURE_COLUMNS, order: GRADIENT_PICTURE_ORDER };
+
 export interface GradientsTabProps {
   isMobile?: boolean;
   /** Phones: the pinned area above the list that the settings are drawn into (see ControlDrawer). */
   settingsSlot?: HTMLElement | null;
+  /** Phones: as in EffectsTabProps. */
+  headerSlot?: HTMLElement | null;
+  isPickerFull?: boolean;
+  isSettingsHidden?: boolean;
+  onAdjust?: () => void;
   gradientType: GradientType;
   setGradientType: (t: GradientType) => void;
   getGradientDisplayName: (t: GradientType) => string;
@@ -253,7 +262,7 @@ export interface GradientsTabProps {
 
 const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
   const {
-    isMobile, settingsSlot,
+    isMobile, settingsSlot, headerSlot, isPickerFull = false, isSettingsHidden = false, onAdjust,
     gradientType, setGradientType, getGradientDisplayName, shuffleGradientType,
     rotationDirection, setRotationDirection,
     gridRows, setGridRows, gridColumns, setGridColumns, gridCellAngleStep, setGridCellAngleStep, gridHardEdge, setGridHardEdge,
@@ -810,16 +819,15 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
   // Phones: another entry's settings start from their top (another mode of the same one keeps its place).
   const entryId = currentFamily?.id ?? gradientType;
   React.useLayoutEffect(() => { if (settingsSlot) settingsSlot.scrollTop = 0; }, [entryId, settingsSlot]);
-  // ...and a tapped gradient stays under the finger.
-  const tapRef = React.useRef<ListTap | null>(null);
-  React.useLayoutEffect(() => {
-    const tap = tapRef.current;
-    tapRef.current = null;
-    if (tap) keepTapInView(tap, settingsSlot);
-  }, [gradientType, settingsSlot]);
+  // An entry of the menu is a family, which opens on the mode last used in it, or a gradient of its own.
+  const pickEntry = (id: string) => {
+    const fam = GRADIENT_FAMILIES.find(f => f.id === id);
+    pickGradient(fam ? (lastFamilyMember.current[fam.id] ?? fam.members[0].type) : id as GradientType);
+  };
+  const entryLabel = (id: string) => GRADIENT_FAMILIES.find(f => f.id === id)?.label ?? getGradientDisplayName(id as GradientType);
   // Phones: the settings sit above the list, sliders first. A family can have 20 modes, which as buttons would push the
   // sliders off the screen, so there the mode is a dropdown on the name's row.
-  const pinned = isMobile && settingsSlot && createPortal(
+  const pinned = isMobile && settingsSlot && !isSettingsHidden && createPortal(
     <div className="w-full px-1.5 pt-1.5 pb-2">
       <div className="flex items-center justify-between gap-3 px-1.5 min-h-8">
         <span className="text-[10px] text-white font-bold capitalize whitespace-nowrap">{currentFamily?.label ?? getGradientDisplayName(gradientType)}</span>
@@ -839,8 +847,18 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
     <ModCategoryCtx.Provider value={modCategories}>
         {pinned}
 
+        {isMobile && (<>
+          {headerSlot && createPortal(
+            <button type="button" onClick={shuffleGradientType} aria-label="Shuffle Gradient Type" className="w-11 h-full flex items-center justify-center text-white"><Shuffle weight="regular" className="w-4 h-4" /></button>, headerSlot)}
+          <PicturePicker
+            groupsLabel="Gradient groups" groups={GRADIENT_GROUPS} sheet={GRADIENT_SHEET} labelOf={entryLabel}
+            active={[entryId]} isFull={isPickerFull} onPick={pickEntry} onAdjust={isSettingsHidden ? onAdjust : undefined}
+            badgeOf={id => { const count = GRADIENT_FAMILIES.find(f => f.id === id)?.members.length; return count ? { text: `${count}`, title: `${count} modes` } : undefined; }}
+          />
+        </>)}
+
         {/* Gradient Type Buttons - one rounded rectangle, 2 columns, thin dividing lines */}
-        <div className="w-full">
+        {!isMobile && <div className="w-full">
           {/* Shuffle — picks a random type and randomizes its own shape
               params too (same shuffleGradientType used by the Shift+G
               shortcut), matching Effects' own Shuffle button. */}
@@ -867,11 +885,10 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
                   const columnIndex = Math.floor(i / rows);
                   const isLastColumn = columnIndex === COLS - 1;
                   const active = entry.types.includes(gradientType);
-                  const fam = GRADIENT_FAMILIES.find(f => f.id === entry.key);
                   return (
                     <button
                       key={entry.key}
-                      onClick={e => { if (!active) tapRef.current = listTap(e.currentTarget); pickGradient(fam ? (lastFamilyMember.current[fam.id] ?? fam.members[0].type) : entry.types[0]); }}
+                      onClick={() => pickEntry(entry.key)}
                       aria-pressed={active}
                       className={`wav-choice px-1 py-1.5 lg:py-1 text-[10px] capitalize transition-all whitespace-nowrap border-b border-wav-line-strong ${!isLastColumn ? 'border-r border-wav-line-strong' : ''} ${
                         active
@@ -886,7 +903,7 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
               </div>
             );
           })()}
-        </div>
+        </div>}
 
         {!isMobile && (
           <>
