@@ -20,6 +20,33 @@ function pictureStyle({ url, columns, order }: PictureSheet, id: string): React.
   };
 }
 
+/** Three across on a phone held upright. */
+export const PICTURE_GRID: React.CSSProperties = { gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))' };
+
+/** One picture with its name under it. */
+export function PictureTile({ id, label, sheet, isOn, onPick, blocked, badge, icon, className }: {
+  id: string; label: string; sheet: PictureSheet; isOn: boolean; onPick: () => void;
+  blocked?: string; badge?: { text: string; title: string }; icon?: React.ReactNode; className: string;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={isOn}
+      disabled={!!blocked}
+      title={blocked}
+      onClick={onPick}
+      className={`block text-left ${className} ${blocked ? 'opacity-30 cursor-not-allowed' : ''}`}
+    >
+      <span className="relative flex items-center justify-center w-full bg-wav-field text-white" style={{ aspectRatio: '8 / 5', ...pictureStyle(sheet, id) }}>
+        {icon}
+        {isOn && <span className="absolute inset-0 border-[3px] border-white" />}
+        {badge && <span title={badge.title} className={`absolute right-0 bottom-0 min-w-5 px-1 text-[10px] font-bold text-center ${isOn ? 'bg-white text-black' : 'bg-black text-white'}`}>{badge.text}</span>}
+      </span>
+      <span className={`block truncate py-0.5 text-[11px] leading-4 ${isOn ? 'px-1 bg-white text-black font-bold' : 'text-white'}`}>{label}</span>
+    </button>
+  );
+}
+
 export interface PicturePickerProps {
   /** What the groups hold, for a screen reader: "Effect groups". */
   groupsLabel: string;
@@ -104,29 +131,12 @@ export function PicturePicker({ groupsLabel, groups, sheet, labelOf, active, isF
     return () => el.removeEventListener('scroll', follow);
   }, [isFull]);
 
-  const tile = (id: string, className: string) => {
-    const isOn = active.includes(id);
-    const blocked = blockedReason?.(id);
-    const badge = badgeOf?.(id);
-    return (
-      <button
-        key={id}
-        type="button"
-        aria-pressed={isOn}
-        disabled={!!blocked}
-        title={blocked}
-        onClick={() => onPick(id)}
-        className={`block text-left ${className} ${blocked ? 'opacity-30 cursor-not-allowed' : ''}`}
-      >
-        <span className="relative flex items-center justify-center w-full bg-wav-field text-white" style={{ aspectRatio: '8 / 5', ...pictureStyle(sheet, id) }}>
-          {iconOf?.(id)}
-          {isOn && <span className="absolute inset-0 border-[3px] border-white" />}
-          {badge && <span title={badge.title} className={`absolute right-0 bottom-0 min-w-5 px-1 text-[10px] font-bold text-center ${isOn ? 'bg-white text-black' : 'bg-black text-white'}`}>{badge.text}</span>}
-        </span>
-        <span className={`block truncate py-0.5 text-[11px] leading-4 ${isOn ? 'px-1 bg-white text-black font-bold' : 'text-white'}`}>{labelOf(id)}</span>
-      </button>
-    );
-  };
+  const tile = (id: string, className: string) => (
+    <PictureTile
+      key={id} id={id} label={labelOf(id)} sheet={sheet} isOn={active.includes(id)} onPick={() => onPick(id)}
+      blocked={blockedReason?.(id)} badge={badgeOf?.(id)} icon={iconOf?.(id)} className={className}
+    />
+  );
   const shown = groups.find(g => g.id === group) ?? groups[0];
 
   return (
@@ -150,7 +160,7 @@ export function PicturePicker({ groupsLabel, groups, sheet, labelOf, active, isF
           {groups.map(g => (
             <section key={g.id} data-picture-group={g.id} aria-label={g.label}>
               <h3 className={back ? 'sr-only' : 'pt-3 pb-2 text-[12px] font-bold text-white'}>{g.label} <span className="font-normal text-wav-text-2">{g.items.length}</span></h3>
-              <div className={`grid gap-2 ${back ? 'pt-3' : ''}`} style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))' }}>{g.items.map(id => tile(id, 'min-w-0'))}</div>
+              <div className={`grid gap-2 ${back ? 'pt-3' : ''}`} style={PICTURE_GRID}>{g.items.map(id => tile(id, 'min-w-0'))}</div>
             </section>
           ))}
         </div>

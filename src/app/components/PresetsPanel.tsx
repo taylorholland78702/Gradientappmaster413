@@ -9,6 +9,8 @@ import { FRESH_LOOKS_FOLDER } from '../constants/freshLooksPresets';
 import { PACK_FOLDERS } from '../constants/packs';
 import { PacksSection } from './PacksSection';
 import { PromptLookRow } from './PromptLookRow';
+import { LooksGrid } from './LooksGrid';
+import { SHEET_HEADER } from '../utils/sheet';
 
 interface Preset {
   id: string;
@@ -28,6 +30,11 @@ interface AuthUser {
 }
 
 const UNCATEGORIZED = 'Uncategorized';
+const isBuiltInFolder = (folder: string) => folder === RAT_PACK_FOLDER || folder === FRESH_LOOKS_FOLDER || PACK_FOLDERS.includes(folder);
+
+/** The phone panel is split in four, the ready-made looks first. Desktop has room for one list. */
+type PhoneView = 'looks' | 'saved' | 'shows' | 'describe';
+const PHONE_VIEWS: { id: PhoneView; label: string }[] = [{ id: 'looks', label: 'Looks' }, { id: 'saved', label: 'Saved' }, { id: 'shows', label: 'Shows' }, { id: 'describe', label: 'Describe' }];
 
 export interface PresetsPanelProps {
   // The settings of what is on screen now, for adding it to a saved show.
@@ -98,6 +105,10 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
 }) => {
   const [emailMode, setEmailMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
+  const [isSignInOpen, setIsSignInOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [view, setViewState] = useState<PhoneView>('looks');
+  const setView = (v: PhoneView) => { setViewState(v); rootRef.current?.closest('[role="dialog"]')?.scrollTo({ top: 0 }); };
   const [password, setPassword] = useState('');
 
   const submitEmailForm = () => {
@@ -114,7 +125,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
   // so a normal tab-open (signal still at its initial value) doesn't also
   // auto-open the field.
   React.useEffect(() => {
-    if (openNewPresetSignal > 0) setIsAddingPreset(true);
+    if (openNewPresetSignal > 0) { setIsAddingPreset(true); setViewState('saved'); }
   }, [openNewPresetSignal]);
   React.useEffect(() => {
     onAddingPresetChange?.(isAddingPreset);
@@ -261,15 +272,17 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
       groups.get(key)!.push(preset);
     });
     const folders = [...groups.keys()].sort((a, b) => {
-      if (a === UNCATEGORIZED) return 1;
-      if (b === UNCATEGORIZED) return -1;
+      if (a === UNCATEGORIZED) return isMobile && isBuiltInFolder(b) ? -1 : 1;
+      if (b === UNCATEGORIZED) return isMobile && isBuiltInFolder(a) ? 1 : -1;
+      // On a phone the ready-made looks have their own tab, so your own folders come first here.
+      if (isMobile && isBuiltInFolder(a) !== isBuiltInFolder(b)) return isBuiltInFolder(a) ? 1 : -1;
       return a.localeCompare(b);
     });
     return folders.map(folder => ({
       folder,
       items: [...groups.get(folder)!].sort((a, b) => a.name.localeCompare(b.name)),
     }));
-  }, [savedPresets, folderNames]);
+  }, [savedPresets, folderNames, isMobile]);
 
   // Folders start closed on load — collapsedFolders can't just default to
   // "all of them" up front since folderNames/savedPresets arrive
@@ -284,29 +297,10 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
     setCollapsedFolders(new Set(grouped.map(g => g.folder)));
   }, [grouped]);
 
-  return (
-    // No own card chrome (bg/border/rounded/overflow-hidden) here — this
-    // renders inside ControlDrawer's own card now, which already provides
-    // that surface. Used to double up into a visible card-in-a-card when
-    // the drawer wrapped this component.
-    <div className="w-full">
-      {playlist.folder && (
-        <div className="flex flex-col gap-1 border-b border-wav-line-strong px-3 py-1.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] text-wav-text-2 truncate">Playing <span className="text-white font-semibold">{playlist.folder}</span>{playlist.now ? ` · ${playlist.now}` : ''}</span>
-            <button onClick={stopPlaylist} className="text-[10px] text-wav-text-3 hover:text-white transition-colors flex-shrink-0">Stop</button>
-          </div>
-          <span className="text-[10px] text-wav-text-3" title="How long each look is held">Hold each look</span>
-          <ChoiceChips ariaLabel="Hold each look" options={PLAYLIST_HOLDS.map(n => ({ id: n, label: `${n}s`, title: `Holds each look for ${n} seconds` }))} value={playlist.hold} onChange={setPlaylistHold} />
-          <ChoiceChips ariaLabel="Show order" options={PLAYLIST_ORDERS.map(o => ({ id: o.id, label: o.label, title: o.hint }))} value={playlist.order} onChange={setPlaylistOrder} />
-        </div>
-      )}
-      <PromptLookRow loadLook={(p) => handleLoadPreset(p as Preset)} />
-      <PacksSection />
-      <ShowsSection getCurrentLook={getCurrentLook} folders={grouped.map(g => ({ folder: g.folder, items: g.items.map(p => ({ name: p.name, data: p.data, builtin: p.builtin })) }))} />
-      {/* Sign-in — anonymous sessions already save presets, but only in
-          this browser; signing in with email lets the same presets follow
-          you across devices. */}
+  const iconPad = isMobile ? 'px-2.5 py-3' : 'px-1.5 py-1';
+  const shows = (v: PhoneView) => !isMobile || view === v;
+  // Sign-in — anonymous sessions already save presets, but only in this browser; signing in with email lets the same presets follow you across devices.
+  const account = (
       <div className="border-b border-wav-line-strong px-3 py-1.5">
         {authUser && !isAnonymous ? (
           <div className="flex items-center justify-between gap-2">
@@ -323,10 +317,17 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
           </div>
         ) : (
           <div className="flex flex-col gap-2">
-            <p className="text-[10px] text-wav-text-3 leading-snug">
-              Login to save presets across devices.
-            </p>
-            <div className="flex flex-col gap-1.5">
+            {isMobile ? (
+              <button onClick={() => setIsSignInOpen(o => !o)} aria-expanded={isSignInOpen} className="flex items-center justify-between min-h-[44px] text-[10px] text-white">
+                Sign in to save presets across devices
+                <CaretDown weight="regular" className={`w-3 h-3 transition-transform ${isSignInOpen ? '' : '-rotate-90'}`} />
+              </button>
+            ) : (
+              <p className="text-[10px] text-wav-text-3 leading-snug">
+                Login to save presets across devices.
+              </p>
+            )}
+            {(!isMobile || isSignInOpen) && <div className="flex flex-col gap-1.5">
               <div className="flex gap-1 text-[10px]">
                 <button
                   onClick={() => { setEmailMode('signin'); clearAuthError(); }}
@@ -363,14 +364,47 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
                 >
                   {emailMode === 'signup' ? 'Create account' : 'Sign in'}
                 </button>
-            </div>
+            </div>}
             {authError && (
               <p className="text-[10px] text-wav-error leading-snug">{authError}</p>
             )}
           </div>
         )}
       </div>
+  );
 
+  return (
+    // No own card chrome (bg/border/rounded/overflow-hidden) here — this
+    // renders inside ControlDrawer's own card now, which already provides
+    // that surface. Used to double up into a visible card-in-a-card when
+    // the drawer wrapped this component.
+    <div ref={rootRef} className="w-full">
+      {isMobile && (
+        <div role="group" aria-label="Presets sections" className="sticky z-10 -mx-1.5 flex h-11 bg-black border-b border-wav-line-strong" style={{ top: SHEET_HEADER }}>
+          {PHONE_VIEWS.map(v => (
+            <button key={v.id} type="button" aria-pressed={v.id === view} onClick={() => setView(v.id)} className={`flex-1 text-[12px] font-semibold ${v.id === view ? 'bg-white text-black' : 'text-white'}`}>{v.label}</button>
+          ))}
+        </div>
+      )}
+      {playlist.folder && (
+        <div className="flex flex-col gap-1 border-b border-wav-line-strong px-3 py-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] text-wav-text-2 truncate">Playing <span className="text-white font-semibold">{playlist.folder}</span>{playlist.now ? ` · ${playlist.now}` : ''}</span>
+            <button onClick={stopPlaylist} className="text-[10px] text-wav-text-3 hover:text-white transition-colors flex-shrink-0">Stop</button>
+          </div>
+          <span className="text-[10px] text-wav-text-3" title="How long each look is held">Hold each look</span>
+          <ChoiceChips ariaLabel="Hold each look" options={PLAYLIST_HOLDS.map(n => ({ id: n, label: `${n}s`, title: `Holds each look for ${n} seconds` }))} value={playlist.hold} onChange={setPlaylistHold} />
+          <ChoiceChips ariaLabel="Show order" options={PLAYLIST_ORDERS.map(o => ({ id: o.id, label: o.label, title: o.hint }))} value={playlist.order} onChange={setPlaylistOrder} />
+        </div>
+      )}
+      {isMobile && view === 'looks' && <LooksGrid current={getCurrentLook()} onPick={(l) => handleLoadPreset(l)} />}
+      {shows('describe') && <PromptLookRow loadLook={(p) => handleLoadPreset(p as Preset)} />}
+      {!isMobile && <PacksSection />}
+      {shows('shows') && <ShowsSection getCurrentLook={getCurrentLook} folders={grouped.map(g => ({ folder: g.folder, items: g.items.map(p => ({ name: p.name, data: p.data, builtin: p.builtin })) }))} />}
+      {isMobile && view === 'shows' && <PacksSection />}
+      {!isMobile && account}
+
+      {shows('saved') && (<>
       {/* Add row — a single "+" trigger with a small menu, or whichever
           input it opened. Merged from two always-visible rows into one so
           the list isn't permanently pushed down by two "new..." prompts. */}
@@ -481,7 +515,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
                 ) : (
                   <button
                     onClick={() => toggleFolder(folder)}
-                    className="flex items-center gap-1.5 flex-1 min-w-0 px-3 py-1 text-[10px] text-wav-text-2 font-medium hover:text-white hover:bg-wav-hover transition-colors"
+                    className={`flex items-center gap-1.5 flex-1 min-w-0 px-3 py-1 text-[10px] text-wav-text-2 font-medium hover:text-white hover:bg-wav-hover transition-colors ${isMobile ? 'min-h-[44px]' : ''}`}
                   >
                     <FolderSimple weight="regular" className="w-3.5 h-3.5 flex-shrink-0" />
                     <span className="flex-1 text-left truncate">{folder}</span>
@@ -494,16 +528,16 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
                     onClick={() => (playlist.folder === folder ? stopPlaylist() : playFolder(folder))}
                     title={playlist.folder === folder ? 'Stop the show' : `Play this folder as a show: each look in turn, ${playlist.hold} seconds each`}
                     aria-label={playlist.folder === folder ? `Stop playing ${folder}` : `Play ${folder} as a show`}
-                    className={`flex items-center justify-center w-6 h-6 flex-shrink-0 transition-colors ${playlist.folder === folder ? 'text-white' : 'text-wav-text-3 hover:text-white'}`}
+                    className={`flex items-center justify-center ${isMobile ? 'w-11 h-11' : 'w-6 h-6'} flex-shrink-0 transition-colors ${playlist.folder === folder ? 'text-white' : 'text-wav-text-3 hover:text-white'}`}
                   >
                     {playlist.folder === folder ? <Stop weight="fill" className="w-3.5 h-3.5" /> : <Play weight="regular" className="w-3.5 h-3.5" />}
                   </button>
                 )}
-                {!isUncategorized && folder !== RAT_PACK_FOLDER && folder !== FRESH_LOOKS_FOLDER && !PACK_FOLDERS.includes(folder) && renamingFolder !== folder && (
+                {!isUncategorized && !isBuiltInFolder(folder) && renamingFolder !== folder && (
                   <div className={`flex items-center transition-opacity flex-shrink-0 ${isMobile ? 'opacity-60' : 'opacity-0 group-hover:opacity-100'}`}>
                     <button
                       onClick={(e) => { e.stopPropagation(); setRenamingFolder(folder); setRenamingFolderValue(folder); }}
-                      className="px-1.5 py-1 text-wav-text-3 hover:text-wav-text-2 hover:bg-wav-hover transition-colors flex-shrink-0"
+                      className={`${iconPad} text-wav-text-3 hover:text-wav-text-2 hover:bg-wav-hover transition-colors flex-shrink-0`}
                       title="Rename folder"
                       aria-label="Rename folder"
                     >
@@ -511,7 +545,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
                     </button>
                     <button
                       onClick={(e) => { e.stopPropagation(); deleteFolder(folder); }}
-                      className="px-1.5 py-1 text-wav-text-3 hover:text-wav-error hover:bg-wav-hover transition-colors flex-shrink-0"
+                      className={`${iconPad} text-wav-text-3 hover:text-wav-error hover:bg-wav-hover transition-colors flex-shrink-0`}
                       title="Delete folder (presets move to Uncategorized)"
                       aria-label="Delete folder (presets move to Uncategorized)"
                     >
@@ -545,7 +579,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
                       onClick={() => handleLoadPreset(preset)}
                       onDoubleClick={preset.builtin ? undefined : (e) => { e.stopPropagation(); setRenamingPresetId(preset.id); setRenamingPresetValue(preset.name); }}
                       title={preset.builtin ? 'Click to load. Load it, change it, then save it as a new preset to keep your own version.' : 'Click to load, double-click to rename'}
-                      className="flex-1 min-w-0 px-3 py-1 text-[10px] text-white hover:bg-wav-hover text-left transition-colors truncate"
+                      className={`flex-1 min-w-0 px-3 py-1 text-[10px] text-white hover:bg-wav-hover text-left transition-colors truncate ${isMobile ? 'min-h-[44px]' : ''}`}
                     >
                       {preset.name}
                     </button>
@@ -553,7 +587,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
                   <div className={`flex items-center transition-opacity flex-shrink-0 ${copiedLinkId === preset.id ? 'opacity-100' : isMobile ? 'opacity-60' : 'opacity-0 group-hover:opacity-100'}`}>
                   <button
                     onClick={(e) => { e.stopPropagation(); handleCopyLink(preset); }}
-                    className={`px-1.5 py-1 hover:bg-wav-hover transition-colors flex-shrink-0 ${copiedLinkId === preset.id ? 'text-wav-ok' : 'text-wav-text-3 hover:text-wav-text-2'}`}
+                    className={`${iconPad} hover:bg-wav-hover transition-colors flex-shrink-0 ${copiedLinkId === preset.id ? 'text-wav-ok' : 'text-wav-text-3 hover:text-wav-text-2'}`}
                     title={copiedLinkId === preset.id ? 'Link copied!' : 'Copy shareable link'}
                     aria-label={copiedLinkId === preset.id ? 'Link copied!' : 'Copy shareable link'}
                   >
@@ -563,7 +597,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
                   </button>
                   <button
                     onClick={(e) => { e.stopPropagation(); handleOpenStandalone(preset); }}
-                    className="px-1.5 py-1 text-wav-text-3 hover:text-wav-text-2 hover:bg-wav-hover transition-colors flex-shrink-0"
+                    className={`${iconPad} text-wav-text-3 hover:text-wav-text-2 hover:bg-wav-hover transition-colors flex-shrink-0`}
                     title="Open as standalone player (new window, no controls, self-animating)"
                     aria-label="Open as standalone player"
                   >
@@ -571,7 +605,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
                   </button>
                   {!preset.builtin && (<button
                     onClick={(e) => { e.stopPropagation(); handleUpdatePreset(preset.id); }}
-                    className={`px-1.5 py-1 hover:bg-wav-hover transition-colors flex-shrink-0 ${savedPresetId === preset.id ? 'text-wav-ok' : 'text-wav-text-3 hover:text-wav-text-2'}`}
+                    className={`${iconPad} hover:bg-wav-hover transition-colors flex-shrink-0 ${savedPresetId === preset.id ? 'text-wav-ok' : 'text-wav-text-3 hover:text-wav-text-2'}`}
                     title={savedPresetId === preset.id ? 'Saved!' : 'Save current settings to this preset'}
                     aria-label={savedPresetId === preset.id ? 'Saved!' : 'Save current settings to this preset'}
                   >
@@ -581,7 +615,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
                   </button>)}
                   {!preset.builtin && (<button
                     onClick={(e) => { e.stopPropagation(); deletePreset(preset.id); }}
-                    className="px-1.5 py-1 text-wav-text-3 hover:text-wav-error hover:bg-wav-hover transition-colors flex-shrink-0"
+                    className={`${iconPad} text-wav-text-3 hover:text-wav-error hover:bg-wav-hover transition-colors flex-shrink-0`}
                     title="Delete preset"
                     aria-label="Delete preset"
                   >
@@ -594,6 +628,8 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
           );
         })
       )}
+      {isMobile && account}
+      </>)}
     </div>
   );
 };
