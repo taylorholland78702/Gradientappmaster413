@@ -77,7 +77,7 @@ export function IntensityPopout({ shuffleIntensity, setShuffleIntensity, reduceF
         type="button"
         onClick={() => setOpen(o => !o)}
         aria-expanded={open}
-        className="mt-1 flex w-full items-center justify-between border-t border-wav-line pt-2 text-[10px] text-wav-text-2 hover:text-white"
+        className="wav-tap mt-1 flex w-full items-center justify-between border-t border-wav-line pt-2 text-[10px] text-wav-text-2 hover:text-white"
       >
         <span>Fine-tune</span>
         <span aria-hidden="true">{open ? '−' : '+'}</span>

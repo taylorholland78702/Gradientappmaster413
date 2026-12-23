@@ -252,7 +252,7 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
               dropdown visually to the mic toggle next to it (previously
               just an unlabeled caret, easy to miss that it's an input-
               device picker rather than some other menu). */}
-          <div className={`relative flex-1 flex items-center justify-center gap-1 px-2 py-1.5 text-white transition-all ${isMicActive ? 'hover:bg-wav-hover' : 'opacity-40'}`}>
+          <div className={`wav-tap relative flex-1 flex items-center justify-center gap-1 px-2 py-1.5 text-white transition-all ${isMicActive ? 'hover:bg-wav-hover' : 'opacity-40'}`}>
             {(isMicActive || canShareTabAudio) && (
               <select
                 aria-label="Audio input device"
@@ -509,7 +509,7 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
                     aria-label="Modulation source"
                     value={sourceValue(modBand)}
                     onChange={(e) => setModBand(bandForSource(e.target.value))}
-                    className="text-[10px] text-white bg-wav-field border border-wav-line rounded px-1 py-1 flex-shrink-0"
+                    className="wav-tap text-[10px] text-white bg-wav-field border border-wav-line rounded px-1 py-1 flex-shrink-0"
                   >
                     <SourceOptions />
                   </select>

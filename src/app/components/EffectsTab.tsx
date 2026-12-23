@@ -458,7 +458,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
         {isMobile && (<>
           {headerSlot && createPortal(<>
             <button type="button" onClick={randomizeEffects} aria-label="Shuffle Effects" className="w-11 h-full flex items-center justify-center text-white"><Shuffle weight="regular" className="w-4 h-4" /></button>
-            <button type="button" onClick={toggleMulti} aria-pressed={isMultiFxMode} title="Stack more than one effect" className={`h-8 px-3 text-[11px] font-semibold ${isMultiFxMode ? 'bg-white text-black' : 'bg-wav-hover text-white'}`}>Multi</button>
+            <button type="button" onClick={toggleMulti} aria-pressed={isMultiFxMode} title="Stack more than one effect" className={`h-11 px-3 text-[11px] font-semibold ${isMultiFxMode ? 'bg-white text-black' : 'bg-wav-hover text-white'}`}>Multi</button>
           </>, headerSlot)}
           <PicturePicker
             groupsLabel="Effect groups" groups={EFFECT_GROUPS} sheet={EFFECT_SHEET} labelOf={id => EFFECT_LABELS[id]}
