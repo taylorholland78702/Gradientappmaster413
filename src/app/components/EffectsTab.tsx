@@ -3,7 +3,7 @@ import { LookStrip } from './LookStrip';
 import { isCameraSupported } from '../utils/cameraSource';
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Shuffle } from '@phosphor-icons/react';
+import { Image, Shuffle, TextT } from '@phosphor-icons/react';
 import { type EffectType } from '../constants/gradientEffects';
 import { costOf, totalCost, MULTI_FX_COST_BUDGET } from '../constants/effectCost';
 import { EFFECTS_UI_LIST, EFFECT_LABELS } from '../constants/effectRegistry';
@@ -11,7 +11,9 @@ import { EffectSection, EffectOrderCtx } from './EffectSection';
 import { moveItem } from '../utils/moveItem';
 import { EMOJI_PICKER_CATEGORIES, isEmojiRenderable, pickRandomEmojiSet } from '../constants/emojiPicker';
 import { SliderRow } from './SliderRow';
-import { EffectPicker } from './EffectPicker';
+import { PicturePicker, type PictureSheet } from './PicturePicker';
+import effectPictures from '../../assets/effect-pictures.webp';
+import { EFFECT_GROUPS, PICTURE_COLUMNS, PICTURE_ORDER } from '../constants/effectGroups';
 import { AngleDial } from './AngleDial';
 import type { EffectSpeedKey, EffectSpeeds } from '../constants/effectSpeeds';
 import { decayToPosition, positionToDecay } from '../utils/trailScale';
@@ -21,6 +23,8 @@ import { PointPad } from './PointPad';
 import { Switch } from './Switch';
 import { choice, TabGrid } from './choice';
 import { VHS_LOOKS, CRT_LOOKS, STREAK_LOOKS, STIPPLE_LOOKS, HUNT_LOOKS, SCREEN_LOOKS, SIGNAL_LOSS_LOOKS, PEDAL_LOOKS, FROST_LOOKS, BACKDROP_LOOKS, LAYER_SPLIT_LOOKS, LAYER_LOOKS, ROW_SLIDE_LOOKS, TILE_WALL_LOOKS, GLASS_LENS_LOOKS, TRACK_LOOKS, SHATTER_LOOKS, DROSTE_LOOKS, CHECKER_WARP_LOOKS, POINT_BLOOM_LOOKS, SLATS_LOOKS, VANISH_LOOKS, FLOOR_LOOKS, THIN_FILM_LOOKS, HEAT_HALO_LOOKS, ANNOTATE_LOOKS, BEADS_LOOKS, QUAD_MOSAIC_LOOKS, ENGRAVE_LOOKS, SMEAR_LOOKS, SCAN_TEAR_LOOKS, BEVEL_LOOKS } from '../constants/effectLooks';
+
+const EFFECT_SHEET: PictureSheet = { url: effectPictures, columns: PICTURE_COLUMNS, order: PICTURE_ORDER };
 
 export interface EffectsTabProps {
   isMobile: boolean;
@@ -456,7 +460,13 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
             <button type="button" onClick={randomizeEffects} aria-label="Shuffle Effects" className="w-11 h-full flex items-center justify-center text-white"><Shuffle weight="regular" className="w-4 h-4" /></button>
             <button type="button" onClick={toggleMulti} aria-pressed={isMultiFxMode} title="Stack more than one effect" className={`h-8 px-3 text-[11px] font-semibold ${isMultiFxMode ? 'bg-white text-black' : 'bg-wav-hover text-white'}`}>Multi</button>
           </>, headerSlot)}
-          <EffectPicker activeEffects={activeEffects} isMulti={isMultiFxMode} isFull={isPickerFull} isBlocked={wouldExceedBudget} onPick={pickEffect} onAdjust={isSettingsHidden ? onAdjust : undefined} />
+          <PicturePicker
+            groupsLabel="Effect groups" groups={EFFECT_GROUPS} sheet={EFFECT_SHEET} labelOf={id => EFFECT_LABELS[id]}
+            active={activeEffects} isFull={isPickerFull} onPick={id => pickEffect(id as EffectType)} onAdjust={isSettingsHidden ? onAdjust : undefined}
+            blockedReason={id => (wouldExceedBudget(id as EffectType) ? 'Effect stack is at its performance budget: remove one to add another' : undefined)}
+            badgeOf={id => (isMultiFxMode && activeEffects.includes(id as EffectType) ? { text: `${activeEffects.indexOf(id as EffectType) + 1}`, title: 'Place in the stack' } : undefined)}
+            iconOf={id => (id === 'caption' ? <TextT className="w-6 h-6" /> : id === 'photo' ? <Image className="w-6 h-6" /> : null)}
+          />
           {!isSettingsHidden && settingsSlot && activeEffects.length === 0 && createPortal(<p className="px-3 py-3 text-[12px] text-wav-text-2">No effect is on. Tap a picture to add one.</p>, settingsSlot)}
         </>)}
         {/* No own card chrome (bg/border/rounded/overflow-hidden) here —
