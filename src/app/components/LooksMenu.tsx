@@ -61,7 +61,7 @@ const LooksMenuInner: React.FC<LooksMenuProps> = ({ gradientName, looks, gradien
   }, [looks, gradientColors]);
 
   const rowClass = (isActive: boolean) =>
-    `w-full flex items-center gap-2 px-2 py-1.5 text-[10px] text-left transition-all ${isActive ? 'bg-white text-black font-bold' : 'text-white hover:bg-wav-hover'}`;
+    `wav-tap w-full flex items-center gap-2 px-2 py-1.5 text-[10px] text-left transition-all ${isActive ? 'bg-white text-black font-bold' : 'text-white hover:bg-wav-hover'}`;
 
   return (
     <div ref={rootRef} className="relative w-full">
@@ -70,7 +70,7 @@ const LooksMenuInner: React.FC<LooksMenuProps> = ({ gradientName, looks, gradien
         aria-haspopup="listbox"
         aria-expanded={open}
         title="Pick a Look or a color palette"
-        className="w-full flex items-center gap-2 px-2 py-1.5 text-[10px] text-white bg-wav-field hover:bg-wav-hover border border-wav-line transition-all"
+        className="wav-tap w-full flex items-center gap-2 px-2 py-1.5 text-[10px] text-white bg-wav-field hover:bg-wav-hover border border-wav-line transition-all"
       >
         <span aria-hidden="true" className="block w-8 h-3 border border-wav-line shrink-0" style={{ background: swatch((active?.colors ?? gradientColors.map(c => `rgb(${Math.round(c.r)}, ${Math.round(c.g)}, ${Math.round(c.b)})`))) }} />
         <span className="flex-1 text-left truncate">{active ? active.name : 'Custom colors'}</span>

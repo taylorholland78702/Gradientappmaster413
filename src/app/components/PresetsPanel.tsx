@@ -424,14 +424,14 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
           {newFolderName.trim() && (
             <button
               onClick={confirmAddFolder}
-              className="px-2 py-1.5 text-[10px] text-white hover:bg-wav-hover transition-colors flex-shrink-0 font-semibold"
+              className="wav-tap px-2 py-1.5 text-[10px] text-white hover:bg-wav-hover transition-colors flex-shrink-0 font-semibold"
             >
               Save
             </button>
           )}
           <button
             onClick={cancelAddFolder}
-            className="px-2 py-1.5 text-[10px] text-wav-text-3 hover:bg-wav-hover transition-colors flex-shrink-0"
+            className="wav-tap px-2 py-1.5 text-[10px] text-wav-text-3 hover:bg-wav-hover transition-colors flex-shrink-0"
           >
             ✕
           </button>
@@ -452,14 +452,14 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
           {newPresetName.trim() && (
             <button
               onClick={confirmAdd}
-              className="px-2 py-1.5 text-[10px] text-white hover:bg-wav-hover transition-colors flex-shrink-0 font-semibold"
+              className="wav-tap px-2 py-1.5 text-[10px] text-white hover:bg-wav-hover transition-colors flex-shrink-0 font-semibold"
             >
               Save
             </button>
           )}
           <button
             onClick={cancelAdd}
-            className="px-2 py-1.5 text-[10px] text-wav-text-3 hover:bg-wav-hover transition-colors flex-shrink-0"
+            className="wav-tap px-2 py-1.5 text-[10px] text-wav-text-3 hover:bg-wav-hover transition-colors flex-shrink-0"
           >
             ✕
           </button>

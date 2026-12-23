@@ -10,7 +10,7 @@ export function PacksSection() {
   const count = Object.keys(installed).length;
   return (
     <div className="border-b border-wav-line-strong">
-      <button onClick={() => setOpen(o => !o)} aria-expanded={open} className="w-full flex items-center justify-between px-3 py-1.5 text-[10px] text-wav-text-2 hover:text-white transition-colors">
+      <button onClick={() => setOpen(o => !o)} aria-expanded={open} className="wav-tap w-full flex items-center justify-between px-3 py-1.5 text-[10px] text-wav-text-2 hover:text-white transition-colors">
         <span className="font-semibold text-white">Packs{count ? ` · ${count} added` : ''}</span>
         <CaretDown weight="bold" className={`w-3 h-3 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
@@ -29,12 +29,12 @@ export function PacksSection() {
                 {p.contents && <ul className="list-disc pl-4 text-[10px] text-wav-text-3 leading-snug">{p.contents.map(c => <li key={c}>{c}</li>)}</ul>}
                 {p.price === 'free' ? (
                   on ? (
-                    <button onClick={() => { if (window.confirm(`Remove the ${p.name}? Its looks and loops are taken off this device.`)) removePack(p.id); }} className="self-start text-[10px] text-wav-text-3 hover:text-white transition-colors">Remove from this device</button>
+                    <button onClick={() => { if (window.confirm(`Remove the ${p.name}? Its looks and loops are taken off this device.`)) removePack(p.id); }} className="wav-tap self-start text-[10px] text-wav-text-3 hover:text-white transition-colors">Remove from this device</button>
                   ) : (
-                    <button onClick={() => installPack(p.id)} title={`Adds the ${p.folder} folder and ${p.loops} loops in Shows`} className="self-start px-2 py-1 text-[10px] text-white bg-wav-field border border-wav-line rounded hover:bg-wav-hover transition-colors">Add to my presets</button>
+                    <button onClick={() => installPack(p.id)} title={`Adds the ${p.folder} folder and ${p.loops} loops in Shows`} className="wav-tap self-start px-2 py-1 text-[10px] text-white bg-wav-field border border-wav-line rounded hover:bg-wav-hover transition-colors">Add to my presets</button>
                   )
                 ) : (
-                  <button disabled title="There is no checkout yet" className="self-start px-2 py-1 text-[10px] text-wav-text-3 border border-wav-line rounded opacity-50 cursor-not-allowed">Not on sale yet</button>
+                  <button disabled title="There is no checkout yet" className="wav-tap self-start px-2 py-1 text-[10px] text-wav-text-3 border border-wav-line rounded opacity-50 cursor-not-allowed">Not on sale yet</button>
                 )}
               </div>
             );

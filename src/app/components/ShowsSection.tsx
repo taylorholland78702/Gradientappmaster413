@@ -8,7 +8,7 @@ import { useShows, createShow, renameShow, deleteShow, setShowOrder, addSteps, r
 
 type FolderItems = { folder: string; items: { name: string; data: unknown; builtin?: boolean }[] };
 
-const iconBtn = 'flex items-center justify-center w-6 h-6 flex-shrink-0 text-wav-text-3 hover:text-white transition-colors disabled:opacity-30 disabled:hover:text-wav-text-3';
+const iconBtn = 'wav-tap flex items-center justify-center w-6 h-6 flex-shrink-0 text-wav-text-3 hover:text-white transition-colors disabled:opacity-30 disabled:hover:text-wav-text-3';
 
 function ShowEditor({ show, getCurrentLook, folders }: { show: Show; getCurrentLook: () => unknown; folders: FolderItems[] }) {
   const [renaming, setRenaming] = useState(false);
@@ -40,9 +40,9 @@ function ShowEditor({ show, getCurrentLook, folders }: { show: Show; getCurrentL
       </div>
       {show.steps.length === 0 && <p className="text-[10px] text-wav-text-3 leading-snug">Empty. Set up a look you like, then add it here, or add a whole folder.</p>}
       {show.steps.map((st, i) => (
-        <div key={st.id} className="flex items-center gap-1">
+        <div key={st.id} className="wav-step flex items-center gap-1">
           <span className="w-4 text-[10px] text-wav-text-3 text-right flex-shrink-0">{i + 1}</span>
-          <span className="flex-1 min-w-0 truncate text-[10px] text-wav-text-2" title={st.name}>{st.name}</span>
+          <span className="wav-step-name flex-1 min-w-0 truncate text-[10px] text-wav-text-2" title={st.name}>{st.name}</span>
           {show.timing === 'bars' ? (<>
             <button onClick={() => setStepBars(show.id, st.id, stepBars(st.bars, -1))} aria-label={`Fewer bars for ${st.name}`} title="Hold it for fewer bars" className={iconBtn}>−</button>
             <span className="w-12 text-center text-[10px] text-white tabular-nums" title="How many bars of the music this look is held">{formatBars(st.bars)}</span>
@@ -52,7 +52,7 @@ function ShowEditor({ show, getCurrentLook, folders }: { show: Show; getCurrentL
             <span className="w-12 text-center text-[10px] text-white tabular-nums" title="How long this look is held">{formatDuration(st.hold)}</span>
             <button onClick={() => setStepHold(show.id, st.id, stepHold(st.hold, 1))} aria-label={`Longer hold for ${st.name}`} title="Hold it for longer" className={iconBtn}>+</button>
           </>)}
-          <button onClick={() => moveStep(show.id, st.id, -1)} disabled={i === 0} aria-label={`Move ${st.name} up`} title="Move up" className={iconBtn}><ArrowUp weight="regular" className="w-3 h-3" /></button>
+          <button onClick={() => moveStep(show.id, st.id, -1)} disabled={i === 0} aria-label={`Move ${st.name} up`} title="Move up" className={`wav-step-move ${iconBtn}`}><ArrowUp weight="regular" className="w-3 h-3" /></button>
           <button onClick={() => moveStep(show.id, st.id, 1)} disabled={i === show.steps.length - 1} aria-label={`Move ${st.name} down`} title="Move down" className={iconBtn}><ArrowDown weight="regular" className="w-3 h-3" /></button>
           <button onClick={() => removeStep(show.id, st.id)} aria-label={`Remove ${st.name}`} title="Remove from the show" className={iconBtn}><X weight="bold" className="w-3 h-3" /></button>
         </div>
@@ -60,7 +60,7 @@ function ShowEditor({ show, getCurrentLook, folders }: { show: Show; getCurrentL
       <div className="flex items-center gap-1">
         <button
           onClick={() => { const n = addSteps(show.id, [{ name: `Look ${show.steps.length + 1}`, data: getCurrentLook() }]); flash(n ? 'Added this look' : 'The show is full'); }}
-          className="flex-1 px-2 py-1 text-[10px] font-semibold bg-wav-hover text-white hover:bg-wav-active transition-all"
+          className="wav-tap flex-1 px-2 py-1 text-[10px] font-semibold bg-wav-hover text-white hover:bg-wav-active transition-all"
           title="Add what is on screen right now as the next step"
         >Add this look</button>
         <select
@@ -70,7 +70,7 @@ function ShowEditor({ show, getCurrentLook, folders }: { show: Show; getCurrentL
             if (f) { const n = addSteps(show.id, f.items); flash(n ? `Added ${n} looks` : 'The show is full'); }
             setFolderPick('');
           }}
-          className="flex-1 min-w-0 text-[10px] text-white bg-wav-field border border-wav-line rounded px-1 py-1"
+          className="wav-tap flex-1 min-w-0 text-[10px] text-white bg-wav-field border border-wav-line rounded px-1 py-1"
         >
           <option value="">Add a folder…</option>
           {folders.filter(f => f.items.length > 0).map(f => <option key={f.folder} value={f.folder}>{f.folder} ({f.items.length})</option>)}
@@ -90,7 +90,7 @@ function ShowEditor({ show, getCurrentLook, folders }: { show: Show; getCurrentL
             navigator.clipboard?.writeText(url).then(() => flash('Link copied'), () => flash('Could not copy the link'));
           }}
           title="Copy a link that adds this show to whoever opens it"
-          className="flex-1 px-2 py-1 text-[10px] font-semibold bg-wav-hover text-white hover:bg-wav-active transition-all disabled:opacity-30"
+          className="wav-tap flex-1 px-2 py-1 text-[10px] font-semibold bg-wav-hover text-white hover:bg-wav-active transition-all disabled:opacity-30"
         >Copy link</button>
         <button
           disabled={show.steps.length === 0}
@@ -102,7 +102,7 @@ function ShowEditor({ show, getCurrentLook, folders }: { show: Show; getCurrentL
             window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
           }}
           title="Save this show as a file you can send or keep"
-          className="flex-1 px-2 py-1 text-[10px] font-semibold bg-wav-hover text-white hover:bg-wav-active transition-all disabled:opacity-30"
+          className="wav-tap flex-1 px-2 py-1 text-[10px] font-semibold bg-wav-hover text-white hover:bg-wav-active transition-all disabled:opacity-30"
         >Save file</button>
       </div>
       <p className="text-[10px] text-wav-text-3" aria-live="polite">{note || `${show.steps.length} ${show.steps.length === 1 ? 'look' : 'looks'}${show.steps.length ? ` · ${showLength(show)} in all` : ''}`}</p>
@@ -149,7 +149,7 @@ export function ShowsSection({ getCurrentLook, folders }: { getCurrentLook: () =
                 aria-label={isPlaying ? `Stop ${show.name}` : `Play ${show.name}`}
                 className={`${iconBtn} ml-2 ${isPlaying ? 'text-white' : ''}`}
               >{isPlaying ? <Stop weight="fill" className="w-3.5 h-3.5" /> : <Play weight="regular" className="w-3.5 h-3.5" />}</button>
-              <button onClick={() => toggle(show.id)} className="flex items-center gap-1.5 flex-1 min-w-0 px-2 py-1 text-[10px] text-wav-text-2 hover:text-white hover:bg-wav-hover transition-colors">
+              <button onClick={() => toggle(show.id)} className="wav-tap flex items-center gap-1.5 flex-1 min-w-0 px-2 py-1 text-[10px] text-wav-text-2 hover:text-white hover:bg-wav-hover transition-colors">
                 <span className="flex-1 text-left truncate">{show.name}{isPlaying && playing.now ? ` · ${playing.now}` : ''}</span>
                 <span className="text-wav-text-3">{show.steps.length}</span>
                 <CaretDown weight="regular" className={`w-3 h-3 flex-shrink-0 transition-transform ${open.has(show.id) ? '' : '-rotate-90'}`} />
