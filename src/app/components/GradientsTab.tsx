@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom';
 import { PicturePicker, type PictureSheet } from './PicturePicker';
 import gradientPictures from '../../assets/gradient-pictures.webp';
 import { GRADIENT_GROUPS, GRADIENT_PICTURE_COLUMNS, GRADIENT_PICTURE_ORDER } from '../constants/gradientGroups';
-import { ArrowClockwise, ArrowCounterClockwise, Shuffle } from '@phosphor-icons/react';
+import { MODE_PICTURE_COLUMNS, MODE_PICTURE_ORDER } from '../constants/modePictures';
+import { ArrowClockwise, ArrowCounterClockwise, CaretRight, Shuffle } from '@phosphor-icons/react';
 import { type ColorRGB, type GradientType, FULL_GRADIENT_TYPES, STYLE_FIELD_GRADIENT_TYPES, GRADIENT_FAMILIES, familyOf } from '../constants/gradientEffects';
 import { GRADIENT_LOOKS, type GradientLook } from '../constants/gradientLooks';
 import { LooksMenu } from './LooksMenu';
@@ -25,6 +26,9 @@ const ANIMATED_GRADIENTS: string[] = ['caustics', 'lava-lamp', 'marble', 'metaba
 
 const GRADIENT_SHEET: PictureSheet = { url: gradientPictures, columns: GRADIENT_PICTURE_COLUMNS, order: GRADIENT_PICTURE_ORDER };
 
+const MODE_FILES = import.meta.glob('../../assets/mode-pictures/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const modeSheet = (family: string): PictureSheet => ({ url: MODE_FILES[`../../assets/mode-pictures/${family}.webp`], columns: MODE_PICTURE_COLUMNS, order: MODE_PICTURE_ORDER[family] ?? [] });
+
 export interface GradientsTabProps {
   isMobile?: boolean;
   /** Phones: the pinned area above the list that the settings are drawn into (see ControlDrawer). */
@@ -34,6 +38,8 @@ export interface GradientsTabProps {
   isPickerFull?: boolean;
   isSettingsHidden?: boolean;
   onAdjust?: () => void;
+  /** Phones: brings the panel to full height, for the grid of modes. */
+  onExpand?: () => void;
   gradientType: GradientType;
   setGradientType: (t: GradientType) => void;
   getGradientDisplayName: (t: GradientType) => string;
@@ -262,7 +268,7 @@ export interface GradientsTabProps {
 
 const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
   const {
-    isMobile, settingsSlot, headerSlot, isPickerFull = false, isSettingsHidden = false, onAdjust,
+    isMobile, settingsSlot, headerSlot, isPickerFull = false, isSettingsHidden = false, onAdjust, onExpand,
     gradientType, setGradientType, getGradientDisplayName, shuffleGradientType,
     rotationDirection, setRotationDirection,
     gridRows, setGridRows, gridColumns, setGridColumns, gridCellAngleStep, setGridCellAngleStep, gridHardEdge, setGridHardEdge,
@@ -820,22 +826,30 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
   const entryId = currentFamily?.id ?? gradientType;
   React.useLayoutEffect(() => { if (settingsSlot) settingsSlot.scrollTop = 0; }, [entryId, settingsSlot]);
   // An entry of the menu is a family, which opens on the mode last used in it, or a gradient of its own.
+  // Phones: the family whose modes the pictures show instead of the gradients. Landing on another one leaves them.
+  const [modesOf, setModesOf] = React.useState<string | null>(null);
+  React.useEffect(() => { setModesOf(of => (of === entryId ? of : null)); }, [entryId]);
+  const modesFamily = isMobile && modesOf === entryId ? currentFamily : undefined;
+  const openModes = () => { setModesOf(entryId); onExpand?.(); };
   const pickEntry = (id: string) => {
+    if (isMobile && id === currentFamily?.id) { openModes(); return; }
     const fam = GRADIENT_FAMILIES.find(f => f.id === id);
     pickGradient(fam ? (lastFamilyMember.current[fam.id] ?? fam.members[0].type) : id as GradientType);
   };
   const entryLabel = (id: string) => GRADIENT_FAMILIES.find(f => f.id === id)?.label ?? getGradientDisplayName(id as GradientType);
   // Phones: the settings sit above the list, sliders first. A family can have 20 modes, which as buttons would push the
-  // sliders off the screen, so there the mode is a dropdown on the name's row.
+  // sliders off the screen, so there the mode is a button on the name's row that opens them as pictures.
   const pinned = isMobile && settingsSlot && !isSettingsHidden && createPortal(
     <div className="w-full px-1.5 pt-1.5 pb-2">
       <div className="flex items-center justify-between gap-3 px-1.5 min-h-8">
         <span className="text-[10px] text-white font-bold capitalize whitespace-nowrap">{currentFamily?.label ?? getGradientDisplayName(gradientType)}</span>
         {currentFamily && (
-          <select value={gradientType} onChange={e => pickGradient(e.target.value as GradientType)} aria-label={`${currentFamily.label} mode`}
-            className="min-w-0 w-1/2 px-2 py-1.5 text-[10px] text-white bg-wav-field border border-wav-line">
-            {modeOptions.map(m => <option key={m.id} value={m.id} className="bg-black text-white">{m.label}</option>)}
-          </select>
+          <button type="button" onClick={openModes} aria-label={`${currentFamily.label} mode: ${modeOptions.find(m => m.id === gradientType)?.label}. See all ${modeOptions.length}`}
+            className="flex items-center gap-1.5 min-w-0 h-9 pl-3 pr-2 text-[12px] text-white bg-wav-field">
+            <span className="truncate font-semibold">{modeOptions.find(m => m.id === gradientType)?.label}</span>
+            <span className="whitespace-nowrap text-wav-text-2">{modeOptions.length} modes</span>
+            <CaretRight weight="bold" className="w-3 h-3 shrink-0" />
+          </button>
         )}
       </div>
       {sliders}
@@ -850,11 +864,17 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
         {isMobile && (<>
           {headerSlot && createPortal(
             <button type="button" onClick={shuffleGradientType} aria-label="Shuffle Gradient Type" className="w-11 h-full flex items-center justify-center text-white"><Shuffle weight="regular" className="w-4 h-4" /></button>, headerSlot)}
-          <PicturePicker
-            groupsLabel="Gradient groups" groups={GRADIENT_GROUPS} sheet={GRADIENT_SHEET} labelOf={entryLabel}
+          {modesFamily ? (
+            <PicturePicker
+              key={modesFamily.id} groupsLabel={`${modesFamily.label} modes`} groups={[{ id: modesFamily.id, label: `${modesFamily.label} modes`, items: modeOptions.map(m => m.id) }]}
+              sheet={modeSheet(modesFamily.id)} labelOf={id => modeOptions.find(m => m.id === id)?.label ?? ''} back={{ label: 'All gradients', onBack: () => setModesOf(null), note: `${modesFamily.label}: ${modeOptions.length} modes` }}
+              active={[gradientType]} isFull={isPickerFull} onPick={id => pickGradient(id as GradientType)} onAdjust={isSettingsHidden ? onAdjust : undefined}
+            />
+          ) : <PicturePicker
+            key="gradients" groupsLabel="Gradient groups" groups={GRADIENT_GROUPS} sheet={GRADIENT_SHEET} labelOf={entryLabel}
             active={[entryId]} isFull={isPickerFull} onPick={pickEntry} onAdjust={isSettingsHidden ? onAdjust : undefined}
             badgeOf={id => { const count = GRADIENT_FAMILIES.find(f => f.id === id)?.members.length; return count ? { text: `${count}`, title: `${count} modes` } : undefined; }}
-          />
+          />}
         </>)}
 
         {/* Gradient Type Buttons - one rounded rectangle, 2 columns, thin dividing lines */}

@@ -140,6 +140,7 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
   const pinnedStyle: React.CSSProperties | undefined = isSettingsHidden || isSideways ? undefined
     : { height: activeTab === 'gradients' || tabProps.activeEffects.length ? `max(min(${size === 'peek' ? 152 : 104}px, ${besideHeader}), ${aboveRow})` : `max(0px, ${aboveRow})` };
   const pickerProps = { settingsSlot, headerSlot, isPickerFull: size === 'full', isSettingsHidden, onAdjust: useCallback(() => setSize('half'), [setSize]) };
+  const expand = useCallback(() => setSize('full'), [setSize]);
   const setDrawer = useCallback((el: HTMLDivElement | null) => { drawerRef.current = el; setPhonePanel(isMobile ? el : null); }, [isMobile]);
 
   if (!activeTab) return null;
@@ -201,7 +202,7 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
           — traded away in favor of a drastically tighter header). */}
       <div className={isMobile && (activeTab === 'effects' || activeTab === 'gradients') ? '' : 'flex flex-col gap-[6px] px-1.5 pb-2'}>
         {activeTab === 'color' && <ColorTab {...tabProps} />}
-        {activeTab === 'gradients' && <GradientsTab {...tabProps} {...pickerProps} isMobile={isMobile} />}
+        {activeTab === 'gradients' && <GradientsTab {...tabProps} {...pickerProps} onExpand={expand} isMobile={isMobile} />}
         {activeTab === 'effects' && <EffectsTab {...tabProps} {...pickerProps} />}
         {activeTab === 'audio' && (
           <Suspense fallback={null}>
