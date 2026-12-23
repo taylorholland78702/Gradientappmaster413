@@ -53,7 +53,7 @@ export function RailPopouts({ mode, anchor, popoverRef, isMobile, setAnchor, exp
     },
   }[mode];
   return (
-    <PopoverPortal key={mode} anchor={anchor} popoverRef={popoverRef} isMobile={isMobile} title={popout.title} icon={popout.icon}>
+    <PopoverPortal key={mode} anchor={anchor} popoverRef={popoverRef} isMobile={isMobile} title={popout.title} icon={popout.icon} onClose={closePopover}>
       {popout.body}
     </PopoverPortal>
   );

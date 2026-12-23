@@ -81,7 +81,7 @@ describe('usePopoutAnchor', () => {
     hook.unmount();
   });
 
-  it('a mousedown outside closes the popout, one on the trigger does not', () => {
+  it('a press outside closes the popout, one on the trigger does not', () => {
     const { hook } = setup();
     const trigger = document.createElement('button'); document.body.appendChild(trigger);
     trigger.getBoundingClientRect = () => ({ top: 10, bottom: 20 }) as DOMRect;
@@ -89,11 +89,11 @@ describe('usePopoutAnchor', () => {
     // In the app this is the portaled popout element.
     const popout = document.createElement('div'); document.body.appendChild(popout);
     hook.current.autoShufflePopoverRef.current = popout;
-    hook.act(() => { popout.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); });
+    hook.act(() => { popout.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true })); });
     expect(hook.current.autoShufflePopoverAnchor).not.toBeNull();
-    hook.act(() => { trigger.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); });
+    hook.act(() => { trigger.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true })); });
     expect(hook.current.autoShufflePopoverAnchor).not.toBeNull();
-    hook.act(() => { document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); });
+    hook.act(() => { document.body.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true })); });
     expect(hook.current.autoShufflePopoverAnchor).toBeNull();
     hook.unmount();
   });

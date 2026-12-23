@@ -90,13 +90,14 @@ export function usePopoutAnchor(p: UsePopoutAnchorParams) {
   }, [activeTab]);
   useEffect(() => {
     if (!autoShufflePopoverAnchor) return;
-    const handleClick = (e: MouseEvent) => {
+    const handleClick = (e: PointerEvent) => {
       // Excluding the trigger button itself, not just the popover, matters
-      // because this listens on 'mousedown' (so it can close before an
+      // because this listens on 'pointerdown' (so it can close before an
       // outside click's own action fires) while the trigger's onClick
-      // re-opens the popover on 'click' — mousedown fires first. Without
+      // re-opens the popover on 'click' — pointerdown fires first.
+      // (Not mousedown: a touch on the artwork never sends one.) Without
       // this exclusion, clicking the trigger again while open would close it
-      // here on mousedown, then immediately reopen it when the same click's
+      // here on pointerdown, then immediately reopen it when the same click's
       // onClick handler ran, making the button look like it never closes.
       const target = e.target as Node;
       if (autoShufflePopoverRef.current && !autoShufflePopoverRef.current.contains(target)
@@ -104,8 +105,8 @@ export function usePopoutAnchor(p: UsePopoutAnchorParams) {
         setAutoShufflePopoverAnchor(null);
       }
     };
-    document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
+    document.addEventListener('pointerdown', handleClick);
+    return () => document.removeEventListener('pointerdown', handleClick);
   }, [autoShufflePopoverAnchor]);
   return { popoverMode, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, autoShufflePopoverRef, openAutoShufflePopover, openExportPopover, openIntensityPopover, openMorePopover, openGesturesPopover, openAboutPanel };
 }

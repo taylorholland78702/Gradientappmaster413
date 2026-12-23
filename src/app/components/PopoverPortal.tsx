@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { X } from '@phosphor-icons/react';
 import { createPortal } from 'react-dom';
 import type { ReactNode, RefObject } from 'react';
 import { POPOVER_SCALE } from '../constants/autoShuffle';
@@ -6,8 +7,8 @@ import { POPOVER_SCALE } from '../constants/autoShuffle';
 export type PopoverAnchor = { top?: number; bottom?: number; left: number; width: number; height?: number };
 
 // Shared shell for the rail's Auto Shuffle and Save & share popouts.
-export function PopoverPortal({ anchor, popoverRef, isMobile, title, icon, children }: {
-  anchor: PopoverAnchor; popoverRef: RefObject<HTMLDivElement>; isMobile: boolean; title: string; icon?: ReactNode; children: ReactNode;
+export function PopoverPortal({ anchor, popoverRef, isMobile, title, icon, onClose, children }: {
+  anchor: PopoverAnchor; popoverRef: RefObject<HTMLDivElement>; isMobile: boolean; title: string; icon?: ReactNode; onClose: () => void; children: ReactNode;
 }) {
   // The popout is portaled to the end of <body>, so keyboard users would otherwise Tab away from it.
   // Move focus into it on open and hand it back to the control that opened it on close.
@@ -38,7 +39,10 @@ export function PopoverPortal({ anchor, popoverRef, isMobile, title, icon, child
         width: isMobile ? anchor.width : anchor.width * POPOVER_SCALE,
         height: anchor.height,
         // Anchored by its bottom edge it grows upward, so it may only use the room above that edge.
-        maxHeight: anchor.top === undefined && anchor.bottom !== undefined
+        // On a phone that is measured in %, which for a fixed box is the visible screen; 100vh there also counts the part
+        // under Safari's toolbar, which pushed the title and close button off the top. A strip of artwork stays above it.
+        maxHeight: isMobile ? `calc(100% - ${(anchor.bottom ?? 0) + 52}px - env(safe-area-inset-top, 0px))`
+          : anchor.top === undefined && anchor.bottom !== undefined
           ? `calc(100vh - ${anchor.bottom + 8}px)`
           : 'calc(100vh - 16px)',
         overflowY: 'auto',
@@ -49,11 +53,13 @@ export function PopoverPortal({ anchor, popoverRef, isMobile, title, icon, child
           matches the drawers' (15px semibold, hairline underneath). */}
       <div style={isMobile ? undefined : { zoom: POPOVER_SCALE }}>
         <div
-          className="sticky top-0 z-10 flex items-center justify-center gap-2 bg-wav-surface border-b border-wav-line-strong"
-          style={{ padding: '6px 12px' }}
+          className={`sticky top-0 z-10 flex items-center justify-center gap-2 border-b border-wav-line-strong ${isMobile ? 'bg-black text-white' : 'bg-wav-surface'}`}
+          style={isMobile ? { height: 44 } : { padding: '6px 12px' }}
         >
           {icon}
           <span className="text-white font-semibold" style={{ fontSize: 15 }}>{title}</span>
+          {/* A phone popout covers the button that opened it, so it needs its own way out. */}
+          {isMobile && <button onClick={onClose} aria-label={`Close ${title}`} className="absolute right-0 top-0 w-11 h-full flex items-center justify-center text-white"><X weight="bold" className="w-4 h-4" /></button>}
         </div>
         <div className="p-3 flex flex-col gap-2">
           {children}
