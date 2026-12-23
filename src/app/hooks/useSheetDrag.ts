@@ -56,7 +56,7 @@ export function useSheetDrag({ drawerRef, heights, tab, onClose }: { drawerRef: 
       setSize(s => SHEET_ORDER[Math.max(0, Math.min(2, SHEET_ORDER.indexOf(s) + by))]);
     },
   };
-  return { size, handle };
+  return { size, setSize, handle };
 }
 
 /** While a slider in the phone panel is being moved, everything in the panel but that slider's row steps aside so the
