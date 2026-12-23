@@ -27,16 +27,39 @@ const groupLabels = (html: string, label: string) => {
 };
 
 describe('ExportPopout', () => {
-  const html = renderToStaticMarkup(createElement(ExportPopout, exportProps()));
+  const render = (over: Partial<Parameters<typeof ExportPopout>[0]> = {}) => renderToStaticMarkup(createElement(ExportPopout, exportProps(over)));
+  const image = render({ startTab: 'image' });
+  const video = render({ startTab: 'video' });
+  const gif = render({ startTab: 'video', startKind: 'gif' });
+  const poster = render({ startTab: 'poster' });
+  const share = render({ startTab: 'share' });
+  const all = [image, video, gif, poster, share].join('');
+
+  it('has four tabs, each with exactly one main button and only its own options', () => {
+    for (const [html, main] of [[image, 'Save PNG'], [video, 'Record video'], [gif, 'Record GIF'], [poster, 'Save poster'], [share, 'Copy embed code']]) {
+      expect(groupLabels(html, 'What to save')).toEqual(['Image', 'Video', 'Poster', 'Share']);
+      expect([...html.matchAll(/<button[^>]*w-full[^>]*>([^<]+)<\/button>/g)].map(m => m[1])).toEqual([main]);
+    }
+    expect(video).not.toContain('GIF loop');
+    for (const label of ['Record shape', 'Stop after', 'Audio sync']) expect(gif).not.toContain(label);
+    expect(image).not.toContain('Record shape');
+  });
+
+  it('says what the main button will do while something is recording or being written out', () => {
+    expect(render({ startTab: 'video', isRecording: true })).toContain('>Stop recording<');
+    expect(render({ startTab: 'video', startKind: 'gif', isRecordingGif: true })).toContain('>Stop GIF<');
+    expect(render({ startTab: 'video', isEncoding: true })).toMatch(/disabled=""[^>]*>Finishing video/);
+    expect(render({ startTab: 'video', startKind: 'gif', isFinalizingGif: true })).toMatch(/disabled=""[^>]*>Finishing GIF/);
+  });
 
   it('has a Design handoff row with CSS, tokens, SVG and Lottie', () => {
-    expect(html).toContain('Design handoff');
-    for (const l of ['Copy CSS', 'Copy tokens', 'Save SVG', 'Save Lottie']) expect(html).toContain(l);
+    expect(share).toContain('Design handoff');
+    for (const l of ['Copy CSS', 'Copy tokens', 'Save SVG', 'Save Lottie']) expect(share).toContain(l);
   });
 
   it('offers Record shape (screen, square, 4:5, 9:16) and a Stop after length on every device, with the chosen ones pressed', () => {
     for (const isMobile of [false, true]) {
-      const html = renderToStaticMarkup(createElement(ExportPopout, exportProps({ isMobile, videoTarget: 'ig-portrait', takeLength: 30 })));
+      const html = renderToStaticMarkup(createElement(ExportPopout, exportProps({ startTab: 'video', isMobile, videoTarget: 'ig-portrait', takeLength: 30 })));
       expect(groupLabels(html, 'Record shape')).toEqual(['Screen', 'Square', '4:5', '9:16']);
       expect(groupLabels(html, 'Stop after')).toEqual(['Manual', '15s', '30s', '60s', '90s']);
       expect(html).toContain('1080 × 1350');
@@ -45,72 +68,71 @@ describe('ExportPopout', () => {
   });
 
   it('offers Track to video (with fades) only when a track is loaded', () => {
-    const without = renderToStaticMarkup(createElement(ExportPopout, exportProps()));
+    const without = renderToStaticMarkup(createElement(ExportPopout, exportProps({ startTab: 'video' })));
     expect(without).not.toContain('Record whole track');
-    const withFile = renderToStaticMarkup(createElement(ExportPopout, exportProps({ hasTrackFile: true })));
+    const withFile = renderToStaticMarkup(createElement(ExportPopout, exportProps({ startTab: 'video', hasTrackFile: true })));
     expect(withFile).toContain('Record whole track');
     expect(groupLabels(withFile, 'Intro fade')).toEqual(['In: none', 'In 1s', 'In 2s', 'In 3s']);
     expect(groupLabels(withFile, 'Outro fade')).toEqual(['Out: none', 'Out 1s', 'Out 2s', 'Out 3s']);
   });
 
   it('has a Poster row with headline, layout, type and shape', () => {
-    expect(html).toContain('Poster headline');
-    expect(groupLabels(html, 'Poster layout')).toEqual(['Off', 'Bottom', 'Centre', 'Top']);
-    expect(groupLabels(html, 'Poster type')).toEqual(['Bold', 'Light', 'Mono', 'Serif']);
-    expect(groupLabels(html, 'Poster shape')).toEqual(['4:5', '9:16', '1:1', '16:9']);
-    expect(html).toContain('Save poster');
+    expect(poster).toContain('Poster headline');
+    expect(groupLabels(poster, 'Poster layout')).toEqual(['Off', 'Bottom', 'Centre', 'Top']);
+    expect(groupLabels(poster, 'Poster type')).toEqual(['Bold', 'Light', 'Mono', 'Serif']);
+    expect(groupLabels(poster, 'Poster shape')).toEqual(['4:5', '9:16', '1:1', '16:9']);
+    expect(poster).toContain('Save poster');
   });
 
   it('shows a sound meter and warns when there is no source', () => {
-    const none = renderToStaticMarkup(createElement(ExportPopout, exportProps({ audioHasSource: false })));
+    const none = renderToStaticMarkup(createElement(ExportPopout, exportProps({ startTab: 'video', audioHasSource: false })));
     expect(none).toContain('aria-label="Sound level"');
     expect(none).toContain('No sound source');
   });
 
   it('hides the 4K / 8K choice once an Instagram shape is picked, since that size is fixed', () => {
-    const html = renderToStaticMarkup(createElement(ExportPopout, exportProps({ videoTarget: 'ig-square' })));
+    const html = renderToStaticMarkup(createElement(ExportPopout, exportProps({ startTab: 'video', videoTarget: 'ig-square' })));
     expect(html).not.toContain('aria-label="Video size"');
     expect(html).toContain('1080 × 1080');
   });
 
-  it('has one Save PNG button and the embed buttons', () => {
-    expect(html).toContain('Save PNG');
-    expect(html).not.toContain('Export size');
-    expect(html).not.toContain('Export aspect');
-    expect(html).not.toContain('Save as wallpaper');
-    expect(html).toContain('Box 16:9');
-    expect(html).toContain('Background');
-    expect(html).not.toContain('recording');
-    expect(html).not.toContain('Copy palette');
+  it('has one Save PNG button and the embed choices', () => {
+    expect(image).toContain('Save PNG');
+    expect(all).not.toContain('Export size');
+    expect(all).not.toContain('Export aspect');
+    expect(all).not.toContain('Save as wallpaper');
+    expect(groupLabels(share, 'Embed as')).toEqual(['Box 16:9', 'Background']);
+    expect(image).not.toContain('recording');
+    expect(all).not.toContain('Copy palette');
   });
 
   it('shows the key hint only on desktop', () => {
-    expect(html).toContain('The S key saves it too');
-    const mobile = renderToStaticMarkup(createElement(ExportPopout, exportProps({ isMobile: true })));
+    expect(image).toContain('The S key saves it too');
+    const mobile = renderToStaticMarkup(createElement(ExportPopout, exportProps({ startTab: 'image', isMobile: true })));
     expect(mobile).not.toContain('The S key saves it too');
   });
 
   it('has no separate looping-clip or MP4 controls; the loop setting is the length of the Record GIF button\'s clip', () => {
-    for (const word of ['Looping clip', 'Record loop', 'Loop length', 'Loop format', 'MP4']) expect(html).not.toContain(word);
-    expect(groupLabels(html, 'GIF loop')).toEqual(['Manual', '3s', '5s', '8s']);
+    for (const word of ['Looping clip', 'Record loop', 'Loop length', 'Loop format', 'MP4']) expect(all).not.toContain(word);
+    expect(groupLabels(gif, 'GIF loop')).toEqual(['Manual', '3s', '5s', '8s']);
   });
 
   it('offers a live output window on desktop only', () => {
-    expect(html).toContain('Open window');
-    expect(renderToStaticMarkup(createElement(ExportPopout, exportProps({ isMobile: true })))).not.toContain('Live output');
+    expect(share).toContain('Open window');
+    expect(renderToStaticMarkup(createElement(ExportPopout, exportProps({ startTab: 'share', isMobile: true })))).not.toContain('Live output');
   });
 
   it('offers a 4K / 8K video size on desktop only, with the chosen one pressed', () => {
-    expect(groupLabels(html, 'Video size')).toEqual(['4K', '8K']);
-    expect(html).toMatch(/aria-pressed="true"[^>]*title="Up to 4K, with a high bitrate"/);
-    const eight = renderToStaticMarkup(createElement(ExportPopout, exportProps({ videoSize: '8k' })));
+    expect(groupLabels(video, 'Video size')).toEqual(['4K', '8K']);
+    expect(video).toMatch(/aria-pressed="true"[^>]*title="Up to 4K, with a high bitrate"/);
+    const eight = renderToStaticMarkup(createElement(ExportPopout, exportProps({ startTab: 'video', videoSize: '8k' })));
     expect(eight).toMatch(/aria-pressed="true"[^>]*title="Needs a computer that can encode 8K/);
-    const mobile = renderToStaticMarkup(createElement(ExportPopout, exportProps({ isMobile: true })));
+    const mobile = renderToStaticMarkup(createElement(ExportPopout, exportProps({ startTab: 'video', isMobile: true })));
     expect(mobile).not.toContain('Video size');
   });
 
   it('shows Copied on the embed button that was just copied', () => {
-    const h = renderToStaticMarkup(createElement(ExportPopout, exportProps({ copiedKey: 'embed-box' })));
+    const h = renderToStaticMarkup(createElement(ExportPopout, exportProps({ startTab: 'share', copiedKey: 'embed-box' })));
     expect(h).toContain('>Copied<');
   });
 });

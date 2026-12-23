@@ -53,7 +53,10 @@ it('More lists the six things that are not on the bar', () => {
   expect([...html.matchAll(/font-semibold[^>]*>([^<]+)</g)].map(m => m[1])).toEqual(['Presets', 'Intensity', 'Auto Shuffle', 'Fullscreen', 'Gestures', 'About wāv']);
 });
 
-it('phones can start a video or a GIF from Save & share; desktop has rail buttons for them', () => {
-  const html = (isMobile: boolean) => renderToStaticMarkup(createElement(ExportPopout, { isMobile, closePopover: noop, videoTarget: 'screen', videoSize: '4k', takeLength: 0, audioOffset: 0, fadeIn: 0, fadeOut: 0, copiedKey: null, getHandoffLook: () => ({ colors: [], stops: null, gradientType: 'angle', angle: 0 }), getAudioAnalyser: () => null } as unknown as Parameters<typeof ExportPopout>[0]));
-  for (const l of ['Record video', 'Record GIF']) { expect(html(true)).toContain(`>${l}<`); expect(html(false)).not.toContain(`>${l}<`); }
+it('a video or a GIF can be started from Save & share, on a phone and on desktop', () => {
+  const html = (isMobile: boolean, startKind: 'video' | 'gif') => renderToStaticMarkup(createElement(ExportPopout, { startTab: 'video', startKind, isMobile, closePopover: noop, videoTarget: 'screen', videoSize: '4k', takeLength: 0, audioOffset: 0, fadeIn: 0, fadeOut: 0, copiedKey: null, getHandoffLook: () => ({ colors: [], stops: null, gradientType: 'angle', angle: 0 }), getAudioAnalyser: () => null } as unknown as Parameters<typeof ExportPopout>[0]));
+  for (const isMobile of [true, false]) {
+    expect(html(isMobile, 'video')).toContain('>Record video<');
+    expect(html(isMobile, 'gif')).toContain('>Record GIF<');
+  }
 });
