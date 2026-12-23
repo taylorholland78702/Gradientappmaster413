@@ -17,6 +17,9 @@ export const IS_DISPLAY_MODE = typeof window !== 'undefined' && new URLSearchPar
 // effect below strips the `preset` param from the URL after applying it,
 // so re-checking window.location.search later in the session would miss it.
 export const IS_STANDALONE_DISPLAY = IS_DISPLAY_MODE && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('preset');
+// The standalone player inside another website's frame (Share, Embed on a website). It is part of someone else's page, so it
+// takes no touches or clicks (a swipe scrolls that page), asks its visitors nothing, keeps flashing reduced and never signs in.
+export const IS_EMBED = IS_STANDALONE_DISPLAY && window.self !== window.top;
 export const DISPLAY_SYNC_KEY = 'wav-display-sync';
 // Separate, higher-frequency channel just for the handful of continuously-
 // ticking "AnimTime" fields (marble swirl, aurora bands, etc.) that

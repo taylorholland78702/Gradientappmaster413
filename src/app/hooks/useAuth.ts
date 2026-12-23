@@ -1,3 +1,4 @@
+import { IS_EMBED } from '../constants/displayMode';
 import { useCallback, useEffect, useState } from 'react';
 import { getFirebase } from '../../firebase';
 import type { Auth, User, AuthError } from 'firebase/auth';
@@ -82,6 +83,7 @@ export function useAuth() {
   // the initial gradient render rather than competing with it, while still
   // landing well before a user could plausibly reach the Presets tab.
   useEffect(() => {
+    if (IS_EMBED) return;
     let unsubscribe: (() => void) | undefined;
     let cancelled = false;
 

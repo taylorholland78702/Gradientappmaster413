@@ -2,6 +2,7 @@ import type { HandoffLook } from '../utils/handoff';
 import { useCalm, calmFilter } from '../hooks/useCalm';
 import { useKeepAwakeLock } from '../hooks/useKeepAwake';
 import { FlashWarning } from './FlashWarning';
+import { IS_EMBED } from '../constants/displayMode';
 import React from 'react';
 import { VideoResultDialog, type VideoResult } from './VideoResultDialog';
 import type { ChangeEvent, ComponentProps, MouseEvent as ReactMouseEvent, MutableRefObject, SetStateAction, TouchEvent, WheelEvent } from 'react';
@@ -158,7 +159,7 @@ export function GradientAppView(p: GradientAppViewParams) {
 
   return (
     <div
-      className="fixed inset-0 overflow-hidden bg-black flex"
+      className={`fixed inset-0 overflow-hidden flex ${IS_EMBED ? 'pointer-events-none' : 'bg-black'}`}
       {...dropHandlers}
       style={{ flexDirection: isMobile ? 'column' : 'row' }}
       ref={containerRef}
@@ -181,7 +182,7 @@ export function GradientAppView(p: GradientAppViewParams) {
           onTouchMove={handleTouchMove}
           onWheel={handleWheel}
           className="w-full h-full"
-          style={{ touchAction: 'none', opacity: hasRevealed ? 1 : 0, transition: 'opacity 900ms ease-out', filter: calmFilter(calm.colour) }}
+          style={{ touchAction: IS_EMBED ? 'auto' : 'none', opacity: hasRevealed ? 1 : 0, transition: 'opacity 900ms ease-out', filter: calmFilter(calm.colour) }}
         />
       </main>
       {!isMobile && isControlsVisible && <div className="relative z-10 flex-shrink-0">{dock}</div>}
@@ -217,7 +218,7 @@ export function GradientAppView(p: GradientAppViewParams) {
           repositioned now that it can't sit inline under the wordmark
           inside a card anymore (the rail is a slim strip with no room for
           it). Hidden while a drawer is open so it can't overlap one. */}
-      <FlashWarning reduceFlash={reduceFlash} setReduceFlash={setReduceFlash} />
+      {!IS_EMBED && <FlashWarning reduceFlash={reduceFlash} setReduceFlash={setReduceFlash} />}
       {isDraggingAudio && (
         <div className="fixed inset-0 z-[65] flex items-center justify-center pointer-events-none" style={{ backgroundColor: 'rgba(0, 0, 0, 0.55)' }} aria-hidden="true">
           <div className="px-5 py-3 text-[15px] font-semibold text-white border border-wav-line-strong bg-wav-surface">Drop to play</div>

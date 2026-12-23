@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from 'react';
-import { IS_DISPLAY_MODE, IS_STANDALONE_DISPLAY, DISPLAY_SYNC_KEY, DISPLAY_ANIM_SYNC_KEY } from '../constants/displayMode';
+import { IS_DISPLAY_MODE, IS_EMBED, IS_STANDALONE_DISPLAY, DISPLAY_SYNC_KEY, DISPLAY_ANIM_SYNC_KEY } from '../constants/displayMode';
 import type { useMiscState } from './state/useMiscState';
 import type { useHalftoneState } from './state/useHalftoneState';
 import type { useReactionDiffusionGridState } from './state/useReactionDiffusionGridState';
@@ -187,7 +187,7 @@ export function useDisplaySync({
   // The live output window is for a projector or a capture app: double-click takes it full screen, and the pointer hides itself
   // a couple of seconds after it stops moving so it never shows in the picture.
   useEffect(() => {
-    if (!IS_DISPLAY_MODE) return;
+    if (!IS_DISPLAY_MODE || IS_EMBED) return;
     let hideTimer: ReturnType<typeof setTimeout> | undefined;
     const showThenHide = () => {
       document.body.style.cursor = '';

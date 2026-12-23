@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { IS_EMBED } from '../constants/displayMode';
 
 // "Reduce flashing": an accessibility setting, kept per device (not in a look). When on, the beat reactions that can
 // strobe (contrast pulse, shake, palette snap, treble colour flips) are muted or slowed. It starts on for anyone whose
@@ -6,6 +7,8 @@ import { useCallback, useState } from 'react';
 const KEY = 'wavReduceFlash';
 
 function initial(): boolean {
+  // Visitors to a page with an embed were never asked, so they get the safe setting.
+  if (IS_EMBED) return true;
   try {
     const stored = localStorage.getItem(KEY);
     if (stored === '1') return true;

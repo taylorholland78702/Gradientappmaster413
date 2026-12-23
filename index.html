@@ -26,7 +26,29 @@
       <link rel="preconnect" href="https://fonts.googleapis.com">
       <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
       <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-      <style>html, body { height: 100%; margin: 0; background: #000; font-family: 'Space Grotesk', sans-serif; } #root { height: 100%; box-sizing: border-box; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }</style>
+      <style>html, body { height: 100%; margin: 0; background: #000; font-family: 'Space Grotesk', sans-serif; } #root { height: 100%; box-sizing: border-box; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }html.wav-embed, html.wav-embed body { background: transparent; }</style>
+      <script>
+        // Inside another website's frame (see IS_EMBED): let the frame's own colors show until the picture is ready, and stand in
+        // for storage when the browser blocks it for embedded sites, as private windows often do, so the app can still start.
+        if (window.self !== window.top && /[?&]display=1/.test(location.search) && /[?&]preset=/.test(location.search)) {
+          document.documentElement.classList.add('wav-embed');
+          ['localStorage', 'sessionStorage'].forEach(function (name) {
+            try { window[name].getItem('x'); } catch (e) {
+              var kept = {};
+              try {
+                Object.defineProperty(window, name, { configurable: true, value: {
+                  getItem: function (k) { return Object.prototype.hasOwnProperty.call(kept, k) ? kept[k] : null; },
+                  setItem: function (k, v) { kept[k] = String(v); },
+                  removeItem: function (k) { delete kept[k]; },
+                  clear: function () { kept = {}; },
+                  key: function (i) { return Object.keys(kept)[i] || null; },
+                  get length() { return Object.keys(kept).length; }
+                } });
+              } catch (e2) { /* nothing more to try */ }
+            }
+          });
+        }
+      </script>
     </head>
 
     <body>

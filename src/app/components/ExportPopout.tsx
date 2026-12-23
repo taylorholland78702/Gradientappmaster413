@@ -8,7 +8,7 @@ import { useGifLoop, GIF_LOOP_LENGTHS } from '../hooks/useGifLoop';
 import { AudioMeter } from './AudioMeter';
 import { PictureRate } from './PictureRate';
 import { cssBlock, svgFile, lottieJson, tokensJson, handoffShape, type HandoffLook } from '../utils/handoff';
-import { embedSnippet, type EmbedKind } from '../utils/shareExport';
+import { embedSnippet, EMBED_KINDS, type EmbedKind } from '../utils/shareExport';
 import { AUDIO_OFFSETS_MS } from '../utils/videoEncoding';
 import { wallpaperTarget, VIDEO_SIZES, VIDEO_TARGETS, TAKE_LENGTHS, INSTAGRAM_VIDEO, estimateTakeMegabytes, videoTargetById, type VideoSize, type VideoTargetId, type TakeLength } from '../constants/exportOptions';
 
@@ -49,7 +49,7 @@ export function ExportPopout({
   const aimed = target.id !== 'screen';
   const [tab, setTabState] = useState<SaveTab>(startTab ?? lastTab);
   const [kind, setKindState] = useState(startKind ?? lastKind);
-  const [embed, setEmbed] = useState<EmbedKind>('box');
+  const [embed, setEmbed] = useState<EmbedKind>('wide');
   const setTab = (t: SaveTab) => { lastTab = t; setTabState(t); };
   const setKind = (k: 'video' | 'gif') => { lastKind = k; setKindState(k); };
   // Sideways there is little height, so the tabs and the button share a row.
@@ -69,12 +69,13 @@ export function ExportPopout({
         <span className="text-[10px] text-wav-text-2" title="A snippet that shows this look, live, on any web page">Embed on a website</span>
         <ChoiceChips<EmbedKind>
           ariaLabel="Embed as"
-          options={[{ id: 'box', label: 'Box 16:9', title: 'A responsive 16:9 frame' }, { id: 'background', label: 'Background', title: 'Pinned behind the whole page' }]}
+          options={EMBED_KINDS}
           value={embed}
           onChange={setEmbed}
         />
+        <p className="text-[10px] text-wav-text-3">Paste the code where your site takes HTML. The look you see now plays there live, without sound.</p>
       </div>
-      {footer(<button onClick={() => copyText(`embed-${embed}`, embedSnippet(currentPlayerUrl(), embed))} className={MAIN}>{copiedKey === `embed-${embed}` ? 'Copied' : 'Copy embed code'}</button>)}
+      {footer(<button onClick={() => copyText(`embed-${embed}`, embedSnippet(currentPlayerUrl(), embed, getHandoffLook().colors))} className={MAIN}>{copiedKey === `embed-${embed}` ? 'Copied' : 'Copy embed code'}</button>)}
   </>);
   if (tab === 'video') return (<>
       <ChoiceChips ariaLabel="Record as" options={[{ id: 'video', label: 'Video' }, { id: 'gif', label: 'GIF' }]} value={kind} onChange={setKind} />
