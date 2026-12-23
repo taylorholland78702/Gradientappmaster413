@@ -100,7 +100,7 @@ const PaletteStopsEditorInner: React.FC<PaletteStopsEditorProps> = ({
       )}
 
       {/* Live preview of the exact ramp with one draggable handle per palette color underneath. */}
-      <div className="px-[7px]">
+      <div data-drag-row className="px-[7px]">
         <div className="h-4 w-full border border-wav-line" style={{ background }} aria-hidden="true" />
         <div ref={trackRef} className="relative h-5 w-full touch-none select-none">
           {current.map((pos, i) => (

@@ -15,7 +15,7 @@ export const AngleDial: React.FC<{
   const turn = (value / max) * 360;
   const nudge = (d: number) => onChange((((Math.round(value + d) % max) + max) % max));
   return (
-    <div className="grid grid-cols-[4.75rem_minmax(0,1fr)_3rem] items-center gap-1">
+    <div data-drag-row className="grid grid-cols-[4.75rem_minmax(0,1fr)_3rem] items-center gap-1">
       <label className="text-[10px] text-white leading-[1.15]">{label}:</label>
       <div className="flex justify-center">
         <div

@@ -334,7 +334,7 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
             {/* Four bands. The bar is both the live level and the gain: drag it to set how hard the band reacts. */}
             <div className="flex gap-2.5 items-start overflow-hidden">
               {BANDS.map(b => (
-                <div key={b.key} className="flex flex-col items-center gap-2 w-0 flex-1 min-w-0 px-2 pt-2.5 pb-3 bg-wav-field">
+                <div key={b.key} data-drag-row className="flex flex-col items-center gap-2 w-0 flex-1 min-w-0 px-2 pt-2.5 pb-3 bg-wav-field">
                   <div className="flex flex-col items-center leading-tight" title={b.hint}>
                     <span className="text-[10px] text-wav-text-2 font-medium">{b.label}</span>
                     <span className="text-[9px] text-wav-text-3 tabular-nums">{b.gain.toFixed(1)}×</span>
@@ -433,7 +433,7 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
                     {audioBindings.map((b) => {
                       const bindingName = bindingLabel(b.param);
                       return (
-                        <div key={b.id} className="flex flex-col gap-2 bg-wav-field px-2 py-2">
+                        <div key={b.id} data-drag-row className="flex flex-col gap-2 bg-wav-field px-2 py-2">
                           <div className="flex items-start justify-between gap-2">
                             <span className="text-[10px] text-white min-w-0 break-words">{bindingName}</span>
                             <button
