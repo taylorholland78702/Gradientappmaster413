@@ -4,6 +4,7 @@ import { PicturePicker, type PictureSheet } from './PicturePicker';
 import gradientPictures from '../../assets/gradient-pictures.webp';
 import { GRADIENT_GROUPS, GRADIENT_PICTURE_COLUMNS, GRADIENT_PICTURE_ORDER } from '../constants/gradientGroups';
 import { MODE_PICTURE_COLUMNS, MODE_PICTURE_ORDER } from '../constants/modePictures';
+import { padY, useDrawnFlipped } from '../utils/drawnFlip';
 import { ArrowClockwise, ArrowCounterClockwise, CaretRight, Shuffle } from '@phosphor-icons/react';
 import { type ColorRGB, type GradientType, FULL_GRADIENT_TYPES, STYLE_FIELD_GRADIENT_TYPES, GRADIENT_FAMILIES, familyOf } from '../constants/gradientEffects';
 import { GRADIENT_LOOKS, type GradientLook } from '../constants/gradientLooks';
@@ -352,6 +353,7 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
   // block (Radial/Angle/Grid) rather than as one global switch, so it's a
   // per-gradient setting: each type remembers its own on/off state and the
   // control only ever appears alongside that type's own sliders.
+  const drawnFlipped = useDrawnFlipped();
   const renderHardEdgeToggle = (value: boolean, setValue: (v: boolean) => void) => (
     <div className="flex items-center justify-between">
       <label className="text-[10px] text-white whitespace-nowrap" title="Flat solid bands with hard cuts instead of a smooth blend">Hard Edge:</label>
@@ -694,7 +696,7 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
         {gradientType === 'angle' && (
           <div className="w-full flex flex-col gap-2 px-1.5 py-1 [&>*:last-child]:mb-0">
             {renderHardEdgeToggle(angleHardEdge, setAngleHardEdge)}
-            <PointPad label="Center" x={angleCenterX} y={angleCenterY} onChange={(x, y) => { setAngleCenterX(x); setAngleCenterY(y); }} />
+            <PointPad label="Center" x={angleCenterX} y={padY(angleCenterY, drawnFlipped)} onChange={(x, y) => { setAngleCenterX(x); setAngleCenterY(padY(y, drawnFlipped)); }} />
           </div>
         )}
         

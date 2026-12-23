@@ -24,6 +24,7 @@ import { runGLEffectChain, type GLEffectStage } from './effects/glEffectPipeline
 import { detectLiquidGLSupport, getLiquidGLStage } from './effects/applyLiquidGL';
 import { detectBlurGLSupport, getBlurZoomGLStage, getBlurRadialGLStage } from './effects/applyBlurGL';
 import { detectNoiseGLSupport, getNoiseGLStage } from './gradients/drawNoiseGL';
+import { chainFlips, setDrawnFlipped } from '../utils/drawnFlip';
 import { detectAngleGLSupport, getAngleGLStage } from './gradients/drawAngleGL';
 import { detectCausticsGLSupport, getCausticsGLStage } from './gradients/drawCausticsGL';
 import { detectMarbleGLSupport, getMarbleGLStage } from './gradients/drawMarbleGL';
@@ -690,6 +691,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     // per-effect path unchanged if ineligible or if the pipeline throws.
     let effectStartIndex = 0;
     let gradientHandledByPipeline = false;
+    let drawnFlipped = false;
     const gradientStage = gradientType ? getGradientGLStage(gradientType, drawCtx) : null;
     if (gradientStage) {
       const shimmerActive = isAudioEnabled && isAudioReactive && audioTrebleLevel > 12;
@@ -727,7 +729,10 @@ export function useCanvasDraw(params: CanvasDrawParams) {
         lookahead++;
       }
       gradientHandledByPipeline = runGLEffectChain(runStages, canvas, ctx, displayWidth, displayHeight);
-      if (gradientHandledByPipeline) effectStartIndex = lookahead;
+      if (gradientHandledByPipeline) {
+        effectStartIndex = lookahead;
+        drawnFlipped = chainFlips(runStages.length);
+      }
       // The lookahead loop above called buildEffectCtx on every peeked
       // effect (including the one that broke the loop, e.g. a needsImageData
       // effect like Halftone) to check GL eligibility — before this GL
@@ -743,6 +748,8 @@ export function useCanvasDraw(params: CanvasDrawParams) {
       // untouched by this, so nothing already in flight is invalidated.
       effectCtxCache.clear();
     }
+
+    setDrawnFlipped(drawnFlipped);
 
     if (!gradientHandledByPipeline) {
       let gradientDrawFn = gradientType ? GRADIENT_DRAW_FNS[gradientType] : undefined;
