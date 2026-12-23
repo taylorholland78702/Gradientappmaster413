@@ -644,7 +644,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                   <SliderRow label="Drift:" title="A hand-held sway of the whole frame." value={crtDrift} onChange={setCrtDrift} min="0" max="1" step="0.05" />
                   <SliderRow label="Curve:" title="How much the picture bulges like a tube face, with the corners falling into shadow." value={crtCurve} onChange={setCrtCurve} min="0" max="1" step="0.05" />
                   <SliderRow label="Glow:" title="Phosphor glow around bright areas." value={crtGlow} onChange={setCrtGlow} min="0" max="1" step="0.05" />
-                  <SliderRow label="Bleed:" title="How far colour smears sideways, like a composite signal." value={crtBleed} onChange={setCrtBleed} min="0" max="1" step="0.05" />
+                  <SliderRow label="Bleed:" title="How far color smears sideways, like a composite signal." value={crtBleed} onChange={setCrtBleed} min="0" max="1" step="0.05" />
                   <SliderRow label="Flicker:" title="How much the brightness jitters from frame to frame." value={crtFlicker} onChange={setCrtFlicker} min="0" max="1" step="0.05" />
                 </EffectSection>
               )}
@@ -865,7 +865,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                     <>
                       <SliderRow label="Blocks:" title="How many blocks jump at once." value={glitchBlocksCount} onChange={setGlitchBlocksCount} min="1" max="40" step="1" />
                       <SliderRow label="Shift:" title="How far a block can jump, as a share of the width." value={glitchBlocksShift} onChange={setGlitchBlocksShift} min="0" max="50" step="1" />
-                      <SliderRow label="Split:" title="How far the colour channels are pulled apart." value={glitchBlocksSplit} onChange={setGlitchBlocksSplit} min="0" max="30" step="1" />
+                      <SliderRow label="Split:" title="How far the color channels are pulled apart." value={glitchBlocksSplit} onChange={setGlitchBlocksSplit} min="0" max="30" step="1" />
                       <SliderRow label="Blocks Speed:" title="How often the blocks change. Zero freezes them." value={glitchBlocksSpeed} onChange={setGlitchBlocksSpeed} min="0" max="3" step="0.1" />
                     </>
                   )}
@@ -957,8 +957,8 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 <EffectSection id="heat-halo" label="Heat Halo" isMulti={isMulti} expanded={!collapsedEffects.has('heat-halo')} onToggle={toggleEffectCollapsed}>
                   <TabGrid ariaLabel="Heat Halo looks" value={null} onChange={(name) => applyLook(HEAT_HALO_LOOKS.find(l => l.name === name)!.values)} options={HEAT_HALO_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <TabGrid ariaLabel="heatHaloMode" value={heatHaloMode} onChange={setHeatHaloMode} options={[{ id: 'glow', label: 'Glow' }, { id: 'mirror', label: 'Mirror' }]} />
-                  <SliderRow label="Size:" title="How far the coloured halo spreads around each bright shape." value={heatHaloSize} onChange={setHeatHaloSize} min="6" max="80" step="1" />
-                  <SliderRow label="Glow:" title="How strongly the halo is coloured. Low leaves it pale." value={heatHaloGlow} onChange={setHeatHaloGlow} min="0.2" max="1.5" step="0.05" />
+                  <SliderRow label="Size:" title="How far the colored halo spreads around each bright shape." value={heatHaloSize} onChange={setHeatHaloSize} min="6" max="80" step="1" />
+                  <SliderRow label="Glow:" title="How strongly the halo is colored. Low leaves it pale." value={heatHaloGlow} onChange={setHeatHaloGlow} min="0.2" max="1.5" step="0.05" />
                 </EffectSection>
               )}
               {activeEffects.includes('thin-film') && (
@@ -1051,7 +1051,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                   <TabGrid ariaLabel="tileWallMode" value={tileWallMode} onChange={setTileWallMode} options={[{ id: 'same', label: 'Same' }, { id: 'mix', label: 'Mix' }]} />
                   <SliderRow label="Grid:" title="Tiles across and down." value={tileWallGrid} onChange={setTileWallGrid} min="2" max="6" step="1" />
                   <SliderRow label="Gap:" title="Space between tiles, in pixels." value={tileWallGap} onChange={setTileWallGap} min="0" max="12" step="1" />
-                  <SliderRow label="Spread:" title="How different the tiles are from each other in timing and colour." value={tileWallSpread} onChange={setTileWallSpread} min="0" max="1" step="0.05" />
+                  <SliderRow label="Spread:" title="How different the tiles are from each other in timing and color." value={tileWallSpread} onChange={setTileWallSpread} min="0" max="1" step="0.05" />
                 </EffectSection>
               )}
               {activeEffects.includes('row-slide') && (
@@ -1084,7 +1084,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 <EffectSection id="backdrop" label="Backdrop" isMulti={isMulti} expanded={!collapsedEffects.has('backdrop')} onToggle={toggleEffectCollapsed}>
                   <TabGrid ariaLabel="Backdrop looks" value={null} onChange={(name) => applyLook(BACKDROP_LOOKS.find(l => l.name === name)!.values)} options={BACKDROP_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <TabGrid ariaLabel="backdropMode" value={backdropMode} onChange={setBackdropMode} options={[{ id: 'glow', label: 'Glow' }, { id: 'tint', label: 'Tint' }]} />
-                  <SliderRow label="Theme:" title="Which backdrop: 1 Glass, 2 Dawn, 3 Dusk, 4 Aurora, 5 Grove, 6 Ember. It is separate from your palette, so you can swap moods without changing colours." value={backdropTheme} onChange={setBackdropTheme} min="1" max="6" step="1" />
+                  <SliderRow label="Theme:" title="Which backdrop: 1 Glass, 2 Dawn, 3 Dusk, 4 Aurora, 5 Grove, 6 Ember. It is separate from your palette, so you can swap moods without changing colors." value={backdropTheme} onChange={setBackdropTheme} min="1" max="6" step="1" />
                   <SliderRow label="Amount:" title="How strongly the backdrop shows." value={backdropAmount} onChange={setBackdropAmount} min="0" max="1" step="0.05" />
                 </EffectSection>
               )}
@@ -1137,7 +1137,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                   {impastoMode === 'bevel' && (
                     <>
                       <TabGrid ariaLabel="Bevel looks" value={null} onChange={(name) => applyLook(BEVEL_LOOKS.find(l => l.name === name)!.values)} options={BEVEL_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
-                    <SliderRow label="Fringe:" title="How far the colours split into a thin rainbow along each bevelled edge. Bevel mode only." value={impastoFringe} onChange={setImpastoFringe} min="0" max="1" step="0.05" />
+                    <SliderRow label="Fringe:" title="How far the colors split into a thin rainbow along each beveled edge. Bevel mode only." value={impastoFringe} onChange={setImpastoFringe} min="0" max="1" step="0.05" />
                     </>
                   )}
                   <SliderRow label="Strength:" value={impastoStrength} onChange={setImpastoStrength} min="1" max="7" step="0.1" />
@@ -1225,8 +1225,8 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                   <span className="text-[10px] text-wav-text-3 pt-0.5" title="Five controls that shape the look">Look console</span>
                   <SliderRow label="Strength:" title="How strongly the look bends the picture." value={photoLookAmount} onChange={setPhotoLookAmount} min="0" max="1" step="0.05" />
                   <SliderRow label="Carrier size:" title="How coarse the lines and bands of the look are." value={photoLookSize} onChange={setPhotoLookSize} min="0.5" max="3" step="0.1" />
-                  <SliderRow label="Colour phase:" title="Tints the picture with one colour that turns around the colour wheel as you move it. Zero leaves the colours alone." value={photoLookPhase} onChange={setPhotoLookPhase} min="0" max="1" step="0.01" />
-                  <SliderRow label="Chroma:" title="How vivid the colours are. 1 leaves them as they are, lower fades toward grey, higher pushes them harder." value={photoLookChroma} onChange={setPhotoLookChroma} min="0" max="2" step="0.05" />
+                  <SliderRow label="Color phase:" title="Tints the picture with one color that turns around the color wheel as you move it. Zero leaves the colors alone." value={photoLookPhase} onChange={setPhotoLookPhase} min="0" max="1" step="0.01" />
+                  <SliderRow label="Chroma:" title="How vivid the colors are. 1 leaves them as they are, lower fades toward gray, higher pushes them harder." value={photoLookChroma} onChange={setPhotoLookChroma} min="0" max="2" step="0.05" />
                   <SliderRow label="Glow:" title="A soft halo of light around the bright parts of the look." value={photoLookGlow} onChange={setPhotoLookGlow} min="0" max="1" step="0.05" />
                 </EffectSection>
               )}
@@ -1241,8 +1241,8 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                   <TabGrid ariaLabel="polarMode" value={polarMode} onChange={setPolarMode} options={[{ id: 'tunnel', label: 'Tunnel' }, { id: 'unwrap', label: 'Unwrap' }]} />
                   <SliderRow label="Repeat:" title="How many times the picture is tiled around the point." value={polarRepeat} onChange={setPolarRepeat} min="1" max="6" step="1" />
                   <SliderRow label="Twist:" title="How much the tiling spirals." value={polarTwist} onChange={setPolarTwist} min="0" max="1" step="0.05" />
-                  <SliderRow label="Point X:" title="The centre of the warp, left to right." value={polarX} onChange={setPolarX} min="0" max="100" step="1" />
-                  <SliderRow label="Point Y:" title="The centre of the warp, top to bottom." value={polarY} onChange={setPolarY} min="0" max="100" step="1" />
+                  <SliderRow label="Point X:" title="The center of the warp, left to right." value={polarX} onChange={setPolarX} min="0" max="100" step="1" />
+                  <SliderRow label="Point Y:" title="The center of the warp, top to bottom." value={polarY} onChange={setPolarY} min="0" max="100" step="1" />
                   <SliderRow label="Speed:" title="How fast the picture flows. Zero freezes it." value={polarSpeed} onChange={setPolarSpeed} min="0" max="3" step="0.1" />
                 </EffectSection>
               )}
@@ -1316,7 +1316,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 <EffectSection id="vhs" label="VHS" isMulti={isMulti} expanded={!collapsedEffects.has('vhs')} onToggle={toggleEffectCollapsed}>
                   <TabGrid ariaLabel="Vhs looks" value={null} onChange={(name) => applyLook(VHS_LOOKS.find(l => l.name === name)!.values)} options={VHS_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <SliderRow label="Intensity:" value={vhsGlitchIntensity} onChange={setVhsGlitchIntensity} min="0" max="1" step="0.05" />
-                  <SliderRow label="Bleed:" title="How far colour smears sideways off its edges." value={vhsBleed} onChange={setVhsBleed} min="0" max="1" step="0.05" />
+                  <SliderRow label="Bleed:" title="How far color smears sideways off its edges." value={vhsBleed} onChange={setVhsBleed} min="0" max="1" step="0.05" />
                   <SliderRow label="Noise:" title="Tape snow over the whole picture." value={vhsNoise} onChange={setVhsNoise} min="0" max="1" step="0.05" />
                   <SliderRow label="Tracking:" title="The skewed, static-filled band along the bottom." value={vhsTracking} onChange={setVhsTracking} min="0" max="1" step="0.05" />
                   <SliderRow label="Dropouts:" title="Short white streaks where the tape lost the signal." value={vhsDropouts} onChange={setVhsDropouts} min="0" max="1" step="0.05" />

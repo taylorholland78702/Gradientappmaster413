@@ -92,7 +92,7 @@ export const HEAT_HALO_LOOKS: EffectLook[] = [
   { name: 'Thermal', values: { heatHaloSize: 30, heatHaloGlow: 0.8 } },
   { name: 'Soft Bloom', values: { heatHaloSize: 60, heatHaloGlow: 0.6 } },
   { name: 'Tight Core', values: { heatHaloSize: 12, heatHaloGlow: 1.1 } },
-  { name: 'Deep Colour', values: { heatHaloSize: 40, heatHaloGlow: 1.4 } },
+  { name: 'Deep Color', values: { heatHaloSize: 40, heatHaloGlow: 1.4 } },
 ];
 
 export const THIN_FILM_LOOKS: EffectLook[] = [

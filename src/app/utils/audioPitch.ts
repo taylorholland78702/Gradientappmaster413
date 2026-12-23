@@ -10,9 +10,9 @@ import { hzToMidi, noteName, type PitchReading } from './pitchDetect';
 export type PitchMode = 'off' | 'colour' | 'size' | 'both';
 export const PITCH_MODES: { id: PitchMode; label: string; hint: string }[] = [
   { id: 'off', label: 'Off', hint: 'The picture ignores which note is sounding' },
-  { id: 'colour', label: 'Colour', hint: 'Each note turns the palette to its own hue' },
+  { id: 'colour', label: 'Color', hint: 'Each note turns the palette to its own hue' },
   { id: 'size', label: 'Size', hint: 'Low notes swell the picture, high notes shrink it' },
-  { id: 'both', label: 'Both', hint: 'Colour and size follow the note' },
+  { id: 'both', label: 'Both', hint: 'Color and size follow the note' },
 ];
 const KEY = 'wavPitchMode';
 const valid = (v: unknown): v is PitchMode => v === 'off' || v === 'colour' || v === 'size' || v === 'both';

@@ -25,7 +25,7 @@ export const FlashWarning: React.FC<{ reduceFlash: boolean; setReduceFlash: (on:
       <div className="w-full max-w-sm bg-wav-surface border border-wav-line-strong p-4 flex flex-col gap-3 text-white">
         <h2 id="flash-warning-title" className="text-[15px] font-semibold">Flashing lights</h2>
         <p className="text-[13px] text-wav-text-2 leading-snug">
-          wāv can pulse, shake and flip colours in time with music, which may trigger seizures in people with photosensitive
+          wāv can pulse, shake and flip colors in time with music, which may trigger seizures in people with photosensitive
           epilepsy. Reduce flashing mutes those reactions. You can change it any time in the Audio tab.
         </p>
         <div className="flex gap-2">

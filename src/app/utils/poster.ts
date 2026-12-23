@@ -5,7 +5,7 @@ export type PosterType = 'bold' | 'light' | 'mono' | 'serif';
 export type PosterShape = 'portrait' | 'tall' | 'square' | 'wide';
 export interface PosterConfig { headline: string; subline: string; layout: PosterLayout; type: PosterType; shape: PosterShape }
 
-export const POSTER_LAYOUTS: { id: PosterLayout; label: string }[] = [{ id: 'off', label: 'Off' }, { id: 'bottom', label: 'Bottom' }, { id: 'centre', label: 'Centre' }, { id: 'top', label: 'Top' }];
+export const POSTER_LAYOUTS: { id: PosterLayout; label: string }[] = [{ id: 'off', label: 'Off' }, { id: 'bottom', label: 'Bottom' }, { id: 'centre', label: 'Center' }, { id: 'top', label: 'Top' }];
 export const POSTER_TYPES: { id: PosterType; label: string }[] = [{ id: 'bold', label: 'Bold' }, { id: 'light', label: 'Light' }, { id: 'mono', label: 'Mono' }, { id: 'serif', label: 'Serif' }];
 // Sizes are print-friendly: 2160 on the short side (7.2 in at 300 dpi).
 export const POSTER_SHAPES: { id: PosterShape; label: string; w: number; h: number }[] = [

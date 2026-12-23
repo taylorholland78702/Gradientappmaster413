@@ -222,7 +222,7 @@ export const GRADIENT_DISPLAY_NAMES: Record<string, string> = {
   warpgrid: 'Warp Grid',
   constellation: 'Constellations',
   starfield: 'Starfield',
-  colorblocks: 'Colour Blocks',
+  colorblocks: 'Color Blocks',
   washes: 'Washes',
   armillary: 'Armillary',
   fibsphere: 'Spiral Sphere',

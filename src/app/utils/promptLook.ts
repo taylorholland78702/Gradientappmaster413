@@ -55,7 +55,7 @@ export function lookFromPrompt(text: string, seed = 0): PromptResult | null {
   const palScores = PALETTES.map(p => ({ p, n: count(p) })).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
   const named = palScores[0]?.p;
   const pal = named ?? PALETTES.find(p => p.name === MOOD_PALETTE[mood?.name ?? '']) ?? PALETTES[hash(ws.join(' ')) % PALETTES.length];
-  if (named) { understood.push(`${pal.name} colours`); matched++; } else understood.push(`${pal.name} colours (a guess)`);
+  if (named) { understood.push(`${pal.name} colors`); matched++; } else understood.push(`${pal.name} colors (a guess)`);
   if (mood) { understood.push(`${mood.name} mood`); matched++; }
   // A second mood adds its gradients too, so "dark and dreamy" draws from both.
   const second = moods[1] && moods[1].n >= (moods[0]?.n ?? 0) ? moods[1].m : null;

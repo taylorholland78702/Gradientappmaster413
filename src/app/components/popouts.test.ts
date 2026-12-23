@@ -78,7 +78,7 @@ describe('ExportPopout', () => {
 
   it('has a Poster row with headline, layout, type and shape', () => {
     expect(poster).toContain('Poster headline');
-    expect(groupLabels(poster, 'Poster layout')).toEqual(['Off', 'Bottom', 'Centre', 'Top']);
+    expect(groupLabels(poster, 'Poster layout')).toEqual(['Off', 'Bottom', 'Center', 'Top']);
     expect(groupLabels(poster, 'Poster type')).toEqual(['Bold', 'Light', 'Mono', 'Serif']);
     expect(groupLabels(poster, 'Poster shape')).toEqual(['4:5', '9:16', '1:1', '16:9']);
     expect(poster).toContain('Save poster');

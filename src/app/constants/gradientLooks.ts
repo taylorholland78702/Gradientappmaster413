@@ -195,7 +195,7 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Moss', colors: ['#020a03', '#1bcc23', '#8cff58', '#ffffff'], speed: 1.3 },
   ],
   isoblocks: [
-    { name: 'Grey Cubes', colors: ['#0a0a0a', '#3a3a3a', '#9a9a9a', '#f2f2f2'] },
+    { name: 'Gray Cubes', colors: ['#0a0a0a', '#3a3a3a', '#9a9a9a', '#f2f2f2'] },
     { name: 'Toy Blocks', colors: ['#14081f', '#e63946', '#ffd60a', '#2f6bff'], speed: 1.2 },
     { name: 'Sand Cubes', colors: ['#1a1208', '#7a5a2a', '#d8b878', '#fff4dc'] },
     { name: 'Cobalt', colors: ['#0a0a0a', '#3a3a3a', '#9a9a9a', '#f2f2f2'], speed: 1.2 },
@@ -483,7 +483,7 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Violet', colors: ['#09020a', '#490a5a', '#c13ae8', '#faeaff'], speed: 1.2 },
   ],
   terrace: [
-    { name: 'Flavours', colors: ['#1a0a08', '#e8301a', '#ff9a2a', '#2a5ae0'] },
+    { name: 'Flavors', colors: ['#1a0a08', '#e8301a', '#ff9a2a', '#2a5ae0'] },
     { name: 'Sand Terrace', colors: ['#2a1808', '#c8782a', '#f0d098', '#2a8a9a'], speed: 1.2 },
     { name: 'Berry Terrace', colors: ['#0a0414', '#7a1a5a', '#ff4a8a', '#ffd8a8'] },
     { name: 'Lagoon', colors: ['#081a14', '#1ae8a3', '#2aedff', '#e0602a'], speed: 1.2 },
@@ -727,7 +727,7 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Bone & Ink', colors: ['#0c0c0c', '#efe9dc', '#7a7468', '#2a2825'] },
   ],
   brushbloom: [
-    { name: 'Colour Cycles', colors: ['#e4d6b8', '#e8433a', '#2f6fd0', '#f2a516'] },
+    { name: 'Color Cycles', colors: ['#e4d6b8', '#e8433a', '#2f6fd0', '#f2a516'] },
     { name: 'Poppy Field', colors: ['#efe4cc', '#d8372b', '#f08a24', '#7a1f3d'] },
     { name: 'Lagoon Bloom', colors: ['#e6ecdd', '#23a6b8', '#1f5fe0', '#f0b429'] },
     { name: 'Dark Bloom', colors: ['#0e0b14', '#ff4f81', '#ffb429', '#33c4d6'] },
@@ -946,7 +946,7 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
   ],
   bokeh: [
     { name: 'City', colors: ['#05040f', '#ffb347', '#ff5e9c', '#5ec8ff', '#ffe66d'], scale: 0.9 },
-    { name: 'Harbour', colors: ['#030b14', '#2fa3ff', '#1de9b6', '#ffd166', '#ff6b6b'] },
+    { name: 'Harbor', colors: ['#030b14', '#2fa3ff', '#1de9b6', '#ffd166', '#ff6b6b'] },
     { name: 'Fairy', colors: ['#07040f', '#c58bff', '#ff9ee6', '#9ee6ff', '#fff2a8'], speed: 0.7 },
     { name: 'Rain Window', colors: ['#03060e', '#3a6aa8', '#8ab8e8', '#e8f4ff', '#ffd166'], scale: 1.1, speed: 0.8 },
     { name: 'Festival', colors: ['#080308', '#ff9a2a', '#ffd166', '#ff5e5e', '#fff0c8'], scale: 0.8 },

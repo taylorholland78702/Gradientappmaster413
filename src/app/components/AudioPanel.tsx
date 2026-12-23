@@ -363,10 +363,10 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
                 <button onClick={() => setPaletteBeatEnabled(!paletteBeatEnabled)} title="Shift palette on beat" aria-pressed={paletteBeatEnabled} className={toggle(paletteBeatEnabled, 'flex-1')}>Palette</button>
               </div>
               <div className="flex items-center justify-between gap-2 pt-1">
-                <label className="text-[10px] text-wav-text-2" title="Mutes shake, palette snaps, treble colour flips, and softens and slows the contrast and zoom pulses">Reduce flashing</label>
+                <label className="text-[10px] text-wav-text-2" title="Mutes shake, palette snaps, treble color flips, and softens and slows the contrast and zoom pulses">Reduce flashing</label>
                 <Switch on={reduceFlash} onChange={setReduceFlash} label="Reduce flashing" />
               </div>
-              <SliderRow label="Colour drift" title="While sound plays, the palette slowly turns through the hues. Turn it down to keep your colours exactly as you chose them." value={audioHueDrift} onChange={setAudioHueDrift} min={0} max={1} step={0.01} />
+              <SliderRow label="Color drift" title="While sound plays, the palette slowly turns through the hues. Turn it down to keep your colors exactly as you chose them." value={audioHueDrift} onChange={setAudioHueDrift} min={0} max={1} step={0.01} />
               <SliderRow label="Noise floor" title="Steady background sound (room tone, a fan, a hissy mic) is ignored, so the picture settles in quiet passages and still moves on music, beats and voices. Raise it until a quiet room goes still." value={noiseFloor} onChange={setNoiseFloorValue} min={0} max={1} step={0.01} />
               <SliderRow label="Sync delay" title="If the picture moves before you hear the sound (Bluetooth speakers or headphones, a TV, AirPlay), raise this until they line up. It can only delay the picture, never move it earlier." value={syncMs} onChange={setSyncMs} min={0} max={AUDIO_SYNC_MAX_MS} step={10} />
             </div>
@@ -612,7 +612,7 @@ function PitchControls() {
     : 'Listening for a clear note (works best with one voice or instrument)';
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[10px] text-wav-text-2 font-medium" title="Sing or play a note and the picture follows it: each note has its own colour, and low notes make the picture bigger">Follow the note</span>
+      <span className="text-[10px] text-wav-text-2 font-medium" title="Sing or play a note and the picture follows it: each note has its own color, and low notes make the picture bigger">Follow the note</span>
       <ChoiceChips
         ariaLabel="Follow the note"
         options={PITCH_MODES.map(m => ({ id: m.id, label: m.label, title: m.hint }))}

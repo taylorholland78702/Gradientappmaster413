@@ -16,7 +16,7 @@ export function PromptLookRow({ loadLook }: { loadLook: (preset: { id: string; n
   };
   return (
     <div className="flex flex-col gap-1.5 border-b border-wav-line-strong px-3 py-2">
-      <span className="text-[10px] text-wav-text-2" title="Describe the mood, colours and texture in a few words">Describe a look</span>
+      <span className="text-[10px] text-wav-text-2" title="Describe the mood, colors and texture in a few words">Describe a look</span>
       <form className="flex items-center gap-1.5" onSubmit={(e) => { e.preventDefault(); make(0); }}>
         <input
           aria-label="Describe a look"
@@ -31,7 +31,7 @@ export function PromptLookRow({ loadLook }: { loadLook: (preset: { id: string; n
       {result && (
         <div className="flex flex-col gap-1">
           <p className="text-[10px] text-wav-text-3">
-            {result.matched === 0 ? 'Nothing here was a word I know, so this is a guess. Try colours, moods and textures.' : `Understood: ${result.understood.join(', ')}.`}
+            {result.matched === 0 ? 'Nothing here was a word I know, so this is a guess. Try colors, moods and textures.' : `Understood: ${result.understood.join(', ')}.`}
           </p>
           <button type="button" onClick={() => make(seed + 1)} className="wav-tap self-start text-[10px] text-wav-text-3 hover:text-white transition-colors">Make another</button>
         </div>

@@ -212,14 +212,14 @@ function HandoffRow({ getLook, copiedKey, copyText }: { getLook: () => HandoffLo
   const hint = shape === 'conic' ? 'a sweep (Lottie shows it as a turning ramp)' : shape === 'radial' ? 'a glow from the middle' : 'a ramp at this angle';
   return (
     <div className={SECTION}>
-      <span className="text-[10px] text-wav-text-2" title="This look's colours and overall shape, for a design tool or a website">Design handoff</span>
+      <span className="text-[10px] text-wav-text-2" title="This look's colors and overall shape, for a design tool or a website">Design handoff</span>
       <div className="grid grid-cols-2 gap-1">
         <button onClick={() => copyText('handoff-css', cssBlock(getLook()))} title="CSS custom properties and the gradient" className={choice(copiedKey === 'handoff-css', 'min-w-0')}>{copiedKey === 'handoff-css' ? 'Copied' : 'Copy CSS'}</button>
         <button onClick={() => copyText('handoff-tokens', tokensJson(getLook()))} title="The palette as design tokens (JSON)" className={choice(copiedKey === 'handoff-tokens', 'min-w-0')}>{copiedKey === 'handoff-tokens' ? 'Copied' : 'Copy tokens'}</button>
         <button onClick={() => saveText('wav-gradient.svg', svgFile(getLook()), 'image/svg+xml')} title="A 1920 × 1080 vector file" className={choice(false, 'min-w-0')}>Save SVG</button>
         <button onClick={() => saveText('wav-gradient.json', lottieJson(getLook()), 'application/json')} title="A 4 second looping Lottie animation" className={choice(false, 'min-w-0')}>Save Lottie</button>
       </div>
-      <p className="text-[10px] text-wav-text-3">Colours and shape only: {hint}. The live pattern is drawn by the app and cannot be written out.</p>
+      <p className="text-[10px] text-wav-text-3">Colors and shape only: {hint}. The live pattern is drawn by the app and cannot be written out.</p>
     </div>
   );
 }
