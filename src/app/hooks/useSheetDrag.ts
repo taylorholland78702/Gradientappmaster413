@@ -61,7 +61,8 @@ export function useSheetDrag({ drawerRef, heights, tab, onClose }: { drawerRef: 
 
 /** While a slider in the phone panel is being moved, everything in the panel but that slider's row steps aside so the
  *  artwork can be seen (see [data-sliding] in index.css). It starts with the first real change, not the touch, so scrolling
- *  over a slider never triggers it. */
+ *  over a slider never triggers it. Dials, pads, audio faders and the palette ramp do the same: the part marked
+ *  data-drag-row stays, once the finger has moved a few pixels, so a tap does not blink the panel. */
 export function useSlideAside(el: HTMLElement | null) {
   useEffect(() => {
     if (!el) return;
@@ -71,24 +72,50 @@ export function useSlideAside(el: HTMLElement | null) {
     const input = (e: Event) => {
       if (!isDown || row || !(e.target instanceof HTMLInputElement) || e.target.type !== 'range') return;
       row = e.target.closest<HTMLElement>('[data-slider-row]');
+      stepAside();
+    };
+    const stepAside = () => {
       if (!row) return;
       row.dataset.slidingRow = '';
       el.dataset.sliding = '';
     };
     const up = () => {
       isDown = false;
+      press = null;
       if (row) delete row.dataset.slidingRow;
       row = null;
       delete el.dataset.sliding;
     };
+    // The drawn controls (role="slider") capture the pointer and never scroll, so pointer events are safe for them.
+    let press: { x: number; y: number; row: HTMLElement } | null = null;
+    const pointerDown = (e: globalThis.PointerEvent) => {
+      const control = (e.target as Element).closest('[role="slider"]');
+      const keep = control?.closest<HTMLElement>('[data-drag-row]');
+      press = keep && el.contains(keep) ? { x: e.clientX, y: e.clientY, row: keep } : null;
+    };
+    const pointerMove = (e: globalThis.PointerEvent) => {
+      if (!press || row || Math.hypot(e.clientX - press.x, e.clientY - press.y) < 4) return;
+      row = press.row;
+      stepAside();
+    };
+    el.addEventListener('pointerdown', pointerDown);
+    el.addEventListener('pointermove', pointerMove);
     // Touch and mouse rather than pointer events: a browser may cancel the pointer of a touch it still slides with.
     el.addEventListener('touchstart', down, { passive: true });
     el.addEventListener('mousedown', down);
     el.addEventListener('input', input);
     const ends = ['touchend', 'touchcancel', 'mouseup', 'blur'] as const;
+    // Mouse drags on the drawn controls send no mouseup, only pointerup. A range slider's pointer may be cancelled mid-slide, so this is only for them.
+    const pointerEnd = () => { if (press) up(); };
+    window.addEventListener('pointerup', pointerEnd);
+    window.addEventListener('pointercancel', pointerEnd);
     ends.forEach(n => window.addEventListener(n, up));
     return () => {
       up();
+      el.removeEventListener('pointerdown', pointerDown);
+      el.removeEventListener('pointermove', pointerMove);
+      window.removeEventListener('pointerup', pointerEnd);
+      window.removeEventListener('pointercancel', pointerEnd);
       el.removeEventListener('touchstart', down);
       el.removeEventListener('mousedown', down);
       el.removeEventListener('input', input);

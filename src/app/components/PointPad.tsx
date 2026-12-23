@@ -16,6 +16,7 @@ export const PointPad: React.FC<{
   return (
     <div
       ref={ref}
+      data-drag-row
       role="slider"
       tabIndex={0}
       aria-label={label}
