@@ -6,8 +6,6 @@ import {
 import { exportRender } from './useCanvasDraw';
 import { videoEncoderCandidates, instagramEncoderCandidates, pickVideoMultiplier, recordTarget, recordFade, clearRecordFade, startFadeRamp, FADE_CHOICES, recordAudioOffset, AUDIO_OFFSETS_MS, VIDEO_FPS, PHONE_VIDEO_MAX_EDGE, VIDEO_MAX_EDGE, VIDEO_STANDARD_EDGE } from '../utils/videoEncoding';
 import { isTouchPlatform } from '../utils/touchPlatform';
-import { getPoster } from './usePoster';
-import { drawPoster, type PosterConfig } from '../utils/poster';
 import { shareParam } from '../utils/shareLink';
 import { shuffleLearning } from '../utils/shuffleLearning';
 import type { useCanvasState } from './state/useCanvasState';
@@ -101,7 +99,7 @@ export function useExportControls({
   // a web page can't write to the photo library. Pressing and holding the image on an iPhone or
   // Android offers Add to Photos, which the share sheet's file route (Files, Drive) does not.
   const [savePreview, setSavePreview] = useState<{ url: string; blob: Blob; name: string } | null>(null);
-  const exportAsPNG = useCallback(async (mode: 'download' | 'preview' = 'download', exact?: { w: number; h: number; name: string }, poster?: PosterConfig) => {
+  const exportAsPNG = useCallback(async (mode: 'download' | 'preview' = 'download', exact?: { w: number; h: number; name: string }) => {
     const canvas = canvasRef.current;
     if (!canvas || isExportingRef.current) return;
     isExportingRef.current = true;
@@ -140,10 +138,6 @@ export function useExportControls({
       const octx = out.getContext('2d');
       if (!octx) return;
       octx.drawImage(canvas, Math.round((canvas.width - outW) / 2), Math.round((canvas.height - outH) / 2), outW, outH, 0, 0, out.width, out.height);
-      if (poster) {
-        try { await Promise.all([document.fonts.load("700 48px 'Space Grotesk'"), document.fonts.load("300 48px 'Space Grotesk'"), document.fonts.load("500 48px 'Space Grotesk'")]); } catch { /* falls back to the system font */ }
-        drawPoster(octx, out.width, out.height, poster);
-      }
       const blob = await new Promise<Blob | null>(r => out.toBlob(r, 'image/png'));
       if (blob) {
         const name = exact ? `${exact.name}-${out.width}x${out.height}-${Date.now()}.png` : `gradient-${outW}x${outH}-${Date.now()}.png`;
@@ -170,9 +164,6 @@ export function useExportControls({
     const { w, h } = wallpaperTarget(window.screen.width, window.screen.height);
     return exportAsPNG('download', { w, h, name: 'wallpaper' });
   }, [exportAsPNG]);
-
-  // Saves the look as a poster: the chosen shape at print size, with the Poster row's type set over it.
-  const savePoster = useCallback((w: number, h: number) => exportAsPNG('download', { w, h, name: 'poster' }, getPoster()), [exportAsPNG]);
 
   // Starts (or stops) a video take. It records at 4K (8K when chosen, on a desktop that can encode it), so the artwork is re-rendered at that size first,
   // since the encoder is fixed to the canvas size at the moment recording begins.
@@ -270,7 +261,7 @@ export function useExportControls({
     exportSize, setExportSize, exportAspect, setExportAspect, videoSize, setVideoSize,
     videoTarget, setVideoTarget, takeLength, setTakeLength, audioOffset, setAudioOffset,
     copiedKey, copyText, currentPlayerUrl,
-    savePreview, setSavePreview, exportAsPNG, saveWallpaper, savePoster,
+    savePreview, setSavePreview, exportAsPNG, saveWallpaper,
     startVideoTake,
   };
 }
