@@ -1,11 +1,12 @@
 import { useSyncExternalStore } from 'react';
+import { asClipRef, releaseClip, type ClipRef } from '../utils/clipStore';
 
 // Shows: scenes you put together yourself and keep. A show is a named list of steps; each step is a look (a full copy of its
 // settings, so the show keeps working if a preset is later renamed or deleted) and how long to hold it. Kept per device, like
 // the other settings that are about how you watch. Playing one is done by usePlaylistPlayer.
 // A step is held for `hold` seconds, or, when its show is timed in bars, for `bars` bars of the music (the detected tempo, or 120 BPM
 // when there is no music), so a look changes on the downbeat instead of at some arbitrary second.
-export interface ShowStep { id: string; name: string; data: unknown; builtin?: boolean; hold: number; bars: number }
+export interface ShowStep { id: string; name: string; data: unknown; builtin?: boolean; hold: number; bars: number; clip?: ClipRef }
 export type ShowOrder = 'order' | 'shuffle';
 export type ShowTiming = 'time' | 'bars';
 export interface Show { id: string; name: string; order: ShowOrder; timing: ShowTiming; steps: ShowStep[] }
@@ -23,6 +24,9 @@ const validHold = (n: unknown): number => (typeof n === 'number' && Number.isFin
 
 const validBars = (n: unknown): number => (typeof n === 'number' && Number.isFinite(n) ? Math.min(64, Math.max(1, Math.round(n))) : DEFAULT_STEP_BARS);
 
+// The picture or video a step was made with, when it has one (utils/clipStore.ts).
+const withClip = (raw: unknown): { clip?: ClipRef } => { const clip = asClipRef(raw); return clip ? { clip } : {}; };
+
 export function sanitizeShows(raw: unknown): Show[] {
   if (!Array.isArray(raw)) return [];
   const out: Show[] = [];
@@ -36,7 +40,7 @@ export function sanitizeShows(raw: unknown): Show[] {
       timing: show.timing === 'bars' ? 'bars' : 'time',
       steps: show.steps.slice(0, MAX_STEPS)
         .filter(st => st && typeof st === 'object' && typeof st.id === 'string' && st.data && typeof st.data === 'object')
-        .map(st => ({ id: st.id, name: typeof st.name === 'string' ? st.name.slice(0, 60) : 'Look', data: st.data, builtin: !!st.builtin, hold: validHold(st.hold), bars: validBars(st.bars) })),
+        .map(st => ({ id: st.id, name: typeof st.name === 'string' ? st.name.slice(0, 60) : 'Look', data: st.data, builtin: !!st.builtin, hold: validHold(st.hold), bars: validBars(st.bars), ...withClip(st.clip) })),
     });
   }
   return out;
@@ -66,21 +70,29 @@ export function createShow(name: string): string | null {
   return id;
 }
 export const renameShow = (id: string, name: string) => { if (name.trim()) edit(id, s => ({ ...s, name: name.trim().slice(0, 60) })); };
-export const deleteShow = (id: string) => commit(shows.filter(s => s.id !== id));
+export const deleteShow = (id: string) => {
+  const gone = getShow(id)?.steps ?? [];
+  commit(shows.filter(s => s.id !== id));
+  gone.forEach(st => { void releaseClip(st.clip); });
+};
 export const setShowOrder = (id: string, order: ShowOrder) => edit(id, s => ({ ...s, order }));
 export const setShowTiming = (id: string, timing: ShowTiming) => edit(id, s => ({ ...s, timing }));
 
-export function addSteps(id: string, items: { name: string; data: unknown; builtin?: boolean }[], hold = DEFAULT_STEP_HOLD): number {
+export function addSteps(id: string, items: { name: string; data: unknown; builtin?: boolean; clip?: ClipRef }[], hold = DEFAULT_STEP_HOLD): number {
   let added = 0;
   edit(id, s => {
     const room = Math.max(0, MAX_STEPS - s.steps.length);
     const take = items.slice(0, room);
     added = take.length;
-    return { ...s, steps: [...s.steps, ...take.map(i => ({ id: uid(), name: i.name, data: i.data, builtin: !!i.builtin, hold: validHold(hold), bars: DEFAULT_STEP_BARS }))] };
+    return { ...s, steps: [...s.steps, ...take.map(i => ({ id: uid(), name: i.name, data: i.data, builtin: !!i.builtin, hold: validHold(hold), bars: DEFAULT_STEP_BARS, ...withClip(i.clip) }))] };
   });
   return added;
 }
-export const removeStep = (id: string, stepId: string) => edit(id, s => ({ ...s, steps: s.steps.filter(x => x.id !== stepId) }));
+export const removeStep = (id: string, stepId: string) => {
+  const gone = getShow(id)?.steps.find(x => x.id === stepId);
+  edit(id, s => ({ ...s, steps: s.steps.filter(x => x.id !== stepId) }));
+  void releaseClip(gone?.clip);
+};
 export const setStepHold = (id: string, stepId: string, hold: number) => edit(id, s => ({ ...s, steps: s.steps.map(x => (x.id === stepId ? { ...x, hold: validHold(hold) } : x)) }));
 export function moveStep(id: string, stepId: string, dir: -1 | 1): void {
   edit(id, s => {

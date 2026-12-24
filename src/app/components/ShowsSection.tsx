@@ -4,9 +4,11 @@ import { ChoiceChips } from './choice';
 import { usePlaylist, playShow, stopPlaylist, PLAYLIST_ORDERS } from '../hooks/usePlaylist';
 import { showToParam, showToFile, showFromFile, MAX_SHOW_LINK_CHARS } from '../utils/showShare';
 import { notify } from '../utils/notify';
+import { hasClipToKeep, keepCurrentClip, lookUsesPicture, type ClipRef } from '../utils/clipStore';
+import { PICTURE_GRADIENTS } from '../constants/pictureGradients';
 import { useShows, createShow, renameShow, deleteShow, setShowOrder, addSteps, removeStep, moveStep, setStepHold, stepHold, setStepBars, stepBars, setShowTiming, showLength, importShow, formatDuration, formatBars, type Show } from '../hooks/useShows';
 
-type FolderItems = { folder: string; items: { name: string; data: unknown; builtin?: boolean }[] };
+type FolderItems = { folder: string; items: { name: string; data: unknown; builtin?: boolean; clip?: ClipRef }[] };
 
 const iconBtn = 'wav-tap flex items-center justify-center w-6 h-6 flex-shrink-0 text-wav-text-3 hover:text-white transition-colors disabled:opacity-30 disabled:hover:text-wav-text-3';
 
@@ -16,6 +18,12 @@ function ShowEditor({ show, getCurrentLook, folders }: { show: Show; getCurrentL
   const [folderPick, setFolderPick] = useState('');
   const [note, setNote] = useState('');
   const flash = (m: string) => { setNote(m); window.setTimeout(() => setNote(''), 2500); };
+  const addCurrentLook = async () => {
+    const data = getCurrentLook();
+    const clip = hasClipToKeep() && lookUsesPicture(data, PICTURE_GRADIENTS) ? await keepCurrentClip() : undefined;
+    const n = addSteps(show.id, [{ name: `Look ${show.steps.length + 1}`, data, clip }]);
+    flash(n ? 'Added this look' : 'The show is full');
+  };
   return (
     <div className="flex flex-col gap-1.5 px-3 pb-2 pt-1">
       <div className="flex items-center gap-1">
@@ -59,7 +67,7 @@ function ShowEditor({ show, getCurrentLook, folders }: { show: Show; getCurrentL
       ))}
       <div className="flex items-center gap-1">
         <button
-          onClick={() => { const n = addSteps(show.id, [{ name: `Look ${show.steps.length + 1}`, data: getCurrentLook() }]); flash(n ? 'Added this look' : 'The show is full'); }}
+          onClick={() => void addCurrentLook()}
           className="wav-tap flex-1 px-2 py-1 text-[10px] font-semibold bg-wav-hover text-white hover:bg-wav-active transition-all"
           title="Add what is on screen right now as the next step"
         >Add this look</button>

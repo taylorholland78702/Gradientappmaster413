@@ -1,14 +1,14 @@
-import { useCallback, useEffect, useState, type MutableRefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { startCamera, stopCamera, type CameraFacing } from '../utils/cameraSource';
 import { startCameraSignals, stopCameraSignals } from '../utils/cameraSignals';
 import { totalCost, costOf, MULTI_FX_COST_BUDGET } from '../constants/effectCost';
 import { notify } from '../utils/notify';
+import { currentClipId, loadClip, newClipId, setCurrentClip, type ClipRef } from '../utils/clipStore';
 import type { EffectType } from '../constants/gradientEffects';
 
 // Photo upload: file picker change, drag-and-drop anywhere on the window, downscaling and auto-activating the Photo effect.
 // Moved out of InteractiveGradient unchanged.
-export function usePhotoUpload({ photoFileName, setPhotoFileName, setPhotoVersion, photoImageRef, setActiveEffects, isMultiFxMode }: {
-  photoFileName: string;
+export function usePhotoUpload({ setPhotoFileName, setPhotoVersion, photoImageRef, setActiveEffects, isMultiFxMode }: {
   setPhotoFileName: (name: string) => void;
   setPhotoVersion: (update: (v: number) => number) => void;
   photoImageRef: MutableRefObject<CanvasImageSource | null>;
@@ -26,6 +26,8 @@ export function usePhotoUpload({ photoFileName, setPhotoFileName, setPhotoVersio
   // while still a small fraction of what a modern camera produces.
   const MAX_PHOTO_DIMENSION = 2048;
   // A video as the picture (a camera, or a clip from a file). Letting one go stops its tracks or playback and the motion reading.
+  // Opening a file or the camera takes a moment. Only the latest one asked for is put on screen, whichever finishes first.
+  const loadSeq = useRef(0);
   const [cameraFacing, setCameraFacing] = useState<CameraFacing | null>(null);
   const releaseVideoSource = useCallback(() => {
     const cur = photoImageRef.current;
@@ -45,7 +47,8 @@ export function usePhotoUpload({ photoFileName, setPhotoFileName, setPhotoVersio
     });
   }, [isMultiFxMode, setActiveEffects]);
   // A clip from a file plays muted, on a loop, and its movement feeds the Camera motion sources like a live camera does.
-  const loadVideoFile = useCallback(async (file: File) => {
+  const loadVideoFile = useCallback(async (file: File, clipId: string, activate: boolean) => {
+    const seq = ++loadSeq.current;
     const url = URL.createObjectURL(file);
     const video = document.createElement('video');
     video.muted = true;
@@ -60,30 +63,38 @@ export function usePhotoUpload({ photoFileName, setPhotoFileName, setPhotoVersio
       video.onerror = () => resolve(false);
       setTimeout(() => resolve(video.videoWidth > 0), 8000);
     });
+    if (seq !== loadSeq.current) { video.removeAttribute('src'); URL.revokeObjectURL(url); return; }
     if (!ready || !video.videoWidth) {
       URL.revokeObjectURL(url);
       notify(`Couldn't open "${file.name}". This browser can't play that kind of video.`);
       return;
     }
     await video.play().catch(() => { /* autoplay can refuse; the loop starts on the next frame request */ });
+    if (seq !== loadSeq.current) { video.pause(); video.removeAttribute('src'); URL.revokeObjectURL(url); return; }
     releaseVideoSource();
     photoImageRef.current = video;
+    setCurrentClip({ id: clipId, file });
     startCameraSignals(video, false);
     setPhotoFileName(file.name);
     setPhotoVersion(v => v + 1);
-    activatePhotoEffect();
+    if (activate) activatePhotoEffect();
   }, [photoImageRef, releaseVideoSource, activatePhotoEffect, setPhotoFileName, setPhotoVersion]);
   // Shared by both entry points — the hidden file-input's onChange and the
   // canvas's onDrop — so drag-and-drop isn't a second, divergent upload
   // path with its own bugs.
-  const loadPhotoFile = useCallback((file: File) => {
-    if (file.type.startsWith('video/')) { void loadVideoFile(file); return; }
+  // A clip that comes back with a saved look keeps its id, and leaves the look's own effects as they were saved.
+  const loadPhotoFile = useCallback((file: File, clipId = newClipId(), activate = true) => {
+    if (file.type.startsWith('video/')) { void loadVideoFile(file, clipId, activate); return; }
     if (!file.type.startsWith('image/')) return;
-    releaseVideoSource();
+    const seq = ++loadSeq.current;
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
       URL.revokeObjectURL(url);
+      if (seq !== loadSeq.current) return;
+      releaseVideoSource();
+      setCurrentClip({ id: clipId, file });
+      setPhotoFileName(file.name);
       if (img.width <= MAX_PHOTO_DIMENSION && img.height <= MAX_PHOTO_DIMENSION) {
         photoImageRef.current = img;
         setPhotoVersion(v => v + 1);
@@ -106,15 +117,15 @@ export function usePhotoUpload({ photoFileName, setPhotoFileName, setPhotoVersio
       photoImageRef.current = scaledCanvas;
       setPhotoVersion(v => v + 1);
     };
-    const previousName = photoFileName;
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      setPhotoFileName(photoImageRef.current ? previousName : '');
+      if (seq !== loadSeq.current) return;
+      if (!photoImageRef.current) setPhotoFileName('');
       if (!photoImageRef.current) setActiveEffects(prev => prev.filter(e => e !== 'photo'));
       notify(`Couldn't open "${file.name}" — it isn't a readable image.`);
     };
     img.src = url;
-    setPhotoFileName(file.name);
+    if (!activate) return;
     // Auto-activate the Photo effect so a drop (or a picker upload) shows
     // up immediately instead of needing a separate trip to the Effects tab
     // to turn it on — in Multi-FX mode it's added alongside whatever's
@@ -127,7 +138,7 @@ export function usePhotoUpload({ photoFileName, setPhotoFileName, setPhotoVersio
       }
       return ['photo'];
     });
-  }, [isMultiFxMode, photoFileName, loadVideoFile, releaseVideoSource]);
+  }, [isMultiFxMode, loadVideoFile, releaseVideoSource, photoImageRef, setActiveEffects, setPhotoFileName, setPhotoVersion]);
   const handlePhotoFileChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) loadPhotoFile(file);
@@ -157,6 +168,8 @@ export function usePhotoUpload({ photoFileName, setPhotoFileName, setPhotoVersio
   }, [loadPhotoFile]);
   // Camera as the picture: a live video takes the place of the photo, so the Photo effect (blend, opacity, bass shatter) works on it.
   const stopCameraSource = useCallback(() => {
+    loadSeq.current++;
+    setCurrentClip(null);
     releaseVideoSource();
     if (photoImageRef.current && typeof HTMLVideoElement !== 'undefined' && photoImageRef.current instanceof HTMLVideoElement) {
       photoImageRef.current = null;
@@ -166,10 +179,13 @@ export function usePhotoUpload({ photoFileName, setPhotoFileName, setPhotoVersio
     setPhotoVersion(v => v + 1);
   }, [photoImageRef, releaseVideoSource, setPhotoFileName, setPhotoVersion]);
   const startCameraSource = useCallback(async (facing: CameraFacing) => {
+    const seq = ++loadSeq.current;
     try {
       const video = await startCamera(facing);
+      if (seq !== loadSeq.current) { stopCamera(video); return; }
       releaseVideoSource();
       photoImageRef.current = video;
+      setCurrentClip('camera');
       startCameraSignals(video, facing === 'user');
       setPhotoFileName('Camera');
       setCameraFacing(facing);
@@ -184,6 +200,21 @@ export function usePhotoUpload({ photoFileName, setPhotoFileName, setPhotoVersio
     }
   }, [isMultiFxMode, photoImageRef, releaseVideoSource, setActiveEffects, setPhotoFileName, setPhotoVersion]);
   // Closing the page's camera when the app unmounts keeps the camera light from staying on.
-  useEffect(() => () => { stopCameraSignals(); stopCamera(photoImageRef.current); }, [photoImageRef]);
-  return { loadPhotoFile, handlePhotoFileChange, cameraFacing, startCameraSource, stopCameraSource };
+  useEffect(() => () => { stopCameraSignals(); stopCamera(photoImageRef.current); setCurrentClip(null); }, [photoImageRef]);
+  // Brings back the picture or video a look was saved with. A look without one leaves whatever is loaded alone. When looks change
+  // quickly (a show, or a few taps) only the last one's clip is opened.
+  const restoreSeq = useRef(0);
+  const restoringLoad = useRef(-1);
+  const restoreClip = useCallback(async (clip: ClipRef | undefined) => {
+    const seq = ++restoreSeq.current;
+    // An earlier look's clip that is still opening is dropped. A file the person is opening themselves is not.
+    if (restoringLoad.current === loadSeq.current) loadSeq.current++;
+    if (!clip || (currentClipId() === clip.id && photoImageRef.current)) return;
+    const loadsBefore = loadSeq.current;
+    const file = await loadClip(clip);
+    if (!file || seq !== restoreSeq.current || loadsBefore !== loadSeq.current) return;
+    loadPhotoFile(file, clip.id, false);
+    restoringLoad.current = loadSeq.current;
+  }, [loadPhotoFile, photoImageRef]);
+  return { loadPhotoFile, restoreClip, handlePhotoFileChange, cameraFacing, startCameraSource, stopCameraSource };
 }

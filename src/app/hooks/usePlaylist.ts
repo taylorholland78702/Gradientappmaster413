@@ -98,7 +98,7 @@ export function usePlaylistPlayer<T extends PlaylistItem>(presets: T[], load: (p
       if (!show || show.steps.length === 0) { stopPlaylist(); return; }
       cur = nextIndex(show.steps.length, cur, show.order);
       const step = show.steps[cur];
-      loadRef.current({ name: step.name, data: step.data, builtin: step.builtin } as unknown as T);
+      loadRef.current({ name: step.name, data: step.data, builtin: step.builtin, clip: step.clip } as unknown as T);
       set({ now: step.name });
       if (show.timing === 'bars') {
         // Held for a number of bars: watch the music's bar count and move on when it has come round.
