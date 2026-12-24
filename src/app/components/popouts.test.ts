@@ -101,7 +101,7 @@ describe('ExportPopout', () => {
     expect(all).not.toContain('Export size');
     expect(all).not.toContain('Export aspect');
     expect(all).not.toContain('Save as wallpaper');
-    expect(groupLabels(share, 'Embed as')).toEqual(['Box 16:9', 'Background']);
+    expect(groupLabels(share, 'Embed as')).toEqual(['Wide', 'Square', 'Tall', 'Background']);
     expect(image).not.toContain('recording');
     expect(all).not.toContain('Copy palette');
   });
@@ -132,7 +132,7 @@ describe('ExportPopout', () => {
   });
 
   it('shows Copied on the embed button that was just copied', () => {
-    const h = renderToStaticMarkup(createElement(ExportPopout, exportProps({ startTab: 'share', copiedKey: 'embed-box' })));
+    const h = renderToStaticMarkup(createElement(ExportPopout, exportProps({ startTab: 'share', copiedKey: 'embed-wide' })));
     expect(h).toContain('>Copied<');
   });
 });

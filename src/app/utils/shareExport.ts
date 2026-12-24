@@ -23,14 +23,23 @@ export function formatPalette(colors: ColorRGB[], stops: number[] | null, format
   }
 }
 
-export type EmbedKind = 'box' | 'background';
+export type EmbedKind = 'wide' | 'square' | 'tall' | 'background';
+export const EMBED_KINDS: { id: EmbedKind; label: string; title: string; ratio?: string }[] = [
+  { id: 'wide', label: 'Wide', title: 'A 16:9 box as wide as its column', ratio: '16/9' },
+  { id: 'square', label: 'Square', title: 'A 1:1 box as wide as its column', ratio: '1/1' },
+  { id: 'tall', label: 'Tall', title: 'A 4:5 box as wide as its column', ratio: '4/5' },
+  { id: 'background', label: 'Background', title: 'Pinned behind the whole page' },
+];
 
-// An iframe pointing at the player link (the app's ?display=1&preset=… mode, which draws the
-// look with no controls). "box" is a responsive 16:9 frame; "background" pins it behind the page.
-export function embedSnippet(playerUrl: string, kind: EmbedKind): string {
+// An iframe pointing at the player link (the app's ?display=1&preset=… mode, which draws the look with no controls; see
+// IS_EMBED). The look's own colors fill the frame until the live picture fades in over them. color-scheme matches the player's,
+// because a frame whose scheme differs from its page is given a solid backdrop, which would hide those colors.
+export function embedSnippet(playerUrl: string, kind: EmbedKind, colors: ColorRGB[] = []): string {
   const src = playerUrl.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-  if (kind === 'background') {
-    return `<iframe src="${src}" title="WĀV gradient" style="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:-1;pointer-events:none" loading="lazy" aria-hidden="true"></iframe>`;
-  }
-  return `<iframe src="${src}" title="WĀV gradient" style="width:100%;aspect-ratio:16/9;border:0" loading="lazy" allow="autoplay"></iframe>`;
+  const h = hexes(colors);
+  const placeholder = h.length > 1 ? `background:linear-gradient(135deg,${h.join(',')});` : '';
+  const ratio = EMBED_KINDS.find(k => k.id === kind)?.ratio;
+  const look = `${placeholder}border:0;color-scheme:light;pointer-events:none`;
+  if (!ratio) return `<iframe src="${src}" title="Animated gradient" style="position:fixed;inset:0;width:100%;height:100%;z-index:-1;${look}" tabindex="-1" aria-hidden="true"></iframe>`;
+  return `<iframe src="${src}" title="Animated gradient" style="display:block;width:100%;aspect-ratio:${ratio};${look}" loading="lazy" tabindex="-1"></iframe>`;
 }

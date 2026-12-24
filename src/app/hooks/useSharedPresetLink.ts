@@ -1,6 +1,6 @@
 import { useEffect, useCallback, useMemo, useRef, useState, type MutableRefObject, type SetStateAction, type Dispatch, type ReactNode } from 'react';
 import { DEFAULT_COLORS } from '../constants/gradientEffects';
-import { IS_DISPLAY_MODE } from '../constants/displayMode';
+import { IS_DISPLAY_MODE, IS_EMBED } from '../constants/displayMode';
 import { readShareParam } from '../utils/shareLink';
 import { migrateId } from '../constants/gradientEffects';
 import { migrateIds } from '../constants/gradientEffects';
@@ -54,7 +54,8 @@ export function useSharedPresetLink(p: UseSharedPresetLinkParams) {
       // is what drives every self-animating gradient's clock (see the
       // IS_STANDALONE_DISPLAY checks throughout the draw loop and the
       // per-gradient anim-time effects below), so turn it on here instead.
-      if (IS_DISPLAY_MODE) setIsAutoMode(true);
+      // An embed holds still for a visitor whose system asks for less motion.
+      if (IS_DISPLAY_MODE) setIsAutoMode(!(IS_EMBED && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches));
     } catch (err) {
       if (import.meta.env.DEV) console.warn('Failed to load shared preset from URL:', err);
     }
