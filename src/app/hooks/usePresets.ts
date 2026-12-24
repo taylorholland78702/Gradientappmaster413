@@ -4,18 +4,19 @@ import { getFirebase } from '../../firebase';
 import { notify } from '../utils/notify';
 import { asClipRef, hasClipToKeep, keepCurrentClip, lookUsesPicture, releaseClip, type ClipRef } from '../utils/clipStore';
 import { PICTURE_GRADIENTS } from '../constants/pictureGradients';
+import { ANON, editSync, mergePresets, readSync } from '../utils/presetSync';
 import type { Snapshot } from './snapshotTypes';
 
-// Firestore (and its `db`/`auth.currentUser` dependency) is loaded lazily —
-// presets already work fully offline via localStorage below, so nothing in
-// this file needs the ~470KB Firebase SDK on first paint. Every call site
-// that touches Firestore awaits this first; after the first call it
-// resolves off getFirebase()'s cached promise plus Vite's module cache, so
-// there's no real cost to calling it repeatedly.
-async function firestore() {
+// Firestore is loaded lazily — presets already work fully offline via
+// localStorage below, so nothing in this file needs the ~470KB Firebase SDK
+// on first paint. Loaded once and reused; a failed load (offline) is tried
+// again next time.
+async function loadFirestore() {
   const [{ db, auth }, mod] = await Promise.all([getFirebase(), import('firebase/firestore')]);
   return { db, auth, ...mod };
 }
+let firestoreOnce: ReturnType<typeof loadFirestore> | null = null;
+const firestore = () => (firestoreOnce ??= loadFirestore().catch(err => { firestoreOnce = null; throw err; }));
 
 export interface ColorRGB {
   r: number;
@@ -111,8 +112,18 @@ export function usePresets(params: UsePresetsParams) {
   const [isPresetModalOpen, setIsPresetModalOpen] = useState(false);
   const [presetName, setPresetName] = useState('');
   const [savedPresets, setSavedPresets] = useState<SavedPreset[]>([]);
-  // The list as it is now, for a save that had to wait for its clip to be stored first.
-  const savedPresetsRef = useRef(savedPresets); savedPresetsRef.current = savedPresets;
+  // The list as it is now, for work that had to wait (a clip being stored, the cloud answering). Changed only through commitPresets.
+  const savedPresetsRef = useRef(savedPresets);
+  const commitPresets = (list: SavedPreset[]) => {
+    savedPresetsRef.current = list;
+    setSavedPresets(list);
+    safeSetLocalStorage('gradientPresets', JSON.stringify(list));
+  };
+  // When each preset was last changed here, counted in changes. Tells an answer from the cloud that is already out of date.
+  const changeCount = useRef(0);
+  const changedAt = useRef(new Map<string, number>());
+  const markChanged = (id: string) => { const n = ++changeCount.current; changedAt.current.set(id, n); return n; };
+  const [syncRound, setSyncRound] = useState(0);
   // Keyed by stable preset id, not array position — the array's order isn't
   // guaranteed stable (see the load effect below: localStorage's order and
   // Firestore's order can differ, and Firestore's async fetch can replace
@@ -145,16 +156,16 @@ export function usePresets(params: UsePresetsParams) {
   // Re-runs whenever `uid` changes — not just on mount — since sign-in/
   // sign-out/account-linking (see useAuth) switches which Firestore
   // collection presets live under without remounting this hook.
+  const loadedLocal = useRef(false);
   useEffect(() => {
     const migrate = (list: SavedPreset[]): SavedPreset[] =>
       list.map(p => (p.id ? p : { ...p, id: genId() }));
 
-    const local = safeGetLocalStorage('gradientPresets');
+    // Once only: after that the list on screen is the newest there is (storage may have been too full to take the last save).
+    const local = loadedLocal.current ? null : safeGetLocalStorage('gradientPresets');
     if (local) {
       try {
-        const parsed = migrate(JSON.parse(local));
-        setSavedPresets(parsed);
-        safeSetLocalStorage('gradientPresets', JSON.stringify(parsed));
+        commitPresets(migrate(JSON.parse(local)));
       } catch (err) {
         // Was dev-only console.warn — in production, a corrupted
         // gradientPresets entry (partial write, manual localStorage edit,
@@ -169,34 +180,33 @@ export function usePresets(params: UsePresetsParams) {
         );
       }
     }
-    const localFolders = safeGetLocalStorage('gradientPresetFolders');
+    const localFolders = loadedLocal.current ? null : safeGetLocalStorage('gradientPresetFolders');
     if (localFolders) {
       try { setFolderNames(JSON.parse(localFolders)); } catch (err) {
         if (import.meta.env.DEV) console.warn('Failed to parse stored gradientPresetFolders:', err);
       }
     }
+    loadedLocal.current = true;
 
     if (!uid) return;
+    let cancelled = false;
 
     (async () => {
-      const { db, collection, doc, getDoc, getDocs } = await firestore();
-      const snap = await getDocs(collection(db, 'users', uid, 'presets'));
-      if (!snap.empty) {
-        const fromFirestore = migrate(snap.docs.map((d) => ({ id: d.id, ...d.data() }) as SavedPreset));
-        // getDocs returns docs sorted by document ID, not creation order —
-        // reorder to match whatever's already on screen (from localStorage)
-        // so this async update doesn't silently reshuffle the list under a
-        // user who's mid-click on a row.
-        setSavedPresets(prevOrder => {
-          const byId = new Map(fromFirestore.map(p => [p.id, p]));
-          const ordered = prevOrder.map(p => byId.get(p.id)).filter((p): p is SavedPreset => !!p);
-          const seen = new Set(ordered.map(p => p.id));
-          const appended = fromFirestore.filter(p => !seen.has(p.id));
-          const presets = [...ordered, ...appended];
-          safeSetLocalStorage('gradientPresets', JSON.stringify(presets));
-          return presets;
-        });
-      }
+      const { db, auth, collection, doc, getDoc, getDocsFromServer } = await firestore();
+      const before = changeCount.current;
+      // From the server, never from the SDK's own memory: offline that answers with an empty or partial list.
+      const snap = await getDocsFromServer(collection(db, 'users', uid, 'presets'));
+      if (cancelled || auth.currentUser?.uid !== uid) return;
+      const cloud = migrate(snap.docs.map((d) => ({ id: d.id, ...d.data() }) as SavedPreset));
+      const me = auth.currentUser.isAnonymous ? ANON : uid;
+      const { presets, send, remove } = mergePresets({
+        local: savedPresetsRef.current, cloud, sync: readSync(), me,
+        changed: id => (changedAt.current.get(id) ?? 0) > before,
+      });
+      editSync(s => { cloud.forEach(p => { s.owner[p.id] = me; }); });
+      commitPresets(presets);
+      send.forEach(p => { void sendPreset(p); });
+      remove.forEach(id => { void removeFromCloud(id); });
 
       const folderDoc = await getDoc(doc(db, 'users', uid, 'meta', 'presetFolders'));
       const fromFirestoreFolders: string[] = folderDoc.exists() ? (folderDoc.data().names ?? []) : [];
@@ -207,8 +217,53 @@ export function usePresets(params: UsePresetsParams) {
         safeSetLocalStorage('gradientPresetFolders', JSON.stringify(merged));
         return merged;
       });
-    })();
-  }, [uid]);
+    })().catch(err => { console.warn('Presets were not synced this time:', err); });
+    return () => { cancelled = true; };
+  }, [uid, syncRound]);
+
+  // Back online: send what is waiting, and fetch what was missed.
+  useEffect(() => {
+    const again = () => setSyncRound(n => n + 1);
+    window.addEventListener('online', again);
+    return () => window.removeEventListener('online', again);
+  }, []);
+
+  // Writes one preset to the cloud. Only that doc — no read-modify-write of the whole collection, so saves, renames and deletes in
+  // flight together can't undo each other. Until the cloud confirms it, the preset stays marked as unsent and the next load tries again.
+  // Never awaited by the caller: offline, the answer may not come at all.
+  const sendPreset = async (preset: SavedPreset) => {
+    const at = markChanged(preset.id);
+    editSync(s => { s.pending[preset.id] = true; delete s.deleted[preset.id]; });
+    try {
+      const { db, auth, collection, doc, setDoc } = await firestore();
+      const user = auth.currentUser;
+      if (!user) return;
+      const me = user.isAnonymous ? ANON : user.uid;
+      const owner = readSync().owner[preset.id];
+      // Another account's preset, changed while signed out of it: it waits for that account.
+      if (owner && owner !== me && owner !== ANON) return;
+      // Firestore rejects `undefined` field values, so those keys are left out.
+      const payload = Object.fromEntries(Object.entries(preset).filter(([, v]) => v !== undefined));
+      await setDoc(doc(collection(db, 'users', user.uid, 'presets'), preset.id), payload);
+      editSync(s => {
+        // A newer change is still on its way, or it was deleted meanwhile.
+        if (changedAt.current.get(preset.id) !== at) return;
+        s.owner[preset.id] = me; delete s.pending[preset.id];
+      });
+    } catch (err) { console.warn('Preset not sent to the cloud yet:', err); }
+  };
+  const removeFromCloud = async (id: string) => {
+    const at = markChanged(id);
+    try {
+      const { db, auth, collection, doc, deleteDoc } = await firestore();
+      const user = auth.currentUser;
+      if (!user) return;
+      const owner = readSync().deleted[id];
+      if (owner && owner !== ANON && owner !== user.uid) return;
+      await deleteDoc(doc(collection(db, 'users', user.uid, 'presets'), id));
+      if (changedAt.current.get(id) === at) editSync(s => { delete s.deleted[id]; delete s.owner[id]; });
+    } catch (err) { console.warn('Preset not removed from the cloud yet:', err); }
+  };
 
   // Any folder tag present on a preset but missing from the explicit
   // folderNames list (e.g. data saved before folder management existed)
@@ -246,15 +301,8 @@ export function usePresets(params: UsePresetsParams) {
     const clip = hasClipToKeep() && lookUsesPicture(data, PICTURE_GRADIENTS) ? await keepCurrentClip() : undefined;
     const preset: SavedPreset = { id: genId(), name: name.trim(), data, ...(clip ? { clip } : {}) };
     const newPresets = [...savedPresetsRef.current, preset];
-    setSavedPresets(newPresets);
-    safeSetLocalStorage('gradientPresets', JSON.stringify(newPresets));
-    const { db, auth, collection, doc, setDoc } = await firestore();
-    if (auth.currentUser) {
-      // Writes only the new doc — no read-modify-write of the whole
-      // collection, so this can't race with another save/delete/rename
-      // that's still in flight.
-      await setDoc(doc(collection(db, 'users', auth.currentUser.uid, 'presets'), preset.id), preset);
-    }
+    commitPresets(newPresets);
+    void sendPreset(preset);
   };
 
   // Load preset. applyPresetData had no error handling — a malformed
@@ -282,37 +330,34 @@ export function usePresets(params: UsePresetsParams) {
   // this path without any user-visible delete click, so the confirmation
   // is the actual safety net now, not just UX friction.
   const deletePreset = async (id: string) => {
-    const target = savedPresets.find(p => p.id === id);
+    const target = savedPresetsRef.current.find(p => p.id === id);
     if (!target) return;
     if (!window.confirm(`Delete preset "${target.name}"? This can't be undone.`)) return;
-    const newPresets = savedPresets.filter(p => p.id !== id);
-    setSavedPresets(newPresets);
-    safeSetLocalStorage('gradientPresets', JSON.stringify(newPresets));
+    const newPresets = savedPresetsRef.current.filter(p => p.id !== id);
+    commitPresets(newPresets);
     void releaseClip(asClipRef(target.clip));
-    const { db, auth, collection, doc, deleteDoc } = await firestore();
-    if (auth.currentUser) {
-      await deleteDoc(doc(collection(db, 'users', auth.currentUser.uid, 'presets'), target.id));
-    }
+    // Deleting another account's preset while signed out of it only takes it off this device. Its own cloud copy is left alone.
+    const owner = readSync().owner[id] ?? '';
+    const foreign = !!uid && !!owner && owner !== ANON && owner !== uid;
+    markChanged(id);
+    editSync(s => { delete s.pending[id]; if (foreign) delete s.owner[id]; else s.deleted[id] = owner; });
+    if (!foreign) void removeFromCloud(id);
   };
 
   // Rename preset
   const renamePreset = async (id: string, newName: string) => {
     if (!newName.trim()) return;
-    const target = savedPresets.find(p => p.id === id);
+    const target = savedPresetsRef.current.find(p => p.id === id);
     if (!target) return;
     const updated = { ...target, name: newName.trim() };
-    const newPresets = savedPresets.map(p => p.id === id ? updated : p);
-    setSavedPresets(newPresets);
-    safeSetLocalStorage('gradientPresets', JSON.stringify(newPresets));
-    const { db, auth, collection, doc, setDoc } = await firestore();
-    if (auth.currentUser) {
-      await setDoc(doc(collection(db, 'users', auth.currentUser.uid, 'presets'), target.id), updated);
-    }
+    const newPresets = savedPresetsRef.current.map(p => p.id === id ? updated : p);
+    commitPresets(newPresets);
+    void sendPreset(updated);
   };
 
   // Update preset
   const updatePreset = async (id: string) => {
-    const before = savedPresets.find(p => p.id === id);
+    const before = savedPresetsRef.current.find(p => p.id === id);
     if (!before) return;
     const data = getCurrentState();
     const oldClip = asClipRef(before.clip);
@@ -323,32 +368,20 @@ export function usePresets(params: UsePresetsParams) {
     const { clip: _old, ...rest } = existing;
     const updated: SavedPreset = { ...rest, data, ...(clip ? { clip } : {}) };
     const newPresets = savedPresetsRef.current.map(p => p.id === id ? updated : p);
-    setSavedPresets(newPresets);
-    safeSetLocalStorage('gradientPresets', JSON.stringify(newPresets));
+    commitPresets(newPresets);
     if (oldClip && oldClip.id !== clip?.id) void releaseClip(oldClip);
-    const { db, auth, collection, doc, setDoc } = await firestore();
-    if (auth.currentUser) {
-      await setDoc(doc(collection(db, 'users', auth.currentUser.uid, 'presets'), existing.id), updated);
-    }
+    void sendPreset(updated);
   };
 
   // Move preset into a folder (empty/whitespace-only clears it back to Uncategorized)
   const movePresetToFolder = async (id: string, folder: string) => {
-    const existing = savedPresets.find(p => p.id === id);
+    const existing = savedPresetsRef.current.find(p => p.id === id);
     if (!existing) return;
     const trimmed = folder.trim();
     const updated: SavedPreset = { ...existing, folder: trimmed || undefined };
-    const newPresets = savedPresets.map(p => p.id === id ? updated : p);
-    setSavedPresets(newPresets);
-    safeSetLocalStorage('gradientPresets', JSON.stringify(newPresets));
-    const { db, auth, collection, doc, setDoc } = await firestore();
-    if (auth.currentUser) {
-      // Firestore rejects `undefined` field values — omit the key entirely
-      // when clearing a preset's folder rather than writing `folder: undefined`.
-      const payload: SavedPreset = { ...updated };
-      if (payload.folder === undefined) delete payload.folder;
-      await setDoc(doc(collection(db, 'users', auth.currentUser.uid, 'presets'), existing.id), payload);
-    }
+    const newPresets = savedPresetsRef.current.map(p => p.id === id ? updated : p);
+    commitPresets(newPresets);
+    void sendPreset(updated);
     if (trimmed && !folderNames.includes(trimmed)) {
       await persistFolderNames([...folderNames, trimmed]);
     }
@@ -368,16 +401,10 @@ export function usePresets(params: UsePresetsParams) {
   const renameFolder = async (oldName: string, newName: string) => {
     const trimmed = newName.trim();
     if (!trimmed || trimmed === oldName) return;
-    const affected = savedPresets.filter(p => p.folder === oldName);
-    const newPresets = savedPresets.map(p => p.folder === oldName ? { ...p, folder: trimmed } : p);
-    setSavedPresets(newPresets);
-    safeSetLocalStorage('gradientPresets', JSON.stringify(newPresets));
-    const { db, auth, collection, doc, setDoc } = await firestore();
-    if (auth.currentUser) {
-      await Promise.all(affected.map(p =>
-        setDoc(doc(collection(db, 'users', auth.currentUser!.uid, 'presets'), p.id), { ...p, folder: trimmed })
-      ));
-    }
+    const affected = savedPresetsRef.current.filter(p => p.folder === oldName);
+    const newPresets = savedPresetsRef.current.map(p => p.folder === oldName ? { ...p, folder: trimmed } : p);
+    commitPresets(newPresets);
+    affected.forEach(p => { void sendPreset({ ...p, folder: trimmed }); });
     await persistFolderNames(folderNames.filter(f => f !== oldName).concat(trimmed));
   };
 
@@ -388,21 +415,14 @@ export function usePresets(params: UsePresetsParams) {
   // deleteDoc on a presets/* document.
   const deleteFolder = async (name: string) => {
     if (!window.confirm(`Delete folder "${name}"? Its presets will move to Uncategorized — they won't be deleted.`)) return;
-    const affected = savedPresets.filter(p => p.folder === name);
-    const newPresets = savedPresets.map(p => {
+    const affected = savedPresetsRef.current.filter(p => p.folder === name);
+    const newPresets = savedPresetsRef.current.map(p => {
       if (p.folder !== name) return p;
       const { folder, ...rest } = p;
       return rest;
     });
-    setSavedPresets(newPresets);
-    safeSetLocalStorage('gradientPresets', JSON.stringify(newPresets));
-    const { db, auth, collection, doc, setDoc } = await firestore();
-    if (auth.currentUser) {
-      await Promise.all(affected.map(p => {
-        const { folder, ...rest } = p;
-        return setDoc(doc(collection(db, 'users', auth.currentUser!.uid, 'presets'), p.id), rest);
-      }));
-    }
+    commitPresets(newPresets);
+    affected.forEach(({ folder: _folder, ...rest }) => { void sendPreset(rest); });
     await persistFolderNames(folderNames.filter(f => f !== name));
   };
 
@@ -410,7 +430,7 @@ export function usePresets(params: UsePresetsParams) {
     // State
     isPresetModalOpen, setIsPresetModalOpen,
     presetName, setPresetName,
-    savedPresets, setSavedPresets,
+    savedPresets,
     renamingPresetId, setRenamingPresetId,
     renamingPresetValue, setRenamingPresetValue,
     isPresetsDropdownOpen, setIsPresetsDropdownOpen,
