@@ -36,6 +36,8 @@ export function getFirebase(): Promise<FirebaseBundle> {
       const app = initializeApp(firebaseConfig);
       return { app, db: getFirestore(app), auth: getAuth(app) };
     });
+    // Offline on first load: try again next time instead of failing until the page is reloaded.
+    firebasePromise.catch(() => { firebasePromise = null; });
   }
   return firebasePromise;
 }
