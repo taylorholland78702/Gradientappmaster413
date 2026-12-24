@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook } from '../testUtils/renderHook';
 import { usePhotoUpload } from './usePhotoUpload';
+import { currentClipId, setClipBackendForTest, setCurrentClip } from '../utils/clipStore';
 import * as notifyModule from '../utils/notify';
 import type { EffectType } from '../constants/gradientEffects';
 
@@ -23,7 +24,6 @@ const flush = () => new Promise(r => setTimeout(r, 0));
 function setup(initial: EffectType[] = [], isMultiFxMode = false) {
   const state = { name: '', version: 0, effects: initial, image: { current: null as CanvasImageSource | null } };
   const hook = renderHook(() => usePhotoUpload({
-    photoFileName: state.name,
     setPhotoFileName: (n: string) => { state.name = n; },
     setPhotoVersion: (u: (v: number) => number) => { state.version = u(state.version); },
     photoImageRef: state.image,
@@ -92,6 +92,28 @@ describe('usePhotoUpload', () => {
     expect(state.name).toBe('good.png');
     expect(state.image.current).not.toBeNull();
     hook.unmount();
+  });
+
+  it('a saved clip comes back under its own id and leaves the effects alone', async () => {
+    setCurrentClip(null);
+    const stored = new Map([['c1', { name: 'one.png', type: 'image/png', blob: new Blob(['1']) }], ['c2', { name: 'two.png', type: 'image/png', blob: new Blob(['2']) }]]);
+    // The first clip is slow to read, so it arrives after the second one was asked for.
+    setClipBackendForTest({ get: async id => { if (id === 'c1') await new Promise(r => setTimeout(r, 20)); return stored.get(id); }, has: async () => true, put: async () => {}, remove: async () => {} });
+    const { state, hook } = setup(['bloom']);
+    void hook.current.restoreClip({ id: 'c1', name: 'one.png', kind: 'image' });
+    await hook.current.restoreClip({ id: 'c2', name: 'two.png', kind: 'image' });
+    await new Promise(r => setTimeout(r, 40));
+    expect(state.name).toBe('two.png');
+    expect(currentClipId()).toBe('c2');
+    expect(state.effects).toEqual(['bloom']);
+    // Asking for the one already on screen does not restart it.
+    const version = state.version;
+    await hook.current.restoreClip({ id: 'c2', name: 'two.png', kind: 'image' }); await flush();
+    expect(state.version).toBe(version);
+    // A look without a clip leaves the picture where it is.
+    await hook.current.restoreClip(undefined);
+    expect(state.name).toBe('two.png');
+    hook.unmount(); setClipBackendForTest(null);
   });
 
   it('dropping a file anywhere on the window loads it', async () => {

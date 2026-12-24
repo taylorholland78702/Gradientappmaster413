@@ -486,9 +486,8 @@ export function useSnapshot(params: SnapshotParams) {
     setEmojiRotateSpeed(snapshot.emojiRotateSpeed ?? 41);
     setEmojiOffsetX(snapshot.emojiOffsetX ?? 0);
     setEmojiSizeVariation(snapshot.emojiSizeVariation ?? 0);
-    // The uploaded image itself is session-only (not persisted — see the
-    // photoImageRef declaration for why), so a reloaded preset restores the
-    // blend mode/opacity but the user needs to re-upload the actual photo.
+    // The picture or video itself is not part of a snapshot. A saved preset or
+    // show step carries a reference to it instead (see utils/clipStore.ts).
     setPhotoBlendMode(snapshot.photoBlendMode ?? 'overlay');
     setPhotoOpacity(snapshot.photoOpacity ?? 80);
     setAuroraBandCount(snapshot.auroraBandCount ?? 6);

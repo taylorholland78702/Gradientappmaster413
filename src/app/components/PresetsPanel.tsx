@@ -1,9 +1,11 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { FloppyDisk, PencilSimple, Minus, FolderSimple, FolderPlus, CaretDown, Plus, LinkSimple, Check, SignOut, MonitorPlay, Play, Stop } from '@phosphor-icons/react';
+import { FloppyDisk, PencilSimple, Minus, FolderSimple, FolderPlus, CaretDown, Plus, LinkSimple, Check, SignOut, MonitorPlay, Play, Stop, FilmStrip, Image as ImageIcon } from '@phosphor-icons/react';
 import { ChoiceChips } from './choice';
 import { ShowsSection } from './ShowsSection';
 import { usePlaylist, playFolder, stopPlaylist, setPlaylistHold, setPlaylistOrder, PLAYLIST_HOLDS, PLAYLIST_ORDERS, PLAYLIST_MIN_LOOKS } from '../hooks/usePlaylist';
 import { shareParam } from '../utils/shareLink';
+import type { ClipRef } from '../utils/clipStore';
+import { notify } from '../utils/notify';
 import { RAT_PACK_FOLDER } from '../constants/ratPackPresets';
 import { FRESH_LOOKS_FOLDER } from '../constants/freshLooksPresets';
 import { PACK_FOLDERS } from '../constants/packs';
@@ -17,6 +19,8 @@ interface Preset {
   name: string;
   data: unknown;
   folder?: string;
+  // The picture or video it was saved with, kept on this device.
+  clip?: ClipRef;
   // A built-in preset (the Rat Pack): load, share and open it, but it cannot be renamed, overwritten or deleted.
   builtin?: boolean;
 }
@@ -141,6 +145,9 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
   const [copiedLinkId, setCopiedLinkId] = useState<string | null>(null);
   const [savedPresetId, setSavedPresetId] = useState<string | null>(null);
 
+  const clipStaysHere = (preset: Preset) => {
+    if (preset.clip) notify(`The ${preset.clip.kind === 'image' ? 'picture' : 'video'} stays on this device, so the link shows the look without it.`);
+  };
   // Encode the preset's full state snapshot directly into the URL (no
   // backend round-trip — this app doesn't control its own Firestore
   // security rules from the client, so a new public collection can't be
@@ -151,6 +158,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
     const url = `${window.location.origin}${window.location.pathname}?preset=${encoded}`;
     navigator.clipboard?.writeText(url).catch(() => {});
     setCopiedLinkId(preset.id);
+    clipStaysHere(preset);
     setTimeout(() => setCopiedLinkId(prev => (prev === preset.id ? null : prev)), 2000);
   };
 
@@ -166,6 +174,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
     const encoded = shareParam(preset.data as Record<string, unknown>);
     const url = `${window.location.origin}${window.location.pathname}?display=1&preset=${encoded}`;
     window.open(url, '_blank', 'noopener,noreferrer');
+    clipStaysHere(preset);
   };
 
   const handleUpdatePreset = (id: string) => {
@@ -400,7 +409,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
       {isMobile && view === 'looks' && <LooksGrid current={getCurrentLook()} onPick={(l) => handleLoadPreset(l)} />}
       {shows('describe') && <PromptLookRow loadLook={(p) => handleLoadPreset(p as Preset)} />}
       {!isMobile && <PacksSection />}
-      {shows('shows') && <ShowsSection getCurrentLook={getCurrentLook} folders={grouped.map(g => ({ folder: g.folder, items: g.items.map(p => ({ name: p.name, data: p.data, builtin: p.builtin })) }))} />}
+      {shows('shows') && <ShowsSection getCurrentLook={getCurrentLook} folders={grouped.map(g => ({ folder: g.folder, items: g.items.map(p => ({ name: p.name, data: p.data, builtin: p.builtin, clip: p.clip })) }))} />}
       {isMobile && view === 'shows' && <PacksSection />}
       {!isMobile && account}
 
@@ -581,6 +590,10 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
                       title={preset.builtin ? 'Click to load. Load it, change it, then save it as a new preset to keep your own version.' : 'Click to load, double-click to rename'}
                       className={`flex-1 min-w-0 px-3 py-1 text-[10px] text-white hover:bg-wav-hover text-left transition-colors truncate ${isMobile ? 'min-h-[44px]' : ''}`}
                     >
+                      {preset.clip && (() => {
+                        const ClipIcon = preset.clip.kind === 'image' ? ImageIcon : FilmStrip;
+                        return <ClipIcon weight="regular" aria-label={preset.clip.kind === 'image' ? 'With a picture' : 'With a video'} className="inline-block align-[-2px] w-3 h-3 mr-1.5 text-wav-text-3" />;
+                      })()}
                       {preset.name}
                     </button>
                   )}

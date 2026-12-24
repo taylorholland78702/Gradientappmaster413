@@ -19,6 +19,7 @@
 import { FULLSCREEN_VERT_SRC, JS_MOD_GLSL, colorMappingGLSL, linkProgram, drawFieldFullscreen, setColorUniforms, detectFieldGLSupport, DITHER_GLSL, setSizeUniform, getSharedFieldGL } from './glShared';
 import type { DrawCtx } from '../canvasDrawTypes';
 import { audioSpectrum } from '../../utils/audioSpectrum';
+import { PICTURE_GRADIENTS } from '../../constants/pictureGradients';
 import { isMirrored } from '../../utils/cameraSource';
 
 export type StyleFieldId =
@@ -4653,7 +4654,7 @@ function getProgram(gl: WebGL2RenderingContext, id: StyleFieldId): WebGLProgram 
 }
 
 // Gradients that show the Photo source inside themselves. The source is uploaded to a texture for them (and only them).
-const TEXTURED = new Set<string>(['contentcorridor', 'contentdrum']);
+const TEXTURED = new Set<string>(PICTURE_GRADIENTS);
 export const isTexturedStyle = (id: string): boolean => TEXTURED.has(id);
 let texGL: WebGL2RenderingContext | null = null;
 let tex: WebGLTexture | null = null;

@@ -1,7 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { shuffleLearning } from '../utils/shuffleLearning';
 import { getFirebase } from '../../firebase';
 import { notify } from '../utils/notify';
+import { asClipRef, hasClipToKeep, keepCurrentClip, lookUsesPicture, releaseClip, type ClipRef } from '../utils/clipStore';
+import { PICTURE_GRADIENTS } from '../constants/pictureGradients';
 import type { Snapshot } from './snapshotTypes';
 
 // Firestore (and its `db`/`auth.currentUser` dependency) is loaded lazily —
@@ -39,6 +41,8 @@ export interface SavedPreset {
   // before this field existed simply have no folder and show under
   // "Uncategorized" — no migration needed since it's optional.
   folder?: string;
+  // The picture or video it was saved with. Only a reference: the file stays on this device (utils/clipStore.ts).
+  clip?: ClipRef;
 }
 
 // applySnapshot's own `??`/`||` fallbacks only cover a field being missing
@@ -107,6 +111,8 @@ export function usePresets(params: UsePresetsParams) {
   const [isPresetModalOpen, setIsPresetModalOpen] = useState(false);
   const [presetName, setPresetName] = useState('');
   const [savedPresets, setSavedPresets] = useState<SavedPreset[]>([]);
+  // The list as it is now, for a save that had to wait for its clip to be stored first.
+  const savedPresetsRef = useRef(savedPresets); savedPresetsRef.current = savedPresets;
   // Keyed by stable preset id, not array position — the array's order isn't
   // guaranteed stable (see the load effect below: localStorage's order and
   // Firestore's order can differ, and Firestore's async fetch can replace
@@ -236,12 +242,10 @@ export function usePresets(params: UsePresetsParams) {
     if (!name.trim()) return;
     // Saving a look is the strongest sign it was wanted.
     shuffleLearning.like(1);
-    const preset: SavedPreset = {
-      id: genId(),
-      name: name.trim(),
-      data: getCurrentState(),
-    };
-    const newPresets = [...savedPresets, preset];
+    const data = getCurrentState();
+    const clip = hasClipToKeep() && lookUsesPicture(data, PICTURE_GRADIENTS) ? await keepCurrentClip() : undefined;
+    const preset: SavedPreset = { id: genId(), name: name.trim(), data, ...(clip ? { clip } : {}) };
+    const newPresets = [...savedPresetsRef.current, preset];
     setSavedPresets(newPresets);
     safeSetLocalStorage('gradientPresets', JSON.stringify(newPresets));
     const { db, auth, collection, doc, setDoc } = await firestore();
@@ -284,6 +288,7 @@ export function usePresets(params: UsePresetsParams) {
     const newPresets = savedPresets.filter(p => p.id !== id);
     setSavedPresets(newPresets);
     safeSetLocalStorage('gradientPresets', JSON.stringify(newPresets));
+    void releaseClip(asClipRef(target.clip));
     const { db, auth, collection, doc, deleteDoc } = await firestore();
     if (auth.currentUser) {
       await deleteDoc(doc(collection(db, 'users', auth.currentUser.uid, 'presets'), target.id));
@@ -307,15 +312,20 @@ export function usePresets(params: UsePresetsParams) {
 
   // Update preset
   const updatePreset = async (id: string) => {
-    const existing = savedPresets.find(p => p.id === id);
-    if (!existing) return;
-    const updated: SavedPreset = {
-      ...existing,
-      data: getCurrentState(),
-    };
-    const newPresets = savedPresets.map(p => p.id === id ? updated : p);
+    const before = savedPresets.find(p => p.id === id);
+    if (!before) return;
+    const data = getCurrentState();
+    const oldClip = asClipRef(before.clip);
+    const clip = (hasClipToKeep() || oldClip) && lookUsesPicture(data, PICTURE_GRADIENTS) ? await keepCurrentClip(oldClip) : undefined;
+    // Storing a clip takes a moment: work from the list as it is now, in case the preset was renamed or deleted meanwhile.
+    const existing = savedPresetsRef.current.find(p => p.id === id);
+    if (!existing) { void releaseClip(clip); return; }
+    const { clip: _old, ...rest } = existing;
+    const updated: SavedPreset = { ...rest, data, ...(clip ? { clip } : {}) };
+    const newPresets = savedPresetsRef.current.map(p => p.id === id ? updated : p);
     setSavedPresets(newPresets);
     safeSetLocalStorage('gradientPresets', JSON.stringify(newPresets));
+    if (oldClip && oldClip.id !== clip?.id) void releaseClip(oldClip);
     const { db, auth, collection, doc, setDoc } = await firestore();
     if (auth.currentUser) {
       await setDoc(doc(collection(db, 'users', auth.currentUser.uid, 'presets'), existing.id), updated);

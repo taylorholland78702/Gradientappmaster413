@@ -182,6 +182,7 @@ import { useReduceFlash } from '../hooks/useReduceFlash';
 import { useShuffleIntensity } from '../hooks/useShuffleIntensity';
 import { useBeatEffects } from '../hooks/useBeatEffects';
 import { usePhotoUpload } from '../hooks/usePhotoUpload';
+import { asClipRef } from '../utils/clipStore';
 import { generateAIColors as generateAIColorsFor } from '../utils/aiColors';
 import { addGradientStops as addGradientStopsTo } from '../utils/gradientStops';
 import { adjustColorArrayLength } from '../utils/color';
@@ -469,7 +470,7 @@ export function InteractiveGradient() {
   const handleAudioFileClick = useCallback(() => fileInputRef.current?.click(), []);
   const getPhotoSource = useCallback(() => photoImageRef.current as CanvasImageSource | null, []);
   const handlePhotoFileClick = useCallback(() => photoInputRef.current?.click(), []);
-  const { handlePhotoFileChange, cameraFacing, startCameraSource, stopCameraSource } = usePhotoUpload({ photoFileName, setPhotoFileName, setPhotoVersion, photoImageRef, setActiveEffects, isMultiFxMode });
+  const { handlePhotoFileChange, restoreClip, cameraFacing, startCameraSource, stopCameraSource } = usePhotoUpload({ setPhotoFileName, setPhotoVersion, photoImageRef, setActiveEffects, isMultiFxMode });
   useDisplayPhoto({ photoImageRef, photoVersion, setPhotoVersion });
 
   // Memoized helper for generating random hex colors
@@ -677,6 +678,7 @@ export function InteractiveGradient() {
   // A built-in look is a curated palette, so loading one also stops Auto colour from wandering it off the chosen colours.
   const loadPresetAndHoldColours = (preset: Parameters<typeof loadPreset>[0]) => {
     loadPreset(preset);
+    void restoreClip(asClipRef(preset.clip));
     if ((preset as { builtin?: boolean }).builtin) setIsAutoColor(false);
   };
   // Playing a Presets folder as a show (see usePlaylist).
