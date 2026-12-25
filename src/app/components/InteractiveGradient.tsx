@@ -183,6 +183,7 @@ import { useShuffleIntensity } from '../hooks/useShuffleIntensity';
 import { useBeatEffects } from '../hooks/useBeatEffects';
 import { usePhotoUpload } from '../hooks/usePhotoUpload';
 import { asClipRef } from '../utils/clipStore';
+import { leaveLook, type RecentLook } from '../utils/recentLooks';
 import { getPicture, setPicture, takePicture } from '../utils/lookPictures';
 import { lookSignature } from '../constants/readyLooks';
 import { generateAIColors as generateAIColorsFor } from '../utils/aiColors';
@@ -207,7 +208,7 @@ import { formatAutoShuffleInterval } from '../utils/autoShuffle';
 import { EffectSection } from './EffectSection';
 import { EMOJI_PICKER_CATEGORIES, pickRandomEmojiSet, splitGraphemes } from '../constants/emojiPicker';
 import { IS_DISPLAY_MODE } from '../constants/displayMode';
-import { usePlaylistPlayer } from '../hooks/usePlaylist';
+import { getPlaylist, stopPlaylist, usePlaylistPlayer } from '../hooks/usePlaylist';
 import { useSharedShowLink } from '../hooks/useSharedShowLink';
 import { useDisplayPhoto } from '../hooks/useDisplayPhoto';
 import { useAudioSpectrum } from '../hooks/useAudioSpectrum';
@@ -697,7 +698,14 @@ export function InteractiveGradient() {
     }, preset.clip ? 2500 : 1200);
   };
   // A built-in look is a curated palette, so loading one also stops Auto colour from wandering it off the chosen colours.
+  // The look on screen joins Recent looks as it is left, unless a show is changing them by itself.
+  const rememberLook = (goingTo: string | null = null) => {
+    const { folder, showId } = getPlaylist();
+    if (folder || showId || IS_DISPLAY_MODE) return;
+    leaveLook(buildSnapshot() as unknown as Record<string, unknown>, takePicture(canvasRef.current), goingTo);
+  };
   const loadPresetAndHoldColours = (preset: Parameters<typeof loadPreset>[0]) => {
+    rememberLook();
     loadPreset(preset);
     void restoreClip(asClipRef(preset.clip));
     pictureWhenSettled(preset);
@@ -980,7 +988,13 @@ export function InteractiveGradient() {
     if (snap.gradientAngle !== undefined) gradientAngleRef.current = snap.gradientAngle;
     if (snap.zoom !== undefined) zoomRef.current = snap.zoom;
   };
-  const evolveWithFactor = useShuffleQualityGate({ evolve: evolveRaw, canvasRef, gradientTypeRef, targetColorsRef, getSnapshot: () => buildSnapshot(), applyCandidate: applyShuffleCandidate, undoStackRef, undoIndexRef, setUndoDepth, getSpeed: () => vcrPlaybackSpeedRef.current });
+  const pickRecentLook = (look: RecentLook) => {
+    stopPlaylist();
+    rememberLook(look.id);
+    saveCurrentState();
+    applyShuffleCandidate(sanitizeSnapshot(look.data) as Snapshot);
+  };
+  const evolveWithFactor = useShuffleQualityGate({ evolve: evolveRaw, canvasRef, gradientTypeRef, targetColorsRef, getSnapshot: () => buildSnapshot(), applyCandidate: applyShuffleCandidate, undoStackRef, undoIndexRef, setUndoDepth, onLeave: () => rememberLook(), getSpeed: () => vcrPlaybackSpeedRef.current });
 
   // Shuffle click handler — single click = full remix, shared by both the
   // collapsed-cluster button and the expanded panel's tab-row shuffle
@@ -1369,7 +1383,7 @@ export function InteractiveGradient() {
     isMobile,
     // Presets
     isPresetsDropdownOpen, openNewPresetSignal, savedPresets: presetsWithBuiltIns, renamingPresetId, renamingPresetValue, folderNames,
-    setIsPresetsDropdownOpen, setRenamingPresetId, setRenamingPresetValue, loadPreset: loadPresetAndHoldColours, getCurrentLook: () => buildSnapshot(), deletePreset, renamePreset,
+    setIsPresetsDropdownOpen, setRenamingPresetId, setRenamingPresetValue, loadPreset: loadPresetAndHoldColours, pickRecentLook, getCurrentLook: () => buildSnapshot(), deletePreset, renamePreset,
     updatePreset, savePresetWithName, onAddingPresetChange: setIsNewPresetPending, movePresetToFolder, addFolder,
     renameFolder, deleteFolder,
     authUser: authState.user, isAnonymous: authState.isAnonymous, authBusy: authState.authBusy, authError: authState.authError,
@@ -1456,7 +1470,7 @@ export function InteractiveGradient() {
     aboutDialogRef={aboutDialogRef} activeTab={activeTab} audioFile={audioFile} audioPanelActions={audioPanelActions}
     audioPanelState={audioPanelState} audioRef={audioRef} autoShuffleIntervalSec={autoShuffleIntervalSec} autoShufflePopoverAnchor={autoShufflePopoverAnchor}
     autoShufflePopoverRef={autoShufflePopoverRef} autoShuffleScope={autoShuffleScope} canvasRef={canvasRef} containerRef={containerRef}
-    controlDrawerTabProps={controlDrawerTabProps} controlRailProps={controlRailProps} openMorePopover={openMorePopover} openGesturesPopover={openGesturesPopover} copiedKey={copiedKey} copyText={copyText}
+    controlDrawerTabProps={controlDrawerTabProps} controlRailProps={controlRailProps} openMorePopover={openMorePopover} pickRecentLook={pickRecentLook} openGesturesPopover={openGesturesPopover} copiedKey={copiedKey} copyText={copyText}
     currentPlayerUrl={currentPlayerUrl} getHandoffLook={() => ({ colors: gradientColors, stops: paletteStops, gradientType, angle: gradientAngle })} dismissWavHint={dismissWavHint} drawerRef={drawerRef} exportAsPNG={exportAsPNG} saveWallpaper={saveWallpaper}
     exportAspect={exportAspect} exportSize={exportSize} videoSize={videoSize} setVideoSize={setVideoSize} videoTarget={videoTarget} setVideoTarget={setVideoTarget} takeLength={takeLength} setTakeLength={setTakeLength} audioOffset={audioOffset} setAudioOffset={setAudioOffset} fadeIn={fadeIn} setFadeIn={setFadeIn} fadeOut={fadeOut} setFadeOut={setFadeOut} startTrackTake={startTrackTake} hasTrackFile={!!audioFile} audioHasSource={!!audioFile || isMicActive} getAudioAnalyser={() => analyserRef.current} fileInputRef={fileInputRef} handleFileUpload={handleFileUpload}
     handleMouseDown={handleMouseDown} handleMouseMove={handleMouseMove} handleMouseUp={handleMouseUp} handlePhotoFileChange={handlePhotoFileChange}

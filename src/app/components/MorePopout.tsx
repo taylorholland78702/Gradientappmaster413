@@ -1,9 +1,12 @@
 import { Fragment, type ReactNode } from 'react';
 import { ArrowsOut, CaretRight, FloppyDisk, Gauge, HandSwipeLeft, Infinity as InfinityIcon, Info } from '@phosphor-icons/react';
+import type { RecentLook } from '../utils/recentLooks';
+import { RecentStrip } from './RecentStrip';
 import { TOUCH_GESTURES } from '../constants/gestureGuide';
 import { formatAutoShuffleInterval } from '../utils/autoShuffle';
 
 export interface MorePopoutProps {
+  pickRecentLook: (look: RecentLook) => void;
   openPresets: () => void;
   openIntensity: () => void;
   openAutoShuffle: () => void;
@@ -28,6 +31,7 @@ export function MorePopout(p: MorePopoutProps) {
   ];
   return (
     <div className="flex flex-col -my-3">
+      <RecentStrip onPick={p.pickRecentLook} tile="w-[84px]" className="min-w-0 pt-3 pb-3 border-b border-wav-line" />
       {rows.map(r => (
         <button key={r.label} onClick={r.onClick} className="flex items-center gap-3 min-h-[48px] text-left text-white border-b border-wav-line last:border-0 active:bg-wav-hover">
           {r.icon}

@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import type { useRedoState } from './state/useRedoState';
 import type { useUndoState } from './state/useUndoState';
 import type { Snapshot } from './snapshotTypes';
+import { forgetCurrentRecent } from '../utils/recentLooks';
 import { shuffleLearning } from '../utils/shuffleLearning';
 
 // Undo / redo history: a 10-deep stack of snapshots with saveCurrentState pushing a new entry.
@@ -37,6 +38,7 @@ export function useUndoRedo({
     undoIndexRef.current -= 1;
     setUndoDepth(undoIndexRef.current);
     if (!snapshot) return;
+    forgetCurrentRecent();
 
     // Capture the live state onto the redo stack before overwriting it
     const currentSnapshot = buildSnapshot();
@@ -49,6 +51,7 @@ export function useUndoRedo({
   const redoLastChange = useCallback(() => {
     const redoStack = redoStackRef.current;
     if (redoStack.length === 0) return;
+    forgetCurrentRecent();
     const snapshot = redoStack[redoStack.length - 1];
     redoStackRef.current = redoStack.slice(0, -1);
     setRedoDepth(redoStackRef.current.length);
