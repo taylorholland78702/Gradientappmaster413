@@ -9,7 +9,7 @@ export const PICKER_ROW_HEIGHT = 146;
 /** One image holding every picture, in cells of 8:5, and which item is in which cell. */
 export interface PictureSheet { url: string; columns: number; order: string[] }
 
-function pictureStyle({ url, columns, order }: PictureSheet, id: string): React.CSSProperties | undefined {
+export function pictureStyle({ url, columns, order }: PictureSheet, id: string): React.CSSProperties | undefined {
   const at = order.indexOf(id);
   if (at < 0) return undefined;
   const rows = Math.ceil(order.length / columns);
