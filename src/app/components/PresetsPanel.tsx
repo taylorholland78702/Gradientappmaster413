@@ -12,6 +12,8 @@ import { PACK_FOLDERS } from '../constants/packs';
 import { PacksSection } from './PacksSection';
 import { PromptLookRow } from './PromptLookRow';
 import { LooksGrid } from './LooksGrid';
+import type { RecentLook } from '../utils/recentLooks';
+import { RecentStrip } from './RecentStrip';
 import { PresetPicture } from './PresetPicture';
 import { SHEET_HEADER } from '../utils/sheet';
 
@@ -44,6 +46,7 @@ const PHONE_VIEWS: { id: PhoneView; label: string }[] = [{ id: 'looks', label: '
 export interface PresetsPanelProps {
   // The settings of what is on screen now, for adding it to a saved show.
   getCurrentLook: () => unknown;
+  pickRecentLook: (look: RecentLook) => void;
   isMobile: boolean;
   isPresetsDropdownOpen: boolean;
   openNewPresetSignal: number;
@@ -90,6 +93,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
   setRenamingPresetValue,
   loadPreset,
   getCurrentLook,
+  pickRecentLook,
   deletePreset,
   renamePreset,
   updatePreset,
@@ -408,6 +412,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
         </div>
       )}
       {isMobile && view === 'looks' && <LooksGrid current={getCurrentLook()} onPick={(l) => handleLoadPreset(l)} />}
+      {!isMobile && <RecentStrip onPick={pickRecentLook} tile="w-16" className="px-3 py-2 border-b border-wav-line-strong" />}
       {shows('describe') && <PromptLookRow loadLook={(p) => handleLoadPreset(p as Preset)} />}
       {!isMobile && <PacksSection />}
       {shows('shows') && <ShowsSection getCurrentLook={getCurrentLook} folders={grouped.map(g => ({ folder: g.folder, items: g.items.map(p => ({ name: p.name, data: p.data, builtin: p.builtin, clip: p.clip })) }))} />}
