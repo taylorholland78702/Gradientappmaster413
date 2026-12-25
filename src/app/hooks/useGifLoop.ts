@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 
 // "GIF loop": 0 = the GIF records until you press the button again (as before); otherwise it records that many seconds and
 // blends the end into the start, so the clip repeats without a visible jump. Kept per device, like the other export settings.
@@ -9,28 +9,34 @@ export type GifLoopLength = (typeof GIF_LOOP_LENGTHS)[number];
 // How long the end is blended into the start, in seconds (kept within a third of the clip so short loops still move).
 export const loopBlendSeconds = (len: number): number => Math.min(1, len / 3);
 
-function read(): GifLoopLength {
-  try {
-    const n = Number(localStorage.getItem(KEY));
-    return (GIF_LOOP_LENGTHS as readonly number[]).includes(n) ? (n as GifLoopLength) : 0;
-  } catch { return 0; }
+function loopSetting<T extends number>(key: string, lengths: readonly T[]) {
+  let value = ((): T => {
+    try { const n = Number(localStorage.getItem(key)); return lengths.find(l => l === n) ?? lengths[0]; } catch { return lengths[0]; }
+  })();
+  const listeners = new Set<() => void>();
+  const get = (): T => value;
+  const set = (v: T): void => {
+    if (v === value) return;
+    value = v;
+    try { localStorage.setItem(key, String(v)); } catch { /* not saved this time */ }
+    listeners.forEach(l => l());
+  };
+  const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
+  const use = (): [T, (v: T) => void] => [useSyncExternalStore(subscribe, get, () => lengths[0]), set];
+  return { get, set, use };
 }
-let value: GifLoopLength = read();
-const listeners = new Set<() => void>();
-export function setGifLoop(v: GifLoopLength): void {
-  if (v === value) return;
-  value = v;
-  try { localStorage.setItem(KEY, String(v)); } catch { /* not saved this time */ }
-  listeners.forEach(l => l());
-}
-export const getGifLoop = (): GifLoopLength => value;
-const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
+const gif = loopSetting<GifLoopLength>(KEY, GIF_LOOP_LENGTHS);
+export const getGifLoop = gif.get;
+export const setGifLoop = gif.set;
+export const useGifLoop = gif.use;
 
-export function useGifLoop(): [GifLoopLength, (v: GifLoopLength) => void] {
-  const v = useSyncExternalStore(subscribe, getGifLoop, () => 0 as GifLoopLength);
-  const set = useCallback((n: GifLoopLength) => setGifLoop(n), []);
-  return [v, set];
-}
+// The same choice for Record video (see utils/videoLoop.ts).
+export const VIDEO_LOOP_LENGTHS = [0, 5, 10, 15] as const;
+export type VideoLoopLength = (typeof VIDEO_LOOP_LENGTHS)[number];
+const video = loopSetting<VideoLoopLength>('wavVideoLoopSeconds', VIDEO_LOOP_LENGTHS);
+export const getVideoLoop = video.get;
+export const setVideoLoop = video.set;
+export const useVideoLoop = video.use;
 
 // out = tail * (1 - w) + head * w, for w from 0 (all tail) to 1 (all head). Writes into `tail` in place.
 export function blendInto(tail: Uint8ClampedArray, head: Uint8ClampedArray, w: number): void {

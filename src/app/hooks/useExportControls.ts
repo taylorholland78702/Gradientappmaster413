@@ -5,6 +5,8 @@ import {
 } from '../constants/exportOptions';
 import { exportRender } from './useCanvasDraw';
 import { videoEncoderCandidates, instagramEncoderCandidates, pickVideoMultiplier, recordTarget, recordFade, clearRecordFade, startFadeRamp, FADE_CHOICES, recordAudioOffset, AUDIO_OFFSETS_MS, VIDEO_FPS, PHONE_VIDEO_MAX_EDGE, VIDEO_MAX_EDGE, VIDEO_STANDARD_EDGE } from '../utils/videoEncoding';
+import { recordLoop, clearRecordLoop, videoLoopBlend, loopFrameSize, LOOP_MAX_EDGE } from '../utils/videoLoop';
+import { getVideoLoop } from './useGifLoop';
 import { isTouchPlatform } from '../utils/touchPlatform';
 import { shareParam } from '../utils/shareLink';
 import { shuffleLearning } from '../utils/shuffleLearning';
@@ -62,8 +64,10 @@ export function useExportControls({
   exportSettingsRef.current = { size: exportSize, aspect: exportAspect };
   // True from the moment a take is started from the Save popout until it ends, so the larger render
   // size can be put back and the length timer cleared however the take stops.
-  const videoTakeRef = useRef<{ sized: boolean; track?: boolean } | null>(null);
+  const videoTakeRef = useRef<{ sized: boolean; /** It ends by itself, so the length timer leaves it alone. */ endsItself?: boolean } | null>(null);
   const isRecordingNowRef = useRef(false);
+  const toggleRecordingRef = useRef(toggleVCRRecording);
+  toggleRecordingRef.current = toggleVCRRecording;
   isRecordingNowRef.current = isRecording;
   // "Copied" feedback for the share buttons in the Save popout: which one, for a moment.
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -172,11 +176,15 @@ export function useExportControls({
     const canvas = canvasRef.current;
     if (!canvas) return;
     let sized = false;
+    const loopSec = opts?.track ? 0 : getVideoLoop();
     {
       const cssW = canvas.clientWidth || canvas.width, cssH = canvas.clientHeight || canvas.height;
       // 4K where the device's encoder takes it; phones step down to the biggest size theirs can really do.
-      const target = videoTargetById(videoTarget);
-      const aimed = target.id !== 'screen' && typeof VideoEncoder !== 'undefined';
+      const chosen = videoTargetById(videoTarget);
+      // A looping take always has an exact size, so the frames it holds back stay small.
+      const target = chosen.id === 'screen' && loopSec ? loopFrameSize(cssW, cssH) : chosen;
+      const maxEdge = loopSec ? LOOP_MAX_EDGE : isTouchPlatform() ? PHONE_VIDEO_MAX_EDGE : videoSize === '8k' ? VIDEO_MAX_EDGE : VIDEO_STANDARD_EDGE;
+      const aimed = target.w > 0 && typeof VideoEncoder !== 'undefined';
       const supports = typeof VideoEncoder !== 'undefined'
         ? async (w: number, h: number) => {
             for (const config of videoEncoderCandidates(w, h, VIDEO_FPS)) {
@@ -198,11 +206,11 @@ export function useExportControls({
           mult = Math.min(targetMultiplier(cssW, cssH, target.w, target.h), EXPORT_MAX_EDGE / Math.max(cssW, cssH));
         } else {
           recordTarget.current = null;
-          mult = await pickVideoMultiplier(cssW, cssH, supports, isTouchPlatform() ? PHONE_VIDEO_MAX_EDGE : videoSize === '8k' ? VIDEO_MAX_EDGE : VIDEO_STANDARD_EDGE);
+          mult = await pickVideoMultiplier(cssW, cssH, supports, maxEdge);
         }
       } else {
         recordTarget.current = null;
-        mult = await pickVideoMultiplier(cssW, cssH, supports, isTouchPlatform() ? PHONE_VIDEO_MAX_EDGE : videoSize === '8k' ? VIDEO_MAX_EDGE : VIDEO_STANDARD_EDGE);
+        mult = await pickVideoMultiplier(cssW, cssH, supports, maxEdge);
       }
       exportRender.multiplier = mult;
       drawParamsDirtyRef.current = true;
@@ -212,7 +220,11 @@ export function useExportControls({
       await nextFrame();
       await nextFrame();
     }
-    videoTakeRef.current = { sized, track: opts?.track };
+    if (loopSec) {
+      recordLoop.sec = loopSec; recordLoop.blend = videoLoopBlend(loopSec, isTouchPlatform());
+      recordLoop.onEnd = () => { if (isRecordingNowRef.current) toggleRecordingRef.current(); };
+    } else clearRecordLoop();
+    videoTakeRef.current = { sized, endsItself: opts?.track || loopSec > 0 };
     toggleVCRRecording();
     // If recording never actually began (encoders unavailable, permission refused), put the size back.
     setTimeout(() => {
@@ -221,6 +233,7 @@ export function useExportControls({
         videoTakeRef.current = null;
         if (take.sized) { exportRender.multiplier = 0; drawParamsDirtyRef.current = true; }
         recordTarget.current = null;
+        clearRecordLoop();
       }
     }, 6000);
   };
@@ -232,10 +245,11 @@ export function useExportControls({
     if (take.sized) { exportRender.multiplier = 0; drawParamsDirtyRef.current = true; }
     recordTarget.current = null;
     clearRecordFade();
+    clearRecordLoop();
   }, [isRecording]);
   // A take with a length set stops itself. It counts from the moment recording really begins, and only for takes started here.
   useEffect(() => {
-    if (!isRecording || !takeLength || !videoTakeRef.current || videoTakeRef.current.track) return;
+    if (!isRecording || !takeLength || !videoTakeRef.current || videoTakeRef.current.endsItself) return;
     const id = window.setTimeout(() => { if (isRecordingNowRef.current) toggleVCRRecording(); }, takeLength * 1000);
     return () => window.clearTimeout(id);
   }, [isRecording, takeLength]);
