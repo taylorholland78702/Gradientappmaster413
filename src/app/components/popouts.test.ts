@@ -13,7 +13,7 @@ const exportProps = (over: Partial<Parameters<typeof ExportPopout>[0]> = {}) => 
   copiedKey: null, copyText: noop, currentPlayerUrl: () => 'http://x/?display=1',
   saveWallpaper: noop,
   videoSize: '4k' as const, setVideoSize: noop,
-  videoTarget: 'screen' as const, setVideoTarget: noop, takeLength: 0 as const, setTakeLength: noop, audioOffset: 0, setAudioOffset: noop, fadeIn: 0, setFadeIn: noop, fadeOut: 0, setFadeOut: noop, startTrackTake: async () => {}, hasTrackFile: false, savePoster: noop, audioHasSource: false, getAudioAnalyser: () => null, recordVideo: noop, toggleGifRecording: noop,
+  videoTarget: 'screen' as const, setVideoTarget: noop, takeLength: 0 as const, setTakeLength: noop, audioOffset: 0, setAudioOffset: noop, fadeIn: 0, setFadeIn: noop, fadeOut: 0, setFadeOut: noop, startTrackTake: async () => {}, hasTrackFile: false, audioHasSource: false, getAudioAnalyser: () => null, recordVideo: noop, toggleGifRecording: noop,
   getHandoffLook: () => ({ colors: [{ r: 255, g: 0, b: 0 }, { r: 0, g: 0, b: 255 }], stops: null, gradientType: 'angle', angle: 90 }),
   ...over,
 });
@@ -31,13 +31,12 @@ describe('ExportPopout', () => {
   const image = render({ startTab: 'image' });
   const video = render({ startTab: 'video' });
   const gif = render({ startTab: 'video', startKind: 'gif' });
-  const poster = render({ startTab: 'poster' });
   const share = render({ startTab: 'share' });
-  const all = [image, video, gif, poster, share].join('');
+  const all = [image, video, gif, share].join('');
 
-  it('has four tabs, each with exactly one main button and only its own options', () => {
-    for (const [html, main] of [[image, 'Save PNG'], [video, 'Record video'], [gif, 'Record GIF'], [poster, 'Save poster'], [share, 'Copy embed code']]) {
-      expect(groupLabels(html, 'What to save')).toEqual(['Image', 'Video', 'Poster', 'Share']);
+  it('has three tabs, each with exactly one main button and only its own options', () => {
+    for (const [html, main] of [[image, 'Save PNG'], [video, 'Record video'], [gif, 'Record GIF'], [share, 'Copy embed code']]) {
+      expect(groupLabels(html, 'What to save')).toEqual(['Image', 'Video', 'Share']);
       expect([...html.matchAll(/<button[^>]*w-full[^>]*>([^<]+)<\/button>/g)].map(m => m[1])).toEqual([main]);
     }
     expect(video).not.toContain('GIF loop');
@@ -74,14 +73,6 @@ describe('ExportPopout', () => {
     expect(withFile).toContain('Record whole track');
     expect(groupLabels(withFile, 'Intro fade')).toEqual(['In: none', 'In 1s', 'In 2s', 'In 3s']);
     expect(groupLabels(withFile, 'Outro fade')).toEqual(['Out: none', 'Out 1s', 'Out 2s', 'Out 3s']);
-  });
-
-  it('has a Poster row with headline, layout, type and shape', () => {
-    expect(poster).toContain('Poster headline');
-    expect(groupLabels(poster, 'Poster layout')).toEqual(['Off', 'Bottom', 'Center', 'Top']);
-    expect(groupLabels(poster, 'Poster type')).toEqual(['Bold', 'Light', 'Mono', 'Serif']);
-    expect(groupLabels(poster, 'Poster shape')).toEqual(['4:5', '9:16', '1:1', '16:9']);
-    expect(poster).toContain('Save poster');
   });
 
   it('shows a sound meter and warns when there is no source', () => {

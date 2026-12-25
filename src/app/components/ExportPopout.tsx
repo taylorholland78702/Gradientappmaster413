@@ -1,8 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { ChoiceChips, choice } from './choice';
 import { useIsSideways } from '../hooks/useIsSideways';
-import { usePoster } from '../hooks/usePoster';
-import { POSTER_LAYOUTS, POSTER_TYPES, POSTER_SHAPES } from '../utils/poster';
 import { FADE_CHOICES } from '../utils/videoEncoding';
 import { useGifLoop, GIF_LOOP_LENGTHS } from '../hooks/useGifLoop';
 import { AudioMeter } from './AudioMeter';
@@ -12,8 +10,8 @@ import { embedSnippet, EMBED_KINDS, type EmbedKind } from '../utils/shareExport'
 import { AUDIO_OFFSETS_MS } from '../utils/videoEncoding';
 import { wallpaperTarget, VIDEO_SIZES, VIDEO_TARGETS, TAKE_LENGTHS, INSTAGRAM_VIDEO, estimateTakeMegabytes, videoTargetById, type VideoSize, type VideoTargetId, type TakeLength } from '../constants/exportOptions';
 
-export type SaveTab = 'image' | 'video' | 'poster' | 'share';
-const SAVE_TABS: { id: SaveTab; label: string }[] = [{ id: 'image', label: 'Image' }, { id: 'video', label: 'Video' }, { id: 'poster', label: 'Poster' }, { id: 'share', label: 'Share' }];
+export type SaveTab = 'image' | 'video' | 'share';
+const SAVE_TABS: { id: SaveTab; label: string }[] = [{ id: 'image', label: 'Image' }, { id: 'video', label: 'Video' }, { id: 'share', label: 'Share' }];
 // The popout is unmounted when it closes; it opens again on the tab last used.
 let lastTab: SaveTab = 'image';
 let lastKind: 'video' | 'gif' = 'video';
@@ -22,11 +20,11 @@ let lastKind: 'video' | 'gif' = 'video';
 const SECTION = 'flex flex-col gap-1 pt-1 border-t border-wav-line first:pt-0 first:border-0';
 const MAIN = 'wav-choice w-full text-[13px] font-semibold transition-all bg-white text-black';
 
-// The "Save & share" popout: a tab each for a picture, a clip, a poster and the design and web snippets. The popout grows
+// The "Save & share" popout: a tab each for a picture, a clip and the design and web snippets. The popout grows
 // upward from its bottom edge, so the tabs and the tab's one main button sit there, where they never move.
 export function ExportPopout({
   isRecording, isEncoding, isRecordingGif, isFinalizingGif,
-  startTab, startKind, isMobile, closePopover, copiedKey, copyText, currentPlayerUrl, getHandoffLook, saveWallpaper, videoSize, setVideoSize, videoTarget, setVideoTarget, takeLength, setTakeLength, audioOffset, setAudioOffset, fadeIn, setFadeIn, fadeOut, setFadeOut, startTrackTake, hasTrackFile, savePoster, audioHasSource, getAudioAnalyser, recordVideo, toggleGifRecording,
+  startTab, startKind, isMobile, closePopover, copiedKey, copyText, currentPlayerUrl, getHandoffLook, saveWallpaper, videoSize, setVideoSize, videoTarget, setVideoTarget, takeLength, setTakeLength, audioOffset, setAudioOffset, fadeIn, setFadeIn, fadeOut, setFadeOut, startTrackTake, hasTrackFile, audioHasSource, getAudioAnalyser, recordVideo, toggleGifRecording,
 }: {
   startTab?: SaveTab; startKind?: 'video' | 'gif';
   isMobile: boolean;
@@ -38,7 +36,7 @@ export function ExportPopout({
   takeLength: TakeLength; setTakeLength: (v: TakeLength) => void;
   audioOffset: number; setAudioOffset: (v: number) => void;
   fadeIn: number; setFadeIn: (v: number) => void; fadeOut: number; setFadeOut: (v: number) => void;
-  startTrackTake: () => Promise<void>; hasTrackFile: boolean; savePoster: (w: number, h: number) => void;
+  startTrackTake: () => Promise<void>; hasTrackFile: boolean;
   audioHasSource: boolean; getAudioAnalyser: () => AnalyserNode | null;
   recordVideo: () => void; toggleGifRecording: () => void;
   /** What is being recorded or written out now, so the main button says what a press will do. */
@@ -61,7 +59,6 @@ export function ExportPopout({
     </div>
   );
 
-  if (tab === 'poster') return <PosterTab savePoster={savePoster} footer={footer} />;
   if (tab === 'share') return (<>
       <HandoffRow getLook={getHandoffLook} copiedKey={copiedKey} copyText={copyText} />
       {!isMobile && <LiveOutputRow copiedKey={copiedKey} copyText={copyText} />}
@@ -223,27 +220,4 @@ function HandoffRow({ getLook, copiedKey, copyText }: { getLook: () => HandoffLo
       <p className="text-[10px] text-wav-text-3">Colors and shape only: {hint}. The live pattern is drawn by the app and cannot be written out.</p>
     </div>
   );
-}
-
-// The Poster tab: the look as a still print with a headline and a line under it, at a print-friendly size and shape.
-function PosterTab({ savePoster, footer }: { savePoster: (w: number, h: number) => void; footer: (main: ReactNode) => ReactNode }) {
-  const [poster, setPoster] = usePoster();
-  const shape = POSTER_SHAPES.find(x => x.id === poster.shape) ?? POSTER_SHAPES[0];
-  const field = 'w-full text-[11px] text-white bg-wav-field border border-wav-line rounded px-2 py-1.5 outline-none focus:border-white';
-  return (<>
-    <div className="flex flex-col gap-1">
-      <span className="text-[10px] text-wav-text-2" title="Saves the look as a still print with type set over it">Words on the poster</span>
-      <input type="text" aria-label="Poster headline" className={field} placeholder="Headline" maxLength={80} value={poster.headline} onChange={(e) => setPoster({ headline: e.target.value })} />
-      <input type="text" aria-label="Poster line" className={field} placeholder="A line under it (date, place, credits)" maxLength={160} value={poster.subline} onChange={(e) => setPoster({ subline: e.target.value })} />
-      <ChoiceChips ariaLabel="Poster layout" options={POSTER_LAYOUTS.map(o => ({ id: o.id, label: o.label, title: o.id === 'off' ? 'No type: just the picture at this shape' : `Type at the ${o.label.toLowerCase()}` }))} value={poster.layout} onChange={(v) => setPoster({ layout: v })} />
-      <ChoiceChips ariaLabel="Poster type" options={POSTER_TYPES.map(o => ({ id: o.id, label: o.label }))} value={poster.type} onChange={(v) => setPoster({ type: v })} />
-      <ChoiceChips ariaLabel="Poster shape" options={POSTER_SHAPES.map(o => ({ id: o.id, label: o.label, title: `${o.w} x ${o.h}` }))} value={poster.shape} onChange={(v) => setPoster({ shape: v })} />
-    </div>
-      {footer(<button
-        type="button"
-        onClick={() => savePoster(shape.w, shape.h)}
-        title={`Saves a ${shape.w} x ${shape.h} PNG of the look with this type over it`}
-        className={MAIN}
-      >Save poster</button>)}
-  </>);
 }
