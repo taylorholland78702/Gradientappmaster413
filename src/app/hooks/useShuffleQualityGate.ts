@@ -53,9 +53,11 @@ export interface ShuffleQualityGateParams {
   setUndoDepth: Dispatch<SetStateAction<number>>;
   // The playback speed now in force, for the marking tool.
   getSpeed?: () => number;
+  // Called with the old look still on screen, just before it is shuffled away.
+  onLeave?: () => void;
 }
 
-export function useShuffleQualityGate({ evolve, canvasRef, gradientTypeRef, targetColorsRef, getSnapshot, applyCandidate, undoStackRef, undoIndexRef, setUndoDepth, getSpeed }: ShuffleQualityGateParams) {
+export function useShuffleQualityGate({ evolve, canvasRef, gradientTypeRef, targetColorsRef, getSnapshot, applyCandidate, undoStackRef, undoIndexRef, setUndoDepth, getSpeed, onLeave }: ShuffleQualityGateParams) {
   const evolveRef = useRef(evolve);
   evolveRef.current = evolve;
   const getSnapshotRef = useRef(getSnapshot);
@@ -64,6 +66,8 @@ export function useShuffleQualityGate({ evolve, canvasRef, gradientTypeRef, targ
   applyCandidateRef.current = applyCandidate;
   const getSpeedRef = useRef(getSpeed);
   getSpeedRef.current = getSpeed;
+  const onLeaveRef = useRef(onLeave);
+  onLeaveRef.current = onLeave;
   const busyRef = useRef(false);
   const overlayRef = useRef<HTMLCanvasElement | null>(null);
   useEffect(() => () => { overlayRef.current?.remove(); }, []);
@@ -78,6 +82,7 @@ export function useShuffleQualityGate({ evolve, canvasRef, gradientTypeRef, targ
     }
 
     busyRef.current = true;
+    onLeaveRef.current?.();
     const overlay = freezeFrame(canvas);
     overlayRef.current = overlay;
     const safety = window.setTimeout(() => overlay?.remove(), SAFETY_MS);
