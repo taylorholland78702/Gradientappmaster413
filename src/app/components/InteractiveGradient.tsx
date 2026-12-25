@@ -183,6 +183,8 @@ import { useShuffleIntensity } from '../hooks/useShuffleIntensity';
 import { useBeatEffects } from '../hooks/useBeatEffects';
 import { usePhotoUpload } from '../hooks/usePhotoUpload';
 import { asClipRef } from '../utils/clipStore';
+import { getPicture, setPicture, takePicture } from '../utils/lookPictures';
+import { lookSignature } from '../constants/readyLooks';
 import { generateAIColors as generateAIColorsFor } from '../utils/aiColors';
 import { addGradientStops as addGradientStopsTo } from '../utils/gradientStops';
 import { adjustColorArrayLength } from '../utils/color';
@@ -631,6 +633,7 @@ export function InteractiveGradient() {
     // presets now reuse them directly instead of maintaining a second,
     // perpetually-stale field list.
     getCurrentState: () => buildSnapshot(),
+    takePicture: () => takePicture(canvasRef.current),
     applyPresetData: (rawData: PresetData) => {
       const data = sanitizeSnapshot(rawData);
       applySnapshot({
@@ -675,10 +678,29 @@ export function InteractiveGradient() {
   // The built-in Rat Pack presets are listed first; the preset functions only ever touch the saved ones (they look them up by id).
   const packs = usePacks();
   const presetsWithBuiltIns = useMemo(() => [...RAT_PACK_PRESETS, ...FRESH_LOOKS_PRESETS, ...installedPackPresets(packs), ...savedPresets], [savedPresets, packs]);
+  // A saved preset without a picture (an older one, or one saved on another device) gets it once it has been on screen for a moment,
+  // unless something else is showing by then.
+  // (Colors are not compared: Auto color moves them.)
+  const kindOf = (type: string | undefined, effects: string[] | undefined) => JSON.stringify([type ? migrateId(type) : 'angle', [...migrateIds(effects)].sort()]);
+  const kindNowRef = useRef(''); kindNowRef.current = kindOf(gradientType, activeEffects);
+  const pictureTimerRef = useRef(0);
+  const pictureWhenSettled = (preset: Parameters<typeof loadPreset>[0]) => {
+    window.clearTimeout(pictureTimerRef.current);
+    if (!preset.id || (preset as { builtin?: boolean }).builtin) return;
+    const of = lookSignature(preset.data as Record<string, unknown>);
+    if (getPicture(preset.id)?.of === of) return;
+    const kind = kindOf(preset.data.gradientType, preset.data.activeEffects);
+    // A saved video or photo takes a moment longer to open.
+    pictureTimerRef.current = window.setTimeout(() => {
+      const url = !document.hidden && kind === kindNowRef.current ? takePicture(canvasRef.current) : null;
+      if (url) setPicture(preset.id, { url, of });
+    }, preset.clip ? 2500 : 1200);
+  };
   // A built-in look is a curated palette, so loading one also stops Auto colour from wandering it off the chosen colours.
   const loadPresetAndHoldColours = (preset: Parameters<typeof loadPreset>[0]) => {
     loadPreset(preset);
     void restoreClip(asClipRef(preset.clip));
+    pictureWhenSettled(preset);
     if ((preset as { builtin?: boolean }).builtin) setIsAutoColor(false);
   };
   // Playing a Presets folder as a show (see usePlaylist).

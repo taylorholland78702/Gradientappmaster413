@@ -30,10 +30,11 @@ export const LOOK_PICTURE_ORDER: string[] = [
   'analog-cathodedusk', 'analog-blownout', 'analog-latebroadcast', 'analog-reeltoreel',
 ].map(id => `builtin-${id}`);
 
-const signature = (look: Record<string, unknown>) =>
+/** What makes a look that look, whatever its sliders are at. */
+export const lookSignature = (look: Record<string, unknown>) =>
   JSON.stringify([look.gradientType, [...(Array.isArray(look.activeEffects) ? look.activeEffects : [])].sort(), look.targetColors ?? look.gradientColors]);
-const BY_SIGNATURE = new Map(READY_LOOKS.flatMap(g => g.looks).map(l => [signature(l.data), l.id]));
+const BY_SIGNATURE = new Map(READY_LOOKS.flatMap(g => g.looks).map(l => [lookSignature(l.data), l.id]));
 
 /** The ready-made look that is on screen: the same gradient, effects and colours, whatever its sliders have been moved to. */
 export const readyLookOnScreen = (current: unknown): string | undefined =>
-  current && typeof current === 'object' ? BY_SIGNATURE.get(signature(current as Record<string, unknown>)) : undefined;
+  current && typeof current === 'object' ? BY_SIGNATURE.get(lookSignature(current as Record<string, unknown>)) : undefined;

@@ -12,6 +12,7 @@ import { PACK_FOLDERS } from '../constants/packs';
 import { PacksSection } from './PacksSection';
 import { PromptLookRow } from './PromptLookRow';
 import { LooksGrid } from './LooksGrid';
+import { PresetPicture } from './PresetPicture';
 import { SHEET_HEADER } from '../utils/sheet';
 
 interface Preset {
@@ -588,13 +589,14 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
                       onClick={() => handleLoadPreset(preset)}
                       onDoubleClick={preset.builtin ? undefined : (e) => { e.stopPropagation(); setRenamingPresetId(preset.id); setRenamingPresetValue(preset.name); }}
                       title={preset.builtin ? 'Click to load. Load it, change it, then save it as a new preset to keep your own version.' : 'Click to load, double-click to rename'}
-                      className={`flex-1 min-w-0 px-3 py-1 text-[10px] text-white hover:bg-wav-hover text-left transition-colors truncate ${isMobile ? 'min-h-[44px]' : ''}`}
+                      className={`flex-1 min-w-0 text-[10px] text-white hover:bg-wav-hover text-left transition-colors flex items-center ${isMobile ? 'gap-3 pl-1.5 py-1 min-h-[48px]' : 'gap-2 pl-3 pr-1 py-0.5'}`}
                     >
+                      <PresetPicture id={preset.id} data={preset.data} className={isMobile ? 'w-16' : 'w-10'} />
                       {preset.clip && (() => {
                         const ClipIcon = preset.clip.kind === 'image' ? ImageIcon : FilmStrip;
-                        return <ClipIcon weight="regular" aria-label={preset.clip.kind === 'image' ? 'With a picture' : 'With a video'} className="inline-block align-[-2px] w-3 h-3 mr-1.5 text-wav-text-3" />;
+                        return <ClipIcon weight="regular" aria-label={preset.clip.kind === 'image' ? 'With a picture' : 'With a video'} className="shrink-0 w-3 h-3 text-wav-text-3" />;
                       })()}
-                      {preset.name}
+                      <span className="min-w-0 truncate">{preset.name}</span>
                     </button>
                   )}
                   <div className={`flex items-center transition-opacity flex-shrink-0 ${copiedLinkId === preset.id ? 'opacity-100' : isMobile ? 'opacity-60' : 'opacity-0 group-hover:opacity-100'}`}>
