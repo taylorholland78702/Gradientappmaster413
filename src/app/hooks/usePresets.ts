@@ -5,6 +5,8 @@ import { notify } from '../utils/notify';
 import { asClipRef, hasClipToKeep, keepCurrentClip, lookUsesPicture, releaseClip, type ClipRef } from '../utils/clipStore';
 import { PICTURE_GRADIENTS } from '../constants/pictureGradients';
 import { ANON, editSync, mergePresets, readSync } from '../utils/presetSync';
+import { removePicture, setPicture } from '../utils/lookPictures';
+import { lookSignature } from '../constants/readyLooks';
 import type { Snapshot } from './snapshotTypes';
 
 // Firestore is loaded lazily — presets already work fully offline via
@@ -68,6 +70,8 @@ function sanitizePresetData(data: unknown): unknown {
 export interface UsePresetsParams {
   getCurrentState: () => PresetData;
   applyPresetData: (data: PresetData) => void;
+  // A small picture of what is on screen, or null when there is none to take.
+  takePicture?: () => string | null;
   // The signed-in Firebase Auth uid (anonymous or permanent) to load/save
   // presets under — owned by useAuth, not this hook. Changes when the user
   // signs in/links a permanent account or signs out, at which point this
@@ -106,7 +110,7 @@ function safeGetLocalStorage(key: string): string | null {
 }
 
 export function usePresets(params: UsePresetsParams) {
-  const { getCurrentState, applyPresetData, uid } = params;
+  const { getCurrentState, applyPresetData, takePicture, uid } = params;
 
   // State
   const [isPresetModalOpen, setIsPresetModalOpen] = useState(false);
@@ -298,9 +302,11 @@ export function usePresets(params: UsePresetsParams) {
     // Saving a look is the strongest sign it was wanted.
     shuffleLearning.like(1);
     const data = getCurrentState();
+    const picture = takePicture?.();
     const clip = hasClipToKeep() && lookUsesPicture(data, PICTURE_GRADIENTS) ? await keepCurrentClip() : undefined;
     const preset: SavedPreset = { id: genId(), name: name.trim(), data, ...(clip ? { clip } : {}) };
     const newPresets = [...savedPresetsRef.current, preset];
+    if (picture) setPicture(preset.id, { url: picture, of: lookSignature(data) });
     commitPresets(newPresets);
     void sendPreset(preset);
   };
@@ -336,6 +342,7 @@ export function usePresets(params: UsePresetsParams) {
     const newPresets = savedPresetsRef.current.filter(p => p.id !== id);
     commitPresets(newPresets);
     void releaseClip(asClipRef(target.clip));
+    removePicture(id);
     // Deleting another account's preset while signed out of it only takes it off this device. Its own cloud copy is left alone.
     const owner = readSync().owner[id] ?? '';
     const foreign = !!uid && !!owner && owner !== ANON && owner !== uid;
@@ -360,11 +367,13 @@ export function usePresets(params: UsePresetsParams) {
     const before = savedPresetsRef.current.find(p => p.id === id);
     if (!before) return;
     const data = getCurrentState();
+    const picture = takePicture?.();
     const oldClip = asClipRef(before.clip);
     const clip = (hasClipToKeep() || oldClip) && lookUsesPicture(data, PICTURE_GRADIENTS) ? await keepCurrentClip(oldClip) : undefined;
     // Storing a clip takes a moment: work from the list as it is now, in case the preset was renamed or deleted meanwhile.
     const existing = savedPresetsRef.current.find(p => p.id === id);
     if (!existing) { void releaseClip(clip); return; }
+    if (picture) setPicture(id, { url: picture, of: lookSignature(data) });
     const { clip: _old, ...rest } = existing;
     const updated: SavedPreset = { ...rest, data, ...(clip ? { clip } : {}) };
     const newPresets = savedPresetsRef.current.map(p => p.id === id ? updated : p);
