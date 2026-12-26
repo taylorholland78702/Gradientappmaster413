@@ -11,9 +11,10 @@ import { SliderRow } from './SliderRow';
 import { ChoiceChips } from './choice';
 import { MOTION_LEVELS, motionSettings, setMotionSettings, audioMotion, type MotionLevel } from '../utils/audioMotion';
 import { TAB_AUDIO_ID } from '../constants/audioInput';
-import { useLearn, type LearnBand, BAND_LABELS as LEARN_LABELS, BAND_COLORS, NEW_BINDING_AMOUNT } from './LearnContext';
+import { useLearn, AUDIO_PANEL_SOURCES, type LearnBand, BAND_LABELS as LEARN_LABELS, BAND_COLORS, NEW_BINDING_AMOUNT } from './LearnContext';
 import { randomBindings } from '../utils/randomBindings';
 import { usePitchMode, PITCH_MODES, audioPitch, type PitchMode } from '../utils/audioPitch';
+import { MOVE_ENDS, isMoveBand, moveBand, parseMove, type MoveEnd } from '../utils/sliderMoves';
 import { LFO_SHAPES, LFO_MIN_HZ, LFO_MAX_HZ, LFO_SYNC_RATES, parseLfo, lfoBand, lfoSyncBand, modLevel, roundHz, isLfoBand, type LfoShape } from '../utils/modSources';
 import { getMidiValue, isMidiBand, useMidiState, enableMidi, disableMidi, armMidiLearn, cancelMidiLearn, parseMidi, midiBand, midiLabel } from '../utils/midiBus';
 import { CAMERA_BANDS, CAMERA_BAND_LABELS, isCameraBand, getCameraValue, useCameraActive } from '../utils/cameraSignals';
@@ -27,6 +28,7 @@ const BAND_LABELS: Record<AudioBinding['band'], string> = {
 // The source choices in the pickers: four audio bands, an LFO, or a MIDI control. A MIDI choice starts unset and is learned.
 const sourceValue = (band: string): string => {
   if (isLfoBand(band)) return 'lfo';
+  if (isMoveBand(band)) return 'move';
   const m = parseMidi(band);
   return m ? `midi-${m.kind}` : band;
 };
@@ -146,7 +148,7 @@ function LearnRow() {
         <span className="text-[9px] text-wav-text-3">{learn.band ? 'Now touch any slider' : 'Pick a source, then touch a slider'}</span>
       </div>
       <div className="flex gap-2" role="group" aria-label="Source to learn">
-        {(Object.keys(LEARN_LABELS) as LearnBand[]).map(band => {
+        {AUDIO_PANEL_SOURCES.map(band => {
           const on = learn.band === band;
           return (
             <button
@@ -211,12 +213,12 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
   // Sharing a tab's or the screen's sound needs a desktop browser (phones have no screen-share API).
   const canShareTabAudio = typeof navigator !== 'undefined' && typeof navigator.mediaDevices?.getDisplayMedia === 'function';
   // The live level of whatever band a binding listens to, for the bar on its row.
-  const hasLfo = audioBindings.some(b => isLfoBand(b.band) || isMidiBand(b.band) || isCameraBand(b.band));
+  const hasLfo = audioBindings.some(b => isLfoBand(b.band) || isMoveBand(b.band) || isMidiBand(b.band) || isCameraBand(b.band));
   const cameraActive = useCameraActive();
   const [, lfoTick] = useState(0);
   useEffect(() => { if (!hasLfo) return; const id = window.setInterval(() => lfoTick(n => n + 1), 100); return () => window.clearInterval(id); }, [hasLfo]);
   const bandLevel = (band: AudioBinding['band']) =>
-    isLfoBand(band) ? modLevel(band, { sub: 0, mids: 0, treble: 0, energy: 0 }, performance.now() / 1000) : isMidiBand(band) ? getMidiValue(band) : isCameraBand(band) ? getCameraValue(band) :
+    isLfoBand(band) || isMoveBand(band) ? modLevel(band, { sub: 0, mids: 0, treble: 0, energy: 0 }, performance.now() / 1000) : isMidiBand(band) ? getMidiValue(band) : isCameraBand(band) ? getCameraValue(band) :
     band === 'sub' ? liveSubBassLevel : band === 'mids' ? liveMidsLevel : band === 'treble' ? liveTrebleLevel
       : Math.max(liveSubBassLevel, liveBassLevel, liveMidsLevel, liveTrebleLevel);
 
@@ -449,9 +451,10 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
                           <select
                             aria-label={`Source for ${bindingName}`}
                             value={sourceValue(b.band)}
-                            onChange={(e) => setAudioBindings(prev => prev.map(x => x.id === b.id ? { ...x, band: bandForSource(e.target.value) } : x))}
+                            onChange={(e) => e.target.value !== 'move' && setAudioBindings(prev => prev.map(x => x.id === b.id ? { ...x, band: bandForSource(e.target.value) } : x))}
                             className="text-[10px] text-white bg-wav-field border border-wav-line rounded px-1 py-0.5 flex-shrink-0"
                           >
+                            {isMoveBand(b.band) && <option value="move">Your move</option>}
                             <SourceOptions />
                           </select>
                           {isCameraBand(b.band) && !cameraActive && (
@@ -460,6 +463,20 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
                           {parseMidi(b.band) && parseMidi(b.band)!.kind !== 'bend' && (
                             <MidiLearnButton band={b.band} onLearned={(band) => setAudioBindings(prev => prev.map(x => x.id === b.id ? { ...x, band } : x))} />
                           )}
+                          {parseMove(b.band) && (() => {
+                            const m = parseMove(b.band)!;
+                            const set = (change: Partial<typeof m>) => setAudioBindings(prev => prev.map(x => x.id === b.id ? { ...x, band: moveBand({ ...m, ...change }) } : x));
+                            return (<>
+                              <select aria-label={`How the move for ${bindingName} repeats`} value={m.end} onChange={(e) => set({ end: e.target.value as MoveEnd })} className="text-[10px] text-white bg-wav-field border border-wav-line rounded px-1 py-0.5 flex-shrink-0">
+                                {MOVE_ENDS.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
+                              </select>
+                              <input
+                                type="number" min={0.3} max={60} step={0.5} value={m.seconds} aria-label={`Seconds the move for ${bindingName} takes`} title="How many seconds the move takes. More is slower."
+                                onChange={(e) => { const v = Number(e.target.value); if (Number.isFinite(v) && v >= 0.3) set({ seconds: v }); }}
+                                className="w-12 text-[10px] text-white bg-wav-field border border-wav-line rounded px-1 py-0.5 flex-shrink-0"
+                              />
+                            </>);
+                          })()}
                           {parseLfo(b.band) && (() => {
                             const l = parseLfo(b.band)!;
                             return (<>

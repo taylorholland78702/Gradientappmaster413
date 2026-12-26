@@ -4,7 +4,7 @@ import { GradientsTab, type GradientsTabProps } from './GradientsTab';
 import { EffectsTab, type EffectsTabProps } from './EffectsTab';
 import type { PresetsPanelProps } from './PresetsPanel';
 import type { AudioPanelState, AudioPanelActions } from './AudioPanel';
-import { X } from '@phosphor-icons/react';
+import { Record, X } from '@phosphor-icons/react';
 import { SHEET_HEADER, type SheetHeights } from '../utils/sheet';
 import { useSheetDrag, useSlideAside } from '../hooks/useSheetDrag';
 import { useIsSideways } from '../hooks/useIsSideways';
@@ -58,6 +58,8 @@ export interface ControlDrawerProps {
 function LearnBanner() {
   const learn = useLearn();
   const midi = useMidiState();
+  // What just happened, once recording a move has ended by itself.
+  if (learn && !learn.band && learn.notice) return <div className="w-full px-3 py-1.5 text-[10px] text-white" role="status" style={{ borderTop: `2px solid ${BAND_COLORS.move}` }}>{learn.notice}</div>;
   if (!learn?.band) return null;
   const hint = learn.band === 'midi'
     ? midi.status === 'unsupported' ? 'This browser has no MIDI. Try Chrome or Edge on a computer.'
@@ -65,6 +67,7 @@ function LearnBanner() {
       : midi.status !== 'ready' ? 'Turning on MIDI…'
       : learn.waiting ? 'Now move a knob or press a key on your controller'
       : 'Touch a slider, then move a knob on your controller'
+    : learn.band === 'move' ? 'Hold a slider, move it, let go. It keeps repeating that'
     : learn.band === 'lfo' ? 'Touch any slider to give it an LFO'
     : `Touch any slider to bind it to ${BAND_LABELS[learn.band]}`;
   return (
@@ -72,6 +75,19 @@ function LearnBanner() {
       <span className="min-w-0 truncate">{learn.waiting || !learn.notice ? hint : learn.notice}</span>
       <button onClick={() => learn.setBand(null)} className="shrink-0 px-2 py-0.5 bg-white text-black font-bold">Done</button>
     </div>
+  );
+}
+
+// The dot in a panel's title: the next slider touched is recorded.
+function RecordMoveButton({ isMobile }: { isMobile: boolean }) {
+  const learn = useLearn();
+  if (!learn) return null;
+  const on = learn.band === 'move';
+  return (
+    <button
+      onClick={() => learn.setBand(on ? null : 'move')} aria-pressed={on} aria-label="Record a slider move" title="Record a slider move: it repeats what you do to it"
+      className={`absolute top-0 h-full flex items-center justify-center ${isMobile ? 'right-11 w-11' : 'right-0 w-10'} ${on ? 'bg-white text-black' : 'text-white hover:bg-wav-hover'}`}
+    ><Record weight={on ? 'fill' : 'regular'} className="w-4 h-4" /></button>
   );
 }
 
@@ -182,6 +198,7 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
         <div ref={setHeaderSlot} className="absolute left-0 top-0 h-full flex items-center" />
         <button onClick={onClose} aria-label="Close panel" className="absolute right-0 top-0 w-11 h-full flex items-center justify-center text-white"><X weight="bold" className="w-4 h-4" /></button>
       </>)}
+      {(activeTab === 'gradients' || activeTab === 'effects' || activeTab === 'color') && <RecordMoveButton isMobile={isMobile} />}
     </div>
     <div className="sticky z-10 bg-black" style={{ top: isMobile ? SHEET_HEADER : 30 * DESKTOP_DRAWER_SCALE }}><LearnBanner />
       {isMobile && (activeTab === 'effects' || activeTab === 'gradients') && (
