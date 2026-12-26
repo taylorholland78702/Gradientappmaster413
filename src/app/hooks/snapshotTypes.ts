@@ -1,3 +1,4 @@
+import type { EffectAreas } from '../utils/effectAreas';
 import type { BlendEffects, BlendGradient } from '../utils/blendLooks';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import type { ColorRGB, EffectType, GradientType } from '../constants/gradientEffects';
@@ -28,6 +29,7 @@ export interface SnapshotValues {
   depthLayerEnabled: boolean;
   blendGradient: BlendGradient | null;
   blendEffects: BlendEffects;
+  effectAreas: EffectAreas;
   depthLayerStrength: number;
   auraGlowCount: number;
   auraGlowSpeed: number;
@@ -320,6 +322,7 @@ export type SnapshotSetters = {
 export type SnapshotParams = SnapshotValues & SnapshotSetters & {
   setBlendGradient: (v: BlendGradient | null) => void;
   setBlendEffects: (v: BlendEffects) => void;
+  setEffectAreas: (v: EffectAreas) => void;
   photoImageRef: MutableRefObject<HTMLCanvasElement | HTMLImageElement | HTMLVideoElement>;
 };
 

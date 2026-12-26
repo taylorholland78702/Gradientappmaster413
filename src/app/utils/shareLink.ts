@@ -57,7 +57,7 @@ export function compactLook(snapshot: Snapshot): Snapshot {
   const out: Snapshot = {};
   for (const [key, raw] of Object.entries(snapshot)) {
     if (raw === undefined || raw === null || !(isRelevant(key, look, categories) || (secondLook && isRelevant(key, secondLook, secondCategories)))) continue;
-    if (key === 'blendEffects' && Object.keys(raw as object).length === 0) continue;
+    if ((key === 'blendEffects' || key === 'effectAreas') && Object.keys(raw as object).length === 0) continue;
     if ((COLOR_LISTS as readonly string[]).includes(key) && isColorList(raw)) { out[key] = raw.map(hex); continue; }
     const value = roundDeep(raw);
     if (key in SHARE_DEFAULTS_V1 && same(SHARE_DEFAULTS_V1[key], value)) continue;

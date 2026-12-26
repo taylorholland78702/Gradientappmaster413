@@ -8,6 +8,8 @@ import { type EffectType } from '../constants/gradientEffects';
 import { costOf, totalCost, MULTI_FX_COST_BUDGET } from '../constants/effectCost';
 import { EFFECTS_UI_LIST, EFFECT_LABELS } from '../constants/effectRegistry';
 import { EffectSection, EffectOrderCtx } from './EffectSection';
+import { EffectAreaCtx } from './EffectAreaRow';
+import type { EffectAreas } from '../utils/effectAreas';
 import { moveItem } from '../utils/moveItem';
 import { EMOJI_PICKER_CATEGORIES, isEmojiRenderable, pickRandomEmojiSet } from '../constants/emojiPicker';
 import { SliderRow } from './SliderRow';
@@ -38,6 +40,10 @@ export interface EffectsTabProps {
   onAdjust?: () => void;
   activeEffects: EffectType[];
   setActiveEffects: (v: EffectType[]) => void;
+  effectAreas: EffectAreas;
+  setEffectAreas: (v: EffectAreas) => void;
+  paintArea: (effect: string) => void;
+  gradientColors: { r: number; g: number; b: number }[];
   isMultiFxMode: boolean; setIsMultiFxMode: (v: boolean) => void;
   collapsedEffects: Set<string>;
   toggleEffectCollapsed: (id: string) => void;
@@ -366,6 +372,7 @@ export interface EffectsTabProps {
 const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
   const {
     isMobile, settingsSlot, headerSlot, isPickerFull = false, isSettingsHidden = false, onAdjust,
+    effectAreas, setEffectAreas, paintArea, gradientColors,
     activeEffects, setActiveEffects, isMultiFxMode, setIsMultiFxMode, collapsedEffects, toggleEffectCollapsed, randomizeEffects,
     kaleidoscopeSegments, setKaleidoscopeSegments, kaleidoscopeRotateSpeed, setKaleidoscopeRotateSpeed,
     asciiSize, setAsciiSize, asciiChars, setAsciiChars, asciiColor, setAsciiColor,
@@ -559,6 +566,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 <button onClick={() => setActiveEffects([])} aria-label={isMulti ? 'Remove all effects' : `Remove ${EFFECT_LABELS[activeEffects[0]]}`} className="wav-choice text-[10px] text-wav-text-2 hover:text-white">{isMulti ? 'Remove all' : 'Remove'}</button>
               </div>
             )}
+            <EffectAreaCtx.Provider value={{ areas: effectAreas, colors: gradientColors, paint: paintArea, setArea: (id, area) => { const { [id]: _old, ...rest } = effectAreas; setEffectAreas(area ? { ...rest, [id]: area } : rest); } }}>
             <EffectOrderCtx.Provider value={isMulti ? { order: activeEffects, move: (id, to) => setActiveEffects(moveItem(activeEffects, activeEffects.indexOf(id as EffectType), to)) } : null}>
             <div className={`flex flex-col ${isMulti ? 'gap-0' : 'gap-2'}`}>
               {activeEffects.includes('annotate') && (
@@ -1366,6 +1374,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
               )}
             </div>
             </EffectOrderCtx.Provider>
+            </EffectAreaCtx.Provider>
           </div>
           );
           return isMobile ? settingsSlot && createPortal(settings, settingsSlot) : settings;
