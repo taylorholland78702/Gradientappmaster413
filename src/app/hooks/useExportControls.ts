@@ -5,6 +5,7 @@ import {
 } from '../constants/exportOptions';
 import { exportRender } from './useCanvasDraw';
 import { videoEncoderCandidates, instagramEncoderCandidates, pickVideoMultiplier, recordTarget, recordFade, clearRecordFade, startFadeRamp, FADE_CHOICES, recordAudioOffset, AUDIO_OFFSETS_MS, VIDEO_FPS, PHONE_VIDEO_MAX_EDGE, VIDEO_MAX_EDGE, VIDEO_STANDARD_EDGE } from '../utils/videoEncoding';
+import { startMoveTake } from '../utils/sliderMoves';
 import { recordLoop, clearRecordLoop, videoLoopBlend, loopFrameSize, LOOP_MAX_EDGE } from '../utils/videoLoop';
 import { getVideoLoop } from './useGifLoop';
 import { isTouchPlatform } from '../utils/touchPlatform';
@@ -222,6 +223,7 @@ export function useExportControls({
     }
     if (loopSec) {
       recordLoop.sec = loopSec; recordLoop.blend = videoLoopBlend(loopSec, isTouchPlatform());
+      startMoveTake(loopSec);
       recordLoop.onEnd = () => { if (isRecordingNowRef.current) toggleRecordingRef.current(); };
     } else clearRecordLoop();
     videoTakeRef.current = { sized, endsItself: opts?.track || loopSec > 0 };

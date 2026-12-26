@@ -57,9 +57,33 @@ const placeAt = (m: SliderMove, at: number) => {
 /** The last part of a movement that starts over eases back to where it began, so it never jumps. */
 export const joinSec = (seconds: number): number => Math.min(0.6, seconds * 0.2);
 
+/**
+ * While a looping video or GIF is made, every move runs a little faster or slower so that a whole number of repeats fits in the clip.
+ * Otherwise its end and its start show the move at two different places, and the fade between them shows both.
+ */
+const take: { sec: number; from: number; clock: (() => number) | null } = { sec: 0, from: 0, clock: null };
+/** `sec` is the length of the clip. A take that counts frames instead of time gives its own clock, in seconds since it started. */
+export function startMoveTake(sec: number, clock?: () => number): void {
+  take.clock = null;
+  take.from = moveClock();
+  take.sec = sec;
+  take.clock = clock ?? null;
+}
+export function endMoveTake(): void { take.sec = 0; take.clock = null; }
+/** How much faster a move runs in a clip of `sec` seconds. One that would have to go more than twice as fast keeps its own speed. */
+export function moveRate(m: SliderMove, sec: number): number {
+  const cycle = m.end === 'swing' ? m.seconds * 2 : m.seconds;
+  const fits = sec / cycle, few = Math.floor(fits);
+  if (fits < 0.5) return 1;
+  // Whichever whole number changes the speed least.
+  const repeats = few > 0 && fits / few <= (few + 1) / fits ? few : few + 1;
+  return repeats / fits;
+}
+
 /** Where the slider is between its lowest and highest recorded place, 0 to 1. `clock` is in seconds and only has to keep running. */
 export function movePlace(m: SliderMove, clock: number): number {
-  const turns = clock / m.seconds + m.offset, f = turns - Math.floor(turns);
+  const at = take.sec > 0 ? take.from + (clock - take.from) * moveRate(m, take.sec) : clock;
+  const turns = at / m.seconds + m.offset, f = turns - Math.floor(turns);
   if (m.end === 'swing') { const t = turns / 2 - Math.floor(turns / 2); return placeAt(m, t < 0.5 ? t * 2 : 2 - t * 2); }
   const join = joinSec(m.seconds) / m.seconds, p = placeAt(m, f);
   return f <= 1 - join ? p : p + (m.places[0] - p) * smooth((f - (1 - join)) / join);
@@ -69,7 +93,7 @@ export function moveValue(m: SliderMove, clock: number): number {
   return m.whole ? Math.round(v) : v;
 }
 /** One clock for every window of the app, so the output window is at the same place. */
-export const moveClock = (): number => (performance.timeOrigin + performance.now()) / 1000;
+export const moveClock = (): number => take.clock ? take.from + take.clock() : (performance.timeOrigin + performance.now()) / 1000;
 
 /**
  * Turns what the slider did into a movement. `samples` are its values over time, the first one at the moment it was grabbed; it stays
