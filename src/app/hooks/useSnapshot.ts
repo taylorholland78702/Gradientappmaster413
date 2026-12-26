@@ -1,4 +1,5 @@
 import { orientedGrid } from '../utils/canvasScale';
+import { blendLive } from '../utils/lookBlend';
 import { NO_WEIGHTS } from '../utils/blendLooks';
 import type { Snapshot, SnapshotParams } from './snapshotTypes';
 import { useCallback } from 'react';
@@ -386,7 +387,9 @@ export function useSnapshot(params: SnapshotParams) {
     setTargetAngle(snapshot.targetAngle ?? snapshot.gradientAngle ?? 45);
     setZoom(snapshot.zoom ?? 1);
     setTargetZoom(snapshot.targetZoom ?? snapshot.zoom ?? 1);
-    setActiveEffects(snapshot.activeEffects ?? []);
+    // A moving blend puts the same effects back several times a second. Keeping the same list lets the ones drawn in the background carry on.
+    const effects = snapshot.activeEffects ?? [];
+    setActiveEffects(prev => (blendLive.on && prev.length === effects.length && prev.every((e, i) => e === effects[i]) ? prev : effects));
     setKaleidoscopeSegments(snapshot.kaleidoscopeSegments ?? 10);
     setTwistAmount(snapshot.twistAmount ?? 2);
     setPixelSize(snapshot.pixelSize ?? 20);

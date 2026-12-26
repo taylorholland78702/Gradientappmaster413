@@ -4,6 +4,7 @@ import { getSwitchTransition, pushOffsets, PUSH_MS, growRadius, GROW_MS } from '
 import { isFlashReduced } from './useReduceFlash';
 import type { CanvasDrawParams, DrawCtx, EffectCtx } from './canvasDrawTypes';
 import { useEffect, useRef } from 'react';
+import { liveAmount, liveWeight } from '../utils/lookBlend';
 import { getScratchCanvas } from '../utils/scratchCanvas';
 import type { GradientType } from '../constants/gradientEffects';
 import { setActivePaletteMap, shiftHueByTreble } from '../utils/color';
@@ -454,8 +455,8 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     // anything below clears/overwrites it) so it can be faded out on top
     // of the new type below.
     // The second gradient of a blend (utils/blendLooks.ts), and the effects that are only partly on.
-    const second = blendGradient && blendGradient.over === gradientType && blendGradient.amount > 0.001 ? blendGradient : null;
-    const weightOf = (effect: string) => blendEffects[effect] ?? 1;
+    const second = blendGradient && blendGradient.over === gradientType && liveAmount(blendGradient) > 0.001 ? blendGradient : null;
+    const weightOf = (effect: string) => liveWeight(blendEffects, effect);
     const isPartial = activeEffects.some(e => weightOf(e) < 1);
     // Passing the middle of a blend swaps which gradient is the main one; the picture is the same on both sides, so nothing plays.
     const wasSecond = lastSecondRef.current === gradientType || second?.type === prevGradientTypeRef.current;
@@ -834,7 +835,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
         }
       }
 
-      if (behind && second) layOver(behind, second.amount);
+      if (behind && second) layOver(behind, liveAmount(second));
 
       // Vocal shimmer — treble energy scatters bright sparkle pixels. Toned
       // down from the original (threshold 4->12, max count 400->160, alpha
