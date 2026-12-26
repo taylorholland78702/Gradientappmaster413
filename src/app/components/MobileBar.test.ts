@@ -49,7 +49,7 @@ describe('CaptureButton', () => {
 });
 
 it('More lists the six things that are not on the bar', () => {
-  const html = renderToStaticMarkup(createElement(MorePopout, { openPresets: noop, openIntensity: noop, openAutoShuffle: noop, toggleFullscreen: noop, openGestures: noop, openAbout: noop, shuffleIntensity: 0.5, isAutoShuffleOn: true, autoShuffleIntervalSec: 10 }));
+  const html = renderToStaticMarkup(createElement(MorePopout, { pickRecentLook: () => {}, openPresets: noop, openIntensity: noop, openAutoShuffle: noop, toggleFullscreen: noop, openGestures: noop, openAbout: noop, shuffleIntensity: 0.5, isAutoShuffleOn: true, autoShuffleIntervalSec: 10 }));
   expect([...html.matchAll(/font-semibold[^>]*>([^<]+)</g)].map(m => m[1])).toEqual(['Presets', 'Intensity', 'Auto Shuffle', 'Fullscreen', 'Gestures', 'About wāv']);
 });
 
