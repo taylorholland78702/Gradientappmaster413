@@ -238,3 +238,17 @@ export const HUNT_LOOKS: EffectLook[] = [
   { name: 'Barely Soft', values: { huntBlur: 0.15, huntPace: 0.4 } },
   { name: 'Lost Focus', values: { huntBlur: 1, huntPace: 0.3 } },
 ];
+
+export const PIXEL_SORT_LOOKS: EffectLook[] = [
+  { name: 'Fine Grass', values: { pixelSortReach: 0.8, pixelSortLength: 0.15, pixelSortDrift: 0.15 } },
+  { name: 'Long Drips', values: { pixelSortReach: 0.7, pixelSortLength: 0.85, pixelSortDrift: 0.2 } },
+  { name: 'Just the Edges', values: { pixelSortReach: 0.3, pixelSortLength: 0.4, pixelSortDrift: 0.3 } },
+  { name: 'Full Melt', values: { pixelSortReach: 1, pixelSortLength: 1, pixelSortDrift: 0.4 } },
+];
+
+export const RAIN_LOOKS: EffectLook[] = [
+  { name: 'After the Rain', values: { rainAmount: 0.5, rainFog: 0.3, rainSpeed: 0.15 } },
+  { name: 'Night Drive', values: { rainAmount: 0.7, rainFog: 0.6, rainSpeed: 0.6 } },
+  { name: 'Steamed Up', values: { rainAmount: 0.45, rainFog: 0.95, rainSpeed: 0.2 } },
+  { name: 'Cloudburst', values: { rainAmount: 1, rainFog: 0.45, rainSpeed: 1 } },
+];

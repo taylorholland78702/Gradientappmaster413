@@ -157,6 +157,15 @@ export interface RandomizationParams {
   setSlitScanDirection: (value: SetStateAction<"radial" | "horizontal" | "vertical" | "circular">) => void;
   setSlitScanHistory: (value: SetStateAction<number>) => void;
   setSlitScanSpeed: (value: SetStateAction<number>) => void;
+  setPixelSortAxis: (value: SetStateAction<"across" | "down">) => void;
+  setPixelSortTones: (value: SetStateAction<"lights" | "darks">) => void;
+  setPixelSortReach: (value: SetStateAction<number>) => void;
+  setPixelSortLength: (value: SetStateAction<number>) => void;
+  setPixelSortDrift: (value: SetStateAction<number>) => void;
+  setRainMode: (value: SetStateAction<"beads" | "running">) => void;
+  setRainAmount: (value: SetStateAction<number>) => void;
+  setRainFog: (value: SetStateAction<number>) => void;
+  setRainSpeed: (value: SetStateAction<number>) => void;
   setHuntMode: (value: SetStateAction<"smooth" | "snappy">) => void;
   setHuntBlur: (value: SetStateAction<number>) => void;
   setHuntPace: (value: SetStateAction<number>) => void;
