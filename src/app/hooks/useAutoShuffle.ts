@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ColorRGB } from '../constants/gradientEffects';
 import { type AutoShuffleScope, AUTO_SHUFFLE_SCOPES, AUTO_SHUFFLE_MIN_SEC, AUTO_SHUFFLE_MAX_SEC } from '../constants/autoShuffle';
 import type { useMiscState } from './state/useMiscState';
+import { getHolds } from '../utils/shuffleHolds';
 import { getSwitchTransition, shouldWaitForKick, SNAP_MAX_WAIT_MS } from './useSwitchTransition';
 
 type MiscState = ReturnType<typeof useMiscState>;
@@ -82,6 +83,8 @@ export function useAutoShuffle({
   autoShuffleActionsRef.current = { shuffleGradientType, randomizeEffects, randomColor, saveCurrentState, setTargetColors };
   const runAutoShuffleTick = () => {
     const a = autoShuffleActionsRef.current;
+    // Asked to change only a part that is being kept: there is nothing to do.
+    if (autoShuffleScopeRef.current !== 'all' && getHolds().has(autoShuffleScopeRef.current)) return;
     switch (autoShuffleScopeRef.current) {
       case 'gradient': a.shuffleGradientType(); break;
       case 'effects': a.randomizeEffects(); break;

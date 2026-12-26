@@ -1,9 +1,10 @@
 import type { ComponentProps, RefObject } from 'react';
-import { Camera, DotsThree, Gauge, HandSwipeLeft, Infinity as InfinityIcon } from '@phosphor-icons/react';
+import { Camera, DotsThree, Funnel, Gauge, HandSwipeLeft, Infinity as InfinityIcon } from '@phosphor-icons/react';
 import { PopoverPortal, type PopoverAnchor } from './PopoverPortal';
 import { ExportPopout } from './ExportPopout';
 import { AutoShufflePopout } from './AutoShufflePopout';
 import { IntensityPopout } from './IntensityPopout';
+import { RefinePopout } from './RefinePopout';
 import { GesturesPopout, MorePopout, type MorePopoutProps } from './MorePopout';
 import type { PopoverMode } from '../hooks/usePopoutAnchor';
 
@@ -40,6 +41,11 @@ export function RailPopouts({ mode, anchor, popoverRef, isMobile, setAnchor, exp
       title: 'Intensity',
       icon: <Gauge weight="regular" className={iconCls} />,
       body: <IntensityPopout {...intensityProps} />,
+    },
+    refine: {
+      title: 'Refine',
+      icon: <Funnel weight="regular" className={iconCls} />,
+      body: <RefinePopout />,
     },
     more: {
       title: 'More',

@@ -1,3 +1,4 @@
+import { holdsLabel, useHolds } from '../utils/shuffleHolds';
 import { Switch } from './Switch';
 import { AUTO_SHUFFLE_MIN_SEC, AUTO_SHUFFLE_MAX_SEC, AUTO_SHUFFLE_SCOPES, type AutoShuffleScope } from '../constants/autoShuffle';
 import { ChoiceChips } from './choice';
@@ -12,6 +13,7 @@ export function AutoShufflePopout({
   autoShuffleIntervalSec: number; setAutoShuffleIntervalSec: (sec: number) => void;
   autoShuffleScope: AutoShuffleScope; setAutoShuffleScope: (scope: AutoShuffleScope) => void;
 }) {
+  const holds = useHolds();
   return (<>
       <div className="flex items-center justify-between gap-2">
         <span className="text-[10px] text-wav-text-2">Remix automatically</span>
@@ -46,5 +48,6 @@ export function AutoShufflePopout({
         value={autoShuffleScope}
         onChange={setAutoShuffleScope}
       />
+      {holds.size > 0 && <p className="text-[10px] text-wav-text-3">{autoShuffleScope !== 'all' && holds.has(autoShuffleScope) ? `Nothing will change: Refine is keeping ${holdsLabel(holds)}.` : `Refine is keeping ${holdsLabel(holds)}.`}</p>}
   </>);
 }

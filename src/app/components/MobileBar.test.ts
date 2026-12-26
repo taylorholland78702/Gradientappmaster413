@@ -20,7 +20,7 @@ describe('MobileBar', () => {
   });
   it('highlights the open tab, and More for everything behind it', () => {
     expect(pressed(bar({ activeTab: 'effects' }))).toEqual(['Effects tab']);
-    for (const over of [{ activeTab: 'presets' }, { isAboutOpen: true }, { openPopout: 'more' }, { openPopout: 'intensity' }, { openPopout: 'autoShuffle' }, { openPopout: 'gestures' }] as Partial<MobileBarProps>[]) expect(pressed(bar(over))).toEqual(['More']);
+    for (const over of [{ activeTab: 'presets' }, { isAboutOpen: true }, { openPopout: 'more' }, { openPopout: 'intensity' }, { openPopout: 'refine' }, { openPopout: 'autoShuffle' }, { openPopout: 'gestures' }] as Partial<MobileBarProps>[]) expect(pressed(bar(over))).toEqual(['More']);
     expect(pressed(bar({ openPopout: 'export' }))).toEqual([]);
   });
   it('says when Auto Shuffle is on', () => {
@@ -48,9 +48,9 @@ describe('CaptureButton', () => {
   });
 });
 
-it('More lists the six things that are not on the bar', () => {
-  const html = renderToStaticMarkup(createElement(MorePopout, { pickRecentLook: () => {}, openPresets: noop, openIntensity: noop, openAutoShuffle: noop, toggleFullscreen: noop, openGestures: noop, openAbout: noop, shuffleIntensity: 0.5, isAutoShuffleOn: true, autoShuffleIntervalSec: 10 }));
-  expect([...html.matchAll(/font-semibold[^>]*>([^<]+)</g)].map(m => m[1])).toEqual(['Presets', 'Intensity', 'Auto Shuffle', 'Fullscreen', 'Gestures', 'About wāv']);
+it('More lists the seven things that are not on the bar', () => {
+  const html = renderToStaticMarkup(createElement(MorePopout, { pickRecentLook: () => {}, openPresets: noop, openIntensity: noop, openRefine: noop, openAutoShuffle: noop, toggleFullscreen: noop, openGestures: noop, openAbout: noop, shuffleIntensity: 0.5, isAutoShuffleOn: true, autoShuffleIntervalSec: 10 }));
+  expect([...html.matchAll(/font-semibold[^>]*>([^<]+)</g)].map(m => m[1])).toEqual(['Presets', 'Refine', 'Intensity', 'Auto Shuffle', 'Fullscreen', 'Gestures', 'About wāv']);
 });
 
 it('a video or a GIF can be started from Save & share, on a phone and on desktop', () => {

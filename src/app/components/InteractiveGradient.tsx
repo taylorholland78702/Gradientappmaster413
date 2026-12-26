@@ -208,6 +208,7 @@ import { formatAutoShuffleInterval } from '../utils/autoShuffle';
 import { EffectSection } from './EffectSection';
 import { EMOJI_PICKER_CATEGORIES, pickRandomEmojiSet, splitGraphemes } from '../constants/emojiPicker';
 import { IS_DISPLAY_MODE } from '../constants/displayMode';
+import { useHolds } from '../utils/shuffleHolds';
 import { getPlaylist, stopPlaylist, usePlaylistPlayer } from '../hooks/usePlaylist';
 import { useSharedShowLink } from '../hooks/useSharedShowLink';
 import { useDisplayPhoto } from '../hooks/useDisplayPhoto';
@@ -719,7 +720,9 @@ export function InteractiveGradient() {
 
   useSliderFill();
 
-  useRefMirrors({ animValuesRef, gradientColorsRef, gradientType, gridRotation, isAudioActiveRef, isAudioEnabled, isAudioReactive, isAutoColor, isAutoColorRef, isAutoMode, isAutoModeRef, isMicActive, isVCRPlaying, isVCRPlayingRef, rotationDirection, rotationDirectionRef, setTargetColors, targetAngle, targetAngleRef, targetColors, targetColorsRef, targetZoom, targetZoomRef, tilingAnimTime, vcrPlaybackSpeed, vcrPlaybackSpeedRef, voronoiAnimTime });
+  // Auto color drifts the palette, so it waits while Shuffle is keeping the colors.
+  const isAutoColorLive = isAutoColor && !useHolds().has('colors');
+  useRefMirrors({ animValuesRef, gradientColorsRef, gradientType, gridRotation, isAudioActiveRef, isAudioEnabled, isAudioReactive, isAutoColor: isAutoColorLive, isAutoColorRef, isAutoMode, isAutoModeRef, isMicActive, isVCRPlaying, isVCRPlayingRef, rotationDirection, rotationDirectionRef, setTargetColors, targetAngle, targetAngleRef, targetColors, targetColorsRef, targetZoom, targetZoomRef, tilingAnimTime, vcrPlaybackSpeed, vcrPlaybackSpeedRef, voronoiAnimTime });
 
   // Master animation RAF — lerps animated refs and calls drawRef imperatively.
   // Zero React state changes per frame; state syncs at ~20fps for undo/VCR.
@@ -994,7 +997,7 @@ export function InteractiveGradient() {
     saveCurrentState();
     applyShuffleCandidate(sanitizeSnapshot(look.data) as Snapshot);
   };
-  const evolveWithFactor = useShuffleQualityGate({ evolve: evolveRaw, canvasRef, gradientTypeRef, targetColorsRef, getSnapshot: () => buildSnapshot(), applyCandidate: applyShuffleCandidate, undoStackRef, undoIndexRef, setUndoDepth, onLeave: () => rememberLook(), getSpeed: () => vcrPlaybackSpeedRef.current });
+  const evolveWithFactor = useShuffleQualityGate({ evolve: evolveRaw, canvasRef, gradientTypeRef, targetColorsRef, getSnapshot: () => buildSnapshot(), applyCandidate: applyShuffleCandidate, undoStackRef, undoIndexRef, setUndoDepth, onLeave: () => rememberLook(), setSpeed: setVcrPlaybackSpeed, getSpeed: () => vcrPlaybackSpeedRef.current });
 
   // Shuffle click handler — single click = full remix, shared by both the
   // collapsed-cluster button and the expanded panel's tab-row shuffle
@@ -1045,7 +1048,7 @@ export function InteractiveGradient() {
   // instead of the popover, confirming it wasn't clipping-adjacent content
   // but a real "present in the layout, absent from the painted/hit-tested
   // page" case — a portal sidesteps the whole ancestor-clipping chain.
-  const { popoverMode, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, autoShufflePopoverRef, openAutoShufflePopover, openExportPopover, openIntensityPopover, openMorePopover, openGesturesPopover, openAboutPanel } = usePopoutAnchor({ panelRef, isMobile, activeTab, setActiveTab, setIsAboutOpen });
+  const { popoverMode, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, autoShufflePopoverRef, openAutoShufflePopover, openExportPopover, openIntensityPopover, openRefinePopover, openMorePopover, openGesturesPopover, openAboutPanel } = usePopoutAnchor({ panelRef, isMobile, activeTab, setActiveTab, setIsAboutOpen });
   // Undo to previous state (up to 10 levels)
   // Apply a snapshot's values to live state (shared by undo and redo)
 
@@ -1101,7 +1104,7 @@ export function InteractiveGradient() {
     setAIPrompt('');
   }, [aiPrompt, generateAIColors, setTargetColors, setBaseAIColors, setSubmittedAIPrompt, setIsAIColorPickerOpen, setAIPrompt]);
 
-  useAutoColor({ isAutoColor, gradientType, gradientColors, setTargetColors, baseAIColors });
+  useAutoColor({ isAutoColor: isAutoColorLive, gradientType, gradientColors, setTargetColors, baseAIColors });
 
   // Gradient AUTO PLAY — stop any active recording/VCR playback when Auto Play starts.
   // The actual rotation now happens every frame inside the master RAF loop (see
@@ -1439,6 +1442,7 @@ export function InteractiveGradient() {
     openAutoShufflePopover,
     openExportPopover,
     openIntensityPopover,
+    openRefinePopover,
     shuffleIntensity,
     exportAsPNG,
     toggleGifRecording,

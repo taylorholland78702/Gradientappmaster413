@@ -2,7 +2,9 @@ import React, { forwardRef } from 'react';
 import {
   Shuffle, Infinity as InfinityIcon, Gauge, Camera, Gif, Circle,
   Gradient, MagicWand, SpeakerHigh, Palette, FloppyDisk, ArrowsOut,
+  Funnel,
 } from '@phosphor-icons/react';
+import { holdsLabel, useHolds } from '../utils/shuffleHolds';
 
 type TabId = 'gradients' | 'effects' | 'audio' | 'color' | 'presets';
 
@@ -22,6 +24,7 @@ export interface ControlRailProps {
   autoShufflePopoverAnchor: unknown;
   setAutoShufflePopoverAnchor: (v: null) => void;
   openAutoShufflePopover: (triggerEl?: HTMLElement | null) => void;
+  openRefinePopover: (triggerEl?: HTMLElement | null) => void;
   openIntensityPopover: (triggerEl?: HTMLElement | null) => void;
   // How calm or wild Shuffle runs, 0-1 (shown in the intensity button's tooltip).
   shuffleIntensity: number;
@@ -90,7 +93,7 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
   const {
     onWordmarkClick,
     handleWavClick, isWavPressed, isAutoShuffleOn, isNewPresetPending,
-    autoShuffleIntervalSec, formatAutoShuffleInterval, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, openAutoShufflePopover, openExportPopover, openIntensityPopover, shuffleIntensity,
+    autoShuffleIntervalSec, formatAutoShuffleInterval, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, openAutoShufflePopover, openExportPopover, openIntensityPopover, openRefinePopover, shuffleIntensity,
     exportAsPNG, toggleGifRecording, toggleFullscreenMode, isFinalizingGif, isRecordingGif,
     activeTab, setActiveTab, isMicActive, liveSubBassLevel, liveBassLevel, liveMidsLevel, liveTrebleLevel, audioEnergy,
     isRecording, isEncoding, encodingProgress, recordVideo,
@@ -99,6 +102,7 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
   const tabBtnClass = (tab: TabId) =>
     `${railBtnBase} ${activeTab === tab ? 'bg-wav-active text-white' : 'text-white hover:bg-wav-hover hover:text-white'}`;
 
+  const holds = useHolds();
   const iconCls = 'w-[19px] h-[19px]';
 
   // No collapsed state any more — InteractiveGradient.tsx doesn't mount
@@ -162,10 +166,18 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
       <button
         onClick={handleWavClick}
         className={`${railBtnBase} ${isWavPressed ? 'bg-wav-active text-white' : 'text-white hover:bg-wav-hover'}`}
-        title="Shuffle (Shift+W)"
+        title={holds.size ? `Shuffle, keeping ${holdsLabel(holds)} (Shift+W)` : 'Shuffle (Shift+W)'}
         aria-label="Shuffle to a new look"
       >
         <Shuffle weight="regular" className={iconCls} />
+      </button>
+      <button
+        onClick={(e) => openRefinePopover(e.currentTarget)}
+        className={`${railBtnBase} ${holds.size ? 'bg-wav-active text-white' : 'text-white hover:bg-wav-hover'}`}
+        title={holds.size ? `Refine: Shuffle keeps ${holdsLabel(holds)}` : 'Refine: choose what Shuffle keeps'}
+        aria-label={holds.size ? `Refine (keeping ${holdsLabel(holds)})` : 'Refine'}
+      >
+        <Funnel weight="regular" className={iconCls} />
       </button>
       <button
         onClick={(e) => openAutoShufflePopover(e.currentTarget)}
