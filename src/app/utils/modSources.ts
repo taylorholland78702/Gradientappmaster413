@@ -1,6 +1,8 @@
 import type { AudioBand } from '../hooks/state/useAudioBindingsState';
 import { getMidiValue, isMidiBand } from './midiBus';
 import { getCameraValue, isCameraBand } from './cameraSignals';
+import { isMoveBand, moveClock, movePlace, moveValue, parseMove } from './sliderMoves';
+import { SNAPSHOT_LIMITS } from '../constants/snapshotLimits';
 import { audioMotion } from './audioMotion';
 
 // What a modulation binding can listen to: one of the four audio bands, or a low-frequency oscillator (LFO).
@@ -89,8 +91,20 @@ export function modLevel(band: string, audio: Record<AudioBand, number>, tSec: n
   if (isAudioBand(band)) return audio[band] ?? 0;
   if (isMidiBand(band)) return getMidiValue(band, tSec);
   if (isCameraBand(band)) return getCameraValue(band);
+  if (isMoveBand(band)) { const m = parseMove(band); return m ? movePlace(m, moveClock()) : 0; }
   const l = parseLfo(band);
   return l ? lfoValue(l, tSec, l.sync ? barPosition(tSec) : 0) : 0;
 }
+/** What a recorded slider move adds to `base` to reach the value it was recorded at. Null for every other kind of band. */
+export function moveChange(band: string, key: string, base: number, amount: number): number | null {
+  if (!isMoveBand(band)) return null;
+  const m = parseMove(band);
+  if (!m) return 0;
+  lastMove.clock = moveClock();
+  const [min, max] = SNAPSHOT_LIMITS[key] ?? [-Infinity, Infinity];
+  return (Math.min(max, Math.max(min, moveValue(m, lastMove.clock))) - base) * amount;
+}
+/** When the picture last used a move. A paused picture holds its moves still, and their sliders with them. */
+export const lastMove = { clock: 0 };
 // Whether any binding listens to something other than sound, so the draw must apply bindings even with audio off.
 export const hasSoundlessSource = (bindings: { band: string }[] | undefined): boolean => !!bindings && bindings.some(b => !isAudioBand(b.band));

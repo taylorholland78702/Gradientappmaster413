@@ -1,5 +1,5 @@
 import { audioPitch, getPitchMode } from '../utils/audioPitch';
-import { modLevel, hasSoundlessSource } from '../utils/modSources';
+import { modLevel, moveChange, hasSoundlessSource } from '../utils/modSources';
 import { getSwitchTransition, pushOffsets, PUSH_MS, growRadius, GROW_MS } from './useSwitchTransition';
 import { isFlashReduced } from './useReduceFlash';
 import type { CanvasDrawParams, DrawCtx, EffectCtx } from './canvasDrawTypes';
@@ -126,10 +126,14 @@ function getScratchOffscreen(key: string, width: number, height: number): Offscr
 // spread the caller built it with.
 export function applyAudioBindings(targetObj: object, bindings: { param: string; band: string; amount: number }[], levels: { sub: number; mids: number; treble: number; energy: number }, tSec = 0) {
   const target = targetObj as Record<string, unknown>;
+  // Every entry works from the setting's own value, whatever order they are in.
+  const own: Record<string, number> = {};
   for (const binding of bindings) {
     const key = resolveModulationKey(binding.param);
     const base = target[key];
     if (typeof base !== 'number') continue;
+    const change = moveChange(binding.band, key, own[key] ??= base, binding.amount);
+    if (change !== null) { target[key] = base + change; continue; }
     const level = modLevel(binding.band, levels, tSec);
     target[key] = base + level * binding.amount * (MODULATION_GAIN[binding.param] ?? 1);
   }
@@ -150,6 +154,8 @@ function computeAudioBoundOverrides(baseObj: object, bindings: { param: string; 
     const key = resolveModulationKey(binding.param);
     const value = base[key];
     if (typeof value !== 'number') continue;
+    const change = moveChange(binding.band, key, value, binding.amount);
+    if (change !== null) { overrides[key] = (overrides[key] ?? value) + change; continue; }
     const level = modLevel(binding.band, levels, tSec);
     // Several entries can share one target (every styled gradient's Scale ->
     // fieldScale); their contributions stack on the same base value.
