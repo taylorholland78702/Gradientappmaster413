@@ -297,6 +297,7 @@ export function GradientAppView(p: GradientAppViewParams) {
         moreProps={{
           pickRecentLook,
           openPresets: () => controlRailProps.setActiveTab('presets'),
+          openRefine: () => controlRailProps.openRefinePopover(),
           openIntensity: () => controlRailProps.openIntensityPopover(), openAutoShuffle: () => controlRailProps.openAutoShufflePopover(),
           toggleFullscreen: () => { setAutoShufflePopoverAnchor(null); controlRailProps.toggleFullscreenMode(); },
           openGestures: openGesturesPopover, openAbout: () => controlRailProps.onWordmarkClick?.(),

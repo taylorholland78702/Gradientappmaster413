@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MutableRefObject, type SetStateAction } from 'react';
 
 /** 'more' and 'gestures' are the phone's: More holds what isn't on the bottom bar. */
-export type PopoverMode = 'autoShuffle' | 'export' | 'intensity' | 'more' | 'gestures';
+export type PopoverMode = 'autoShuffle' | 'export' | 'intensity' | 'refine' | 'more' | 'gestures';
 
 type TabId = 'gradients' | 'effects' | 'audio' | 'color' | 'presets';
 
@@ -64,6 +64,9 @@ export function usePopoutAnchor(p: UsePopoutAnchorParams) {
   const openIntensityPopover = (triggerEl?: HTMLElement | null) => {
     openAutoShufflePopover(triggerEl, 'intensity');
   };
+  const openRefinePopover = (triggerEl?: HTMLElement | null) => {
+    openAutoShufflePopover(triggerEl, 'refine');
+  };
   const openMorePopover = (triggerEl?: HTMLElement | null) => {
     openAutoShufflePopover(triggerEl, 'more');
   };
@@ -108,5 +111,5 @@ export function usePopoutAnchor(p: UsePopoutAnchorParams) {
     document.addEventListener('pointerdown', handleClick);
     return () => document.removeEventListener('pointerdown', handleClick);
   }, [autoShufflePopoverAnchor]);
-  return { popoverMode, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, autoShufflePopoverRef, openAutoShufflePopover, openExportPopover, openIntensityPopover, openMorePopover, openGesturesPopover, openAboutPanel };
+  return { popoverMode, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, autoShufflePopoverRef, openAutoShufflePopover, openExportPopover, openIntensityPopover, openRefinePopover, openMorePopover, openGesturesPopover, openAboutPanel };
 }

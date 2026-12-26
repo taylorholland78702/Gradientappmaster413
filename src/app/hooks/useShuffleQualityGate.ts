@@ -4,6 +4,7 @@ import type { ColorRGB, GradientType } from '../constants/gradientEffects';
 import { isDullFrame, isDullPalette, measureFrame } from '../utils/frameQuality';
 import { scoreFrame, bestCandidate, GOOD_ENOUGH, type FrameCandidate } from '../utils/frameScore';
 import { shuffleLearning } from '../utils/shuffleLearning';
+import { getHolds, keepParts } from '../utils/shuffleHolds';
 import { shuffleMarks, type PendingLook } from '../utils/shuffleMarks';
 import type { FrameFeatures } from '../utils/frameScore';
 import { paletteStats, type PaletteStats } from '../utils/paletteStats';
@@ -53,11 +54,12 @@ export interface ShuffleQualityGateParams {
   setUndoDepth: Dispatch<SetStateAction<number>>;
   // The playback speed now in force, for the marking tool.
   getSpeed?: () => number;
+  setSpeed?: (speed: number) => void;
   // Called with the old look still on screen, just before it is shuffled away.
   onLeave?: () => void;
 }
 
-export function useShuffleQualityGate({ evolve, canvasRef, gradientTypeRef, targetColorsRef, getSnapshot, applyCandidate, undoStackRef, undoIndexRef, setUndoDepth, getSpeed, onLeave }: ShuffleQualityGateParams) {
+export function useShuffleQualityGate({ evolve, canvasRef, gradientTypeRef, targetColorsRef, getSnapshot, applyCandidate, undoStackRef, undoIndexRef, setUndoDepth, getSpeed, setSpeed, onLeave }: ShuffleQualityGateParams) {
   const evolveRef = useRef(evolve);
   evolveRef.current = evolve;
   const getSnapshotRef = useRef(getSnapshot);
@@ -66,6 +68,10 @@ export function useShuffleQualityGate({ evolve, canvasRef, gradientTypeRef, targ
   applyCandidateRef.current = applyCandidate;
   const getSpeedRef = useRef(getSpeed);
   getSpeedRef.current = getSpeed;
+  const setSpeedRef = useRef(setSpeed);
+  setSpeedRef.current = setSpeed;
+  // What a shuffle in progress started from, so one asked for meanwhile keeps the same parts.
+  const beforeRef = useRef<{ look: Snapshot; speed?: number } | null>(null);
   const onLeaveRef = useRef(onLeave);
   onLeaveRef.current = onLeave;
   const busyRef = useRef(false);
@@ -74,14 +80,25 @@ export function useShuffleQualityGate({ evolve, canvasRef, gradientTypeRef, targ
 
   return useCallback((factor: number) => {
     const canvas = canvasRef.current;
+    // Marking teaches Shuffle about whole looks, so nothing is kept while it runs.
+    const holds = shuffleMarks.active ? new Set<never>() : getHolds();
+    const holding = holds.size > 0;
+    const before = beforeRef.current ?? { look: getSnapshotRef.current(), speed: getSpeedRef.current?.() };
+    const putBack = () => {
+      applyCandidateRef.current(keepParts(before.look, getSnapshotRef.current(), holds));
+      if (holds.has('speed') && before.speed !== undefined) setSpeedRef.current?.(before.speed);
+    };
     // Small nudges, the standalone player, a hidden tab, or a shuffle already being judged: just run it.
     if (factor < 1 || IS_DISPLAY_MODE || document.hidden || busyRef.current || !canvas) {
       evolveRef.current(factor);
-      if (factor >= 1) shuffleLearning.commit();
+      // The rolled look has to reach the app's state before its kept parts can be put back.
+      if (holding) { shuffleLearning.reset(); window.setTimeout(putBack, 60); }
+      else if (factor >= 1) shuffleLearning.commit();
       return;
     }
 
     busyRef.current = true;
+    beforeRef.current = before;
     onLeaveRef.current?.();
     const overlay = freezeFrame(canvas);
     overlayRef.current = overlay;
@@ -99,6 +116,7 @@ export function useShuffleQualityGate({ evolve, canvasRef, gradientTypeRef, targ
           evolveRef.current(factor);
           if (undoStackRef.current[undoStackRef.current.length - 1] !== topBefore) pushed++;
           await waitForFrames();
+          if (holding) { putBack(); await waitForFrames(); }
           const type = gradientTypeRef.current;
           const measured = measureFrame(canvas);
           const dull = (measured !== null && isDullFrame(measured.stats, type)) || isDullPalette(targetColorsRef.current, type);
@@ -114,9 +132,10 @@ export function useShuffleQualityGate({ evolve, canvasRef, gradientTypeRef, targ
         if (best && best !== candidates[candidates.length - 1]) applyCandidateRef.current(best.value);
         // The look that stayed on screen is the one to learn from.
         const keptIndex = best ? candidates.indexOf(best) : candidates.length - 1;
-        shuffleLearning.commit(keptIndex);
+        // With parts kept it was not the look Shuffle made, so there is nothing to learn.
+        if (holding) shuffleLearning.reset(); else shuffleLearning.commit(keptIndex);
         // For the marking tool: what was kept, with what the frame score made of it.
-        const meta = shuffleLearning.currentMeta, features = frames[keptIndex];
+        const meta = holding ? null : shuffleLearning.currentMeta, features = frames[keptIndex];
         if (meta && features) ready = { meta, features, score: candidates[keptIndex].score, dull: candidates[keptIndex].dull, ...rolls[keptIndex] };
         // Each attempt saved the look before it. Keep only the first (what you had before shuffling).
         if (pushed > 1) {
@@ -130,6 +149,7 @@ export function useShuffleQualityGate({ evolve, canvasRef, gradientTypeRef, targ
         overlay?.remove();
         overlayRef.current = null;
         busyRef.current = false;
+        beforeRef.current = null;
       }
       // Ready to be marked only once the gate is free again, so marking can start the next shuffle straight away.
       shuffleMarks.setLatest(ready);

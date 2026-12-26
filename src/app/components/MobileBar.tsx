@@ -1,6 +1,7 @@
 import React, { forwardRef } from 'react';
-import { Shuffle, Gradient, MagicWand, SpeakerHigh, Palette, DotsThree, Camera, Stop } from '@phosphor-icons/react';
+import { Shuffle, Gradient, MagicWand, SpeakerHigh, Palette, DotsThree, Camera, LockSimple, Stop } from '@phosphor-icons/react';
 import type { ControlRailProps } from './ControlRail';
+import { holdsLabel, useHolds } from '../utils/shuffleHolds';
 import type { PopoverMode } from '../hooks/usePopoutAnchor';
 
 export type MobileBarProps = ControlRailProps & {
@@ -11,7 +12,7 @@ export type MobileBarProps = ControlRailProps & {
 };
 
 /** What lives behind More: while any of it is open, More is the highlighted button. */
-const MORE_POPOUTS: readonly (PopoverMode | null)[] = ['more', 'autoShuffle', 'intensity', 'gestures'];
+const MORE_POPOUTS: readonly (PopoverMode | null)[] = ['more', 'autoShuffle', 'intensity', 'refine', 'gestures'];
 
 /** The phone's bottom bar: six labelled buttons across the full width. Everything the desktop rail has beyond these is
  *  in More, or behind the capture button over the picture. */
@@ -19,6 +20,7 @@ export const MobileBar = forwardRef<HTMLElement, MobileBarProps>(function Mobile
   const { activeTab, setActiveTab, openPopout } = p;
   const isMoreOpen = MORE_POPOUTS.includes(openPopout) || activeTab === 'presets' || p.isAboutOpen;
   const hearing = Math.max(p.liveSubBassLevel, p.liveBassLevel, p.liveMidsLevel, p.liveTrebleLevel, p.audioEnergy) > 0.04;
+  const holds = useHolds();
   const icon = 'w-[22px] h-[22px]';
   const btn = (active: boolean) =>
     `relative h-[52px] min-w-0 flex flex-col items-center justify-center gap-0.5 transition-colors ${active ? 'bg-white text-black font-bold' : 'text-white active:bg-wav-hover'}`;
@@ -36,8 +38,9 @@ export const MobileBar = forwardRef<HTMLElement, MobileBarProps>(function Mobile
       className="wav-mobile flex-shrink-0 w-full pointer-events-auto bg-black grid grid-cols-6"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
-      <button onClick={p.handleWavClick} aria-label="Shuffle to a new look" className={btn(p.isWavPressed)}>
+      <button onClick={p.handleWavClick} aria-label={holds.size ? `Shuffle, keeping ${holdsLabel(holds)}` : 'Shuffle to a new look'} className={btn(p.isWavPressed)}>
         <Shuffle weight="regular" className={icon} />{label('Shuffle')}
+        {holds.size > 0 && <LockSimple aria-hidden="true" weight="fill" className="absolute top-1.5 right-2.5 w-3 h-3" />}
       </button>
       {tab('gradients', 'Gradient', <Gradient weight="regular" className={icon} />)}
       {tab('effects', 'Effects', <MagicWand weight="regular" className={icon} />)}

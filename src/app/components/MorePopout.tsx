@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
-import { ArrowsOut, CaretRight, FloppyDisk, Gauge, HandSwipeLeft, Infinity as InfinityIcon, Info } from '@phosphor-icons/react';
+import { ArrowsOut, CaretRight, FloppyDisk, Funnel, Gauge, HandSwipeLeft, Infinity as InfinityIcon, Info } from '@phosphor-icons/react';
+import { holdsLabel, useHolds } from '../utils/shuffleHolds';
 import type { RecentLook } from '../utils/recentLooks';
 import { RecentStrip } from './RecentStrip';
 import { TOUCH_GESTURES } from '../constants/gestureGuide';
@@ -9,6 +10,7 @@ export interface MorePopoutProps {
   pickRecentLook: (look: RecentLook) => void;
   openPresets: () => void;
   openIntensity: () => void;
+  openRefine: () => void;
   openAutoShuffle: () => void;
   toggleFullscreen: () => void;
   openGestures: () => void;
@@ -20,9 +22,11 @@ export interface MorePopoutProps {
 
 /** The phone's More list: everything that isn't on the bottom bar. */
 export function MorePopout(p: MorePopoutProps) {
+  const holds = useHolds();
   const cls = 'w-5 h-5 shrink-0';
   const rows: { label: string; note: string; icon: ReactNode; onClick: () => void }[] = [
     { label: 'Presets', note: 'Looks, packs and shows', icon: <FloppyDisk className={cls} />, onClick: p.openPresets },
+    { label: 'Refine', note: holds.size ? `Keeping ${holdsLabel(holds)}` : 'Keep parts of a look', icon: <Funnel className={cls} />, onClick: p.openRefine },
     { label: 'Intensity', note: `${Math.round(p.shuffleIntensity * 100)}%`, icon: <Gauge className={cls} />, onClick: p.openIntensity },
     { label: 'Auto Shuffle', note: p.isAutoShuffleOn ? `Every ${formatAutoShuffleInterval(p.autoShuffleIntervalSec)}` : 'Off', icon: <InfinityIcon className={cls} />, onClick: p.openAutoShuffle },
     { label: 'Fullscreen', note: 'Hold to come back', icon: <ArrowsOut className={cls} />, onClick: p.toggleFullscreen },
