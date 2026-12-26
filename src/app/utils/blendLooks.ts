@@ -1,3 +1,4 @@
+import { NO_AREAS, mixAreas } from './effectAreas';
 import { activeCategories, isRelevant, isClock, SHARE_AUDIO_ONLY, SHARE_NEVER } from '../constants/shareRelevance';
 import { SHARE_DEFAULTS_V1 } from '../constants/shareDefaults';
 import { STYLE_FIELD_GRADIENT_TYPES, type ColorRGB, type GradientType } from '../constants/gradientEffects';
@@ -76,6 +77,7 @@ export function blendLooks(from: object, to: object, t: number, live: object): L
   if (ends) {
     out.blendGradient = near.blendGradient ?? null;
     out.blendEffects = near.blendEffects ?? NO_WEIGHTS;
+    out.effectAreas = near.effectAreas ?? NO_AREAS;
     return out;
   }
 
@@ -109,6 +111,7 @@ export function blendLooks(from: object, to: object, t: number, live: object): L
 
   out.activeEffects = mergeEffects(fxA, fxB);
   out.blendEffects = blendWeights(a, b, t);
+  out.effectAreas = t < 0.5 ? mixAreas(a, b) : mixAreas(b, a);
   return out;
 }
 
