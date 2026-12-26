@@ -8,7 +8,7 @@ import { applyGridEffect } from './applyGridEffect';
 import type { GridEffectWorkerRequest, GridEffectWorkerResponse } from './gridEffectWorker';
 
 export const applyGridEffectWorkerAuto = createWorkerAutoEffect<GridEffectWorkerRequest, GridEffectWorkerResponse>({
-  workerUrl: new URL('./gridEffectWorker.ts', import.meta.url),
+  createWorker: () => new Worker(new URL('./gridEffectWorker.ts', import.meta.url), { type: 'module' }),
   snapshotBeforePaint: true,
   effectName: 'Grid effect',
   cpuFallback: applyGridEffect,

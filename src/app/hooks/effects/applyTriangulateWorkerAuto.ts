@@ -8,7 +8,7 @@ import { applyTriangulate } from './applyTriangulate';
 import type { TriangulateWorkerRequest, TriangulateWorkerResponse } from './triangulateWorker';
 
 export const applyTriangulateWorkerAuto = createWorkerAutoEffect<TriangulateWorkerRequest, TriangulateWorkerResponse>({
-  workerUrl: new URL('./triangulateWorker.ts', import.meta.url),
+  createWorker: () => new Worker(new URL('./triangulateWorker.ts', import.meta.url), { type: 'module' }),
   snapshotBeforePaint: true,
   effectName: 'Triangulate',
   cpuFallback: applyTriangulate,

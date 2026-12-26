@@ -24,13 +24,14 @@ class FakeImageData {
 const W = 4, H = 4;
 
 function setup(snapshotBeforePaint: boolean | undefined) {
+  let frame = 0; // a moving picture: every snapshot is different
   const order: string[] = [];
   const effect = createWorkerAutoEffect<{ buffer: ArrayBuffer }, { buffer: ArrayBuffer; displayWidth: number; displayHeight: number }>({
-    workerUrl: new URL('file:///fake-worker.ts'),
+    createWorker: () => new Worker('fake'),
     effectName: 'Test effect',
     snapshotBeforePaint,
     cpuFallback: () => { order.push('cpu'); },
-    buildRequest: () => { order.push('snapshot'); return { buffer: new ArrayBuffer(W * H * 4), extra: {} }; },
+    buildRequest: () => { order.push('snapshot'); return { buffer: new Uint8Array(W * H * 4).fill(++frame).buffer, extra: {} }; },
   });
   const P = () => asCtx({
     displayWidth: W, displayHeight: H,
@@ -82,7 +83,7 @@ describe('createWorkerAutoEffect', () => {
     const order: string[] = [];
     const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const effect = createWorkerAutoEffect<{ buffer: ArrayBuffer }, { buffer: ArrayBuffer; displayWidth: number; displayHeight: number }>({
-      workerUrl: new URL('file:///fake-worker.ts'), effectName: 'Test effect', snapshotBeforePaint: true,
+      createWorker: () => new Worker('fake'), effectName: 'Test effect', snapshotBeforePaint: true,
       cpuFallback: () => { order.push('cpu'); },
       buildRequest: () => { throw new Error('no 2d context'); },
     });
@@ -93,4 +94,66 @@ describe('createWorkerAutoEffect', () => {
     expect(FakeWorker.last?.posted ?? []).toEqual([]);
     errSpy.mockRestore();
   });
+
+  // A look's picture must never show up in another look, and a still picture must let the drawing rest.
+  const lookSetup = () => {
+    const order: string[] = [];
+    let fill = 1;
+    const effect = createWorkerAutoEffect<{ buffer: ArrayBuffer }, { buffer: ArrayBuffer; displayWidth: number; displayHeight: number }>({
+      createWorker: () => new Worker('fake'), effectName: 'Test effect',
+      cpuFallback: () => { order.push('cpu'); },
+      buildRequest: () => ({ buffer: new Uint8Array(W * H * 4).fill(fill).buffer, extra: {} }),
+    });
+    const dirty = { current: false };
+    const draw = (activeEffects: string[]) => { order.length = 0; effect(asCtx({ displayWidth: W, displayHeight: H, activeEffects, gradientType: 'angle', putScaledImageData: () => { order.push('paint'); }, drawParamsDirtyRef: dirty })); return order[0]; };
+    return { draw, dirty, change: () => { fill++; } };
+  };
+
+  it('drops the last result, and one still on its way, when another look is loaded', () => {
+    const { draw, change } = lookSetup();
+    const a = ['halftone'], b = ['halftone'];
+    draw(a);
+    FakeWorker.last!.reply(W, H);
+    expect(draw(a)).toBe('paint');
+    change();
+    draw(a);                            // asks for a picture of look a
+    expect(draw(b)).toBe('cpu');        // look b must not get the finished one
+    FakeWorker.last!.reply(W, H);
+    expect(draw(b)).toBe('cpu');        // nor the late one
+    FakeWorker.last!.reply(W, H);
+    expect(draw(b)).toBe('paint');
+  });
+
+  it('drops a result left from before the effect was switched off', () => {
+    const { draw } = lookSetup();
+    const a = ['halftone'];
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(1000);
+    draw(a);
+    FakeWorker.last!.reply(W, H);
+    clock.mockReturnValue(5000);
+    expect(draw(a)).toBe('cpu');
+    clock.mockRestore();
+  });
+
+  it('stops asking once the picture stands still', () => {
+    const { draw, dirty, change } = lookSetup();
+    const a = ['halftone'];
+    draw(a);
+    FakeWorker.last!.reply(W, H);
+    dirty.current = false;
+    draw(a); draw(a);
+    expect(FakeWorker.last!.posted.length).toBe(1);
+    expect(dirty.current).toBe(false);
+    change();
+    draw(a);
+    expect(FakeWorker.last!.posted.length).toBe(2);
+  });
+});
+
+// The build only packages a worker written as one `new Worker(new URL(...))` expression.
+it('every effect worker is written the way the build can package it', () => {
+  const sources = import.meta.glob('./*.ts', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+  const users = Object.entries(sources).filter(([f, src]) => !f.endsWith('.test.ts') && /new URL\('\.\/\w*Worker\.ts'/.test(src));
+  expect(users.length).toBeGreaterThanOrEqual(5);
+  for (const [f, src] of users) expect(src.replace(/\s+\/\/.*$/gm, ''), f).toMatch(/new Worker\(new URL\('\.\/\w*Worker\.ts', import\.meta\.url\)/);
 });
