@@ -1,3 +1,4 @@
+import type { BlendEffects, BlendGradient } from '../utils/blendLooks';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import type { ColorRGB, EffectType, GradientType } from '../constants/gradientEffects';
 import type { AudioBinding } from './state/useAudioBindingsState';
@@ -25,6 +26,8 @@ export interface SnapshotValues {
   autoGainEnabled: boolean;
   baseAIColors: ColorRGB[];
   depthLayerEnabled: boolean;
+  blendGradient: BlendGradient | null;
+  blendEffects: BlendEffects;
   depthLayerStrength: number;
   auraGlowCount: number;
   auraGlowSpeed: number;
@@ -315,6 +318,8 @@ export type SnapshotSetters = {
 };
 
 export type SnapshotParams = SnapshotValues & SnapshotSetters & {
+  setBlendGradient: (v: BlendGradient | null) => void;
+  setBlendEffects: (v: BlendEffects) => void;
   photoImageRef: MutableRefObject<HTMLCanvasElement | HTMLImageElement | HTMLVideoElement>;
 };
 

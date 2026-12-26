@@ -35,6 +35,11 @@ function roundDeep(v: unknown): unknown {
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
+const blendGradientOf = (s: Snapshot): string | null => {
+  const g = s.blendGradient as { over?: string; type?: string } | null | undefined;
+  return g && g.over === s.gradientType && typeof g.type === 'string' ? g.type : null;
+};
+
 // The part of a snapshot a link needs.
 export function compactLook(snapshot: Snapshot): Snapshot {
   const gradientType = typeof snapshot.gradientType === 'string' ? snapshot.gradientType : 'angle';
@@ -45,9 +50,14 @@ export function compactLook(snapshot: Snapshot): Snapshot {
     bound: new Set(bindings.map(b => b.param).filter((p): p is string => typeof p === 'string')),
   };
   const categories = activeCategories(gradientType, effects);
+  // A blend draws a second gradient, whose settings have to travel too.
+  const second = blendGradientOf(snapshot);
+  const secondLook = second ? { ...look, gradientType: second } : null;
+  const secondCategories = second ? activeCategories(second, effects) : categories;
   const out: Snapshot = {};
   for (const [key, raw] of Object.entries(snapshot)) {
-    if (raw === undefined || raw === null || !isRelevant(key, look, categories)) continue;
+    if (raw === undefined || raw === null || !(isRelevant(key, look, categories) || (secondLook && isRelevant(key, secondLook, secondCategories)))) continue;
+    if (key === 'blendEffects' && Object.keys(raw as object).length === 0) continue;
     if ((COLOR_LISTS as readonly string[]).includes(key) && isColorList(raw)) { out[key] = raw.map(hex); continue; }
     const value = roundDeep(raw);
     if (key in SHARE_DEFAULTS_V1 && same(SHARE_DEFAULTS_V1[key], value)) continue;

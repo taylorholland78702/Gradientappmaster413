@@ -1,5 +1,6 @@
 import { SNAPSHOT_LIMITS } from '../constants/snapshotLimits';
 import { EFFECT_IDS } from '../constants/effectRegistry';
+import { cleanBlend } from './blendLooks';
 import { costOf, MULTI_FX_COST_BUDGET } from '../constants/effectCost';
 import { FULL_GRADIENT_TYPES, GRADIENT_DISPLAY_NAMES, migrateId, migrateIds, effectModeFields } from '../constants/gradientEffects';
 
@@ -48,6 +49,12 @@ export function sanitizeSnapshot<T extends object>(input: T): T {
       kept.push(id);
     }
     out.activeEffects = kept;
+  }
+
+  if (src.blendGradient || src.blendEffects) {
+    const clean = cleanBlend(src.blendGradient, src.blendEffects, id => KNOWN_GRADIENTS.has(id), id => KNOWN_EFFECTS.has(id));
+    out.blendGradient = clean.gradient;
+    out.blendEffects = clean.effects;
   }
 
   for (const key of ['gradientColors', 'targetColors']) {
