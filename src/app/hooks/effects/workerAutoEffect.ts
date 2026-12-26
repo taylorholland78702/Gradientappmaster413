@@ -17,7 +17,9 @@ import type { EffectCtx } from '../canvasDrawTypes';
 // its CPU fallback, how to snapshot the canvas into a request, and (for
 // Halftone/Grid/Brush Strokes) a guard for when there's nothing to do yet.
 export interface WorkerAutoConfig<TRequest extends { buffer: ArrayBuffer }> {
-  workerUrl: URL;
+  // Write it as `() => new Worker(new URL('./x.ts', import.meta.url), { type: 'module' })`, in one piece: the build only packages a
+  // worker it can see in that form. Passing the URL in on its own shipped a file no browser can run.
+  createWorker: () => Worker;
   // Human-readable name for console error messages.
   effectName: string;
   // ditherWorker.ts is pure array math and needs no OffscreenCanvas — every
@@ -41,6 +43,17 @@ export interface WorkerAutoConfig<TRequest extends { buffer: ArrayBuffer }> {
   snapshotBeforePaint?: boolean;
 }
 
+// A result older than this belongs to an earlier moment (the effect was off, or the tab was hidden).
+const STALE_MS = 300;
+
+// Tells whether two requests ask for the same picture.
+function fingerprint(buffer: ArrayBuffer, extra: object): string {
+  const px = new Uint32Array(buffer);
+  let h = 2166136261;
+  for (let i = 0; i < px.length; i++) h = Math.imul(h ^ px[i], 16777619);
+  return `${h}:${px.length}:${JSON.stringify(extra)}`;
+}
+
 export function createWorkerAutoEffect<
   TRequest extends { buffer: ArrayBuffer },
   TResponse extends { buffer: ArrayBuffer; displayWidth: number; displayHeight: number },
@@ -49,6 +62,13 @@ export function createWorkerAutoEffect<
   let workerFailed = false;
   let pending = false;
   let lastResult: { imageData: ImageData; displayWidth: number; displayHeight: number } | null = null;
+  // Which look the last result was made for. Every loaded or shuffled look brings a new effect list, so when the list or the gradient
+  // is another one, neither the last result nor one still on its way may be shown.
+  let look: { effects: unknown; gradient: unknown } = { effects: null, gradient: null };
+  let generation = 0;
+  let sentGeneration = 0;
+  let sentPrint = '';
+  let lastCall = 0;
   // Captured on every call so the onmessage handler below — set up once,
   // lazily, and long-lived across calls — can still reach whichever
   // component instance's ref is current.
@@ -62,9 +82,11 @@ export function createWorkerAutoEffect<
 
   function getWorker(): Worker {
     if (!worker) {
-      worker = new Worker(config.workerUrl, { type: 'module' });
+      worker = config.createWorker();
       worker.onmessage = (e: MessageEvent<TResponse>) => {
         pending = false;
+        if (latestDirtyRef) latestDirtyRef.current = true;
+        if (sentGeneration !== generation) return;
         const { buffer, displayWidth, displayHeight } = e.data;
         lastResult = {
           imageData: new ImageData(new Uint8ClampedArray(buffer), displayWidth, displayHeight),
@@ -81,8 +103,7 @@ export function createWorkerAutoEffect<
         // on screen the moment it went idle — possibly an in-between frame
         // from a rapid effect toggle — stays there indefinitely. Marking
         // dirty forces at least one more draw so this result is the one
-        // that ends up on screen before the loop goes idle again.
-        if (latestDirtyRef) latestDirtyRef.current = true;
+        // that ends up on screen before the loop goes idle again. (Done first, above.)
       };
       worker.onerror = (err) => {
         console.error(`${config.effectName} worker failed, falling back to main thread:`, err);
@@ -102,6 +123,15 @@ export function createWorkerAutoEffect<
 
     const { displayWidth, displayHeight, putScaledImageData, drawParamsDirtyRef } = P;
     if (drawParamsDirtyRef) latestDirtyRef = drawParamsDirtyRef;
+
+    const now = performance.now();
+    if (P.activeEffects !== look.effects || P.gradientType !== look.gradient || now - lastCall > STALE_MS) {
+      look = { effects: P.activeEffects, gradient: P.gradientType };
+      generation++;
+      lastResult = null;
+      sentPrint = '';
+    }
+    lastCall = now;
 
     // Canvas-reading effects snapshot the input first, while the canvas still holds this frame's
     // pre-effect picture (see snapshotBeforePaint).
@@ -132,6 +162,11 @@ export function createWorkerAutoEffect<
       pending = true;
       try {
         const { buffer, extra } = early ?? config.buildRequest(P);
+        // The same picture again: the last result still stands, and asking for it anew would keep a still look redrawing for good.
+        const print = fingerprint(buffer, extra);
+        if (lastResult && print === sentPrint) { pending = false; return; }
+        sentPrint = print;
+        sentGeneration = generation;
         const w = getWorker();
         const request = { buffer, ...extra } as TRequest;
         w.postMessage(request, [buffer]);

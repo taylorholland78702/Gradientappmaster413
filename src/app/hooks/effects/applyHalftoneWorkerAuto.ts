@@ -7,7 +7,7 @@ import { applyHalftone } from './applyHalftone';
 import type { HalftoneWorkerRequest, HalftoneWorkerResponse } from './halftoneWorker';
 
 export const applyHalftoneWorkerAuto = createWorkerAutoEffect<HalftoneWorkerRequest, HalftoneWorkerResponse>({
-  workerUrl: new URL('./halftoneWorker.ts', import.meta.url),
+  createWorker: () => new Worker(new URL('./halftoneWorker.ts', import.meta.url), { type: 'module' }),
   effectName: 'Halftone',
   cpuFallback: applyHalftone,
   shouldRun: (P) => !!P.imageData,

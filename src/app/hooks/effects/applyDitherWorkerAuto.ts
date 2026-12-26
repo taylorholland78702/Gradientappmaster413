@@ -15,7 +15,7 @@ import type { DitherWorkerRequest, DitherWorkerResponse } from './ditherWorker';
 let ditherPhaseTime = 0;
 
 export const applyDitherWorkerAuto = createWorkerAutoEffect<DitherWorkerRequest, DitherWorkerResponse>({
-  workerUrl: new URL('./ditherWorker.ts', import.meta.url),
+  createWorker: () => new Worker(new URL('./ditherWorker.ts', import.meta.url), { type: 'module' }),
   effectName: 'Dither',
   requiresOffscreenCanvas: false,
   cpuFallback: applyDither,
