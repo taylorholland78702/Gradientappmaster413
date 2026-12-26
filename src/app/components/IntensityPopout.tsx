@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Switch } from './Switch';
 import { useKeepAwakeSetting, canKeepAwake } from '../hooks/useKeepAwake';
 import { REDUCED_FLASH_MAX_INTENSITY } from '../hooks/useShuffleIntensity';
+import { useSmoothMode } from '../utils/smoothMode';
 import { useCalm, CALM_KEYS, type CalmChannels } from '../hooks/useCalm';
 
 // The Intensity popout. The master slider on top runs Intense on the left to Calm on the right and sets everything below it at once:
@@ -46,6 +47,7 @@ export function IntensityPopout({ shuffleIntensity, setShuffleIntensity, reduceF
   const [calm, setCalm] = useCalm();
   const [open, setOpen] = useState(false);
   const [keepAwake, setKeepAwake] = useKeepAwakeSetting();
+  const smooth = useSmoothMode();
   const i = shuffleIntensity;
   const matches = matchesMaster(i, calm);
   const master = (next: number) => {
@@ -103,6 +105,10 @@ export function IntensityPopout({ shuffleIntensity, setShuffleIntensity, reduceF
           <button type="button" onClick={() => master(i)} className="self-start text-[10px] text-wav-text-2 underline hover:text-white">Reset to the Intensity slider</button>
         )}
       </div>)}
+      <div className="flex items-center justify-between gap-2 border-t border-wav-line pt-2">
+        <label className="text-[10px] text-wav-text-2" title="Draws with less detail on screen when a look runs slowly on this device. Pictures, videos and GIFs keep full detail">Smooth mode{smooth.scale < 1 ? ` (now ${Math.round(smooth.scale * 100)}% detail)` : ''}</label>
+        <Switch on={smooth.on} onChange={smooth.setOn} label="Smooth mode" />
+      </div>
       {canKeepAwake() && (
         <div className="flex items-center justify-between gap-2 border-t border-wav-line pt-2">
           <label className="text-[10px] text-wav-text-2" title="Stops the screen dimming or locking while WĀV is open and visible">Keep screen awake</label>

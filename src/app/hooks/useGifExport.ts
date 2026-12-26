@@ -1,3 +1,4 @@
+import { holdFullDetail, smoothNeedsDraw } from '../utils/smoothMode';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { GIFEncoder } from 'gifenc';
 import { quantizeFrame } from '../utils/gifDither';
@@ -96,7 +97,10 @@ export function useGifExport({ canvasRef }: UseGifExportParams) {
     const onBeforeUnload = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
     window.addEventListener('beforeunload', onBeforeUnload);
 
+    // Full detail for the clip, whatever Smooth mode is doing. The crop below is measured from the canvas, so wait for its real size.
+    const release = holdFullDetail();
     try {
+      for (let i = 0; i < 60 && smoothNeedsDraw(); i++) await new Promise(r => requestAnimationFrame(r));
       const recordingStart = performance.now();
       // The centered region of the canvas shaped like the device's screen, scaled down to the width cap.
       const crop = centerCrop(canvas.width, canvas.height, window.screen.width / Math.max(1, window.screen.height));
@@ -204,6 +208,7 @@ export function useGifExport({ canvasRef }: UseGifExportParams) {
       console.error('GIF export failed:', err);
       setGifResult({ kind: 'error', message: 'The GIF could not be saved on this device.' });
     } finally {
+      release();
       window.removeEventListener('beforeunload', onBeforeUnload);
       isRecordingRef.current = false;
       setIsRecordingGif(false);
