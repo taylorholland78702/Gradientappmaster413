@@ -5,6 +5,7 @@ import { quantizeFrame } from '../utils/gifDither';
 import { centerCrop } from '../constants/exportOptions';
 import { isTouchPlatform } from '../utils/touchPlatform';
 import type { VideoResult } from '../components/VideoResultDialog';
+import { endMoveTake, startMoveTake } from '../utils/sliderMoves';
 import { getGifLoop, loopBlendSeconds, blendInto } from './useGifLoop';
 import type { GifWorkerRequest, GifWorkerResponse } from './gifEncodeWorker';
 
@@ -151,6 +152,7 @@ export function useGifExport({ canvasRef }: UseGifExportParams) {
       const blendFrames = loopFrames > 0 ? Math.max(2, Math.round(loopBlendSeconds(loopSeconds) * GIF_FPS)) : 0;
       const head: Uint8ClampedArray[] = [];
       let captured = 0;
+      if (loopFrames > 0) startMoveTake(loopFrames / GIF_FPS, () => captured / GIF_FPS);
       while (isRecordingRef.current) {
         if (performance.now() - recordingStart >= MAX_GIF_RECORDING_MS) {
           console.warn(`GIF recording auto-stopped after reaching the ${MAX_GIF_RECORDING_MS / 60000}-minute cap.`);
@@ -173,6 +175,7 @@ export function useGifExport({ canvasRef }: UseGifExportParams) {
         frameCount++;
       }
 
+      endMoveTake();
       setIsRecordingGif(false);
       setIsFinalizingGif(true);
 
@@ -208,6 +211,7 @@ export function useGifExport({ canvasRef }: UseGifExportParams) {
       console.error('GIF export failed:', err);
       setGifResult({ kind: 'error', message: 'The GIF could not be saved on this device.' });
     } finally {
+      endMoveTake();
       release();
       window.removeEventListener('beforeunload', onBeforeUnload);
       isRecordingRef.current = false;

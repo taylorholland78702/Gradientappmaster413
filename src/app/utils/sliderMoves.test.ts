@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { joinSec, moveBand, movePlace, moveValue, parseMove, recordMove, type SliderMove } from './sliderMoves';
+import { endMoveTake, joinSec, moveBand, moveClock, moveRate, startMoveTake, movePlace, moveValue, parseMove, recordMove, type SliderMove } from './sliderMoves';
 import { hasSoundlessSource, modLevel } from './modSources';
 import { applyAudioBindings } from '../hooks/useCanvasDraw';
 import { compactLook } from './shareLink';
@@ -70,5 +70,27 @@ describe('a recorded slider move', () => {
     const audioBindings = [{ id: 'a', param: 'halftoneSize', band: moveBand(m), amount: 1 }];
     const small = compactLook({ gradientType: 'radial', activeEffects: ['halftone'], audioBindings, isAudioReactive: false });
     expect(sanitizeSnapshot(small)).toMatchObject({ audioBindings });
+  });
+
+  it('fits a whole number of repeats into a looping clip, with the least change of speed', () => {
+    const base = recordMove(drag(3, x => x), 3, false, 0)!;
+    for (const end of ['loop', 'swing'] as const) for (const seconds of [0.7, 1.9, 3.4, 4.9, 7, 9.5]) for (const sec of [3, 5, 8, 10, 15]) {
+      const move = { ...base, seconds, end }, cycle = end === 'swing' ? seconds * 2 : seconds, rate = moveRate(move, sec);
+      if (cycle > sec * 2) { expect(rate).toBe(1); continue; }
+      expect(rate).toBeLessThanOrEqual(2); expect(rate).toBeGreaterThan(0.7);
+      startMoveTake(sec);
+      const from = moveClock();
+      for (const t of [0.1, 0.9, 1.7]) expect(movePlace(move, from + t + sec)).toBeCloseTo(movePlace(move, from + t), 3);
+      endMoveTake();
+    }
+  });
+
+  it('follows the frames of a GIF, then goes back to the clock', () => {
+    let at = 0;
+    startMoveTake(5, () => at);
+    const from = moveClock(); at = 2;
+    expect(moveClock()).toBeCloseTo(from + 2);
+    endMoveTake();
+    expect(Math.abs(moveClock() - (performance.timeOrigin + performance.now()) / 1000)).toBeLessThan(0.1);
   });
 });
