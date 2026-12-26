@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef, type RefObject } from 'react';
 import { videoEncoderCandidates, instagramEncoderCandidates, recordTarget, recordFade, fadeLevel, recordAudioOffset, audioShiftPlan, videoCodecKind, VIDEO_FPS } from '../utils/videoEncoding';
+import { recordLoop, loopStep, nearestHeld, loopFilter, LOOP_SETTLE_SEC } from '../utils/videoLoop';
 import { centerCrop } from '../constants/exportOptions';
 import { isTouchPlatform } from '../utils/touchPlatform';
 import { Muxer, ArrayBufferTarget } from 'mp4-muxer';
@@ -48,6 +49,7 @@ const FRAME_INTERVAL_MS = 1000 / CAPTURE_FPS;
 // as long as Record stays on, risking OOM/a crashed tab on a long session.
 // 10 minutes is generous for what this feature is actually for (a
 // shareable clip), while bounding the worst case.
+const LOOP_CUT_SHORT = 'Stopped early, so this clip does not loop.';
 const MAX_RECORDING_MS = 10 * 60 * 1000;
 
 export function useVCRPlayback(params: UseVCRPlaybackParams) {
@@ -119,6 +121,8 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
   const takePictureRef = useRef<{ draws: number; at: number } | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const audioRecorderRef = useRef<MediaRecorder | null>(null);
+  // The looping take being recorded, and whether its end was reached (stopped by hand before that, it is an ordinary clip).
+  const loopRef = useRef<{ sec: number; blend: number; done: boolean } | null>(null);
 
   // WebCodecs capture refs — video is hardware-encoded live during recording
   // instead of relayed through JPEG frames + ffmpeg.wasm after the fact, so
@@ -319,7 +323,12 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
 
     // Audio first: whether there is any decides if the file gets an audio track (it can't be added afterward).
     audioChunksRef.current = [];
-    const hasAudioTrack = startAudioCapture() && aacOkRef.current;
+    // A looping take is silent: sound would jump where the picture doesn't.
+    const loop = recordLoop.sec > 0 ? { sec: recordLoop.sec, blend: recordLoop.blend, done: false } : null;
+    loopRef.current = loop;
+    const held: { t: number; image: HTMLCanvasElement }[] = [];
+    let loopBase: number | null = null;
+    const hasAudioTrack = !loop && startAudioCapture() && aacOkRef.current;
     encoderErrorRef.current = null;
     encoderStatsRef.current = { framesIn: 0, chunksOut: 0, sawDecoderConfig: false };
     hasAudioTrackRef.current = hasAudioTrack;
@@ -329,11 +338,11 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
     let outCanvas: HTMLCanvasElement | null = null;
     let outCtx: CanvasRenderingContext2D | null = null;
     const fadeOn = recordFade.totalSec > 0 && (recordFade.inSec > 0 || recordFade.outSec > 0);
-    if (tgt || fadeOn) {
+    if (tgt || fadeOn || loop) {
       outCanvas = document.createElement('canvas');
       outCanvas.width = tgt ? tgt.w : canvas.width;
       outCanvas.height = tgt ? tgt.h : canvas.height;
-      outCtx = outCanvas.getContext('2d');
+      outCtx = outCanvas.getContext('2d', { alpha: false });
       if (outCtx) { outCtx.imageSmoothingEnabled = true; outCtx.imageSmoothingQuality = 'high'; }
     }
     const target = new ArrayBufferTarget();
@@ -388,9 +397,21 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
         // faster than the real-time preview: same content, less declared
         // duration. Real-elapsed-time timestamps keep the exported
         // duration correct regardless of how many frames actually landed.
-        const frameTimestampUs = (timestamp - recordingStartTimestampRef.current) * 1000;
+        let frameTimestampUs = (timestamp - recordingStartTimestampRef.current) * 1000;
+        const step = loop ? loopStep(frameTimestampUs / 1e6, loopBase, loop.sec, loop.blend) : null;
+        if (loop && step?.do === 'end') {
+          loop.done = true;
+          isCapturingRef.current = false;
+          held.length = 0;
+          recordLoop.onEnd?.();
+          return;
+        }
+        if (step?.do === 'encode') {
+          loopBase ??= frameTimestampUs / 1e6;
+          frameTimestampUs = Math.round(step.at * 1e6);
+        }
         // A phone's encoder can fall behind a big canvas; skip a frame rather than let the queue grow until it fails.
-        if (encoder.encodeQueueSize <= 6) {
+        if (step?.do !== 'wait' && encoder.encodeQueueSize <= 6) {
           // Safari's encoder passes the frame's duration through as-is, and the mp4 writer rejects chunks without one.
           let source: HTMLCanvasElement = canvas;
           if (outCanvas && outCtx) {
@@ -399,6 +420,18 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
               outCtx.drawImage(canvas, crop.x, crop.y, crop.w, crop.h, 0, 0, tgt.w, tgt.h);
             } else {
               outCtx.drawImage(canvas, 0, 0);
+            }
+            if (step?.do === 'hold') {
+              const image = document.createElement('canvas');
+              image.width = outCanvas.width; image.height = outCanvas.height;
+              image.getContext('2d', { alpha: false })?.drawImage(outCanvas, 0, 0);
+              held.push({ t: frameTimestampUs / 1e6, image });
+              captureRafRef.current = requestAnimationFrame(captureFrame);
+              return;
+            }
+            if (step?.do === 'encode' && step.mix > 0) {
+              const over = nearestHeld(held, step.heldAt);
+              if (over) { outCtx.globalAlpha = step.mix; outCtx.drawImage(over.image, 0, 0); outCtx.globalAlpha = 1; }
             }
             if (fadeOn) {
               const lvl = fadeLevel(recordFade.clock ? recordFade.clock() : (timestamp - recordingStartTimestampRef.current) / 1000, recordFade.inSec, recordFade.outSec, recordFade.totalSec);
@@ -451,6 +484,7 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
     const rateNote = drawsPerSecond !== null && assessPictureRate(drawsPerSecond) === 'choppy' ? choppyAdvice(drawsPerSecond) : undefined;
     if (drawsPerSecond !== null) console.info(`Take: ${drawsPerSecond.toFixed(1)} picture redraws per second over ${seconds.toFixed(1)} s`);
 
+    const loopNote = loopRef.current && !loopRef.current.done ? LOOP_CUT_SHORT : undefined;
     const finalize = async (audioBlob: Blob | null) => {
       setIsEncoding(true);
       setEncodingProgress(0);
@@ -484,7 +518,7 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
 
         muxer.finalize();
         const { buffer } = muxer.target as ArrayBufferTarget;
-        deliverVideo(new Blob([buffer], { type: 'video/mp4' }), [audioNote, rateNote].filter(Boolean).join(' ') || undefined);
+        deliverVideo(new Blob([buffer], { type: 'video/mp4' }), [loopNote, audioNote, rateNote].filter(Boolean).join(' ') || undefined);
       } catch (err) {
         console.error('WebCodecs export failed:', err);
         setVideoResult({ kind: 'error', message: `The video could not be saved (${err instanceof Error ? err.message : 'unknown error'}).` });
@@ -519,7 +553,12 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
     isRecordingRef.current = true;
     setIsRecording(true);
 
-    startAudioCapture();
+    const loop = recordLoop.sec > 0 ? { sec: recordLoop.sec, blend: recordLoop.blend, done: false } : null;
+    loopRef.current = loop;
+    if (!loop) startAudioCapture();
+    let startedAt = 0;
+    const wanted = loop ? Math.round(loop.sec * CAPTURE_FPS) + Math.round(loop.blend * CAPTURE_FPS) : Infinity;
+    let taken = 0, read = 0;
 
     // Capture video frames via RAF. ffmpeg encodes this sequence of images
     // at a fixed -framerate, so frame COUNT is what determines the exported
@@ -533,15 +572,25 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
     // of one giant burst).
     const captureFrame = (timestamp: number) => {
       if (!isCapturingRef.current) return;
+      if (startedAt === 0) startedAt = timestamp;
+      // A looping take lets the picture settle first, and waits at the end until every frame has been read back.
+      if (loop) {
+        const t = (timestamp - startedAt) / 1000 - LOOP_SETTLE_SEC;
+        if (t < 0) { captureRafRef.current = requestAnimationFrame(captureFrame); return; }
+        if (read >= wanted) { loop.done = true; recordLoop.onEnd?.(); return; }
+      }
       if (lastFrameTimeRef.current === 0) lastFrameTimeRef.current = timestamp;
       let caughtUp = 0;
-      while (timestamp - lastFrameTimeRef.current >= FRAME_INTERVAL_MS && caughtUp < CAPTURE_FPS) {
+      while (timestamp - lastFrameTimeRef.current >= FRAME_INTERVAL_MS && caughtUp < CAPTURE_FPS && taken < wanted) {
         lastFrameTimeRef.current += FRAME_INTERVAL_MS;
         caughtUp += 1;
+        const at = taken++;
         canvas.toBlob((blob) => {
           if (blob && isCapturingRef.current) {
             blob.arrayBuffer().then(buf => {
-              frameDataRef.current.push(new Uint8Array(buf));
+              // A looping take is joined by frame number, so each one has its place.
+              if (loop) { frameDataRef.current[at] = new Uint8Array(buf); read += 1; }
+              else frameDataRef.current.push(new Uint8Array(buf));
             });
           }
         }, 'image/jpeg', 0.93);
@@ -565,7 +614,9 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
     const audioRecorder = audioRecorderRef.current;
     audioRecorderRef.current = null;
 
-    const frames = [...frameDataRef.current];
+    const loop = loopRef.current;
+    const loops = !!loop?.done;
+    const frames = frameDataRef.current.filter(Boolean);
     frameDataRef.current = [];
 
     if (frames.length === 0) return;
@@ -598,6 +649,8 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
             '-framerate', String(CAPTURE_FPS),
             '-i', 'f%05d.jpg',
             ...(hasAudio ? ['-i', 'audio.webm'] : []),
+            // (Counted out, because this ffmpeg holds the last frame on past the end.)
+            ...(loops && loop ? ['-filter_complex', loopFilter(loop.sec, loop.blend, CAPTURE_FPS), '-map', '[v]', '-frames:v', String(Math.round(loop.sec * CAPTURE_FPS))] : []),
             '-c:v', 'libx264',
             '-crf', '20',
             '-preset', 'ultrafast',
@@ -611,7 +664,7 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
           await ffmpeg.exec(outputArgs);
 
           const data = await ffmpeg.readFile('out.mp4') as Uint8Array;
-          deliverVideo(new Blob([data as BlobPart], { type: 'video/mp4' }));
+          deliverVideo(new Blob([data as BlobPart], { type: 'video/mp4' }), loop && !loops ? LOOP_CUT_SHORT : undefined);
         } finally {
           // Clean up ffmpeg FS regardless of success or failure — this used
           // to only run after a full success, so any failure partway

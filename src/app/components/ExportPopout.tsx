@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { ChoiceChips, choice } from './choice';
 import { useIsSideways } from '../hooks/useIsSideways';
 import { FADE_CHOICES } from '../utils/videoEncoding';
-import { useGifLoop, GIF_LOOP_LENGTHS } from '../hooks/useGifLoop';
+import { useGifLoop, useVideoLoop, GIF_LOOP_LENGTHS, VIDEO_LOOP_LENGTHS } from '../hooks/useGifLoop';
 import { AudioMeter } from './AudioMeter';
 import { PictureRate } from './PictureRate';
 import { cssBlock, svgFile, lottieJson, tokensJson, handoffShape, type HandoffLook } from '../utils/handoff';
@@ -47,6 +47,7 @@ export function ExportPopout({
   const aimed = target.id !== 'screen';
   const [tab, setTabState] = useState<SaveTab>(startTab ?? lastTab);
   const [kind, setKindState] = useState(startKind ?? lastKind);
+  const [loop, setLoop] = useVideoLoop();
   const [embed, setEmbed] = useState<EmbedKind>('wide');
   const setTab = (t: SaveTab) => { lastTab = t; setTabState(t); };
   const setKind = (k: 'video' | 'gif') => { lastKind = k; setKindState(k); };
@@ -91,7 +92,17 @@ export function ExportPopout({
             </p>
           )}
           <PictureRate />
-          <AudioMeter hasSource={audioHasSource} getAnalyser={getAudioAnalyser} />
+          {!loop && <AudioMeter hasSource={audioHasSource} getAnalyser={getAudioAnalyser} />}
+          <span className="text-[10px] text-wav-text-2 pt-1" title="Fades the end into the start, so the video repeats without a jump">Seamless loop</span>
+          <ChoiceChips
+            ariaLabel="Seamless loop"
+            options={VIDEO_LOOP_LENGTHS.map(n => ({ id: n, label: n === 0 ? 'Off' : `${n}s`, title: n === 0 ? 'An ordinary video' : `Records ${n} seconds, then fades the end into the start so the video repeats without a jump` }))}
+            value={loop}
+            onChange={setLoop}
+          />
+          {loop > 0 ? (
+            <p className="text-[10px] text-wav-text-3">Stops by itself. No sound, up to 1920 pixels long, about {estimateTakeMegabytes(loop, false)} MB.</p>
+          ) : (<>
           <span className="text-[10px] text-wav-text-2 pt-1" title="Stops the take by itself so every clip is the same length">Stop after</span>
           <ChoiceChips
             ariaLabel="Stop after"
@@ -106,6 +117,7 @@ export function ExportPopout({
             value={audioOffset}
             onChange={setAudioOffset}
           />
+          </>)}
           {hasTrackFile && (<>
             <span className="text-[10px] text-wav-text-2 pt-1" title="Records the loaded track from its first second to its last, fading in and out, and stops when it ends">Track to video</span>
             <ChoiceChips
@@ -128,11 +140,11 @@ export function ExportPopout({
             >Record whole track</button>
             <p className="text-[10px] text-wav-text-3">Plays in real time, so it takes as long as the track. Keep this tab open and visible.</p>
           </>)}
-          {aimed && takeLength > 0 && (
+          {aimed && takeLength > 0 && !loop && (
             <p className="text-[10px] text-wav-text-3">About {estimateTakeMegabytes(takeLength)} MB for {takeLength} seconds with sound.</p>
           )}
         </div>
-        {!isMobile && !aimed && (
+        {!isMobile && !aimed && !loop && (
           <div className={SECTION}>
             <span className="text-[10px] text-wav-text-2" title="How big the Record button's video is">Video size</span>
             <ChoiceChips
