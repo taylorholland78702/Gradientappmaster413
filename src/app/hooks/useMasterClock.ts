@@ -4,6 +4,7 @@ import { IS_DISPLAY_MODE, IS_STANDALONE_DISPLAY } from '../constants/displayMode
 import type { ColorRGB, GradientType, EffectType } from '../constants/gradientEffects';
 import { audioMotion } from '../utils/audioMotion';
 import { audioSpectrum } from '../utils/audioSpectrum';
+import { smoothNeedsDraw, smoothTick } from '../utils/smoothMode';
 import { renderStats } from '../utils/pictureRate';
 
 // The master animation clock: one requestAnimationFrame loop that advances rotation, zoom, color easing and every self-animating gradient's time. Moved out of InteractiveGradient unchanged.
@@ -140,7 +141,10 @@ export function useMasterClock(p: UseMasterClockParams) {
         || isShown('reaction-diffusion') || isShown('fireworks') || isShown('lightning');
       const hasConverged = maxColorDiff < 0.5 && angleDiff < 0.05 && zoomDiff < 0.001;
 
-      if (isAnimating || !hasConverged || drawParamsDirtyRef.current) {
+      if (smoothNeedsDraw()) drawParamsDirtyRef.current = true;
+      const draws = isAnimating || !hasConverged || drawParamsDirtyRef.current;
+      smoothTick(now, draws);
+      if (draws) {
         // A throw here (e.g. from a malformed preset value) must not kill the
         // rest of this function — requestAnimationFrame(loop) below is what
         // keeps the animation alive, and an uncaught exception would skip it,

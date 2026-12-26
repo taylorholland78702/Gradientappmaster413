@@ -8,6 +8,8 @@ import { getScratchCanvas } from '../utils/scratchCanvas';
 import type { GradientType } from '../constants/gradientEffects';
 import { setActivePaletteMap, shiftHueByTreble } from '../utils/color';
 import { fillRadialGL } from './gradients/drawCanvasGradientGL';
+import { exportSizing as exportRender } from '../utils/exportSizing';
+import { smoothScale } from '../utils/smoothMode';
 import { beginGLFrame, setGLExportMode } from './gradients/glShared';
 import { resolveModulationKey, MODULATION_GAIN } from '../constants/modulatableParams';
 import { publishLiveSpeeds } from '../constants/liveSpeeds';
@@ -201,9 +203,7 @@ export type { CanvasDrawParams };
 // hook's useEffect depends on it exactly as it did before extraction —
 // preserves the original memoization/redraw-trigger timing exactly rather
 // than reconstructing a ~150-item dependency array by hand).
-// Set by a high-resolution export to force the next frames to render at this
-// canvas-pixels-per-CSS-pixel ratio; 0 means normal rendering.
-export const exportRender = { multiplier: 0 };
+export { exportRender };
 
 export function useCanvasDraw(params: CanvasDrawParams) {
   const lastSecondRef = useRef<string | null>(null);
@@ -364,14 +364,15 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     // exportRender.multiplier for the few frames it takes to render and grab the
     // image; it bypasses the budget above on purpose.
     const exporting = exportRender.multiplier > 0;
-    const effectiveResolutionMultiplier = exporting
-      ? exportRender.multiplier
-      : rawPixels > MAX_CANVAS_PIXELS
-        ? Math.max(0.75, resolutionMultiplier * Math.sqrt(MAX_CANVAS_PIXELS / rawPixels))
-        : resolutionMultiplier;
+    const usualMultiplier = rawPixels > MAX_CANVAS_PIXELS
+      ? Math.max(0.75, resolutionMultiplier * Math.sqrt(MAX_CANVAS_PIXELS / rawPixels))
+      : resolutionMultiplier;
+    const smooth = exporting ? 1 : smoothScale(`${gradientType}|${activeEffects.join()}`);
+    const effectiveResolutionMultiplier = exporting ? exportRender.multiplier : smooth < 1 ? Math.max(Math.min(0.5, usualMultiplier), usualMultiplier * smooth) : usualMultiplier;
     setGLExportMode(exporting);
-    const targetWidth = displayWidth * effectiveResolutionMultiplier;
-    const targetHeight = displayHeight * effectiveResolutionMultiplier;
+    // Whole pixels, as the canvas keeps them: compared with a fraction, its size would look changed on every frame.
+    const targetWidth = Math.floor(displayWidth * effectiveResolutionMultiplier);
+    const targetHeight = Math.floor(displayHeight * effectiveResolutionMultiplier);
     // Assigning canvas.width/height forces a full reallocation + clear of the backing
     // store, even when the value is unchanged. Only touch it when the size actually
     // changed (window resize, DPR change) — doing this unconditionally every frame was
