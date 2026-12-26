@@ -4,6 +4,7 @@ import type { ColorRGB, GradientType } from '../constants/gradientEffects';
 import { isDullFrame, isDullPalette, measureFrame } from '../utils/frameQuality';
 import { scoreFrame, bestCandidate, GOOD_ENOUGH, type FrameCandidate } from '../utils/frameScore';
 import { shuffleLearning } from '../utils/shuffleLearning';
+import { forgetLookBlend } from '../utils/lookBlend';
 import { forgetVariations, isTrying } from '../utils/lookVariations';
 import { getHolds, keepParts } from '../utils/shuffleHolds';
 import { shuffleMarks, type PendingLook } from '../utils/shuffleMarks';
@@ -82,6 +83,7 @@ export function useShuffleQualityGate({ evolve, canvasRef, gradientTypeRef, targ
   return useCallback((factor: number) => {
     if (isTrying()) return;
     forgetVariations();
+    forgetLookBlend();
     const canvas = canvasRef.current;
     // Marking teaches Shuffle about whole looks, so nothing is kept while it runs.
     const holds = shuffleMarks.active ? new Set<never>() : getHolds();

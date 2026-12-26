@@ -26,7 +26,7 @@ export function MorePopout(p: MorePopoutProps) {
   const cls = 'w-5 h-5 shrink-0';
   const rows: { label: string; note: string; icon: ReactNode; onClick: () => void }[] = [
     { label: 'Presets', note: 'Looks, packs and shows', icon: <FloppyDisk className={cls} />, onClick: p.openPresets },
-    { label: 'Refine', note: holds.size ? `Keeping ${holdsLabel(holds)}` : 'Keep parts of a look', icon: <Funnel className={cls} />, onClick: p.openRefine },
+    { label: 'Refine', note: holds.size ? `Keeping ${holdsLabel(holds)}` : 'Small steps, blends', icon: <Funnel className={cls} />, onClick: p.openRefine },
     { label: 'Intensity', note: `${Math.round(p.shuffleIntensity * 100)}%`, icon: <Gauge className={cls} />, onClick: p.openIntensity },
     { label: 'Auto Shuffle', note: p.isAutoShuffleOn ? `Every ${formatAutoShuffleInterval(p.autoShuffleIntervalSec)}` : 'Off', icon: <InfinityIcon className={cls} />, onClick: p.openAutoShuffle },
     { label: 'Fullscreen', note: 'Hold to come back', icon: <ArrowsOut className={cls} />, onClick: p.toggleFullscreen },

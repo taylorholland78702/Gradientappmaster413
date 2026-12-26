@@ -8,6 +8,8 @@ import { renderStats } from '../utils/pictureRate';
 
 // The master animation clock: one requestAnimationFrame loop that advances rotation, zoom, color easing and every self-animating gradient's time. Moved out of InteractiveGradient unchanged.
 export interface UseMasterClockParams {
+  /** The gradient a blend fades over the main one, which keeps moving too. */
+  secondGradientRef: MutableRefObject<string | null>;
   activeEffectsRef: MutableRefObject<EffectType[]>;
   analyzeAudioRef: MutableRefObject<() => void>;
   animValuesRef: MutableRefObject<{ voronoiAnimTime: number; auroraAnimTime: number; turrellAnimTime: number; causticsAnimTime: number; lavaAnimTime: number; marbleAnimTime: number; metaballAnimTime: number; flowAnimTime: number; liquidAnimTime: number; emojiAnimTime: number; attractorAnimTime: number; tilingAnimTime: number; hatchAnimTime: number; noiseAnimTime: number; radialAnimTime: number; waveInterferenceAnimTime: number; meshWireframeAnimTime: number; fieldAnimTime: number; fieldSpeedLive: number; liveSpeeds: Record<string, number>; audioSubBassLevel: number; audioMidsLevel: number; audioTrebleLevel: number; audioEnergy: number; gridRotation: number; }>;
@@ -52,9 +54,10 @@ export interface UseMasterClockParams {
 const ROTATION_SPEED_TYPES: GradientType[] = ['truchet', 'shapes', 'julia'];
 
 export function useMasterClock(p: UseMasterClockParams) {
-  const { activeEffectsRef, analyzeAudioRef, animValuesRef, audioMidsLevelRef, audioSubBassLevelRef, drawParamsDirtyRef, drawRef, gradientAngleRef, gradientColorsRef, gradientTypeRef, gridRotationDirectionRef, halftoneMoveRef, halftoneTimeRef, isAudioActiveRef, isAutoModeRef, getIsAutoShuffleOn, isMicActiveRef, isVCRPlayingRef, lerpSyncFrameRef, rotationDirectionRef, setGradientAngle, setGradientColors, setGridRotation, setMeshWireframeAnimTime, setTargetAngle, setTilingAnimTime, setVoronoiAnimTime, setWaveInterferenceAnimTime, setZoom, targetAngleRef, targetColorsRef, targetZoomRef, vcrPlaybackSpeedRef, gradientSpeedRef, windmillModeRef, zoomRef } = p;
+  const { secondGradientRef, activeEffectsRef, analyzeAudioRef, animValuesRef, audioMidsLevelRef, audioSubBassLevelRef, drawParamsDirtyRef, drawRef, gradientAngleRef, gradientColorsRef, gradientTypeRef, gridRotationDirectionRef, halftoneMoveRef, halftoneTimeRef, isAudioActiveRef, isAutoModeRef, getIsAutoShuffleOn, isMicActiveRef, isVCRPlayingRef, lerpSyncFrameRef, rotationDirectionRef, setGradientAngle, setGradientColors, setGridRotation, setMeshWireframeAnimTime, setTargetAngle, setTilingAnimTime, setVoronoiAnimTime, setWaveInterferenceAnimTime, setZoom, targetAngleRef, targetColorsRef, targetZoomRef, vcrPlaybackSpeedRef, gradientSpeedRef, windmillModeRef, zoomRef } = p;
   useEffect(() => {
     let rafId: number;
+    const isShown = (type: string) => gradientTypeRef.current === type || secondGradientRef.current === type;
     let lastFrameTime = performance.now();
     const loop = () => {
       const now = performance.now();
@@ -134,7 +137,7 @@ export function useMasterClock(p: UseMasterClockParams) {
       // for colors/angle/zoom to converge and then freeze solid — the sim being alive
       // under the hood is meaningless if this loop stops calling draw() at all.
       const isAnimating = isAutoModeRef.current || isVCRPlayingRef.current || isAudioActiveRef.current || audioMotion.active || audioSpectrum.active
-        || gradientTypeRef.current === 'reaction-diffusion' || gradientTypeRef.current === 'fireworks' || gradientTypeRef.current === 'lightning';
+        || isShown('reaction-diffusion') || isShown('fireworks') || isShown('lightning');
       const hasConverged = maxColorDiff < 0.5 && angleDiff < 0.05 && zoomDiff < 0.001;
 
       if (isAnimating || !hasConverged || drawParamsDirtyRef.current) {
@@ -318,8 +321,8 @@ export function useMasterClock(p: UseMasterClockParams) {
       // Voronoi morphing — PLAY or mic active. Skipped in Display mode:
       // that clock is pushed from the controller instead, so both windows
       // stay frame-locked rather than drifting apart over time.
-      if ((!IS_DISPLAY_MODE || IS_STANDALONE_DISPLAY) && gradientTypeRef.current === 'voronoi' && isPlayActive) {
-        animValuesRef.current.voronoiAnimTime += 0.01 * dirSign * (isAutoModeRef.current || isVCRPlayingRef.current ? spd : 1) * activeGradientSpeed() * dtScale;
+      if ((!IS_DISPLAY_MODE || IS_STANDALONE_DISPLAY) && isShown('voronoi') && isPlayActive) {
+        animValuesRef.current.voronoiAnimTime += 0.01 * dirSign * (isAutoModeRef.current || isVCRPlayingRef.current ? spd : 1) * (gradientTypeRef.current === 'voronoi' ? activeGradientSpeed() : liveSpeed(animValuesRef.current.liveSpeeds, 'voronoiSpeed', 1)) * dtScale;
       }
 
       // Auto-rotate the gradient angle — PLAY active. Ticks every frame (like the radar
@@ -356,7 +359,7 @@ export function useMasterClock(p: UseMasterClockParams) {
       // Tiling rotation — only while the playhead is engaged (PLAY or
       // Auto mode), same gating as the other clocks above. Adds on top of the
       // static tilingRotation slider rather than replacing it.
-      if ((!IS_DISPLAY_MODE || IS_STANDALONE_DISPLAY) && gradientTypeRef.current === 'tiling' && (isAutoModeRef.current || isVCRPlayingRef.current)) {
+      if ((!IS_DISPLAY_MODE || IS_STANDALONE_DISPLAY) && isShown('tiling') && (isAutoModeRef.current || isVCRPlayingRef.current)) {
         animValuesRef.current.tilingAnimTime += 0.3 * dirSign * spd * dtScale;
       }
 

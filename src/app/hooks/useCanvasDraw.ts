@@ -4,6 +4,8 @@ import { getSwitchTransition, pushOffsets, PUSH_MS, growRadius, GROW_MS } from '
 import { isFlashReduced } from './useReduceFlash';
 import type { CanvasDrawParams, DrawCtx, EffectCtx } from './canvasDrawTypes';
 import { useEffect, useRef } from 'react';
+import { getScratchCanvas } from '../utils/scratchCanvas';
+import type { GradientType } from '../constants/gradientEffects';
 import { setActivePaletteMap, shiftHueByTreble } from '../utils/color';
 import { fillRadialGL } from './gradients/drawCanvasGradientGL';
 import { beginGLFrame, setGLExportMode } from './gradients/glShared';
@@ -204,8 +206,10 @@ export type { CanvasDrawParams };
 export const exportRender = { multiplier: 0 };
 
 export function useCanvasDraw(params: CanvasDrawParams) {
+  const lastSecondRef = useRef<string | null>(null);
   const {
     isMobile,
+    blendGradient, blendEffects,
     activeEffects, addGradientStops, angleCenterX, angleCenterY, angleStartOffset, asciiChars,
     asciiColor, asciiSize, attractorBufferRef, attractorPointCount, attractorPointsRef,
     attractorScale, audioBindings, musicIntensityRef, depthLayerEnabled, depthLayerStrength, masterSensitivity, animValuesRef,
@@ -449,7 +453,14 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     // grab whatever's still on the canvas from the last frame (before
     // anything below clears/overwrites it) so it can be faded out on top
     // of the new type below.
-    if (prevGradientTypeRef.current === null) {
+    // The second gradient of a blend (utils/blendLooks.ts), and the effects that are only partly on.
+    const second = blendGradient && blendGradient.over === gradientType && blendGradient.amount > 0.001 ? blendGradient : null;
+    const weightOf = (effect: string) => blendEffects[effect] ?? 1;
+    const isPartial = activeEffects.some(e => weightOf(e) < 1);
+    // Passing the middle of a blend swaps which gradient is the main one; the picture is the same on both sides, so nothing plays.
+    const wasSecond = lastSecondRef.current === gradientType || second?.type === prevGradientTypeRef.current;
+    lastSecondRef.current = second?.type ?? null;
+    if (prevGradientTypeRef.current === null || wasSecond) {
       prevGradientTypeRef.current = gradientType;
     } else if (gradientType !== prevGradientTypeRef.current && canvas.width > 0 && canvas.height > 0) {
       try {
@@ -659,6 +670,21 @@ export function useCanvasDraw(params: CanvasDrawParams) {
       return built;
     };
 
+    const copyOfCanvas = (key: string): HTMLCanvasElement => {
+      const copy = getScratchCanvas(key, canvas.width, canvas.height);
+      const copyCtx = copy.getContext('2d')!;
+      copyCtx.globalCompositeOperation = 'copy';
+      copyCtx.drawImage(canvas, 0, 0);
+      return copy;
+    };
+    const layOver = (picture: HTMLCanvasElement, alpha: number) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.drawImage(picture, 0, 0, picture.width, picture.height, 0, 0, displayWidth, displayHeight);
+      ctx.restore();
+    };
+
     const runSingleEffect = (effectType: string, effectCtx: EffectCtx) => {
       ctx.save();
       try {
@@ -692,7 +718,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     let effectStartIndex = 0;
     let gradientHandledByPipeline = false;
     let drawnFlipped = false;
-    const gradientStage = gradientType ? getGradientGLStage(gradientType, drawCtx) : null;
+    const gradientStage = gradientType && !second && !isPartial ? getGradientGLStage(gradientType, drawCtx) : null;
     if (gradientStage) {
       const shimmerActive = isAudioEnabled && isAudioReactive && audioTrebleLevel > 12;
       const shimmerLevel = shimmerActive ? Math.min(1, audioTrebleLevel / 90) : 0;
@@ -752,16 +778,37 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     setDrawnFlipped(drawnFlipped);
 
     if (!gradientHandledByPipeline) {
+      const directRenderTypes = ['mesh', 'voronoi', 'iridescent', 'noise', 'waves', 'zigzag', 'tunnel', 'radial-burst', 'freeform'];
       let gradientDrawFn = gradientType ? GRADIENT_DRAW_FNS[gradientType] : undefined;
       // Tile Wall redraws the gradient once per tile and paints over everything, so drawing it full-size first is wasted work, and
       // it makes the shared GL canvas resize twice a frame (full size, then tile size). Skip it for the shader gradients Tile Wall tiles.
-      if (activeEffects.includes('tile-wall') && (STYLE_FIELD_GRADIENT_TYPES as string[]).includes(gradientType)) gradientDrawFn = undefined;
+      if (activeEffects.includes('tile-wall') && weightOf('tile-wall') >= 1 && (STYLE_FIELD_GRADIENT_TYPES as string[]).includes(gradientType)) gradientDrawFn = undefined;
+      // A blend's second gradient is drawn first, on the same canvas (some gradients write to it directly), and put aside.
+      let behind: HTMLCanvasElement | null = null;
+      const secondDrawFn = second && gradientDrawFn ? GRADIENT_DRAW_FNS[second.type as GradientType] : undefined;
+      if (second && secondDrawFn) {
+        ctx.save();
+        try {
+          const secondCtx = { ...drawCtx, ...second.params, gradientType: second.type as GradientType } as DrawCtx;
+          const fill = secondDrawFn(secondCtx);
+          if (fill && !directRenderTypes.includes(second.type)) {
+            addGradientStops(fill, renderColors, secondCtx.radialHardEdge);
+            ctx.fillStyle = fill;
+            ctx.fillRect(0, 0, displayWidth, displayHeight);
+          }
+          behind = copyOfCanvas('blend-second');
+        } catch (err) {
+          console.error(`Blending "${second.type}" failed:`, err);
+        }
+        ctx.restore();
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, displayWidth, displayHeight);
+      }
       if (gradientDrawFn) {
         gradient = gradientDrawFn(drawCtx);
       }
 
       // For gradients that use the gradient variable (not direct pixel manipulation)
-      const directRenderTypes = ['mesh', 'voronoi', 'iridescent', 'noise', 'waves', 'zigzag', 'tunnel', 'radial-burst', 'freeform'];
       if (!directRenderTypes.includes(gradientType)) {
         if (gradient) {
           // Only Radial ever returns a real (unstopped) CanvasGradient
@@ -786,6 +833,8 @@ export function useCanvasDraw(params: CanvasDrawParams) {
           }
         }
       }
+
+      if (behind && second) layOver(behind, second.amount);
 
       // Vocal shimmer — treble energy scatters bright sparkle pixels. Toned
       // down from the original (threshold 4->12, max count 400->160, alpha
@@ -856,6 +905,22 @@ export function useCanvasDraw(params: CanvasDrawParams) {
       if (canvas.width === 0 || canvas.height === 0) break;
 
       const effectType = activeEffects[effectIndex];
+      // An effect that is partly on: draw it, then lay the picture from just before it back over at what is missing.
+      const weight = weightOf(effectType);
+      if (weight < 1) {
+        if (weight > 0.005) {
+          effectCtxCache.clear();
+          const partialCtx = buildEffectCtx(effectType, effectIndex);
+          if (partialCtx) {
+            const before = copyOfCanvas('blend-before');
+            runSingleEffect(effectType, partialCtx);
+            layOver(before, 1 - weight);
+          }
+        }
+        effectCtxCache.clear();
+        effectIndex++;
+        continue;
+      }
       const effectCtx = buildEffectCtx(effectType, effectIndex);
       if (!effectCtx) { effectIndex++; continue; } // imageData fetch failed — skip, same as the old early-return
 
@@ -865,6 +930,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
         let lookahead = effectIndex + 1;
         while (lookahead < activeEffects.length) {
           const nextType = activeEffects[lookahead];
+          if (weightOf(nextType) < 1) break;
           const nextCtx = buildEffectCtx(nextType, lookahead);
           if (!nextCtx) break;
           const nextStage = getGLStageForEffect(nextType, nextCtx);

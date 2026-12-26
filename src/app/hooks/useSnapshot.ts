@@ -1,4 +1,5 @@
 import { orientedGrid } from '../utils/canvasScale';
+import { NO_WEIGHTS } from '../utils/blendLooks';
 import type { Snapshot, SnapshotParams } from './snapshotTypes';
 import { useCallback } from 'react';
 import { DEFAULT_PALETTE_BIAS, DEFAULT_PALETTE_SHARP } from '../utils/color';
@@ -9,7 +10,7 @@ export type { SnapshotParams };
 export function useSnapshot(params: SnapshotParams) {
   const {
     activeEffects, angleCenterX, angleCenterY, angleStartOffset, angleHardEdge, setAngleHardEdge, asciiChars, asciiColor,
-    asciiSize, auroraBandCount, auroraBandHeight, auroraWaveSpeed, autoGainEnabled, depthLayerEnabled, depthLayerStrength, baseAIColors,
+    asciiSize, auroraBandCount, auroraBandHeight, auroraWaveSpeed, autoGainEnabled, depthLayerEnabled, depthLayerStrength, blendGradient, setBlendGradient, blendEffects, setBlendEffects, baseAIColors,
     bassBeatSync, bassMax, bassMin, bassMultiplier, bassSmoothing, bassThreshold,
     bloomIntensity, bloomRadius, blurGaussianAmount, blurMotionAmount, blurMotionDirection, blurRadialAmount,
     blurType, causticsBrightness, causticsScale, causticsSpeed, chromaticAngle, chromaticOffset,
@@ -270,7 +271,7 @@ export function useSnapshot(params: SnapshotParams) {
       halftoneCMYK,
       isAudioEnabled, isAudioReactive,
       bassMultiplier, midsMultiplier, trebleMultiplier, subBassMultiplier,
-      masterSensitivity, autoGainEnabled, depthLayerEnabled, depthLayerStrength,
+      masterSensitivity, autoGainEnabled, depthLayerEnabled, depthLayerStrength, blendGradient, blendEffects,
       bassBeatSync, midsBeatSync, trebleBeatSync, subBassBeatSync,
       bassSmoothing, midsSmoothing, trebleSmoothing,
       bassThreshold, midsThreshold, trebleThreshold,
@@ -345,7 +346,7 @@ export function useSnapshot(params: SnapshotParams) {
       halftoneCMYK,
       isAudioEnabled, isAudioReactive,
       bassMultiplier, midsMultiplier, trebleMultiplier, subBassMultiplier,
-      masterSensitivity, autoGainEnabled, depthLayerEnabled, depthLayerStrength,
+      masterSensitivity, autoGainEnabled, depthLayerEnabled, depthLayerStrength, blendGradient, blendEffects,
       bassBeatSync, midsBeatSync, trebleBeatSync, subBassBeatSync,
       bassSmoothing, midsSmoothing, trebleSmoothing,
       bassThreshold, midsThreshold, trebleThreshold,
@@ -618,6 +619,8 @@ export function useSnapshot(params: SnapshotParams) {
     // them back off.
     setAutoGainEnabled(true);
     setDepthLayerEnabled(true);
+    setBlendGradient(snapshot.blendGradient ?? null);
+    setBlendEffects(snapshot.blendEffects ?? NO_WEIGHTS);
     setDepthLayerStrength(snapshot.depthLayerStrength ?? 2);
     setBassBeatSync(snapshot.bassBeatSync ?? true);
     setMidsBeatSync(snapshot.midsBeatSync ?? false);

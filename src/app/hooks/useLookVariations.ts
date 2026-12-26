@@ -2,6 +2,7 @@ import type { RefObject } from 'react';
 import { IS_DISPLAY_MODE } from '../constants/displayMode';
 import { getHolds } from '../utils/shuffleHolds';
 import { getVariations, isTrying, lookVariations, setVariations, type Variation } from '../utils/lookVariations';
+import { forgetLookBlend } from '../utils/lookBlend';
 import { takePicture } from '../utils/lookPictures';
 import { isDullFrame, measureCanvas } from '../utils/frameQuality';
 import { freezeFrame, waitForFrames } from './useShuffleQualityGate';
@@ -51,6 +52,7 @@ export function useLookVariations({ canvasRef, getSnapshot, applyCandidate, befo
     const { list, picked } = getVariations();
     if (isTrying() || !list[index] || picked === index) return;
     if (picked === null) beforeFirstPick();
+    forgetLookBlend();
     saveCurrentState();
     applyCandidate(list[index].data as Snapshot);
     setVariations({ picked: index });
