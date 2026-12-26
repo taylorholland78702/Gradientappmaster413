@@ -43,6 +43,7 @@ export interface EffectsTabProps {
   effectAreas: EffectAreas;
   setEffectAreas: (v: EffectAreas) => void;
   paintArea: (effect: string) => void;
+  showBreakdown: () => void;
   gradientColors: { r: number; g: number; b: number }[];
   isMultiFxMode: boolean; setIsMultiFxMode: (v: boolean) => void;
   collapsedEffects: Set<string>;
@@ -372,7 +373,7 @@ export interface EffectsTabProps {
 const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
   const {
     isMobile, settingsSlot, headerSlot, isPickerFull = false, isSettingsHidden = false, onAdjust,
-    effectAreas, setEffectAreas, paintArea, gradientColors,
+    effectAreas, setEffectAreas, paintArea, showBreakdown, gradientColors,
     activeEffects, setActiveEffects, isMultiFxMode, setIsMultiFxMode, collapsedEffects, toggleEffectCollapsed, randomizeEffects,
     kaleidoscopeSegments, setKaleidoscopeSegments, kaleidoscopeRotateSpeed, setKaleidoscopeRotateSpeed,
     asciiSize, setAsciiSize, asciiChars, setAsciiChars, asciiColor, setAsciiColor,
@@ -565,6 +566,9 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 <span className="text-[10px] text-white font-bold">{isMulti ? `${activeEffects.length} effects` : EFFECT_LABELS[activeEffects[0]]}</span>
                 <button onClick={() => setActiveEffects([])} aria-label={isMulti ? 'Remove all effects' : `Remove ${EFFECT_LABELS[activeEffects[0]]}`} className="wav-choice text-[10px] text-wav-text-2 hover:text-white">{isMulti ? 'Remove all' : 'Remove'}</button>
               </div>
+            )}
+            {isMulti && (
+              <button onClick={showBreakdown} title="Shows the gradient alone, then adds one effect at a time" className={choice(false, 'w-full my-1 font-semibold')}>Show it step by step</button>
             )}
             <EffectAreaCtx.Provider value={{ areas: effectAreas, colors: gradientColors, paint: paintArea, setArea: (id, area) => { const { [id]: _old, ...rest } = effectAreas; setEffectAreas(area ? { ...rest, [id]: area } : rest); } }}>
             <EffectOrderCtx.Provider value={isMulti ? { order: activeEffects, move: (id, to) => setActiveEffects(moveItem(activeEffects, activeEffects.indexOf(id as EffectType), to)) } : null}>

@@ -3,6 +3,7 @@ import { IS_DISPLAY_MODE, IS_EMBED, IS_STANDALONE_DISPLAY, DISPLAY_SYNC_KEY, DIS
 import type { useMiscState } from './state/useMiscState';
 import type { useHalftoneState } from './state/useHalftoneState';
 import type { useReactionDiffusionGridState } from './state/useReactionDiffusionGridState';
+import { breakdownLive } from '../utils/lookBreakdown';
 import { blendLive } from '../utils/lookBlend';
 import { isTrying } from '../utils/lookVariations';
 import type { Snapshot } from './snapshotTypes';
@@ -120,6 +121,7 @@ export function useDisplaySync({
       // would leave this tab re-easing from its own stale ref position.
       if (v.gradientColors) gradientColorsRef.current = v.gradientColors;
       if (v.blendLive) Object.assign(blendLive, v.blendLive);
+      if (v.breakdownLive) Object.assign(breakdownLive, v.breakdownLive);
       if (typeof v.halftoneTime === 'number') halftoneTimeRef.current = v.halftoneTime;
       // Same idea as gradientColorsRef above, but for Reaction-Diffusion's
       // whole simulation grid — overwrite the ref's `v` array directly
@@ -169,6 +171,7 @@ export function useDisplaySync({
         gradientColors: gradientColorsRef.current,
         halftoneTime: halftoneTimeRef.current,
         blendLive: { ...blendLive },
+        breakdownLive: { ...breakdownLive },
         // Reaction-Diffusion's whole Gray-Scott field (not just a scalar
         // clock) — without this, Display seeds its own grid with
         // Math.random() on mount and runs an entirely independent

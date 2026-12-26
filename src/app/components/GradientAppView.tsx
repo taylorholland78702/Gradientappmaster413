@@ -9,6 +9,7 @@ import { IS_EMBED } from '../constants/displayMode';
 import React from 'react';
 import { VideoResultDialog, type VideoResult } from './VideoResultDialog';
 import type { ChangeEvent, ComponentProps, MouseEvent as ReactMouseEvent, MutableRefObject, SetStateAction, TouchEvent, WheelEvent } from 'react';
+import { BreakdownBar, type BreakdownBarProps } from './BreakdownBar';
 import { AreaPainter } from './AreaPainter';
 import { ControlDrawer } from './ControlDrawer';
 import type { PopoverMode } from '../hooks/usePopoutAnchor';
@@ -35,6 +36,7 @@ export interface GradientAppViewParams {
   autoShufflePopoverRef: MutableRefObject<HTMLDivElement>;
   autoShuffleScope: "all" | "gradient" | "effects" | "colors";
   areaPainter: ComponentProps<typeof AreaPainter> | null;
+  breakdown: BreakdownBarProps | null;
   canvasRef: MutableRefObject<HTMLCanvasElement>;
   containerRef: MutableRefObject<HTMLDivElement>;
   controlDrawerTabProps: ComponentProps<typeof ControlDrawer>['tabProps'];
@@ -228,6 +230,7 @@ export function GradientAppView(p: GradientAppViewParams) {
           inside a card anymore (the rail is a slim strip with no room for
           it). Hidden while a drawer is open so it can't overlap one. */}
       {p.areaPainter && <AreaPainter key={p.areaPainter.effect} {...p.areaPainter} />}
+      {p.breakdown && <BreakdownBar {...p.breakdown} />}
       {!IS_EMBED && <FlashWarning reduceFlash={reduceFlash} setReduceFlash={setReduceFlash} />}
       {isDraggingAudio && (
         <div className="fixed inset-0 z-[65] flex items-center justify-center pointer-events-none" style={{ backgroundColor: 'rgba(0, 0, 0, 0.55)' }} aria-hidden="true">
