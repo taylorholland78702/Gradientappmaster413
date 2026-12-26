@@ -12,7 +12,7 @@ type ExportProps = Omit<ComponentProps<typeof ExportPopout>, 'isMobile' | 'close
 
 // The rail's popouts (Auto Shuffle, Shuffle intensity, Save & share) rendered through one portal, so opening one from
 // either rail layout never produces two copies. Moved out of InteractiveGradient unchanged.
-export function RailPopouts({ mode, anchor, popoverRef, isMobile, setAnchor, exportProps, autoShuffleProps, intensityProps, moreProps }: {
+export function RailPopouts({ mode, anchor, popoverRef, isMobile, setAnchor, exportProps, autoShuffleProps, intensityProps, refineProps, moreProps }: {
   mode: PopoverMode;
   anchor: PopoverAnchor | null;
   popoverRef: RefObject<HTMLDivElement>;
@@ -21,6 +21,7 @@ export function RailPopouts({ mode, anchor, popoverRef, isMobile, setAnchor, exp
   exportProps: ExportProps;
   autoShuffleProps: ComponentProps<typeof AutoShufflePopout>;
   intensityProps: ComponentProps<typeof IntensityPopout>;
+  refineProps: ComponentProps<typeof RefinePopout>;
   moreProps: MorePopoutProps;
 }) {
   if (!anchor) return null;
@@ -45,7 +46,7 @@ export function RailPopouts({ mode, anchor, popoverRef, isMobile, setAnchor, exp
     refine: {
       title: 'Refine',
       icon: <Funnel weight="regular" className={iconCls} />,
-      body: <RefinePopout />,
+      body: <RefinePopout {...refineProps} />,
     },
     more: {
       title: 'More',

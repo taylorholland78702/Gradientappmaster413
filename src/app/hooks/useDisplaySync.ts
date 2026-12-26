@@ -3,6 +3,7 @@ import { IS_DISPLAY_MODE, IS_EMBED, IS_STANDALONE_DISPLAY, DISPLAY_SYNC_KEY, DIS
 import type { useMiscState } from './state/useMiscState';
 import type { useHalftoneState } from './state/useHalftoneState';
 import type { useReactionDiffusionGridState } from './state/useReactionDiffusionGridState';
+import { isTrying } from '../utils/lookVariations';
 import type { Snapshot } from './snapshotTypes';
 
 type MiscState = ReturnType<typeof useMiscState>;
@@ -225,7 +226,7 @@ export function useDisplaySync({
   // itself triggered synchronously by the user's click in the controller,
   // isn't subject to that same timer throttling.
   useEffect(() => {
-    if (IS_DISPLAY_MODE) return;
+    if (IS_DISPLAY_MODE || isTrying()) return;
     try {
       const snapshot = buildSnapshot();
       const serialized = JSON.stringify(snapshot);
