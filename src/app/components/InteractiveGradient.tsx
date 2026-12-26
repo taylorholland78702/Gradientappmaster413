@@ -211,7 +211,7 @@ import { IS_DISPLAY_MODE } from '../constants/displayMode';
 import { forgetVariations, isTrying } from '../utils/lookVariations';
 import { useLookVariations } from '../hooks/useLookVariations';
 import { NO_WEIGHTS } from '../utils/blendLooks';
-import { forgetLookBlend } from '../utils/lookBlend';
+import { forgetLookBlend, useLookBlendState } from '../utils/lookBlend';
 import { useLookBlend } from '../hooks/useLookBlend';
 import { useBlendState } from '../hooks/state/useBlendState';
 import { useHolds } from '../utils/shuffleHolds';
@@ -730,8 +730,8 @@ export function InteractiveGradient() {
 
   useSliderFill();
 
-  // Auto color drifts the palette, so it waits while Shuffle is keeping the colors.
-  const isAutoColorLive = isAutoColor && !useHolds().has('colors');
+  // Auto color drifts the palette, so it waits while Shuffle is keeping the colors or a blend is moving them.
+  const isAutoColorLive = isAutoColor && !useHolds().has('colors') && !useLookBlendState().moving;
   useRefMirrors({ animValuesRef, gradientColorsRef, gradientType, gridRotation, isAudioActiveRef, isAudioEnabled, isAudioReactive, isAutoColor: isAutoColorLive, isAutoColorRef, isAutoMode, isAutoModeRef, isMicActive, isVCRPlaying, isVCRPlayingRef, rotationDirection, rotationDirectionRef, setTargetColors, targetAngle, targetAngleRef, targetColors, targetColorsRef, targetZoom, targetZoomRef, tilingAnimTime, vcrPlaybackSpeed, vcrPlaybackSpeedRef, voronoiAnimTime });
 
   // Master animation RAF — lerps animated refs and calls drawRef imperatively.
@@ -1021,7 +1021,7 @@ export function InteractiveGradient() {
     applyShuffleCandidate(sanitizeSnapshot(look.data) as Snapshot);
   };
   const { makeVariations, pickVariation } = useLookVariations({ canvasRef, getSnapshot: () => buildSnapshot(), applyCandidate: applyShuffleCandidate, beforeFirstPick: () => rememberLook(), saveCurrentState });
-  const { setBlendAmount, setBlendSide } = useLookBlend({ getSnapshot: () => buildSnapshot(), applyCandidate: applyShuffleCandidate, beforeFirst: () => { stopPlaylist(); forgetVariations(); rememberLook(); }, saveCurrentState });
+  const { setBlendAmount, setBlendSide } = useLookBlend({ getSnapshot: () => buildSnapshot(), applyCandidate: applyShuffleCandidate, beforeFirst: () => { stopPlaylist(); forgetVariations(); rememberLook(); }, saveCurrentState, animValuesRef, gradientColorsRef, targetColorsRef, gradientAngleRef, targetAngleRef, drawParamsDirtyRef });
   const blendProps = { presets: savedPresets, setBlendAmount, setBlendSide, savePresetWithName, takePictureNow: () => takePicture(canvasRef.current) ?? undefined };
   const evolveWithFactor = useShuffleQualityGate({ evolve: (factor) => { if (factor >= 1) { setBlendGradient(null); setBlendEffects(NO_WEIGHTS); } evolveRaw(factor); }, canvasRef, gradientTypeRef, targetColorsRef, getSnapshot: () => buildSnapshot(), applyCandidate: applyShuffleCandidate, undoStackRef, undoIndexRef, setUndoDepth, onLeave: () => rememberLook(), setSpeed: setVcrPlaybackSpeed, getSpeed: () => vcrPlaybackSpeedRef.current });
 

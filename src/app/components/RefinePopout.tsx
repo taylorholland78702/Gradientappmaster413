@@ -6,8 +6,10 @@ import { canVary, useVariations } from '../utils/lookVariations';
 import { LOOK_PARTS, setHold, useHolds } from '../utils/shuffleHolds';
 
 /** "Refine": steering Shuffle toward the look you want. */
-export function RefinePopout({ blendProps, makeVariations, pickVariation, isTaking }: {
-  blendProps: BlendPanelProps;
+export function RefinePopout({ blendProps, openRecord, makeVariations, pickVariation, isTaking }: {
+  blendProps: Omit<BlendPanelProps, 'openRecord' | 'isTaking'>;
+  /** Opens Save & share on Video. */
+  openRecord: () => void;
   makeVariations: () => void; pickVariation: (index: number) => void;
   /** A video or GIF is being recorded: the six would be in it. */
   isTaking: boolean;
@@ -17,7 +19,7 @@ export function RefinePopout({ blendProps, makeVariations, pickVariation, isTaki
   const [tab, setTab] = useState<'shuffle' | 'blend'>(() => (getLookBlend().from ? 'blend' : 'shuffle'));
   return (<>
     <TabGrid<'shuffle' | 'blend'> ariaLabel="Refine" value={tab} onChange={setTab} options={[{ id: 'shuffle', label: 'Shuffle' }, { id: 'blend', label: 'Blend', title: 'Mix two looks' }]} />
-    {tab === 'blend' ? <BlendPanel {...blendProps} /> : <>
+    {tab === 'blend' ? <BlendPanel {...blendProps} openRecord={openRecord} isTaking={isTaking} /> : <>
     <div className="flex flex-col gap-1">
       <span className="text-[10px] text-wav-text-2" title="Shuffle changes everything else">Keep while shuffling</span>
       <div className="grid grid-cols-2 gap-1" role="group" aria-label="Keep while shuffling">

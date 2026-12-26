@@ -3,6 +3,7 @@ import type { useRedoState } from './state/useRedoState';
 import type { useUndoState } from './state/useUndoState';
 import type { Snapshot } from './snapshotTypes';
 import { forgetCurrentRecent } from '../utils/recentLooks';
+import { setLookBlend } from '../utils/lookBlend';
 import { isTrying } from '../utils/lookVariations';
 import { shuffleLearning } from '../utils/shuffleLearning';
 
@@ -33,6 +34,7 @@ export function useUndoRedo({
 
   const undoLastChange = useCallback(() => {
     if (undoIndexRef.current < 0 || isTrying()) return;
+    setLookBlend({ moving: false });
     // Undoing a shuffle soon after it is a vote against what it was made of.
     shuffleLearning.reject();
     const snapshot = undoStackRef.current[undoIndexRef.current];
@@ -52,6 +54,7 @@ export function useUndoRedo({
   const redoLastChange = useCallback(() => {
     const redoStack = redoStackRef.current;
     if (redoStack.length === 0 || isTrying()) return;
+    setLookBlend({ moving: false });
     forgetCurrentRecent();
     const snapshot = redoStack[redoStack.length - 1];
     redoStackRef.current = redoStack.slice(0, -1);

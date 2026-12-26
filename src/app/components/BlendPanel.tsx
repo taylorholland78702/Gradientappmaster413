@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { choice } from './choice';
+import { choice, TabGrid } from './choice';
+import { Switch } from './Switch';
 import { SliderRow } from './SliderRow';
 import { PresetPicture } from './PresetPicture';
 import { useRecentLooks } from '../utils/recentLooks';
-import { useLookBlendState, type BlendSide } from '../utils/lookBlend';
+import { VIDEO_LOOP_LENGTHS, setVideoLoop, type VideoLoopLength } from '../hooks/useGifLoop';
+import { BLEND_BARS, BLEND_SECONDS, setLookBlend, useLookBlendState, type BlendPace, type BlendSide } from '../utils/lookBlend';
 
 export interface BlendPanelProps {
   presets: { id: string; name: string; data: object }[];
@@ -11,6 +13,9 @@ export interface BlendPanelProps {
   setBlendAmount: (amount: number) => void;
   savePresetWithName: (name: string) => void | Promise<void>;
   takePictureNow: () => string | undefined;
+  /** Opens Save & share on Video. */
+  openRecord: () => void;
+  isTaking: boolean;
 }
 
 function Side({ side, className }: { side: BlendSide; className: string }) {
@@ -20,8 +25,8 @@ function Side({ side, className }: { side: BlendSide; className: string }) {
 }
 
 /** Two looks and a slider between them. */
-export function BlendPanel({ presets, setBlendSide, setBlendAmount, savePresetWithName, takePictureNow }: BlendPanelProps) {
-  const { from, to, amount } = useLookBlendState();
+export function BlendPanel({ presets, setBlendSide, setBlendAmount, savePresetWithName, takePictureNow, openRecord, isTaking }: BlendPanelProps) {
+  const { from, to, amount, moving, pace, seconds, bars } = useLookBlendState();
   const { looks } = useRecentLooks();
   const [slot, setSlot] = useState<'from' | 'to'>(from && !to ? 'to' : 'from');
   const [saved, setSaved] = useState(false);
@@ -34,6 +39,7 @@ export function BlendPanel({ presets, setBlendSide, setBlendAmount, savePresetWi
   const tile = 'relative block shrink-0 w-[88px] bg-wav-field';
   const ring = (id: string) => chosen === id && <span className="absolute inset-0 border-[3px] border-white" />;
   const both = !!from && !!to;
+  const loops = pace === 'seconds' && (VIDEO_LOOP_LENGTHS as readonly number[]).includes(seconds);
   return (
     <div className="flex flex-col gap-2">
       <div className="grid grid-cols-2 gap-1" role="group" aria-label="The two looks">
@@ -50,6 +56,25 @@ export function BlendPanel({ presets, setBlendSide, setBlendAmount, savePresetWi
       {both && (
         <SliderRow label="Blend:" title="How far from the first look to the second" value={amount} onChange={v => { setSaved(false); setBlendAmount(v); }} min="0" max="1" step="0.01" />
       )}
+      {both && (
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[10px] text-wav-text-2" title="Goes from one look to the other and back, over and over">Move by itself</span>
+          <Switch on={moving} onChange={on => { setSaved(false); setLookBlend({ moving: on }); }} label="Move by itself" />
+        </div>
+      )}
+      {both && moving && (<>
+        <TabGrid<BlendPace> ariaLabel="Pace" value={pace} onChange={v => setLookBlend({ pace: v })} options={[{ id: 'seconds', label: 'Seconds' }, { id: 'bars', label: 'Beat', title: 'In time with the music' }]} />
+        <div className="grid grid-cols-4 gap-1" role="group" aria-label="There and back in">
+          {(pace === 'seconds' ? BLEND_SECONDS : BLEND_BARS).map(n => {
+            const on = (pace === 'seconds' ? seconds : bars) === n;
+            return <button key={n} type="button" aria-pressed={on} title={`There and back in ${n} ${pace}`} onClick={() => setLookBlend(pace === 'seconds' ? { seconds: n } : { bars: n })} className={choice(on)}>{pace === 'seconds' ? `${n}s` : `${n} bars`}</button>;
+          })}
+        </div>
+        <button type="button" disabled={isTaking} title={loops ? 'Sets the video to one full trip, so it repeats without a jump' : undefined} onClick={() => { if (loops) setVideoLoop(seconds as VideoLoopLength); openRecord(); }} className={`${choice(false, 'w-full font-semibold')} disabled:opacity-50`}>
+          {loops ? `Record a ${seconds}s loop` : 'Record a video'}
+        </button>
+        <p className="text-[10px] text-wav-text-3">{pace === 'bars' ? 'There and back, in time with the music. With no music it keeps the last tempo.' : 'There and back. Move the slider or change the look to stop.'}</p>
+      </>)}
       <span className="text-[10px] text-wav-text-2">{slot === 'from' ? 'Pick the first look' : 'Pick the second look'}</span>
       <div className="flex gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain" role="group" aria-label="Looks to blend">
         <button type="button" onClick={() => put({ id: `now-${Date.now()}`, name: 'The look on screen', url: takePictureNow() })} className={`${tile} text-[10px] font-semibold text-white`} style={{ aspectRatio: '8 / 5' }}>On screen now</button>

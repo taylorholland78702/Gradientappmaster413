@@ -1,3 +1,4 @@
+import { openOnVideo } from './ExportPopout';
 import type { BlendPanelProps } from './BlendPanel';
 import type { RecentLook } from '../utils/recentLooks';
 import type { HandoffLook } from '../utils/handoff';
@@ -39,7 +40,7 @@ export interface GradientAppViewParams {
   openMorePopover: (triggerEl?: HTMLElement | null) => void;
   pickRecentLook: (look: RecentLook) => void;
   makeVariations: () => void;
-  blendProps: BlendPanelProps;
+  blendProps: Omit<BlendPanelProps, 'openRecord' | 'isTaking'>;
   pickVariation: (index: number) => void;
   openGesturesPopover: () => void;
   copiedKey: string;
@@ -298,7 +299,7 @@ export function GradientAppView(p: GradientAppViewParams) {
         exportProps={{ isRecording: controlRailProps.isRecording, isEncoding: controlRailProps.isEncoding, isRecordingGif: controlRailProps.isRecordingGif, isFinalizingGif: controlRailProps.isFinalizingGif, recordVideo: controlRailProps.recordVideo, toggleGifRecording: controlRailProps.toggleGifRecording, copiedKey, copyText, currentPlayerUrl, getHandoffLook, saveWallpaper, videoSize, setVideoSize, videoTarget, setVideoTarget, takeLength, setTakeLength, audioOffset, setAudioOffset, fadeIn, setFadeIn, fadeOut, setFadeOut, startTrackTake, hasTrackFile, audioHasSource, getAudioAnalyser }}
         autoShuffleProps={{ isAutoShuffleOn, setIsAutoShuffleOn, autoShuffleIntervalSec, setAutoShuffleIntervalSec, autoShuffleScope, setAutoShuffleScope }}
         intensityProps={{ shuffleIntensity, setShuffleIntensity, reduceFlash, setReduceFlash }}
-        refineProps={{ blendProps, makeVariations, pickVariation, isTaking: controlRailProps.isRecording || controlRailProps.isRecordingGif }}
+        refineProps={{ blendProps, openRecord: () => { openOnVideo(); controlRailProps.openExportPopover(); }, makeVariations, pickVariation, isTaking: controlRailProps.isRecording || controlRailProps.isRecordingGif }}
         moreProps={{
           pickRecentLook,
           openPresets: () => controlRailProps.setActiveTab('presets'),

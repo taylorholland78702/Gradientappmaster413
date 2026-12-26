@@ -8,7 +8,7 @@ import { partsOf } from './shuffleHolds';
 
 /** The second gradient of a blend. `over` is the gradient it was made for: with any other one on screen it is ignored.
  *  `params` are the settings both gradients read that can't meet halfway (a mode, the random arrangement), as the second one had them. */
-export interface BlendGradient { over: string; type: string; amount: number; params: Record<string, string | number | boolean> }
+export interface BlendGradient { over: string; type: string; amount: number; params: Record<string, string | number | boolean>; /** Which of the two looks this gradient is from, while they are being blended. */ side?: 'from' | 'to' }
 /** How strongly an effect shows, 0 to 1. One that is not listed is fully on. */
 export type BlendEffects = Record<string, number>;
 export const NO_WEIGHTS: BlendEffects = {};
@@ -79,11 +79,11 @@ export function blendLooks(from: object, to: object, t: number, live: object): L
     return out;
   }
 
-  const listA = colorsOf(a), listB = colorsOf(b), n = Math.max(listA.length, listB.length);
-  if (listA.length && listB.length) {
-    const toA = adjustColorArrayLength(listA, n), toB = adjustColorArrayLength(listB, n);
-    out.gradientColors = toA.map((c, i) => blendRgb(c, toB[i], t));
-    out.targetColors = toA.map((c, i) => blendRgb(c, toB[i], t));
+  const colors = blendColors(a, b, t);
+  if (colors) {
+    const n = colors.length;
+    out.gradientColors = colors;
+    out.targetColors = colors.map(c => ({ ...c }));
     const stops = (l: Look) => (Array.isArray(l.paletteStops) && l.paletteStops.length === n && colorsOf(l).length === n ? l.paletteStops as number[] : null);
     const sa = stops(a), sb = stops(b), even = evenStops(n);
     out.paletteStops = sa || sb ? even.map((e, i) => lerp(sa?.[i] ?? e, sb?.[i] ?? e, t)) : [];
@@ -104,18 +104,31 @@ export function blendLooks(from: object, to: object, t: number, live: object): L
   // gradients keep running state, one set each, so for those the setting changes over halfway.
   const styled = (STYLE_FIELD_GRADIENT_TYPES as string[]).includes(farType);
   out.blendGradient = farType !== nearType || (styled && Object.keys(params).length > 0)
-    ? { over: nearType, type: farType, amount: t < 0.5 ? t : 1 - t, params: { ...params, ...(styled ? shapesFor(farType, out) : {}) } } satisfies BlendGradient
+    ? { over: nearType, type: farType, amount: t < 0.5 ? t : 1 - t, side: t < 0.5 ? 'to' : 'from', params: { ...params, ...(styled ? shapesFor(farType, out) : {}) } } satisfies BlendGradient
     : null;
 
   out.activeEffects = mergeEffects(fxA, fxB);
-  const weight = (l: Look, list: string[], e: string) => (list.includes(e) ? ((l.blendEffects ?? NO_WEIGHTS) as BlendEffects)[e] ?? 1 : 0);
+  out.blendEffects = blendWeights(a, b, t);
+  return out;
+}
+
+/** The effects of both looks that are only partly on at `t`. */
+export function blendWeights(from: object, to: object, t: number): BlendEffects {
+  const weight = (l: Look, e: string) => (effectsOf(l).includes(e) ? ((l.blendEffects ?? NO_WEIGHTS) as BlendEffects)[e] ?? 1 : 0);
   const weights: BlendEffects = {};
-  for (const e of out.activeEffects as string[]) {
-    const w = lerp(weight(a, fxA, e), weight(b, fxB, e), t);
+  for (const e of new Set([...effectsOf(from as Look), ...effectsOf(to as Look)])) {
+    const w = lerp(weight(from as Look, e), weight(to as Look, e), t);
     if (w < 1) weights[e] = w;
   }
-  out.blendEffects = weights;
-  return out;
+  return weights;
+}
+
+/** Both palettes at `t`, as long as the longer one. */
+export function blendColors(from: object, to: object, t: number): ColorRGB[] | null {
+  const a = colorsOf(from as Look), b = colorsOf(to as Look), n = Math.max(a.length, b.length);
+  if (!a.length || !b.length) return null;
+  const toB = adjustColorArrayLength(b, n);
+  return adjustColorArrayLength(a, n).map((c, i) => blendRgb(c, toB[i], t));
 }
 
 /** Cleans the two blend settings of a look that came from outside the app. */
@@ -135,5 +148,5 @@ export function cleanBlend(gradient: unknown, effects: unknown, knownGradient: (
     if (shape ? typeof v !== 'number' : typeof v !== typeof SHARE_DEFAULTS_V1[k] || !steersGradient(k)) continue;
     params[k] = typeof v === 'string' ? v.slice(0, 40) : v as number | boolean;
   }
-  return { gradient: { over: g.over, type: g.type, amount, params }, effects: weights };
+  return { gradient: { over: g.over, type: g.type, amount, ...(g.side === 'from' || g.side === 'to' ? { side: g.side } : {}), params }, effects: weights };
 }

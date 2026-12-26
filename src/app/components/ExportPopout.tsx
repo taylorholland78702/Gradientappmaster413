@@ -15,6 +15,8 @@ const SAVE_TABS: { id: SaveTab; label: string }[] = [{ id: 'image', label: 'Imag
 // The popout is unmounted when it closes; it opens again on the tab last used.
 let lastTab: SaveTab = 'image';
 let lastKind: 'video' | 'gif' = 'video';
+/** Has it open on Video next time. */
+export const openOnVideo = (): void => { lastTab = 'video'; lastKind = 'video'; };
 
 // One heading and its controls. A hairline sets it off from the one before.
 const SECTION = 'flex flex-col gap-1 pt-1 border-t border-wav-line first:pt-0 first:border-0';
