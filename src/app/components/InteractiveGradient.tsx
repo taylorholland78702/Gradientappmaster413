@@ -1346,8 +1346,14 @@ export function InteractiveGradient() {
     : null;
   useEffect(() => { if (paintingArea && !areaPainter) { setAreaPainting(null); setIsControlsVisible(true); } }, [paintingArea, areaPainter]);
 
+  // The look, one effect at a time (utils/lookBreakdown.ts). The controls step aside here too.
+  const [isBreakdownOpen, setIsBreakdownOpen] = useState(false);
+  const showBreakdown = () => { setActiveTab(null); setIsControlsVisible(false); setIsBreakdownOpen(true); };
+  const closeBreakdown = () => { setIsBreakdownOpen(false); setIsControlsVisible(true); setActiveTab('effects'); };
+  const breakdown = isBreakdownOpen ? { gradientName: getGradientDisplayName(gradientType), effects: activeEffects, drawParamsDirtyRef, isRecording, isEncoding, recordVideo: startVideoTake, onDone: closeBreakdown } : null;
+
   const controlDrawerTabProps = {
-    effectAreas, setEffectAreas, paintArea,
+    effectAreas, setEffectAreas, paintArea, showBreakdown,
     effectSpeeds, setEffectSpeed,
     gridEffectSpeed, setGridEffectSpeed, liquidSpeed, setLiquidSpeed, halftoneMoveSpeed, setHalftoneMoveSpeed,
     // Color
@@ -1516,7 +1522,7 @@ export function InteractiveGradient() {
     <>
     <ShuffleMarkBar onShuffle={() => evolveWithFactor(1)} />
     <GradientAppView
-    areaPainter={areaPainter}
+    areaPainter={areaPainter} breakdown={breakdown}
     aboutDialogRef={aboutDialogRef} activeTab={activeTab} audioFile={audioFile} audioPanelActions={audioPanelActions}
     audioPanelState={audioPanelState} audioRef={audioRef} autoShuffleIntervalSec={autoShuffleIntervalSec} autoShufflePopoverAnchor={autoShufflePopoverAnchor}
     autoShufflePopoverRef={autoShufflePopoverRef} autoShuffleScope={autoShuffleScope} canvasRef={canvasRef} containerRef={containerRef}

@@ -5,6 +5,7 @@ import { isFlashReduced } from './useReduceFlash';
 import type { CanvasDrawParams, DrawCtx, EffectCtx } from './canvasDrawTypes';
 import { useEffect, useRef } from 'react';
 import { cutArea } from './effects/areaMask';
+import { breakdownLive, breakdownWeight, drawBreakdownLabel } from '../utils/lookBreakdown';
 import { liveAmount, liveWeight } from '../utils/lookBlend';
 import { getScratchCanvas } from '../utils/scratchCanvas';
 import type { GradientType } from '../constants/gradientEffects';
@@ -458,8 +459,9 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     // of the new type below.
     // The second gradient of a blend (utils/blendLooks.ts), and the effects that are only partly on.
     const second = blendGradient && blendGradient.over === gradientType && liveAmount(blendGradient) > 0.001 ? blendGradient : null;
-    const weightOf = (effect: string) => liveWeight(blendEffects, effect);
-    const isPartial = activeEffects.some(e => weightOf(e) < 1 || effectAreas[e]);
+    const weightOf = (effect: string) => liveWeight(blendEffects, effect) * breakdownWeight(effect);
+    // A look shown step by step draws every effect on its own throughout, so nothing shifts when one reaches full strength.
+    const isPartial = breakdownLive.on || activeEffects.some(e => weightOf(e) < 1 || effectAreas[e]);
     // Passing the middle of a blend swaps which gradient is the main one; the picture is the same on both sides, so nothing plays.
     const wasSecond = lastSecondRef.current === gradientType || second?.type === prevGradientTypeRef.current;
     lastSecondRef.current = second?.type ?? null;
@@ -911,7 +913,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
       // An effect that is partly on, or lands on part of the picture: draw it, then lay the picture from just before it back over at what is missing.
       const weight = weightOf(effectType);
       const area = effectAreas[effectType];
-      if (weight < 1 || area) {
+      if (weight < 1 || area || breakdownLive.on) {
         if (weight > 0.005) {
           effectCtxCache.clear();
           const partialCtx = buildEffectCtx(effectType, effectIndex);
@@ -919,7 +921,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
             const before = copyOfCanvas('blend-before');
             runSingleEffect(effectType, partialCtx);
             if (area) { cutArea(effectType, area, before, renderColors, weight); layOver(before, 1); }
-            else layOver(before, 1 - weight);
+            else if (weight < 1) layOver(before, 1 - weight);
           }
         }
         effectCtxCache.clear();
@@ -1015,6 +1017,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
       }
     }
 
+    drawBreakdownLabel(ctx, displayWidth, displayHeight);
     }; // end drawRef.current assignment
   // isMobile isn't part of drawParams (InteractiveGradient.tsx's big memo) —
   // it's passed as a separate field on this hook's own params object, which
