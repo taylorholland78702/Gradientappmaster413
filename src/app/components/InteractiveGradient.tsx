@@ -208,6 +208,8 @@ import { formatAutoShuffleInterval } from '../utils/autoShuffle';
 import { EffectSection } from './EffectSection';
 import { EMOJI_PICKER_CATEGORIES, pickRandomEmojiSet, splitGraphemes } from '../constants/emojiPicker';
 import { IS_DISPLAY_MODE } from '../constants/displayMode';
+import { forgetVariations, isTrying } from '../utils/lookVariations';
+import { useLookVariations } from '../hooks/useLookVariations';
 import { useHolds } from '../utils/shuffleHolds';
 import { getPlaylist, stopPlaylist, usePlaylistPlayer } from '../hooks/usePlaylist';
 import { useSharedShowLink } from '../hooks/useSharedShowLink';
@@ -706,6 +708,8 @@ export function InteractiveGradient() {
     leaveLook(buildSnapshot() as unknown as Record<string, unknown>, takePicture(canvasRef.current), goingTo);
   };
   const loadPresetAndHoldColours = (preset: Parameters<typeof loadPreset>[0]) => {
+    if (isTrying()) return;
+    forgetVariations();
     rememberLook();
     loadPreset(preset);
     void restoreClip(asClipRef(preset.clip));
@@ -992,11 +996,14 @@ export function InteractiveGradient() {
     if (snap.zoom !== undefined) zoomRef.current = snap.zoom;
   };
   const pickRecentLook = (look: RecentLook) => {
+    if (isTrying()) return;
     stopPlaylist();
+    forgetVariations();
     rememberLook(look.id);
     saveCurrentState();
     applyShuffleCandidate(sanitizeSnapshot(look.data) as Snapshot);
   };
+  const { makeVariations, pickVariation } = useLookVariations({ canvasRef, getSnapshot: () => buildSnapshot(), applyCandidate: applyShuffleCandidate, beforeFirstPick: () => rememberLook(), saveCurrentState });
   const evolveWithFactor = useShuffleQualityGate({ evolve: evolveRaw, canvasRef, gradientTypeRef, targetColorsRef, getSnapshot: () => buildSnapshot(), applyCandidate: applyShuffleCandidate, undoStackRef, undoIndexRef, setUndoDepth, onLeave: () => rememberLook(), setSpeed: setVcrPlaybackSpeed, getSpeed: () => vcrPlaybackSpeedRef.current });
 
   // Shuffle click handler — single click = full remix, shared by both the
@@ -1474,7 +1481,7 @@ export function InteractiveGradient() {
     aboutDialogRef={aboutDialogRef} activeTab={activeTab} audioFile={audioFile} audioPanelActions={audioPanelActions}
     audioPanelState={audioPanelState} audioRef={audioRef} autoShuffleIntervalSec={autoShuffleIntervalSec} autoShufflePopoverAnchor={autoShufflePopoverAnchor}
     autoShufflePopoverRef={autoShufflePopoverRef} autoShuffleScope={autoShuffleScope} canvasRef={canvasRef} containerRef={containerRef}
-    controlDrawerTabProps={controlDrawerTabProps} controlRailProps={controlRailProps} openMorePopover={openMorePopover} pickRecentLook={pickRecentLook} openGesturesPopover={openGesturesPopover} copiedKey={copiedKey} copyText={copyText}
+    controlDrawerTabProps={controlDrawerTabProps} controlRailProps={controlRailProps} openMorePopover={openMorePopover} pickRecentLook={pickRecentLook} makeVariations={makeVariations} pickVariation={pickVariation} openGesturesPopover={openGesturesPopover} copiedKey={copiedKey} copyText={copyText}
     currentPlayerUrl={currentPlayerUrl} getHandoffLook={() => ({ colors: gradientColors, stops: paletteStops, gradientType, angle: gradientAngle })} dismissWavHint={dismissWavHint} drawerRef={drawerRef} exportAsPNG={exportAsPNG} saveWallpaper={saveWallpaper}
     exportAspect={exportAspect} exportSize={exportSize} videoSize={videoSize} setVideoSize={setVideoSize} videoTarget={videoTarget} setVideoTarget={setVideoTarget} takeLength={takeLength} setTakeLength={setTakeLength} audioOffset={audioOffset} setAudioOffset={setAudioOffset} fadeIn={fadeIn} setFadeIn={setFadeIn} fadeOut={fadeOut} setFadeOut={setFadeOut} startTrackTake={startTrackTake} hasTrackFile={!!audioFile} audioHasSource={!!audioFile || isMicActive} getAudioAnalyser={() => analyserRef.current} fileInputRef={fileInputRef} handleFileUpload={handleFileUpload}
     handleMouseDown={handleMouseDown} handleMouseMove={handleMouseMove} handleMouseUp={handleMouseUp} handlePhotoFileChange={handlePhotoFileChange}

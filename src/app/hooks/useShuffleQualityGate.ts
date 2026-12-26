@@ -4,6 +4,7 @@ import type { ColorRGB, GradientType } from '../constants/gradientEffects';
 import { isDullFrame, isDullPalette, measureFrame } from '../utils/frameQuality';
 import { scoreFrame, bestCandidate, GOOD_ENOUGH, type FrameCandidate } from '../utils/frameScore';
 import { shuffleLearning } from '../utils/shuffleLearning';
+import { forgetVariations, isTrying } from '../utils/lookVariations';
 import { getHolds, keepParts } from '../utils/shuffleHolds';
 import { shuffleMarks, type PendingLook } from '../utils/shuffleMarks';
 import type { FrameFeatures } from '../utils/frameScore';
@@ -20,7 +21,7 @@ const SETTLE_FRAMES = 3;
 const SETTLE_MS = 70;
 const SAFETY_MS = 3500;
 
-const waitForFrames = () => new Promise<void>(resolve => {
+export const waitForFrames = () => new Promise<void>(resolve => {
   const t0 = performance.now();
   let n = 0;
   const tick = () => { if (++n >= SETTLE_FRAMES && performance.now() - t0 >= SETTLE_MS) resolve(); else requestAnimationFrame(tick); };
@@ -28,7 +29,7 @@ const waitForFrames = () => new Promise<void>(resolve => {
 });
 
 // A still copy of the canvas laid over it while the shuffle is judged.
-function freezeFrame(canvas: HTMLCanvasElement): HTMLCanvasElement | null {
+export function freezeFrame(canvas: HTMLCanvasElement): HTMLCanvasElement | null {
   const host = canvas.parentElement;
   if (!host) return null;
   const copy = document.createElement('canvas');
@@ -79,6 +80,8 @@ export function useShuffleQualityGate({ evolve, canvasRef, gradientTypeRef, targ
   useEffect(() => () => { overlayRef.current?.remove(); }, []);
 
   return useCallback((factor: number) => {
+    if (isTrying()) return;
+    forgetVariations();
     const canvas = canvasRef.current;
     // Marking teaches Shuffle about whole looks, so nothing is kept while it runs.
     const holds = shuffleMarks.active ? new Set<never>() : getHolds();

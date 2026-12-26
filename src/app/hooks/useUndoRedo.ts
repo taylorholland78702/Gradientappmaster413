@@ -3,6 +3,7 @@ import type { useRedoState } from './state/useRedoState';
 import type { useUndoState } from './state/useUndoState';
 import type { Snapshot } from './snapshotTypes';
 import { forgetCurrentRecent } from '../utils/recentLooks';
+import { isTrying } from '../utils/lookVariations';
 import { shuffleLearning } from '../utils/shuffleLearning';
 
 // Undo / redo history: a 10-deep stack of snapshots with saveCurrentState pushing a new entry.
@@ -31,7 +32,7 @@ export function useUndoRedo({
   }, [buildSnapshot]);
 
   const undoLastChange = useCallback(() => {
-    if (undoIndexRef.current < 0) return;
+    if (undoIndexRef.current < 0 || isTrying()) return;
     // Undoing a shuffle soon after it is a vote against what it was made of.
     shuffleLearning.reject();
     const snapshot = undoStackRef.current[undoIndexRef.current];
@@ -50,7 +51,7 @@ export function useUndoRedo({
 
   const redoLastChange = useCallback(() => {
     const redoStack = redoStackRef.current;
-    if (redoStack.length === 0) return;
+    if (redoStack.length === 0 || isTrying()) return;
     forgetCurrentRecent();
     const snapshot = redoStack[redoStack.length - 1];
     redoStackRef.current = redoStack.slice(0, -1);
