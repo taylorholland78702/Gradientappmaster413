@@ -1,3 +1,4 @@
+import { thirdShapeRange } from '../constants/styleShapeControls';
 import { useSyncExternalStore } from 'react';
 import { MODULATABLE_PARAMS, resolveModulationKey } from '../constants/modulatableParams';
 import { asClipRef, type ClipRef } from './clipStore';
@@ -105,7 +106,7 @@ export function movePoint(points: CurvePoint[], i: number, t: number, v: number,
 export const setCurve = (line: Timeline, id: string, points: CurvePoint[]): Timeline => ({ ...line, curves: line.curves.map(c => (c.id === id ? { ...c, points } : c)) });
 
 const PARAMS = new Map(MODULATABLE_PARAMS.map(p => [p.key, p]));
-export const curveRange = (param: string): { min: number; max: number } => PARAMS.get(param) ?? { min: 0, max: 1 };
+export const curveRange = (param: string): { min: number; max: number } => thirdShapeRange(param) ?? PARAMS.get(param) ?? { min: 0, max: 1 };
 /** What every curve sets its slider to at `t`, by the name the picture is drawn with. */
 export function curveValues(curves: SongCurve[], t: number): Record<string, number> {
   const out: Record<string, number> = {};

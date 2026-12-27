@@ -146,6 +146,10 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   liquidlight: [{ label: 'Stir', hint: 'How hard the color is stirred' }, { label: 'Film', hint: 'How many contour lines there are, and how bright' }],
   wake: [{ label: 'Trail', hint: 'How long the fading trail behind each head is' }, { label: 'Glow', hint: 'How much light spills around the ring' }],
   dandelion: [{ label: 'Bloom', hint: 'How far the filaments reach' }, { label: 'Beads', hint: 'How bright the beads and seed heads are' }],
+  laserfans: [{ label: 'Beams', hint: 'How many beams each projector throws' }, { label: 'Spread', hint: 'How wide each fan opens' }, { label: 'Pattern', hint: 'Fans, cross, wave, curtains, spin, burst. In between, one turns into the next', min: 1, max: 6, step: 0.05, initial: 1 }],
+  lasersheets: [{ label: 'Smoke', hint: 'How much smoke rolls through the light' }, { label: 'Spread', hint: 'How wide each sheet opens' }, { label: 'Pattern', hint: 'Fans, cross, wave, curtains, spin, burst. In between, one turns into the next', min: 1, max: 6, step: 0.05, initial: 1 }],
+  cloudsunrise: [{ label: 'Cover', hint: 'From gaps between the clouds to a solid deck' }, { label: 'Towers', hint: 'How tall the clouds pile up' }, { label: 'Sun', hint: 'How high the sun stands' }],
+  cloudstorm: [{ label: 'Cover', hint: 'From gaps between the clouds to a solid deck' }, { label: 'Towers', hint: 'How tall the clouds pile up' }, { label: 'Lightning', hint: 'How bright the lightning inside the clouds is', min: 0, max: 2, step: 0.05, initial: 1 }],
   parasite: [{ label: 'Reach', hint: 'How far the tentacles stretch' }, { label: 'Suckers', hint: 'How bright the suckers and tips are' }],
   anemone: [{ label: 'Sway', hint: 'How far the arms sway' }, { label: 'Glow', hint: 'How much light the arms and tips give off' }],
   prism: [{ label: 'Facets', hint: 'Number of crystal facets' }, { label: 'Dispersion', hint: 'How far the colors split at the edges' }],
@@ -165,6 +169,14 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   embers: [{ label: 'Ember size', hint: 'Size of the glowing sparks' }, { label: 'Density', hint: 'How many sparks' }],
   bands: [{ label: 'Waviness', hint: 'How much the bands undulate' }, { label: 'Softness', hint: 'How soft the edges between bands are' }],
 };
+
+/** The gradient in the last picture drawn. The third control means something else, with another range, on each gradient. */
+export const shapeOwner: { type: string } = { type: '' };
+/** The range of the third control on a gradient, or null for any other setting and for gradients that have no third control. */
+export function thirdShapeRange(param: string, gradient: string = shapeOwner.type): { min: number; max: number } | null {
+  const c = param === 'fieldShapeC' ? STYLE_SHAPE_CONTROLS[gradient as GradientType]?.[2] : undefined;
+  return c ? { min: c.min ?? SHAPE_MIN, max: c.max ?? SHAPE_MAX } : null;
+}
 
 // A random value for a gradient's third control: half the time its starting value, otherwise any step of its range.
 export function randomExtraShape(c: ShapeControl): number {

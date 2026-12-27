@@ -1,3 +1,4 @@
+import { thirdShapeRange } from '../constants/styleShapeControls';
 import type { AudioBand } from '../hooks/state/useAudioBindingsState';
 import { getMidiValue, isMidiBand } from './midiBus';
 import { getCameraValue, isCameraBand } from './cameraSignals';
@@ -138,7 +139,7 @@ export function moveChange(band: string, key: string, base: number, amount: numb
 }
 /** A setting's range on its slider, and what one unit of a binding's amount is worth in it. */
 export function paramSwing(param: string): { min: number; max: number; gain: number } {
-  const p = MODULATABLE_PARAMS.find(x => x.key === param);
+  const p = thirdShapeRange(param) ?? MODULATABLE_PARAMS.find(x => x.key === param);
   return { min: p?.min ?? 0, max: p?.max ?? 1, gain: MODULATION_GAIN[param] ?? 1 };
 }
 /** A binding's amount as a share of the slider's range, in percent, and back. */

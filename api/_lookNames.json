@@ -164,7 +164,11 @@
   "voronoi": "Voronoi",
   "vortex": "Vortex",
   "waves": "Waves",
-  "windmill": "Windmill"
+  "windmill": "Windmill",
+  "laserfans": "Laser Fans",
+  "lasersheets": "Laser Sheets",
+  "cloudsunrise": "Cloud Sunrise",
+  "cloudstorm": "Cloud Storm"
  },
  "effects": {
   "ascii": "ASCII",
