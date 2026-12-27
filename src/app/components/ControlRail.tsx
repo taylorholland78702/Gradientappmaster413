@@ -2,7 +2,7 @@ import React, { forwardRef } from 'react';
 import {
   Shuffle, Infinity as InfinityIcon, Gauge, Camera, Gif, Circle,
   Gradient, MagicWand, SpeakerHigh, Palette, FloppyDisk, ArrowsOut,
-  Funnel,
+  Funnel, SquaresFour,
 } from '@phosphor-icons/react';
 import { holdsLabel, useHolds } from '../utils/shuffleHolds';
 
@@ -24,6 +24,9 @@ export interface ControlRailProps {
   autoShufflePopoverAnchor: unknown;
   setAutoShufflePopoverAnchor: (v: null) => void;
   openAutoShufflePopover: (triggerEl?: HTMLElement | null) => void;
+  /** The scene browser: every gradient, effect and look, moving. */
+  toggleBrowse: () => void;
+  isBrowseOpen: boolean;
   openRefinePopover: (triggerEl?: HTMLElement | null) => void;
   openIntensityPopover: (triggerEl?: HTMLElement | null) => void;
   // How calm or wild Shuffle runs, 0-1 (shown in the intensity button's tooltip).
@@ -93,7 +96,7 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
   const {
     onWordmarkClick,
     handleWavClick, isWavPressed, isAutoShuffleOn, isNewPresetPending,
-    autoShuffleIntervalSec, formatAutoShuffleInterval, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, openAutoShufflePopover, openExportPopover, openIntensityPopover, openRefinePopover, shuffleIntensity,
+    autoShuffleIntervalSec, formatAutoShuffleInterval, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, openAutoShufflePopover, openExportPopover, openIntensityPopover, openRefinePopover, toggleBrowse, isBrowseOpen, shuffleIntensity,
     exportAsPNG, toggleGifRecording, toggleFullscreenMode, isFinalizingGif, isRecordingGif,
     activeTab, setActiveTab, isMicActive, liveSubBassLevel, liveBassLevel, liveMidsLevel, liveTrebleLevel, audioEnergy,
     isRecording, isEncoding, encodingProgress, recordVideo,
@@ -124,7 +127,7 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
         above. Rendered at natural size and blown up as a whole so every
         button/icon/gap enlarges uniformly. */}
     <div
-      className="flex flex-col items-center gap-2 px-1 pt-0.5 pb-2 origin-top-left"
+      className="flex flex-col items-center gap-1.5 px-1 pt-0.5 pb-1.5 origin-top-left"
       style={{ transform: `scale(${DESKTOP_RAIL_SCALE})`, width: DESKTOP_RAIL_CONTENT_W }}
     >
       {/* Wordmark — click opens About. Stacked w/ā/v (rather than the
@@ -200,6 +203,9 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
 
       <RailSep />
 
+      <button onClick={toggleBrowse} aria-pressed={isBrowseOpen} title="Browse every scene (B)" aria-label="Browse" className={`${railBtnBase} ${isBrowseOpen ? 'bg-wav-active text-white' : 'text-white hover:bg-wav-hover'}`}>
+        <SquaresFour weight="regular" className={iconCls} />
+      </button>
       <button onClick={() => setActiveTab(activeTab === 'gradients' ? null : 'gradients')} title="Gradient (G)" aria-label="Gradient tab" className={tabBtnClass('gradients')}>
         <Gradient weight="regular" className={iconCls} />
       </button>

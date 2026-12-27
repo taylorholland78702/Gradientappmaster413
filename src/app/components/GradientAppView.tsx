@@ -20,6 +20,9 @@ import { NoticeToast } from './NoticeToast';
 import { RailPopouts } from './RailPopouts';
 import { WavHint } from './WavHint';
 import { AboutPanel } from './AboutPanel';
+
+// Loaded when it is first opened: it knows the address of every moving preview.
+const SceneBrowser = React.lazy(() => import('./SceneBrowser'));
 import type { AutoShuffleScope } from '../constants/autoShuffle';
 import type { ExportAspect, ExportSize } from '../constants/exportOptions';
 
@@ -307,6 +310,7 @@ export function GradientAppView(p: GradientAppViewParams) {
         intensityProps={{ shuffleIntensity, setShuffleIntensity, reduceFlash, setReduceFlash }}
         refineProps={{ blendProps, openRecord: () => { openOnVideo(); controlRailProps.openExportPopover(); }, makeVariations, pickVariation, isTaking: controlRailProps.isRecording || controlRailProps.isRecordingGif }}
         moreProps={{
+          openBrowse: controlRailProps.toggleBrowse,
           pickRecentLook,
           openPresets: () => controlRailProps.setActiveTab('presets'),
           openRefine: () => controlRailProps.openRefinePopover(),
@@ -316,6 +320,12 @@ export function GradientAppView(p: GradientAppViewParams) {
           shuffleIntensity, isAutoShuffleOn, autoShuffleIntervalSec,
         }}
       />
+
+      {controlRailProps.isBrowseOpen && (
+        <React.Suspense fallback={null}>
+          <SceneBrowser {...controlDrawerTabProps} isMobile={isMobile} left={railRect?.right ?? 0} onClose={controlRailProps.toggleBrowse} />
+        </React.Suspense>
+      )}
 
       <NoticeToast />
 

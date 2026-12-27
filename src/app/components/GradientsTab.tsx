@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { PicturePicker, type PictureSheet } from './PicturePicker';
 import gradientPictures from '../../assets/gradient-pictures.webp';
 import { GRADIENT_GROUPS, GRADIENT_PICTURE_COLUMNS, GRADIENT_PICTURE_ORDER } from '../constants/gradientGroups';
+import { chooseGradient } from '../utils/pickScene';
 import { MODE_PICTURE_COLUMNS, MODE_PICTURE_ORDER } from '../constants/modePictures';
 import { padY, useDrawnFlipped } from '../utils/drawnFlip';
 import { ArrowClockwise, ArrowCounterClockwise, CaretRight, Shuffle } from '@phosphor-icons/react';
@@ -364,13 +365,7 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
   // Which member of a merged gradient (Mesh: Soft / Flow, ...) was on last, so clicking the entry again
   // returns to it rather than always to the first.
   const lastFamilyMember = React.useRef<Record<string, GradientType>>({});
-  // Choosing a gradient starts it from its own best-looking setup, whatever the last one left behind.
-  const pickGradient = (t: GradientType) => {
-    setGradientType(t);
-    if (t === 'waves') setFieldSwirl(0);
-    else if (t === 'shapes') setShapesMode('polar-grid');
-    else if (t === 'windmill') { setWindmillMode('blades'); setWindmillRotations(1); setWindmillTightness(1); setWindmillThickness(40); }
-  };
+  const pickGradient = (t: GradientType) => chooseGradient(t, { setGradientType, setFieldSwirl, setShapesMode, setWindmillMode, setWindmillRotations, setWindmillTightness, setWindmillThickness });
   const currentFamily = familyOf(gradientType);
   if (currentFamily) lastFamilyMember.current[currentFamily.id] = gradientType;
 
