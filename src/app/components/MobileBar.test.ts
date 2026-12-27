@@ -48,9 +48,9 @@ describe('CaptureButton', () => {
   });
 });
 
-it('More lists the eight things that are not on the bar', () => {
-  const html = renderToStaticMarkup(createElement(MorePopout, { pickRecentLook: () => {}, openBrowse: () => {}, openPresets: noop, openIntensity: noop, openRefine: noop, openAutoShuffle: noop, toggleFullscreen: noop, openGestures: noop, openAbout: noop, shuffleIntensity: 0.5, isAutoShuffleOn: true, autoShuffleIntervalSec: 10 }));
-  expect([...html.matchAll(/font-semibold[^>]*>([^<]+)</g)].map(m => m[1])).toEqual(['Browse', 'Presets', 'Refine', 'Intensity', 'Auto Shuffle', 'Fullscreen', 'Gestures', 'About wāv']);
+it('More lists the nine things that are not on the bar', () => {
+  const html = renderToStaticMarkup(createElement(MorePopout, { pickRecentLook: () => {}, openBrowse: () => {}, openTimeline: () => {}, openPresets: noop, openIntensity: noop, openRefine: noop, openAutoShuffle: noop, toggleFullscreen: noop, openGestures: noop, openAbout: noop, shuffleIntensity: 0.5, isAutoShuffleOn: true, autoShuffleIntervalSec: 10 }));
+  expect([...html.matchAll(/font-semibold[^>]*>([^<]+)</g)].map(m => m[1])).toEqual(['Browse', 'Song timeline', 'Presets', 'Refine', 'Intensity', 'Auto Shuffle', 'Fullscreen', 'Gestures', 'About wāv']);
 });
 
 it('a video or a GIF can be started from Save & share, on a phone and on desktop', () => {

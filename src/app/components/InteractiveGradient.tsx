@@ -18,6 +18,8 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { useAudioReactivity } from '../hooks/useAudioReactivity';
 import { useVCRPlayback } from '../hooks/useVCRPlayback';
+import { useSongTimeline } from '../hooks/useSongTimeline';
+import { getTimeline, setTimelineOpen, useTimeline } from '../utils/songTimeline';
 import { useDisplaySync } from '../hooks/useDisplaySync';
 import { useUndoRedo } from '../hooks/useUndoRedo';
 import { useAutoShuffle } from '../hooks/useAutoShuffle';
@@ -579,7 +581,7 @@ export function InteractiveGradient() {
     audioContextRef,
     streamRef,
     handleFileUpload,
-    loadAudioFile,
+    loadAudioFile, listenToTrack,
     startMicVisualization,
     stopMicVisualization,
   } = audio;
@@ -1056,13 +1058,27 @@ export function InteractiveGradient() {
   });
   // While Auto Shuffle changes the look on a timer, leaving a look alone says nothing about it.
   shuffleLearning.paused = isAutoShuffleOn;
+  // The song timeline: looks and curves that follow the loaded track (utils/songTimeline.ts).
+  const { prepareTrack, trackStarted } = useSongTimeline({
+    audioRef, drawParamsDirtyRef, isRecording,
+    applyLook: (look) => {
+      if (isTrying()) return;
+      stopPlaylist(); setIsAutoShuffleOn(false);
+      forgetVariations(); forgetLookBlend();
+      // A look says whether sound was on when it was saved. Here it always is.
+      loadPreset({ id: look.id, name: look.name, data: { ...(look.data as PresetData), isAudioEnabled: true, isAudioReactive: true } });
+      void restoreClip(asClipRef(look.clip));
+      if (look.builtin) setIsAutoColor(false);
+    },
+  });
   const {
     exportSize, setExportSize, exportAspect, setExportAspect, videoSize, setVideoSize, videoTarget, setVideoTarget, takeLength, setTakeLength, audioOffset, setAudioOffset,
     copiedKey, copyText, currentPlayerUrl,
     savePreview, setSavePreview, exportAsPNG, saveWallpaper,
     startVideoTake, fadeIn, setFadeIn, fadeOut, setFadeOut, startTrackTake,
   } = useExportControls({
-    canvasRef, drawParamsDirtyRef, buildSnapshot, isRecording, toggleVCRRecording, audioRef, audioFile,
+    canvasRef, drawParamsDirtyRef, buildSnapshot, isRecording, toggleVCRRecording, audioRef, audioFile, trackStarted,
+    prepareTrack: async () => { listenToTrack(); await prepareTrack(); },
   });
   // Clicking the Auto Shuffle button opens this popover (on/off toggle +
   // interval slider) instead of directly toggling on/off — the interval
@@ -1312,7 +1328,7 @@ export function InteractiveGradient() {
   useFullscreenSync({ containerRef, setIsFullscreen });
   const toggleFullscreenMode = useFullscreenMode({ setIsControlsVisible, isControlsVisible });
 
-  useGlobalHotkeys({ toggleBrowse, shuffleAudiovisuals, gradientTypeRef, undoLastChange, redoLastChange, shuffleGradientType, randomizeEffects, setActiveTab, setIsControlsVisible, exportAsPNG: saveWallpaper, resetToDefaults, toggleVCRRecording: startVideoTake, toggleVCRPlayback, setVcrPlaybackSpeed, setRotationDirection, evolveWithFactor, setIsMultiFxMode, isAboutOpen, setIsAboutOpen, activeTab, isControlsVisible, toggleDisplayWindow, setIsAutoShuffleOn, toggleGifRecording, toggleFullscreenMode, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, applyGradientLook, goBack, goForward });
+  useGlobalHotkeys({ toggleBrowse, toggleTimeline: () => toggleTimeline(), shuffleAudiovisuals, gradientTypeRef, undoLastChange, redoLastChange, shuffleGradientType, randomizeEffects, setActiveTab, setIsControlsVisible, exportAsPNG: saveWallpaper, resetToDefaults, toggleVCRRecording: startVideoTake, toggleVCRPlayback, setVcrPlaybackSpeed, setRotationDirection, evolveWithFactor, setIsMultiFxMode, isAboutOpen, setIsAboutOpen, activeTab, isControlsVisible, toggleDisplayWindow, setIsAutoShuffleOn, toggleGifRecording, toggleFullscreenMode, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, applyGradientLook, goBack, goForward });
 
   useDrawerTouchScroll({ activeTab, drawerRef, isMobile });
 
@@ -1363,6 +1379,20 @@ export function InteractiveGradient() {
   const showBreakdown = () => { setActiveTab(null); setIsControlsVisible(false); setIsBreakdownOpen(true); };
   const closeBreakdown = () => { setIsBreakdownOpen(false); setIsControlsVisible(true); setActiveTab('effects'); };
   const breakdown = isBreakdownOpen ? { gradientName: getGradientDisplayName(gradientType), effects: activeEffects, drawParamsDirtyRef, isRecording, isEncoding, recordVideo: startVideoTake, onDone: closeBreakdown } : null;
+
+  // The song timeline sits under the picture. On a phone the bar steps aside for it; on a computer the panels stay usable beside it.
+  const isTimelineOpen = useTimeline().isOpen;
+  const toggleTimeline = () => {
+    const isOpening = !getTimeline().isOpen;
+    setAutoShufflePopoverAnchor(null); setIsAboutOpen(false); setIsBrowseOpen(false);
+    if (isMobile) { setActiveTab(null); setIsControlsVisible(!isOpening); } else setIsControlsVisible(true);
+    setTimelineOpen(isOpening);
+  };
+  const timeline = isTimelineOpen && (isMobile || isControlsVisible) ? {
+    isMobile, audioRef, listenToTrack, isRecording, isEncoding, startTrackTake: () => { void startTrackTake(); }, stopRecording: toggleVCRRecording,
+    gradientType, activeEffects, presets: savedPresets, getCurrentLook: () => buildSnapshot(), takePictureNow: () => takePicture(canvasRef.current) ?? undefined,
+    onFile: () => fileInputRef.current?.click(), onClose: toggleTimeline,
+  } : null;
 
   const controlDrawerTabProps = {
     effectAreas, setEffectAreas, paintArea, showBreakdown,
@@ -1478,7 +1508,7 @@ export function InteractiveGradient() {
     setSubBassMultiplier, setSubBassBeatSync,
     setBassBeatSync, setMidsBeatSync, setTrebleBeatSync,
     startMicVisualization, stopMicVisualization,
-    onAudioFileClick: handleAudioFileClick,
+    onAudioFileClick: handleAudioFileClick, toggleTimeline,
     setZoomBeatEnabled, setShakeBeatEnabled, setContrastBeatEnabled, setPaletteBeatEnabled,
   };
 
@@ -1488,7 +1518,7 @@ export function InteractiveGradient() {
   // instead of being covered. Built once here and placed on whichever side
   // matches the layout (left of canvas on desktop, below it on mobile).
   const controlRailProps = {
-    toggleBrowse, isBrowseOpen,
+    toggleBrowse, isBrowseOpen, toggleTimeline,
     onWordmarkClick: openAboutPanel,
     handleWavClick,
     isWavPressed,
@@ -1530,7 +1560,7 @@ export function InteractiveGradient() {
     <>
     <ShuffleMarkBar onShuffle={() => evolveWithFactor(1)} />
     <GradientAppView
-    areaPainter={areaPainter} breakdown={breakdown}
+    areaPainter={areaPainter} breakdown={breakdown} timeline={timeline}
     aboutDialogRef={aboutDialogRef} activeTab={activeTab} audioFile={audioFile} audioPanelActions={audioPanelActions}
     audioPanelState={audioPanelState} audioRef={audioRef} autoShuffleIntervalSec={autoShuffleIntervalSec} autoShufflePopoverAnchor={autoShufflePopoverAnchor}
     autoShufflePopoverRef={autoShufflePopoverRef} autoShuffleScope={autoShuffleScope} canvasRef={canvasRef} containerRef={containerRef}

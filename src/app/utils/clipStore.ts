@@ -8,7 +8,7 @@ interface ClipRecord { name: string; type: string; blob: Blob }
 
 export const MAX_CLIP_BYTES = 200 * 1024 * 1024;
 // Everything that can point at a clip. A clip is only thrown away when neither of these mentions it any more.
-const REFERENCE_KEYS = ['gradientPresets', 'wavShows'];
+const REFERENCE_KEYS = ['gradientPresets', 'wavShows', 'wavSongs'];
 
 export interface ClipBackend {
   get(id: string): Promise<ClipRecord | undefined>;

@@ -72,7 +72,7 @@ export const AudioParamPicker: React.FC<Props> = ({ value, onChange, gradientTyp
         onClick={() => (open ? close() : setOpen(true))}
         className="min-h-[var(--ctl-h)] w-full flex items-center justify-between gap-2 px-1.5 text-[10px] text-white bg-wav-field hover:bg-wav-hover transition-all"
       >
-        <span className="truncate text-left">{bindingLabel(value)}</span>
+        <span className="truncate text-left">{bindingLabel(value) || 'Choose a slider'}</span>
         <CaretDown weight="regular" className={`w-3 h-3 text-wav-text-3 flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
 

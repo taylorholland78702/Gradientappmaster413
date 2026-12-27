@@ -8,6 +8,7 @@ import type { CanvasDrawParams, DrawCtx, EffectCtx } from './canvasDrawTypes';
 import { useEffect, useRef } from 'react';
 import { cutArea } from './effects/areaMask';
 import { breakdownLive, breakdownWeight, drawBreakdownLabel } from '../utils/lookBreakdown';
+import { applySongCurves, songLive } from '../utils/songTimeline';
 import { liveAmount, liveWeight } from '../utils/lookBlend';
 import { getScratchCanvas } from '../utils/scratchCanvas';
 import type { GradientType } from '../constants/gradientEffects';
@@ -599,6 +600,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
       resolutionMultiplier: effectiveResolutionMultiplier,
     };
 
+    applySongCurves(drawCtx);
     if (audioBound) applyAudioBindings(drawCtx, audioBindings, boundLevels, modClock);
     setTileWallSource(drawCtx);
     // The styled-field clock (advanced in InteractiveGradient.tsx) scales its rate by
@@ -625,8 +627,9 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     // than before (moved up from just before the effects loop) so the
     // gradient-pipeline eligibility check below can peek at upcoming
     // effects' contexts before any of them, or the gradient, actually draws.
+    const songOverrides = songLive.on ? songLive.values : null;
     const audioBoundOverrides = audioBound
-      ? computeAudioBoundOverrides(params, audioBindings, { sub: audioSubBassLevel || 0, mids: audioMidsLevel || 0, treble: audioTrebleLevel || 0, energy: audioEnergy || 0 }, modClock)
+      ? computeAudioBoundOverrides(songOverrides ? { ...params, ...songOverrides } : params, audioBindings, { sub: audioSubBassLevel || 0, mids: audioMidsLevel || 0, treble: audioTrebleLevel || 0, energy: audioEnergy || 0 }, modClock)
       : null;
 
     // Builds the same per-effect context the old forEach built inline —
@@ -673,6 +676,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
         centerX, centerY, maxRadius, fitRadius, angleRad, cosAngle, sinAngle,
         displayWidth, displayHeight, putScaledImageData, getDisplayImageData, putLowResImageData,
         effectType, index, isFirstEffect, audioModulation, imageData,
+        ...songOverrides,
         ...audioBoundOverrides,
       };
       effectCtxCache.set(index, built);

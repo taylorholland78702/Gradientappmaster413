@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { CaretDown, Equalizer, Plus, Microphone, MicrophoneSlash, Shuffle, X } from '@phosphor-icons/react';
+import { CaretDown, Equalizer, Plus, Microphone, MicrophoneSlash, Shuffle, Waveform, X } from '@phosphor-icons/react';
 import { findSource, sourcesOf, paramGroups, bindingLabel } from '../constants/modulationTree';
 import { AudioParamPicker } from './AudioParamPicker';
 import type { AudioBinding } from '../hooks/state/useAudioBindingsState';
@@ -82,6 +82,7 @@ export interface AudioPanelActions {
   startMicVisualization: (deviceId?: string) => void;
   stopMicVisualization: () => void;
   onAudioFileClick: () => void;
+  toggleTimeline: () => void;
   setZoomBeatEnabled: (v: boolean) => void;
   setReduceFlash: (v: boolean) => void;
   setAudioHueDrift: (v: number) => void;
@@ -181,7 +182,7 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
     setAutoGainEnabled, setDepthLayerEnabled, setDepthLayerStrength, setBassMultiplier, setMidsMultiplier, setTrebleMultiplier,
     setSubBassMultiplier, setSubBassBeatSync,
     setBassBeatSync, setMidsBeatSync, setTrebleBeatSync,
-    startMicVisualization, stopMicVisualization, onAudioFileClick,
+    startMicVisualization, stopMicVisualization, onAudioFileClick, toggleTimeline,
     setZoomBeatEnabled, setShakeBeatEnabled, setContrastBeatEnabled, setPaletteBeatEnabled, setReduceFlash, setAudioHueDrift,
   } = actions;
 
@@ -271,6 +272,12 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
             <Plus weight="regular" className="w-4 h-4 flex-shrink-0" />
           </button>
         </div>
+      </div>
+
+      <div className="px-3 pb-2">
+        <button onClick={toggleTimeline} className={choice(false, 'w-full flex items-center justify-center gap-1.5')} title="Looks and slider curves that follow a song (T)">
+          <Waveform className="w-4 h-4" />Song timeline
+        </button>
       </div>
 
       {/* Mic errors (permission denied, no device, etc.) surfaced inline
