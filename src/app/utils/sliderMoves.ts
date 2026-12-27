@@ -58,7 +58,7 @@ const placeAt = (m: SliderMove, at: number) => {
 export const joinSec = (seconds: number): number => Math.min(0.6, seconds * 0.2);
 
 /**
- * While a looping video or GIF is made, every move runs a little faster or slower so that a whole number of repeats fits in the clip.
+ * While a looping video or GIF is made, every move and LFO runs a little faster or slower so that a whole number of repeats fits in the clip.
  * Otherwise its end and its start show the move at two different places, and the fade between them shows both.
  */
 const take: { sec: number; from: number; clock: (() => number) | null } = { sec: 0, from: 0, clock: null };
@@ -69,15 +69,20 @@ export function startMoveTake(sec: number, clock?: () => number): void {
   take.sec = sec;
   take.clock = clock ?? null;
 }
+/** The looping clip being made, if any: its length, when it started on moveClock, and how far into it we are. */
+export const loopTake = (): { sec: number; from: number; at: number } | null => (take.sec > 0 ? { sec: take.sec, from: take.from, at: moveClock() - take.from } : null);
 export function endMoveTake(): void { take.sec = 0; take.clock = null; }
+/** The whole number of repeats nearest to `fits`, so the speed changes least. Null when that would be more than twice as fast. */
+export function wholeRepeats(fits: number, least = 1): number | null {
+  const few = Math.floor(fits);
+  const n = Math.max(least, few > 0 && fits / few <= (few + 1) / fits ? few : few + 1);
+  return n > fits * 2 ? null : n;
+}
 /** How much faster a move runs in a clip of `sec` seconds. One that would have to go more than twice as fast keeps its own speed. */
 export function moveRate(m: SliderMove, sec: number): number {
   const cycle = m.end === 'swing' ? m.seconds * 2 : m.seconds;
-  const fits = sec / cycle, few = Math.floor(fits);
-  if (fits < 0.5) return 1;
-  // Whichever whole number changes the speed least.
-  const repeats = few > 0 && fits / few <= (few + 1) / fits ? few : few + 1;
-  return repeats / fits;
+  const fits = sec / cycle, repeats = wholeRepeats(fits);
+  return repeats === null ? 1 : repeats / fits;
 }
 
 /** Where the slider is between its lowest and highest recorded place, 0 to 1. `clock` is in seconds and only has to keep running. */

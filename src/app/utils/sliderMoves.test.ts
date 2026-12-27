@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { endMoveTake, joinSec, moveBand, moveClock, moveRate, startMoveTake, movePlace, moveValue, parseMove, recordMove, type SliderMove } from './sliderMoves';
-import { hasSoundlessSource, modLevel } from './modSources';
+import { hasSoundlessSource, LFO_SHAPES, LFO_SYNC_RATES, lfoBand, lfoSyncBand, modLevel } from './modSources';
 import { applyAudioBindings } from '../hooks/useCanvasDraw';
 import { compactLook } from './shareLink';
 import { sanitizeSnapshot } from './sanitizeSnapshot';
@@ -92,5 +92,37 @@ describe('a recorded slider move', () => {
     expect(moveClock()).toBeCloseTo(from + 2);
     endMoveTake();
     expect(Math.abs(moveClock() - (performance.timeOrigin + performance.now()) / 1000)).toBeLessThan(0.1);
+  });
+
+  it('brings every LFO back to where it began in a looping clip', () => {
+    for (const { id: shape } of LFO_SHAPES) for (const sec of [3, 5, 8, 10, 15]) {
+      const bands = [0.07, 0.25, 0.3, 0.9, 1.35, 7.7].map(hz => ({ band: lfoBand(shape, hz), perSec: hz }))
+        // 120 beats a minute, half a bar a second, until a tempo is heard.
+        .concat(LFO_SYNC_RATES.map(r => ({ band: lfoSyncBand(shape, r.cycles), perSec: r.cycles / 2 })));
+      for (const { band, perSec } of bands) {
+        if (sec * perSec < (shape === 'steps' ? 1 : 0.5)) continue;
+        let at = 0; const t0 = 1234.56;
+        const read = (t: number) => { at = t; return modLevel(band, quiet, t0 + t); };
+        startMoveTake(sec, () => at);
+        const early = [0, 0.13, 0.41, 0.77].map(read), late = [0, 0.13, 0.41, 0.77].map(t => read(t + sec));
+        const all = Array.from({ length: 400 }, (_, i) => read(i / 400 * sec));
+        endMoveTake();
+        // Square and Steps jump; a moment that lands right on a jump may fall on either side of it.
+        const off = late.filter((v, i) => Math.abs(v - early[i]) > 1e-3).length;
+        expect(off, `${band} in ${sec} s`).toBe(0);
+        expect(Math.max(...all) - Math.min(...all), `${band} in ${sec} s moves`).toBeGreaterThan(0.01);
+      }
+    }
+  });
+
+  it('starts a clip without a jump and leaves a very slow LFO alone', () => {
+    let at = 0;
+    const band = lfoBand('sine', 0.3), before = modLevel(band, quiet, 100);
+    startMoveTake(5, () => at);
+    expect(modLevel(band, quiet, 100)).toBeCloseTo(before);
+    const slow = lfoBand('sine', 0.02);
+    const during = modLevel(slow, quiet, 104);
+    endMoveTake();
+    expect(during).toBeCloseTo(modLevel(slow, quiet, 104));
   });
 });

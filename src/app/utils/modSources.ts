@@ -1,7 +1,7 @@
 import type { AudioBand } from '../hooks/state/useAudioBindingsState';
 import { getMidiValue, isMidiBand } from './midiBus';
 import { getCameraValue, isCameraBand } from './cameraSignals';
-import { isMoveBand, moveClock, movePlace, moveValue, parseMove } from './sliderMoves';
+import { isMoveBand, loopTake, wholeRepeats, moveClock, movePlace, moveValue, parseMove } from './sliderMoves';
 import { SNAPSHOT_LIMITS } from '../constants/snapshotLimits';
 import { audioMotion } from './audioMotion';
 
@@ -52,10 +52,11 @@ export const bandLabel = (band: string): string => {
 const stepHash = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
 // The LFO's value, 0 to 1, at `tSec` seconds on the clock.
-export function lfoValue(l: Lfo, tSec: number, bars = 0): number {
-  const ph = l.sync ? bars * l.sync : tSec * l.hz;
+export const lfoValue = (l: Lfo, tSec: number, bars = 0): number => lfoAt(l.shape, l.sync ? bars * l.sync : tSec * l.hz);
+// `ph` counts cycles.
+function lfoAt(shape: LfoShape, ph: number): number {
   const f = ph - Math.floor(ph);
-  switch (l.shape) {
+  switch (shape) {
     case 'sine': return 0.5 - 0.5 * Math.cos(f * Math.PI * 2);
     case 'tri': return f < 0.5 ? f * 2 : 2 - f * 2;
     case 'saw': return f;
@@ -93,7 +94,32 @@ export function modLevel(band: string, audio: Record<AudioBand, number>, tSec: n
   if (isCameraBand(band)) return getCameraValue(band);
   if (isMoveBand(band)) { const m = parseMove(band); return m ? movePlace(m, moveClock()) : 0; }
   const l = parseLfo(band);
-  return l ? lfoValue(l, tSec, l.sync ? barPosition(tSec) : 0) : 0;
+  if (!l) return 0;
+  const bars = l.sync ? barPosition(tSec) : 0;
+  return loopedLfo(l, tSec, bars) ?? lfoValue(l, tSec, bars);
+}
+
+// Where each LFO was when the looping clip being made began, and how many cycles it makes in it. Null: too slow to fit, so it runs as usual.
+let clipFrom = 0;
+const inClip = new Map<string, { start: number; cycles: number } | null>();
+function loopedLfo(l: Lfo, tSec: number, bars: number): number | null {
+  const clip = loopTake();
+  if (!clip) return null;
+  if (clip.from !== clipFrom) { clipFrom = clip.from; inClip.clear(); }
+  const perSec = l.sync ? l.sync * lastBpm / 240 : l.hz, key = `${l.shape}:${l.sync ? `b${l.sync}` : l.hz}`;
+  let run = inClip.get(key);
+  if (run === undefined) {
+    // One step would hold still for the whole clip, so Steps gets two at least.
+    const cycles = wholeRepeats(clip.sec * perSec, l.shape === 'steps' ? 2 : 1);
+    run = cycles === null ? null : { start: (l.sync ? bars * l.sync : tSec * l.hz) - clip.at / clip.sec * cycles, cycles };
+    inClip.set(key, run);
+  }
+  if (!run) return null;
+  const ph = run.start + clip.at / clip.sec * run.cycles;
+  if (l.shape !== 'steps') return lfoAt(l.shape, ph);
+  // Steps draws a new level each time; in a clip it comes back round to the ones it began with.
+  const first = Math.floor(run.start), step = Math.floor(ph) - first;
+  return stepHash(first + ((step % run.cycles) + run.cycles) % run.cycles);
 }
 /** What a recorded slider move adds to `base` to reach the value it was recorded at. Null for every other kind of band. */
 export function moveChange(band: string, key: string, base: number, amount: number): number | null {
