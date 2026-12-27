@@ -8,6 +8,7 @@ import type { CanvasDrawParams, DrawCtx, EffectCtx } from './canvasDrawTypes';
 import { useEffect, useRef } from 'react';
 import { cutArea } from './effects/areaMask';
 import { breakdownLive, breakdownWeight, drawBreakdownLabel } from '../utils/lookBreakdown';
+import { shapeOwner } from '../constants/styleShapeControls';
 import { applySongCurves, songLive } from '../utils/songTimeline';
 import { liveAmount, liveWeight } from '../utils/lookBlend';
 import { getScratchCanvas } from '../utils/scratchCanvas';
@@ -600,6 +601,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
       resolutionMultiplier: effectiveResolutionMultiplier,
     };
 
+    shapeOwner.type = gradientType ?? '';
     applySongCurves(drawCtx);
     if (audioBound) applyAudioBindings(drawCtx, audioBindings, boundLevels, modClock);
     setTileWallSource(drawCtx);

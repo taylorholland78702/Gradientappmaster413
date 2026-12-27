@@ -17,5 +17,7 @@ export const MODE_PICTURE_ORDER: Record<string, string[]> = {
   curtains: ['curtains', 'edge-glow', 'sprouts', 'curtainrain', 'dotmandala', 'slice', 'blinds', 'terrace', 'tullecurtain', 'crossstitch'],
   prism: ['prism', 'spectral', 'isoblocks', 'prismfold', 'scales', 'shards', 'crumple', 'skyline'],
   tunnel: ['tunnel', 'corridor', 'wormhole', 'horizon', 'linefield', 'wires', 'beadcorridor', 'hextunnel', 'contentcorridor', 'contentdrum'],
+  lasers: ['laserfans', 'lasersheets'],
+  clouds: ['cloudsunrise', 'cloudstorm'],
   glass: ['glass', 'mercury', 'discs', 'glassdrops', 'pearlblob', 'lenses', 'glassblob', 'bubblering', 'frost', 'glassbricks'],
 };

@@ -16,13 +16,16 @@
 // gradients each have one). On a device without WebGL2 these fall back to the
 // existing CPU Noise gradient — see _registry.ts — which is a graceful
 // degrade rather than a blank canvas.
-import { FULLSCREEN_VERT_SRC, JS_MOD_GLSL, colorMappingGLSL, linkProgram, drawFieldFullscreen, setColorUniforms, detectFieldGLSupport, DITHER_GLSL, setSizeUniform, getSharedFieldGL } from './glShared';
+import { FULLSCREEN_VERT_SRC, JS_MOD_GLSL, colorMappingGLSL, linkProgram, drawFieldFullscreen, setColorUniforms, detectFieldGLSupport, DITHER_GLSL, setSizeUniform, getSharedFieldGL, isGLExportMode, glFrameQuality } from './glShared';
 import type { DrawCtx } from '../canvasDrawTypes';
+import { thirdShapeRange } from '../../constants/styleShapeControls';
+import { SCENE_BODIES, VOLUME_SCENES, VOLUME_PIXEL_BUDGET, VOLUME_EXPORT_BUDGET, bindCloudNoise, budgetScale } from './scenes3d';
 import { audioSpectrum } from '../../utils/audioSpectrum';
 import { PICTURE_GRADIENTS } from '../../constants/pictureGradients';
 import { isMirrored } from '../../utils/cameraSource';
 
 export type StyleFieldId =
+  | 'laserfans' | 'lasersheets' | 'cloudsunrise' | 'cloudstorm'
   | 'smoke' | 'glass' | 'mesh' | 'mercury' | 'contour' | 'tunnel'
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
@@ -4502,6 +4505,7 @@ const STYLE_BODIES: Record<StyleFieldId, string> = {
   bands: BANDS,
   corridor: CORRIDOR,
   anemone: ANEMONE,
+  ...SCENE_BODIES,
   parasite: PARASITE,
   dandelion: DANDELION,
   wake: WAKE,
@@ -4715,16 +4719,25 @@ export function drawStyleFieldGL(id: StyleFieldId, P: DrawCtx): CanvasGradient |
   const scale = 3 * (fieldScale ?? 1) / Math.max(0.05, zoom ?? 1);
 
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+  // The cloud scenes walk a long way through a volume for every pixel, and are soft, so they fill only a corner of the canvas and are
+  // enlarged below.
+  const volume = VOLUME_SCENES.has(id);
+  const k = volume ? budgetScale(glCanvas.width, glCanvas.height, isGLExportMode() ? VOLUME_EXPORT_BUDGET : VOLUME_PIXEL_BUDGET * glFrameQuality() ** 2) : 1;
+  const w = Math.max(1, Math.round(glCanvas.width * k)), h = Math.max(1, Math.round(glCanvas.height * k));
+  gl.viewport(0, 0, w, h);
   gl.useProgram(program);
   setSizeUniform(gl, program, glCanvas.width, glCanvas.height);
+  if (volume) bindCloudNoise(gl, program);
   gl.uniform2f(gl.getUniformLocation(program, 'uCenter'), centerX, centerY);
   gl.uniform1f(gl.getUniformLocation(program, 'uScale'), scale);
   gl.uniform1f(gl.getUniformLocation(program, 'uTime'), time);
   // structuralSeed spans 0-1e6; wrapped so the hash noise keeps float precision.
   gl.uniform1f(gl.getUniformLocation(program, 'uA'), fieldShapeA ?? 1);
   gl.uniform1f(gl.getUniformLocation(program, 'uB'), fieldShapeB ?? 1);
-  gl.uniform1f(gl.getUniformLocation(program, 'uC'), fieldShapeC ?? 1);
+  // A strong reaction to sound can ask for more than the slider has. Lightning must not go past its brightest.
+  const cRange = thirdShapeRange('fieldShapeC', id);
+  const c = fieldShapeC ?? 1;
+  gl.uniform1f(gl.getUniformLocation(program, 'uC'), cRange ? Math.min(cRange.max, Math.max(cRange.min, c)) : c);
   gl.uniform1f(gl.getUniformLocation(program, 'uSwirl'), fieldSwirl ?? 0);
   gl.uniform1fv(gl.getUniformLocation(program, 'uSpec'), audioSpectrum.bands);
   gl.uniform1fv(gl.getUniformLocation(program, 'uWave'), audioSpectrum.wave);
@@ -4745,6 +4758,6 @@ export function drawStyleFieldGL(id: StyleFieldId, P: DrawCtx): CanvasGradient |
 
   ctx.fillStyle = '#000000';
   ctx.fillRect(0, 0, displayWidth, displayHeight);
-  ctx.drawImage(glCanvas, 0, 0, glCanvas.width, glCanvas.height, 0, 0, displayWidth, displayHeight);
+  ctx.drawImage(glCanvas, 0, glCanvas.height - h, w, h, 0, 0, displayWidth, displayHeight);
   return undefined;
 }

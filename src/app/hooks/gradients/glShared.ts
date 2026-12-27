@@ -257,7 +257,8 @@ export const FIELD_PIXEL_BUDGET = 4_200_000;
 export const HEAVY_FIELD_PIXEL_BUDGET = 2_600_000;
 const HEAVY_GRADIENTS = new Set(['julia', 'caustics', 'noise', 'marble', 'metaballs', 'voronoi', 'lava-lamp', 'embers', 'bokeh', 'waves', 'spectral', 'prism',
   // ranked slowest in the second performance audit
-  'globecraters', 'softcells', 'pastelmaze', 'flowlines', 'crumple', 'discs', 'bubblering', 'shells', 'cloth', 'beams', 'automata', 'particlering', 'mercury', 'satin', 'smoke', 'glassblob', 'specscope', 'starfield', 'constellation']);
+  'globecraters', 'softcells', 'pastelmaze', 'flowlines', 'crumple', 'discs', 'bubblering', 'shells', 'cloth', 'beams', 'automata', 'particlering', 'mercury', 'satin', 'smoke', 'glassblob', 'specscope', 'starfield', 'constellation',
+  'laserfans', 'lasersheets', 'cloudsunrise', 'cloudstorm']);
 // The slowest gradients overall (ranked in the performance audit). They may also drop below the display's native size
 // when frames are still slow after every normal step (see EMERGENCY_FLOORS in adaptiveQuality.ts).
 const SLOW_GRADIENTS = new Set([...HEAVY_GRADIENTS, 'iridescent', 'glass', 'contour', 'ring']);
@@ -296,6 +297,10 @@ let frameLogicalSize: { w: number; h: number } | null = null;
 // canvas's full backing size: no pixel budget and no adaptive downscale.
 let glExportMode = false;
 export function setGLExportMode(on: boolean) { glExportMode = on; }
+export const isGLExportMode = (): boolean => glExportMode;
+let frameQuality = 1;
+/** The quality controller's scale for this frame, 1 when the device keeps up. For gradients that set their own pixel budget. */
+export const glFrameQuality = (): number => frameQuality;
 
 export function beginGLFrame(args: {
   canvasWidth: number; canvasHeight: number; displayWidth: number; displayHeight: number; gradientType?: string | null;
@@ -316,6 +321,7 @@ export function beginGLFrame(args: {
   }
   const scale = glExportMode ? 1 : quality.update(lastFrameT ? now - lastFrameT : 0);
   lastFrameT = now;
+  frameQuality = scale;
 
   const budget = glExportMode ? Number.POSITIVE_INFINITY : HEAVY_GRADIENTS.has(key) ? HEAVY_FIELD_PIXEL_BUDGET : FIELD_PIXEL_BUDGET;
   const full = fieldRenderDims(canvasWidth, canvasHeight, displayWidth, displayHeight, budget);
