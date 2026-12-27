@@ -3,6 +3,8 @@ import { TAB_AUDIO_ID } from '../constants/audioInput';
 import { useState, useEffect, useCallback, useRef, type ChangeEvent } from 'react';
 import { getAudioSyncMs, subscribeAudioSync } from './useAudioSync';
 import { wireAnalysis, setDelayMs } from './audioSyncGraph';
+import { songShape } from '../utils/songAnalysis';
+import { setSong } from '../utils/songTimeline';
 
 // Standalone/mirror Display windows (?display=1) have no UI to show a mic
 // permission prompt or error against, and no reason to request mic access
@@ -228,30 +230,45 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
   useEffect(() => subscribeAudioSync(() => setDelayMs(syncDelayRef.current, audioContextRef.current, getAudioSyncMs())), []);
 
   // Functions
-  const initAudioContext = useCallback((source: HTMLAudioElement | MediaStream, connectToOutput: boolean = true) => {
-    if (!audioContextRef.current) {
-      const audioContext = new AudioContext();
-      audioContextRef.current = audioContext;
-
-      const analyser = audioContext.createAnalyser();
-      // 2048 gives ~21.5Hz/bin at 44.1kHz (vs 256's ~172Hz/bin) — fine enough
-      // resolution to actually isolate sub-bass/bass instead of cramming them
-      // into 2-3 coarse bins. smoothingTimeConstant=0 disables the analyser's
-      // own built-in smoothing since the app already does its own per-band EMA
-      // smoothing below — stacking both made everything feel sluggish.
+  // Sound from the loaded track. The browser lets an <audio> element be wired up only once, so its graph is kept for as long as the page is
+  // open: listening to the microphone and coming back to the track must find it as it was.
+  const fileGraphRef = useRef<{ el: HTMLAudioElement; context: AudioContext; analyser: AnalyserNode; delay: DelayNode } | null>(null);
+  const micAskRef = useRef(0);
+  // Closes whatever was listened to before, unless it is the track.
+  const closeUnlessTrack = (context: AudioContext | null) => { if (context && context !== fileGraphRef.current?.context) void context.close(); };
+  // The picture (and a video's sound) follows the loaded track from now on, not the microphone.
+  const listenToTrack = useCallback((): boolean => {
+    const el = audioRef.current;
+    if (!el) return false;
+    micAskRef.current += 1;
+    let graph = fileGraphRef.current;
+    if (!graph || graph.el !== el) {
+      const context = new AudioContext(), analyser = context.createAnalyser();
+      // 2048 gives ~21.5Hz/bin at 44.1kHz: fine enough to tell sub-bass from bass. The analyser's own smoothing is off since the app
+      // already smooths each band.
       analyser.fftSize = 2048;
       analyser.smoothingTimeConstant = 0;
-      analyserRef.current = analyser;
-      setAnalyserVersion(v => v + 1);
-
-      const audioSource = source instanceof HTMLAudioElement
-        ? audioContext.createMediaElementSource(source)
-        : audioContext.createMediaStreamSource(source);
-      sourceRef.current = audioSource;
-
       // Analysis hears the sound after the Sync delay; what plays goes straight to the speakers.
-      syncDelayRef.current = wireAnalysis(audioContext, audioSource, analyser, connectToOutput ? audioContext.destination : null, getAudioSyncMs());
+      const delay = wireAnalysis(context, context.createMediaElementSource(el), analyser, context.destination, getAudioSyncMs());
+      if (graph) void graph.context.close();
+      graph = fileGraphRef.current = { el, context, analyser, delay };
     }
+    void graph.context.resume();
+    if (audioContextRef.current !== graph.context) {
+      streamRef.current?.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
+      closeUnlessTrack(audioContextRef.current);
+      audioContextRef.current = graph.context;
+      analyserRef.current = graph.analyser;
+      syncDelayRef.current = graph.delay;
+      setDelayMs(graph.delay, graph.context, getAudioSyncMs());
+      setAnalyserVersion(v => v + 1);
+      setIsMicActive(false);
+      setMicError(null);
+    }
+    setIsAudioEnabled(true);
+    setIsAudioReactive(true);
+    return true;
   }, []);
 
   // Loads and plays an audio file, whether it came from the Upload button or was dropped on the page.
@@ -294,25 +311,24 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
           }
 
           setWaveformData(waveform);
+          setSong(file.name, duration, songShape(channelData, audioBuffer.sampleRate));
         } catch (error) {
           console.error('Error generating waveform:', error);
+          // It may still play: the timeline works without a waveform.
+          if (Number.isFinite(duration)) setSong(file.name, duration, { peaks: [], changes: [] });
         }
       });
 
       setTimeout(() => {
-        if (audioRef.current) {
-          initAudioContext(audioRef.current, true);
-          audioRef.current.play();
-          setIsAudioEnabled(true);
-          setIsAudioReactive(true);
-        }
+        if (listenToTrack()) void audioRef.current?.play().catch(() => { /* the browser wants a tap first: Play does it */ });
       }, 100);
     }
-  }, [initAudioContext]);
+  }, [listenToTrack]);
 
   const handleFileUpload = useCallback((e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) loadAudioFile(file);
+    e.target.value = '';
   }, [loadAudioFile]);
 
   // Acquires the NEW stream/context before tearing down any previous one
@@ -338,7 +354,8 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
     syncDelayRef.current = delay;
     setAnalyserVersion(v => v + 1);
     if (prevStream) prevStream.getTracks().forEach(track => track.stop());
-    if (prevContext) prevContext.close();
+    audioRef.current?.pause();
+    closeUnlessTrack(prevContext);
 
     setIsMicActive(true);
     setIsAudioEnabled(true);
@@ -370,11 +387,14 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
   const startMicVisualization = async (deviceId?: string) => {
     if (deviceId === TAB_AUDIO_ID) return startTabAudio();
     setMicError(null);
+    // A track loaded while the browser is still asking wins.
+    const ask = ++micAskRef.current;
     try {
       const constraints: MediaStreamConstraints = {
         audio: deviceId && deviceId !== 'default' ? { ...RAW_AUDIO, deviceId: { exact: deviceId } } : RAW_AUDIO,
       };
       const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      if (ask !== micAskRef.current) { stream.getTracks().forEach(track => track.stop()); return; }
 
       const devices = await navigator.mediaDevices.enumerateDevices();
       const audioInputs = devices.filter(d => d.kind === 'audioinput');
@@ -412,7 +432,7 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
     }
 
     if (audioContextRef.current) {
-      audioContextRef.current.close();
+      closeUnlessTrack(audioContextRef.current);
       audioContextRef.current = null;
     }
 
@@ -969,7 +989,7 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
     streamRef,
     musicIntensityRef,
     // Functions
-    initAudioContext,
+    listenToTrack,
     handleFileUpload,
     loadAudioFile,
     startMicVisualization,

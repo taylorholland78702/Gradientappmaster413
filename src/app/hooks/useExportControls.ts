@@ -19,8 +19,11 @@ type MiscState = ReturnType<typeof useMiscState>;
 // Everything behind the Save & share popout: PNG / video-take export and the
 // copy-to-clipboard share buttons, with their persisted settings.
 export function useExportControls({
-  canvasRef, drawParamsDirtyRef, buildSnapshot, isRecording, toggleVCRRecording, audioRef, audioFile,
+  canvasRef, drawParamsDirtyRef, buildSnapshot, isRecording, toggleVCRRecording, audioRef, audioFile, prepareTrack, trackStarted,
 }: {
+  /** Runs once the track is back at its start and before recording begins: the track must be what is heard, and its first look on screen. */
+  prepareTrack: () => Promise<void>;
+  trackStarted: () => void;
   audioRef: { current: HTMLAudioElement | null };
   audioFile: unknown;
   canvasRef: ReturnType<typeof useCanvasState>['canvasRef'];
@@ -263,9 +266,11 @@ export function useExportControls({
     audio.pause();
     audio.currentTime = 0;
     recordFade.inSec = fadeIn; recordFade.outSec = fadeOut; recordFade.totalSec = audio.duration; recordFade.clock = () => audio.currentTime;
+    await prepareTrack();
     await startVideoTake({ track: true });
     // Wait for the recorder to really be running, then let the track play; its end ends the take.
     for (let i = 0; i < 60 && !isRecordingNowRef.current; i++) await new Promise(r => setTimeout(r, 50));
+    trackStarted();
     if (!isRecordingNowRef.current) { clearRecordFade(); return; }
     const onEnded = () => { audio.removeEventListener('ended', onEnded); if (isRecordingNowRef.current) toggleVCRRecording(); };
     audio.addEventListener('ended', onEnded);

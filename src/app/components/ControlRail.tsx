@@ -27,6 +27,7 @@ export interface ControlRailProps {
   /** The scene browser: every gradient, effect and look, moving. */
   toggleBrowse: () => void;
   isBrowseOpen: boolean;
+  toggleTimeline: () => void;
   openRefinePopover: (triggerEl?: HTMLElement | null) => void;
   openIntensityPopover: (triggerEl?: HTMLElement | null) => void;
   // How calm or wild Shuffle runs, 0-1 (shown in the intensity button's tooltip).

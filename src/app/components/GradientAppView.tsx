@@ -11,7 +11,8 @@ import { VideoResultDialog, type VideoResult } from './VideoResultDialog';
 import type { ChangeEvent, ComponentProps, MouseEvent as ReactMouseEvent, MutableRefObject, SetStateAction, TouchEvent, WheelEvent } from 'react';
 import { BreakdownBar, type BreakdownBarProps } from './BreakdownBar';
 import { AreaPainter } from './AreaPainter';
-import { ControlDrawer } from './ControlDrawer';
+import { ControlDrawer, DESKTOP_DRAWER_SCALED_W } from './ControlDrawer';
+import type { SongTimelineProps } from './SongTimeline';
 import type { PopoverMode } from '../hooks/usePopoutAnchor';
 import type { SheetHeights } from '../utils/sheet';
 import { CaptureButton, MobileBar } from './MobileBar';
@@ -22,6 +23,7 @@ import { WavHint } from './WavHint';
 import { AboutPanel } from './AboutPanel';
 
 // Loaded when it is first opened: it knows the address of every moving preview.
+const SongTimeline = React.lazy(() => import('./SongTimeline'));
 const SceneBrowser = React.lazy(() => import('./SceneBrowser'));
 import type { AutoShuffleScope } from '../constants/autoShuffle';
 import type { ExportAspect, ExportSize } from '../constants/exportOptions';
@@ -40,6 +42,7 @@ export interface GradientAppViewParams {
   autoShuffleScope: "all" | "gradient" | "effects" | "colors";
   areaPainter: ComponentProps<typeof AreaPainter> | null;
   breakdown: BreakdownBarProps | null;
+  timeline: Omit<SongTimelineProps, 'left'> | null;
   canvasRef: MutableRefObject<HTMLCanvasElement>;
   containerRef: MutableRefObject<HTMLDivElement>;
   controlDrawerTabProps: ComponentProps<typeof ControlDrawer>['tabProps'];
@@ -310,7 +313,7 @@ export function GradientAppView(p: GradientAppViewParams) {
         intensityProps={{ shuffleIntensity, setShuffleIntensity, reduceFlash, setReduceFlash }}
         refineProps={{ blendProps, openRecord: () => { openOnVideo(); controlRailProps.openExportPopover(); }, makeVariations, pickVariation, isTaking: controlRailProps.isRecording || controlRailProps.isRecordingGif }}
         moreProps={{
-          openBrowse: controlRailProps.toggleBrowse,
+          openBrowse: controlRailProps.toggleBrowse, openTimeline: controlRailProps.toggleTimeline,
           pickRecentLook,
           openPresets: () => controlRailProps.setActiveTab('presets'),
           openRefine: () => controlRailProps.openRefinePopover(),
@@ -320,6 +323,12 @@ export function GradientAppView(p: GradientAppViewParams) {
           shuffleIntensity, isAutoShuffleOn, autoShuffleIntervalSec,
         }}
       />
+
+      {p.timeline && (
+        <React.Suspense fallback={null}>
+          <SongTimeline {...p.timeline} left={isMobile ? 0 : (railRect?.right ?? 0) + (activeTab ? DESKTOP_DRAWER_SCALED_W : 0)} />
+        </React.Suspense>
+      )}
 
       {controlRailProps.isBrowseOpen && (
         <React.Suspense fallback={null}>
