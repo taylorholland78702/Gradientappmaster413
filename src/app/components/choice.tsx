@@ -4,11 +4,12 @@ import type { ReactNode } from 'react';
 // hairline grid for long lists (Gradients, Effects). Both share .wav-choice for height, so the whole
 // app has one control height (24px desktop, 44px mobile; see index.css).
 //
-// Chips are square, 10px text, a black 25% resting fill and a white selected fill with black bold text.
+// Chips are square, 10px text and a faint resting fill. What is selected is lit and underlined in white (.wav-on in index.css), the
+// same mark in every list, tab row and chip row. Solid white is kept for the one button that finishes something.
 
 /** Class string for one chip. `layout` carries only placement (flex-1, shrink-0, min-w-0, ...). */
 export const choice = (active: boolean, layout = '') =>
-  `wav-choice px-1.5 text-[10px] transition-all ${layout} ${active ? 'bg-white text-black font-bold' : 'bg-wav-field text-white hover:bg-wav-hover'}`.replace(/\s+/g, ' ').trim();
+  `wav-choice px-1.5 text-[10px] transition-all ${layout} ${active ? 'wav-on' : 'bg-wav-field text-wav-text-2 hover:bg-wav-hover hover:text-white'}`.replace(/\s+/g, ' ').trim();
 
 export interface ChoiceOption<T extends string | number> {
   id: T;

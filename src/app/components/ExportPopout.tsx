@@ -56,7 +56,7 @@ export function ExportPopout({
   // Sideways there is little height, so the tabs and the button share a row.
   const isSideways = useIsSideways();
   const footer = (main: ReactNode) => (
-    <div className={`sticky bottom-0 z-10 -mx-3 -mb-3 ${isSideways ? 'px-3 py-2 grid grid-cols-2' : 'p-3 pt-2 flex flex-col'} gap-2 bg-black border-t border-wav-line-strong`}>
+    <div className={`sticky bottom-0 z-10 -mx-3 -mb-3 ${isSideways ? 'px-3 py-2 grid grid-cols-2' : 'p-3 pt-2 flex flex-col'} gap-2 bg-wav-surface border-t border-wav-line-strong`}>
       <ChoiceChips ariaLabel="What to save" options={SAVE_TABS} value={tab} onChange={setTab} />
       {main}
     </div>

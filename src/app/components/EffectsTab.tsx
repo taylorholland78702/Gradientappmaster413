@@ -475,7 +475,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
         {isMobile && (<>
           {headerSlot && createPortal(<>
             <button type="button" onClick={randomizeEffects} aria-label="Shuffle Effects" className="w-11 h-full flex items-center justify-center text-white"><Shuffle weight="regular" className="w-4 h-4" /></button>
-            <button type="button" onClick={toggleMulti} aria-pressed={isMultiFxMode} title="Stack more than one effect" className={`h-11 px-3 text-[11px] font-semibold ${isMultiFxMode ? 'bg-white text-black' : 'bg-wav-hover text-white'}`}>Multi</button>
+            <button type="button" onClick={toggleMulti} aria-pressed={isMultiFxMode} title="Stack more than one effect" className={`h-11 px-3 text-[11px] font-semibold ${isMultiFxMode ? 'wav-on' : 'bg-wav-hover text-white'}`}>Multi</button>
           </>, headerSlot)}
           <PicturePicker
             groupsLabel="Effect groups" groups={EFFECT_GROUPS} sheet={EFFECT_SHEET} labelOf={id => EFFECT_LABELS[id]}
@@ -496,7 +496,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
             <button
               onClick={toggleMulti}
               aria-pressed={isMultiFxMode}
-              className={`wav-choice flex-1 px-0.5 py-1.5 text-[10px] font-semibold transition-all whitespace-nowrap border-r border-wav-line-strong ${isMultiFxMode ? 'bg-white text-black font-bold' : 'text-white hover:bg-wav-hover'}`}
+              className={`wav-choice flex-1 px-0.5 py-1.5 text-[10px] font-semibold transition-all whitespace-nowrap border-r border-wav-line-strong ${isMultiFxMode ? 'wav-on' : 'text-white hover:bg-wav-hover'}`}
               title="Toggle Multi-FX (M)"
             >Multi</button>
             <button
@@ -508,7 +508,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
             <button
               onClick={() => { setActiveEffects([]); setIsMultiFxMode(false); }}
               aria-pressed={activeEffects.length === 0 && !isMultiFxMode}
-              className={`wav-choice flex-1 px-0.5 py-1.5 text-[10px] font-semibold transition-all whitespace-nowrap ${activeEffects.length === 0 && !isMultiFxMode ? 'bg-white text-black font-bold' : 'text-white hover:bg-wav-hover'}`}
+              className={`wav-choice flex-1 px-0.5 py-1.5 text-[10px] font-semibold transition-all whitespace-nowrap ${activeEffects.length === 0 && !isMultiFxMode ? 'wav-on' : 'text-white hover:bg-wav-hover'}`}
             >Reset</button>
           </div>
           {(() => {
@@ -541,7 +541,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                       onClick={() => pickEffect(effect.value)}
                       className={`wav-choice px-1 py-1.5 lg:py-1 text-[10px] transition-all whitespace-nowrap border-b border-wav-line-strong ${isLeftColumn ? 'border-r border-wav-line-strong' : ''} ${
                         isActive
-                          ? 'bg-white text-black font-bold'
+                          ? 'wav-on'
                           : isBlocked
                             ? 'text-wav-text-3 wav-disabled-text cursor-not-allowed'
                             : 'text-white hover:bg-wav-hover'

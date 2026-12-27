@@ -42,7 +42,7 @@ export function PictureTile({ id, label, sheet, isOn, onPick, blocked, badge, ic
         {isOn && <span className="absolute inset-0 border-[3px] border-white" />}
         {badge && <span title={badge.title} className={`absolute right-0 bottom-0 min-w-5 px-1 text-[10px] font-bold text-center ${isOn ? 'bg-white text-black' : 'bg-black text-white'}`}>{badge.text}</span>}
       </span>
-      <span className={`block truncate py-0.5 text-[11px] leading-4 ${isOn ? 'px-1 bg-white text-black font-bold' : 'text-white'}`}>{label}</span>
+      <span className={`block truncate py-0.5 text-[11px] leading-4 ${isOn ? 'px-1 wav-on' : 'text-white'}`}>{label}</span>
     </button>
   );
 }
@@ -141,7 +141,7 @@ export function PicturePicker({ groupsLabel, groups, sheet, labelOf, active, isF
 
   return (
     <div ref={rootRef} className="min-w-0">
-      <div role="group" aria-label={groupsLabel} className="sticky z-10 flex bg-black border-b border-wav-line-strong" style={{ top: SHEET_HEADER, height: CHIPS }}>
+      <div role="group" aria-label={groupsLabel} className="sticky z-10 flex bg-wav-surface border-b border-wav-line-strong" style={{ top: SHEET_HEADER, height: CHIPS }}>
         {back ? (<>
           <button type="button" onClick={back.onBack} className="flex items-center gap-1 pl-2 pr-3 text-[12px] font-semibold text-white"><CaretLeft weight="bold" className="w-4 h-4" />{back.label}</button>
           <span className="flex-1 self-center pr-3 text-right text-[12px] text-wav-text-2">{back.note}</span>
@@ -151,7 +151,7 @@ export function PicturePicker({ groupsLabel, groups, sheet, labelOf, active, isF
             type="button"
             aria-pressed={g.id === group}
             onClick={() => { setGroup(g.id); if (isFull) jumpTo(g.id); }}
-            className={`flex-auto px-1 text-[12px] font-semibold ${g.id === group ? 'bg-white text-black' : 'text-white'}`}
+            className={`flex-auto px-1 text-[12px] font-semibold ${g.id === group ? 'wav-on' : 'text-white'}`}
           >{g.label}</button>
         ))}
       </div>
@@ -165,7 +165,7 @@ export function PicturePicker({ groupsLabel, groups, sheet, labelOf, active, isF
           ))}
         </div>
         {onAdjust && active.length > 0 && (
-          <div className="sticky bottom-0 z-10 flex items-center justify-between gap-2 pl-3 bg-black border-t border-wav-line-strong">
+          <div className="sticky bottom-0 z-10 flex items-center justify-between gap-2 pl-3 bg-wav-surface border-t border-wav-line-strong">
             <span className="min-w-0 truncate text-[12px] text-white"><b>{labelOf(last)}{active.length > 1 ? ` + ${active.length - 1}` : ''}</b> is on</span>
             <button type="button" onClick={onAdjust} className="shrink-0 h-11 px-5 bg-white text-black text-[12px] font-bold">Adjust</button>
           </div>

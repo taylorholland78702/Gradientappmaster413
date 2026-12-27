@@ -1,5 +1,5 @@
 /* WĀV design tokens.
-   The panels are one dark material (black at 75%) with white text at three strengths, so the
+   The panels are one dark material (near-black, solid) with white text at three strengths, so the
    whole system is a handful of steps. Components use these as Tailwind utilities
    (text-wav-2, border-wav-line, bg-wav-field, ...) instead of picking an opacity each time.
    Replaces the default light theme that used to live here: nothing referenced it except the
@@ -15,18 +15,18 @@
   --radius: 0.625rem;
 }
 
-/* Steps. Text: primary is plain white. Lines: 20% for dividers and fields, 50% for list grids.
+/* Steps. Text: primary is plain white. Lines: 12% for dividers and fields, 20% for list grids and title bars.
    Fills: field = resting chip, cell or input; hover = any hover; active = selected rail icon;
    surface = every panel. */
 @theme static {
   --color-wav-text-2: rgb(255 255 255 / 0.8);
-  --color-wav-text-3: rgb(255 255 255 / 0.5);
-  --color-wav-line: rgb(255 255 255 / 0.2);
-  --color-wav-line-strong: rgb(255 255 255 / 0.5);
-  --color-wav-field: rgb(0 0 0 / 0.25);
-  --color-wav-hover: rgb(255 255 255 / 0.15);
-  --color-wav-active: rgb(255 255 255 / 0.25);
-  --color-wav-surface: rgb(0 0 0 / 0.75);
+  --color-wav-text-3: rgb(255 255 255 / 0.55);
+  --color-wav-line: rgb(255 255 255 / 0.12);
+  --color-wav-line-strong: rgb(255 255 255 / 0.2);
+  --color-wav-field: rgb(255 255 255 / 0.05);
+  --color-wav-hover: rgb(255 255 255 / 0.1);
+  --color-wav-active: rgb(255 255 255 / 0.18);
+  --color-wav-surface: #0e0e11;
   /* Status. One error colour (text, tinted banner fill and line), one for recording, one for ok. */
   --color-wav-error: #fca5a5;
   --color-wav-error-fill: rgb(239 68 68 / 0.1);

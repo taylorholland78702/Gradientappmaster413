@@ -118,7 +118,7 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
       aria-label="wāv controls"
       style={{ width: DESKTOP_RAIL_SCALED_W }}
       // Docked flush to the left edge, full height; scrolls inside itself on a short window.
-      className="flex-shrink-0 h-full pointer-events-auto bg-black overflow-y-auto overflow-x-hidden"
+      className="flex-shrink-0 h-full pointer-events-auto bg-wav-surface overflow-y-auto overflow-x-hidden"
     >
     {/* 1.3x scale wrapper — see DESKTOP_RAIL_SCALE comment
         above. Rendered at natural size and blown up as a whole so every

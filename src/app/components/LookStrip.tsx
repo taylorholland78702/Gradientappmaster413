@@ -32,7 +32,7 @@ function Thumb({ look, label, selected, onPick, getSource }: { look: PhotoLook; 
       aria-pressed={selected}
       aria-label={`${label} look`}
       title={label}
-      className={`flex flex-col items-stretch gap-0.5 p-0.5 rounded-sm transition-all ${selected ? 'bg-white text-black' : 'text-wav-text-2 hover:bg-wav-hover hover:text-white'}`}
+      className={`flex flex-col items-stretch gap-0.5 p-0.5 rounded-sm transition-all ${selected ? 'wav-on' : 'text-wav-text-2 hover:bg-wav-hover hover:text-white'}`}
     >
       <canvas ref={ref} width={TW} height={TH} className="w-full block bg-wav-field" />
       <span className="text-[9px] leading-none pb-0.5 truncate text-center">{label}</span>

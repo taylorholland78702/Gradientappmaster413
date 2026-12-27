@@ -1,11 +1,13 @@
 import { useEffect } from 'react';
 
-/** Draws a slider's track up to its thumb. */
+/** Draws a slider's track up to its thumb, from the left, or from zero on a slider that goes both ways. */
 export function fillSlider(el: HTMLInputElement): void {
   const min = Number(el.min) || 0;
   const max = Number(el.max) || 100;
-  const pct = ((Number(el.value) - min) / (max - min)) * 100;
-  el.style.setProperty('--slider-pct', `${Math.max(0, Math.min(100, pct))}%`);
+  const place = (v: number) => Math.max(0, Math.min(100, ((v - min) / (max - min)) * 100));
+  const at = place(Number(el.value)), from = min < 0 && max > 0 ? place(0) : 0;
+  el.style.setProperty('--slider-from', `${Math.min(from, at)}%`);
+  el.style.setProperty('--slider-pct', `${Math.max(from, at)}%`);
 }
 
 // Keeps the --slider-pct CSS variable in step with every range input so the fill tracks the thumb. Moved out of InteractiveGradient unchanged.

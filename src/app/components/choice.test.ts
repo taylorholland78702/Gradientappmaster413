@@ -15,10 +15,10 @@ describe('choice()', () => {
     }
   });
 
-  it('selected is white with black bold text, resting is the field fill with the shared hover fill', () => {
-    expect(choice(true)).toContain('bg-white text-black font-bold');
-    expect(choice(false)).toContain('bg-wav-field text-white hover:bg-wav-hover');
-    expect(choice(false)).not.toContain('font-bold');
+  it('selected is lit, resting is the field fill with the shared hover fill', () => {
+    expect(choice(true)).toContain('wav-on');
+    expect(choice(false)).toContain('bg-wav-field text-wav-text-2 hover:bg-wav-hover');
+    expect(choice(false)).not.toContain('wav-on');
   });
 
   it('only adds placement classes from the caller', () => {
