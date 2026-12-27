@@ -57,3 +57,7 @@ describe('snapshot limits', () => {
     }
   });
 });
+
+it('never renames an id that is in use: a look saved with it would open as something else', () => {
+  expect(FULL_GRADIENT_TYPES.filter(t => migrateId(t) !== t)).toEqual([]);
+});

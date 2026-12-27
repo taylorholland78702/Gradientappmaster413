@@ -89,8 +89,6 @@ export const ID_MIGRATIONS: Record<string, string> = {
   'halftone-screen': 'smoke',
   'soft': 'smoke',
   'aurora': 'curtains',
-  // Constellation was removed again soon after it was added; anything saved with it opens as Attractor.
-  'constellation': 'attractor',
   // Stack was removed; saved looks open as Angle, its closest remaining gradient.
   'stack': 'angle',
   // Flower and Raindrops were removed; saved looks open as the closest remaining gradient.
