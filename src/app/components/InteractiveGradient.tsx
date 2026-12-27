@@ -736,7 +736,9 @@ export function InteractiveGradient() {
   useSliderFill();
 
   // Auto color drifts the palette, so it waits while Shuffle is keeping the colors or a blend is moving them.
-  const isAutoColorLive = isAutoColor && !useHolds().has('colors') && !useLookBlendState().moving;
+  // (Both are read first: a hook after && is skipped when Auto color goes off, which crashes the app.)
+  const isKeepingColors = useHolds().has('colors'), isBlendMoving = useLookBlendState().moving;
+  const isAutoColorLive = isAutoColor && !isKeepingColors && !isBlendMoving;
   useRefMirrors({ animValuesRef, gradientColorsRef, gradientType, gridRotation, isAudioActiveRef, isAudioEnabled, isAudioReactive, isAutoColor: isAutoColorLive, isAutoColorRef, isAutoMode, isAutoModeRef, isMicActive, isVCRPlaying, isVCRPlayingRef, rotationDirection, rotationDirectionRef, setTargetColors, targetAngle, targetAngleRef, targetColors, targetColorsRef, targetZoom, targetZoomRef, tilingAnimTime, vcrPlaybackSpeed, vcrPlaybackSpeedRef, voronoiAnimTime });
 
   // Master animation RAF — lerps animated refs and calls drawRef imperatively.

@@ -52,8 +52,8 @@ describe('migrateIds (effect-only migrations)', () => {
     expect(migrateId('raindrops')).toBe('caustics');
   });
 
-  it('sends a removed Constellation to Attractor', () => {
-    expect(migrateId('constellation')).toBe('attractor');
+  it('keeps Constellation, which was removed once and has since come back', () => {
+    expect(migrateId('constellation')).toBe('constellation');
   });
 
   it('sends removed Hatch and Light Beam to Angle and Rays', () => {
