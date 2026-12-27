@@ -1,7 +1,10 @@
 import { isMoveBand } from '../utils/sliderMoves';
 import { useSliderMove } from '../hooks/useSliderMove';
-import { useContext, type ReactNode } from 'react';
-import { useLearn, ModCategoryCtx, BAND_LABELS, bindingColor, bindingLabel } from './LearnContext';
+import { useContext, useEffect, useRef, type ReactNode } from 'react';
+import { Equalizer } from '@phosphor-icons/react';
+import { useLearn, ModCategoryCtx, bindingColor, bindingLabel } from './LearnContext';
+import { firstReaction } from '../utils/firstReaction';
+import { boundNow } from '../utils/modSources';
 import { resolveParam } from '../utils/modResolve';
 import { percentRange, toPercent, fromPercent } from '../utils/sliderScale';
 
@@ -30,15 +33,14 @@ export function SliderRow({ label, title, param: paramProp, value, onChange, onN
   const shown = pct ? toPercent(value, pct) : value;
   const bounds = pct ? { min: 0, max: 100, step: 1 } : { min, max, step };
   const fromShown = (n: number) => (pct ? fromPercent(n, pct) : n);
-  // Audio "learn" binding: while a band is being learned, touching this row binds its setting to the band.
+  // What moves this slider besides a hand (see ReactionPanel).
   const learn = useLearn();
   const categories = useContext(ModCategoryCtx);
   const param = learn ? (paramProp ?? resolveParam(label, categories)) : null;
   const bound = param && learn ? learn.bindings.filter(b => b.param === param) : [];
-  const learning = !!learn?.band;
   const name = typeof label === 'string' ? label.replace(/:$/, '') : 'This control';
   // Recording a move: hold the slider, move it, let go. A slider that repeats a move stops when it is moved by hand.
-  const recording = learn?.band === 'move';
+  const recording = !!learn?.recording;
   const playing = bound.find(b => isMoveBand(b.band));
   const real = (v: number) => (convert ? convert.toReal(v) : v);
   const move = useSliderMove({
@@ -57,35 +59,58 @@ export function SliderRow({ label, title, param: paramProp, value, onChange, onN
     else if (playing) learn!.stopMove(param!);
     set(v);
   };
-  const onLearnTap = (e: React.SyntheticEvent) => {
-    if (!learn || !learn.band) return;
-    if (learn.band === 'move' && param) { if ((e.target as HTMLInputElement).type === 'range') move.begin(); return; }
+  // While a move is being recorded, holding the slider starts it; one that can't be recorded says so.
+  const onRecordTap = (e: React.SyntheticEvent) => {
+    if (param) { if ((e.target as HTMLInputElement).type === 'range') move.begin(); return; }
     e.preventDefault(); e.stopPropagation();
-    if (!param) { learn.setNotice(learn.band === 'move' ? `${name} can't be recorded` : `${name} can't follow audio`); return; }
-    const r = learn.toggle(param);
-    const src = BAND_LABELS[learn.band];
-    learn.setNotice(r === 'listening' ? `Move a knob or press a key for ${name}`
-      : r === 'added' ? (learn.band === 'lfo' ? `${name} now has an LFO` : `${name} now follows ${src}`)
-      : learn.band === 'lfo' ? `${name} no longer has an LFO` : `${name} no longer follows ${src}`);
+    learn!.setNotice(`${name} can't be recorded`);
   };
+  // Sliders in a gradient's or an effect's panel keep a place for the button, so their tracks line up when one has none.
+  const reacts = !!learn && categories.length > 0;
+  const row = useRef<HTMLDivElement>(null);
+  const openReaction = () => {
+    if (learn!.open?.param === param) { learn!.setOpen(null); return; }
+    if (!bound.length) learn!.setAll(prev => [...prev, firstReaction(param!)]);
+    learn!.setOpen({ param: param!, name, row: row.current?.getBoundingClientRect() });
+  };
+  // The dot on the track: where whatever moves the slider has it right now.
+  const dot = useRef<HTMLSpanElement>(null);
+  const follows = bound.length > 0 && !playing;
+  const placeOf = useRef<(v: number) => number>(() => 0);
+  placeOf.current = (v) => { const own = convert ? convert.fromReal(v) : v; return (own - Number(min)) / (Number(max) - Number(min)); };
+  useEffect(() => {
+    if (!follows || !param) return;
+    let raf = 0;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const at = boundNow[param];
+      if (dot.current && typeof at === 'number') { dot.current.style.left = `${Math.min(1, Math.max(0, placeOf.current(at))) * 100}%`; dot.current.style.opacity = '1'; }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [follows, param]);
   return (
     <div
-      onPointerDownCapture={learning ? onLearnTap : playing ? move.hold : undefined}
-      onClickCapture={learning && !(recording && param) ? (e) => { e.preventDefault(); e.stopPropagation(); } : undefined}
+      ref={row}
+      onPointerDownCapture={recording ? onRecordTap : playing ? move.hold : undefined}
+      onClickCapture={recording && !param ? (e) => { e.preventDefault(); e.stopPropagation(); } : undefined}
       data-slider-row
       data-param={learn ? param ?? '' : undefined}
-      className={`grid ${children ? 'grid-cols-[4.75rem_minmax(0,1fr)_3rem_auto]' : 'grid-cols-[4.75rem_minmax(0,1fr)_3rem]'} items-center gap-1 ${learning ? `cursor-pointer ${param ? 'outline outline-1 outline-[#a855f7]' : 'opacity-50'}` : ''}`} title={title}>
+      className={`grid items-center gap-1 ${recording ? `cursor-pointer ${param ? 'outline outline-1 outline-[#f87171]' : 'opacity-50'}` : ''}`}
+      style={{ gridTemplateColumns: `4.75rem minmax(0,1fr) 3rem${reacts ? ' 1.25rem' : ''}${children ? ' auto' : ''}` }} title={title}>
       <label className="text-[10px] text-white leading-[1.15]">
-        {bound.map(b => <span key={b.id} aria-label={`Follows ${bindingLabel(b.band)}`} title={`Follows ${bindingLabel(b.band)}`} className="inline-block w-1.5 h-1.5 rounded-full mr-0.5 align-middle" style={{ background: bindingColor(b.band) }} />)}
         {label}
       </label>
-      <input
-        ref={move.range}
-        type="range" min={bounds.min} max={bounds.max} step={bounds.step} value={showing}
-        onChange={(e) => change(fromShown(Number(e.target.value)), onChange)}
-        aria-label={typeof label === 'string' ? label.replace(/:$/, '') : undefined}
-        className="w-full min-w-0"
-      />
+      <div className="relative flex items-center min-w-0">
+        <input
+          ref={move.range}
+          type="range" min={bounds.min} max={bounds.max} step={bounds.step} value={showing}
+          onChange={(e) => change(fromShown(Number(e.target.value)), onChange)}
+          aria-label={typeof label === 'string' ? label.replace(/:$/, '') : undefined}
+          className="w-full min-w-0"
+        />
+        {follows && <span className="wav-live-track"><span ref={dot} style={{ background: bindingColor(bound[0].band), opacity: 0 }} /></span>}
+      </div>
       <input
         ref={move.number}
         type="number" min={bounds.min} max={bounds.max} step={bounds.step} value={showing}
@@ -94,6 +119,15 @@ export function SliderRow({ label, title, param: paramProp, value, onChange, onN
         onChange={(e) => change(fromShown(Number(e.target.value)), onNumberChange ?? onChange)}
         className="wav-slider-value text-[10px] text-white w-full min-w-0 text-right bg-wav-field border border-wav-line rounded px-1"
       />
+      {reacts && (param ? (
+        <button
+          onClick={openReaction} aria-pressed={bound.length > 0} aria-expanded={learn!.open?.param === param}
+          aria-label={bound.length ? `${name} follows ${bound.map(b => bindingLabel(b.band)).join(' and ')}. Change it` : `Make ${name} react`}
+          title={bound.length ? `Follows ${bound.map(b => bindingLabel(b.band)).join(' and ')}` : `Make ${name} react to sound, an LFO, MIDI or the camera`}
+          className={`relative wav-hit h-5 flex items-center justify-center ${learn!.open?.param === param ? 'bg-wav-active' : 'hover:bg-wav-hover'} ${bound.length ? '' : 'text-wav-text-3'}`}
+          style={bound.length ? { color: bindingColor(bound[0].band) } : undefined}
+        ><Equalizer weight={bound.length ? 'fill' : 'regular'} className="w-4 h-4" /></button>
+      ) : <span />)}
       {children}
     </div>
   );

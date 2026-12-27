@@ -13,6 +13,8 @@ interface Props {
   onChange: (key: string) => void;
   gradientType: string | null;
   activeEffects: readonly string[];
+  /** Starts with the list showing. */
+  startOpen?: boolean;
 }
 
 interface Entry { key: string; label: string; path: string }
@@ -27,8 +29,8 @@ const row = 'min-h-[var(--ctl-h)] w-full flex items-center justify-between gap-2
 const heading = 'px-1.5 pt-2 pb-0.5 text-[10px] text-wav-text-3';
 const caret = <CaretRight weight="bold" className="w-3 h-3 text-wav-text-3 flex-shrink-0" aria-hidden="true" />;
 
-export const AudioParamPicker: React.FC<Props> = ({ value, onChange, gradientType, activeEffects }) => {
-  const [open, setOpen] = useState(false);
+export const AudioParamPicker: React.FC<Props> = ({ value, onChange, gradientType, activeEffects, startOpen = false }) => {
+  const [open, setOpen] = useState(startOpen);
   const [query, setQuery] = useState('');
   const [path, setPath] = useState<string[]>([]);
 

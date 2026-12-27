@@ -1,5 +1,6 @@
 import { audioPitch, getPitchMode } from '../utils/audioPitch';
-import { modLevel, moveChange, hasSoundlessSource } from '../utils/modSources';
+import { eqCalm } from '../utils/eqReact';
+import { boundNow, moveSetting, hasSoundlessSource } from '../utils/modSources';
 import { getSwitchTransition, pushOffsets, PUSH_MS, growRadius, GROW_MS } from './useSwitchTransition';
 import { isFlashReduced } from './useReduceFlash';
 import type { CanvasDrawParams, DrawCtx, EffectCtx } from './canvasDrawTypes';
@@ -14,7 +15,7 @@ import { fillRadialGL } from './gradients/drawCanvasGradientGL';
 import { exportSizing as exportRender } from '../utils/exportSizing';
 import { smoothScale } from '../utils/smoothMode';
 import { beginGLFrame, setGLExportMode } from './gradients/glShared';
-import { resolveModulationKey, MODULATION_GAIN } from '../constants/modulatableParams';
+import { resolveModulationKey } from '../constants/modulatableParams';
 import { publishLiveSpeeds } from '../constants/liveSpeeds';
 import { canvasSizeScale, PIXEL_SIZED_SETTINGS } from '../utils/canvasScale';
 import { EFFECT_SPEED_KEYS, effectSpeedsLive } from '../constants/effectSpeeds';
@@ -132,10 +133,7 @@ export function applyAudioBindings(targetObj: object, bindings: { param: string;
     const key = resolveModulationKey(binding.param);
     const base = target[key];
     if (typeof base !== 'number') continue;
-    const change = moveChange(binding.band, key, own[key] ??= base, binding.amount);
-    if (change !== null) { target[key] = base + change; continue; }
-    const level = modLevel(binding.band, levels, tSec);
-    target[key] = base + level * binding.amount * (MODULATION_GAIN[binding.param] ?? 1);
+    target[key] = boundNow[binding.param] = moveSetting(binding, key, own[key] ??= base, base, levels, tSec);
   }
 }
 
@@ -154,12 +152,9 @@ function computeAudioBoundOverrides(baseObj: object, bindings: { param: string; 
     const key = resolveModulationKey(binding.param);
     const value = base[key];
     if (typeof value !== 'number') continue;
-    const change = moveChange(binding.band, key, value, binding.amount);
-    if (change !== null) { overrides[key] = (overrides[key] ?? value) + change; continue; }
-    const level = modLevel(binding.band, levels, tSec);
     // Several entries can share one target (every styled gradient's Scale ->
     // fieldScale); their contributions stack on the same base value.
-    overrides[key] = (overrides[key] ?? value) + level * binding.amount * (MODULATION_GAIN[binding.param] ?? 1);
+    overrides[key] = moveSetting(binding, key, value, overrides[key] ?? value, levels, tSec);
   }
   return overrides;
 }
@@ -580,6 +575,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     // Calm turns the picture's reaction to sound down, and slows the clocks the effects keep for themselves.
     const calmNow = getCalm();
     const calmAudioK = calmAudio(calmNow.audio);
+    eqCalm.amount = calmAudioK;
     const boundLevels = { sub: (audioSubBassLevel || 0) * calmAudioK, mids: (audioMidsLevel || 0) * calmAudioK, treble: (audioTrebleLevel || 0) * calmAudioK, energy: (audioEnergy || 0) * calmAudioK };
     // Bindings to an LFO (or any non-sound source) apply even with audio off; audio bands then read as zero.
     const modClock = performance.now() / 1000;

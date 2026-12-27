@@ -39,14 +39,14 @@ describe('SliderRow', () => {
   it('uses the same three-column grid for every row so tracks line up', () => {
     const a = html({ label: 'A:' });
     const b = html({ label: 'A much longer label:' });
-    const grid = (s: string) => s.match(/grid-cols-\[[^\]]+\]/)?.[0];
-    expect(grid(a)).toBe('grid-cols-[4.75rem_minmax(0,1fr)_3rem]');
+    const grid = (s: string) => s.match(/grid-template-columns:([^;"]+)/)?.[1];
+    expect(grid(a)).toBe('4.75rem minmax(0,1fr) 3rem');
     expect(grid(b)).toBe(grid(a));
   });
 
   it('adds a fourth column only when it has a trailing control', () => {
     const h = renderToStaticMarkup(createElement(SliderRow, { label: 'Intensity:', value: 1, onChange: noop }, createElement('button', null, 'x')));
-    expect(h).toContain('grid-cols-[4.75rem_minmax(0,1fr)_3rem_auto]');
+    expect(h).toContain('4.75rem minmax(0,1fr) 3rem auto');
     expect(h).toContain('<button>x</button>');
   });
 

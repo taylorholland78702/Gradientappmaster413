@@ -2,6 +2,8 @@ import type { AudioBand } from '../hooks/state/useAudioBindingsState';
 import { getMidiValue, isMidiBand } from './midiBus';
 import { getCameraValue, isCameraBand } from './cameraSignals';
 import { isMoveBand, loopTake, wholeRepeats, moveClock, movePlace, moveValue, parseMove } from './sliderMoves';
+import { eqValue, isEqBand } from './eqReact';
+import { MODULATABLE_PARAMS, MODULATION_GAIN } from '../constants/modulatableParams';
 import { SNAPSHOT_LIMITS } from '../constants/snapshotLimits';
 import { audioMotion } from './audioMotion';
 
@@ -12,15 +14,16 @@ import { audioMotion } from './audioMotion';
 export const AUDIO_BANDS: AudioBand[] = ['sub', 'mids', 'treble', 'energy'];
 export const isAudioBand = (band: string): band is AudioBand => (AUDIO_BANDS as string[]).includes(band);
 
-export type LfoShape = 'sine' | 'tri' | 'saw' | 'square' | 'steps';
+export type LfoShape = 'sine' | 'tri' | 'saw' | 'fall' | 'square' | 'steps';
 export const LFO_SHAPES: { id: LfoShape; label: string }[] = [
-  { id: 'sine', label: 'Sine' }, { id: 'tri', label: 'Triangle' }, { id: 'saw', label: 'Saw' }, { id: 'square', label: 'Square' }, { id: 'steps', label: 'Steps' },
+  { id: 'sine', label: 'Sine' }, { id: 'tri', label: 'Triangle' }, { id: 'saw', label: 'Rise' }, { id: 'fall', label: 'Fall' }, { id: 'square', label: 'Square' }, { id: 'steps', label: 'Steps' },
 ];
 export const LFO_MIN_HZ = 0.02;
 export const LFO_MAX_HZ = 8;
 
 // `sync` set means the LFO is locked to the music's tempo: it makes that many cycles per bar, instead of `hz` cycles a second.
-export interface Lfo { shape: LfoShape; hz: number; sync?: number }
+// `both` swings to either side of the slider's own place instead of away from it.
+export interface Lfo { shape: LfoShape; hz: number; sync?: number; both?: boolean }
 export const LFO_SYNC_RATES: { cycles: number; label: string }[] = [
   { cycles: 0.25, label: '4 bars' }, { cycles: 0.5, label: '2 bars' }, { cycles: 1, label: '1 bar' },
   { cycles: 2, label: '1/2 bar' }, { cycles: 4, label: '1 beat' }, { cycles: 8, label: '1/2 beat' },
@@ -29,17 +32,18 @@ const clampHz = (hz: number) => (Number.isFinite(hz) ? Math.min(LFO_MAX_HZ, Math
 // Rate steps are a little coarser the faster it goes, so the control feels even across 0.02 to 8 Hz.
 export const roundHz = (hz: number) => { const c = clampHz(hz); return c < 0.5 ? Math.round(c * 100) / 100 : c < 2 ? Math.round(c * 20) / 20 : Math.round(c * 10) / 10; };
 
-export function lfoBand(shape: LfoShape, hz: number): string { return `lfo:${shape}:${roundHz(hz)}`; }
-export function lfoSyncBand(shape: LfoShape, cycles: number): string { return `lfo:${shape}:b${cycles}`; }
+export function lfoBand(shape: LfoShape, hz: number, both = false): string { return `lfo:${shape}:${roundHz(hz)}${both ? ':both' : ''}`; }
+export function lfoSyncBand(shape: LfoShape, cycles: number, both = false): string { return `lfo:${shape}:b${cycles}${both ? ':both' : ''}`; }
 export function parseLfo(band: string): Lfo | null {
   if (!band.startsWith('lfo:')) return null;
-  const [, shape, rate] = band.split(':');
+  const [, shape, rate, way] = band.split(':');
+  const both = way === 'both' ? { both: true } : {};
   if (!LFO_SHAPES.some(s => s.id === shape)) return null;
   if (rate && rate.startsWith('b')) {
     const cycles = LFO_SYNC_RATES.find(r => r.cycles === Number(rate.slice(1)));
-    return cycles ? { shape: shape as LfoShape, hz: 0, sync: cycles.cycles } : null;
+    return cycles ? { shape: shape as LfoShape, hz: 0, sync: cycles.cycles, ...both } : null;
   }
-  return { shape: shape as LfoShape, hz: clampHz(Number(rate)) };
+  return { shape: shape as LfoShape, hz: clampHz(Number(rate)), ...both };
 }
 export const isLfoBand = (band: string): boolean => parseLfo(band) !== null;
 export const bandLabel = (band: string): string => {
@@ -60,6 +64,7 @@ function lfoAt(shape: LfoShape, ph: number): number {
     case 'sine': return 0.5 - 0.5 * Math.cos(f * Math.PI * 2);
     case 'tri': return f < 0.5 ? f * 2 : 2 - f * 2;
     case 'saw': return f;
+    case 'fall': return 1 - f;
     case 'square': return f < 0.5 ? 1 : 0;
     case 'steps': return stepHash(Math.floor(ph));
   }
@@ -90,6 +95,7 @@ export function barPosition(tSec: number): number {
 }
 export function modLevel(band: string, audio: Record<AudioBand, number>, tSec: number): number {
   if (isAudioBand(band)) return audio[band] ?? 0;
+  if (isEqBand(band)) return eqValue(band);
   if (isMidiBand(band)) return getMidiValue(band, tSec);
   if (isCameraBand(band)) return getCameraValue(band);
   if (isMoveBand(band)) { const m = parseMove(band); return m ? movePlace(m, moveClock()) : 0; }
@@ -130,6 +136,30 @@ export function moveChange(band: string, key: string, base: number, amount: numb
   const [min, max] = SNAPSHOT_LIMITS[key] ?? [-Infinity, Infinity];
   return (Math.min(max, Math.max(min, moveValue(m, lastMove.clock))) - base) * amount;
 }
+/** A setting's range on its slider, and what one unit of a binding's amount is worth in it. */
+export function paramSwing(param: string): { min: number; max: number; gain: number } {
+  const p = MODULATABLE_PARAMS.find(x => x.key === param);
+  return { min: p?.min ?? 0, max: p?.max ?? 1, gain: MODULATION_GAIN[param] ?? 1 };
+}
+/** A binding's amount as a share of the slider's range, in percent, and back. */
+export const amountToPercent = (param: string, amount: number): number => { const s = paramSwing(param); return Math.round(amount * s.gain / (s.max - s.min) * 100); };
+export const percentToAmount = (param: string, percent: number): number => { const s = paramSwing(param); return Number((percent / 100 * (s.max - s.min) / s.gain).toPrecision(5)); };
+
+/** The value of a setting once one more binding has moved it. `own` is the slider's value, `soFar` what earlier bindings made of it. */
+export function moveSetting(binding: { param: string; band: string; amount: number }, key: string, own: number, soFar: number, audio: Record<AudioBand, number>, tSec: number): number {
+  const change = moveChange(binding.band, key, own, binding.amount);
+  if (change !== null) return soFar + change;
+  const both = binding.band.endsWith(':both'), level = modLevel(binding.band, audio, tSec) - (both ? 0.5 : 0);
+  const next = soFar + level * binding.amount * (MODULATION_GAIN[binding.param] ?? 1);
+  // The four whole bands may push past the slider's ends, as the looks made with them expect. A window on the sound stays inside them,
+  // and nothing goes below the slider's lowest place.
+  if (isAudioBand(binding.band)) return next;
+  const { min, max } = paramSwing(binding.param), eq = isEqBand(binding.band);
+  return eq || both ? Math.min(Math.max(max, own), Math.max(Math.min(min, own), next)) : binding.amount < 0 ? Math.max(Math.min(min, own), next) : next;
+}
+/** Where each bound setting was in the last picture drawn, for the dot on its slider. */
+export const boundNow: Record<string, number> = {};
+
 /** When the picture last used a move. A paused picture holds its moves still, and their sliders with them. */
 export const lastMove = { clock: 0 };
 // Whether any binding listens to something other than sound, so the draw must apply bindings even with audio off.
