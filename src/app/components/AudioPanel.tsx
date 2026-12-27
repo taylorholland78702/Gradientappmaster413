@@ -22,7 +22,7 @@ import { useNoiseFloor } from '../hooks/useNoiseFloor';
 // Beat controls: off is a quiet outline, on is filled with the same purple as the top of the level meters, so a lit
 // control stands out without a wall of white blocks.
 const toggle = (on: boolean, layout = '') =>
-  `wav-choice px-1.5 text-[10px] transition-all ${layout} ${on ? 'bg-[#a855f7] text-white font-bold' : 'border border-wav-line bg-transparent text-wav-text-2 hover:bg-wav-hover'}`.replace(/\s+/g, ' ').trim();
+  `wav-choice px-1.5 text-[10px] transition-all ${layout} ${on ? 'wav-on' : 'bg-wav-field text-wav-text-2 hover:bg-wav-hover hover:text-white'}`.replace(/\s+/g, ' ').trim();
 
 export interface AudioPanelState {
   isMicActive: boolean;
@@ -355,8 +355,8 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
               <MidiControls />
               <div className="flex flex-col gap-2.5">
               <SliderRow label="Color drift" title="While sound plays, the palette slowly turns through the hues. Turn it down to keep your colors exactly as you chose them." value={audioHueDrift} onChange={setAudioHueDrift} min={0} max={1} step={0.01} />
-              <SliderRow label="Noise floor" title="Steady background sound (room tone, a fan, a hissy mic) is ignored, so the picture settles in quiet passages and still moves on music, beats and voices. Raise it until a quiet room goes still." value={noiseFloor} onChange={setNoiseFloorValue} min={0} max={1} step={0.01} />
-              <SliderRow label="Sync delay" title="If the picture moves before you hear the sound (Bluetooth speakers or headphones, a TV, AirPlay), raise this until they line up. It can only delay the picture, never move it earlier." value={syncMs} onChange={setSyncMs} min={0} max={AUDIO_SYNC_MAX_MS} step={10} />
+              <SliderRow rest={0} label="Noise floor" title="Steady background sound (room tone, a fan, a hissy mic) is ignored, so the picture settles in quiet passages and still moves on music, beats and voices. Raise it until a quiet room goes still." value={noiseFloor} onChange={setNoiseFloorValue} min={0} max={1} step={0.01} />
+              <SliderRow rest={0} label="Sync delay" title="If the picture moves before you hear the sound (Bluetooth speakers or headphones, a TV, AirPlay), raise this until they line up. It can only delay the picture, never move it earlier." value={syncMs} onChange={setSyncMs} min={0} max={AUDIO_SYNC_MAX_MS} step={10} />
               </div>
             </>)}
 

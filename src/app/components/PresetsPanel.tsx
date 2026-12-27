@@ -345,13 +345,13 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
               <div className="flex gap-1 text-[10px]">
                 <button
                   onClick={() => { setEmailMode('signin'); clearAuthError(); }}
-                  className={`wav-choice px-2 py-0.5 transition-all ${emailMode === 'signin' ? 'bg-white text-black font-bold' : 'text-wav-text-3 hover:text-white'}`}
+                  className={`wav-choice px-2 py-0.5 transition-all ${emailMode === 'signin' ? 'wav-on' : 'text-wav-text-3 hover:text-white'}`}
                 >
                   Sign in
                 </button>
                 <button
                   onClick={() => { setEmailMode('signup'); clearAuthError(); }}
-                  className={`wav-choice px-2 py-0.5 transition-all ${emailMode === 'signup' ? 'bg-white text-black font-bold' : 'text-wav-text-3 hover:text-white'}`}
+                  className={`wav-choice px-2 py-0.5 transition-all ${emailMode === 'signup' ? 'wav-on' : 'text-wav-text-3 hover:text-white'}`}
                 >
                   Sign up
                 </button>
@@ -394,9 +394,9 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
     // the drawer wrapped this component.
     <div ref={rootRef} className="w-full">
       {isMobile && (
-        <div role="group" aria-label="Presets sections" className="sticky z-10 -mx-1.5 flex h-11 bg-black border-b border-wav-line-strong" style={{ top: SHEET_HEADER }}>
+        <div role="group" aria-label="Presets sections" className="sticky z-10 -mx-1.5 flex h-11 bg-wav-surface border-b border-wav-line-strong" style={{ top: SHEET_HEADER }}>
           {PHONE_VIEWS.map(v => (
-            <button key={v.id} type="button" aria-pressed={v.id === view} onClick={() => setView(v.id)} className={`flex-1 text-[12px] font-semibold ${v.id === view ? 'bg-white text-black' : 'text-white'}`}>{v.label}</button>
+            <button key={v.id} type="button" aria-pressed={v.id === view} onClick={() => setView(v.id)} className={`flex-1 text-[12px] font-semibold ${v.id === view ? 'wav-on' : 'text-white'}`}>{v.label}</button>
           ))}
         </div>
       )}

@@ -61,7 +61,7 @@ const LooksMenuInner: React.FC<LooksMenuProps> = ({ gradientName, looks, gradien
   }, [looks, gradientColors]);
 
   const rowClass = (isActive: boolean) =>
-    `wav-tap w-full flex items-center gap-2 px-2 py-1.5 text-[10px] text-left transition-all ${isActive ? 'bg-white text-black font-bold' : 'text-white hover:bg-wav-hover'}`;
+    `wav-tap w-full flex items-center gap-2 px-2 py-1.5 text-[10px] text-left transition-all ${isActive ? 'wav-on' : 'text-white hover:bg-wav-hover'}`;
 
   return (
     <div ref={rootRef} className="relative w-full">

@@ -73,7 +73,7 @@ function RecordMoveButton({ isMobile }: { isMobile: boolean }) {
   return (
     <button
       onClick={() => { learn.setOpen(null); learn.setRecording(!on); }} aria-pressed={on} aria-label="Record a slider move" title="Record a slider move: it repeats what you do to it"
-      className={`absolute top-0 h-full flex items-center justify-center ${isMobile ? 'right-11 w-11' : 'right-0 w-10'} ${on ? 'bg-white text-black' : 'text-white hover:bg-wav-hover'}`}
+      className={`absolute top-0 h-full flex items-center justify-center ${isMobile ? 'right-11 w-11' : 'right-0 w-10'} ${on ? 'wav-on' : 'text-white hover:bg-wav-hover'}`}
     ><Record weight={on ? 'fill' : 'regular'} className="w-4 h-4" /></button>
   );
 }
@@ -172,7 +172,7 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
         top by 30% of however far you'd scrolled. Sized by hand to match what the
         scale would have made it. */}
     <div
-      className={`flex items-center justify-center sticky top-0 border-b border-wav-line-strong z-10 ${isMobile ? 'bg-black' : 'bg-wav-surface'}`}
+      className={`flex items-center justify-center sticky top-0 border-b border-wav-line-strong z-10 bg-wav-surface`}
       style={isMobile ? { height: SHEET_HEADER, paddingTop: 8 } : { padding: `${6 * DESKTOP_DRAWER_SCALE}px ${12 * DESKTOP_DRAWER_SCALE}px` }}
     >
       <span className="text-white font-semibold" style={{ fontSize: isMobile ? 15 : 15 * DESKTOP_DRAWER_SCALE }}>{TAB_LABELS[activeTab]}</span>
@@ -187,7 +187,7 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
       </>)}
       {(activeTab === 'gradients' || activeTab === 'effects' || activeTab === 'color') && <RecordMoveButton isMobile={isMobile} />}
     </div>
-    <div className="sticky z-10 bg-black" style={{ top: isMobile ? SHEET_HEADER : 30 * DESKTOP_DRAWER_SCALE }}><RecordBanner />
+    <div className="sticky z-10 bg-wav-surface" style={{ top: isMobile ? SHEET_HEADER : 30 * DESKTOP_DRAWER_SCALE }}><RecordBanner />
       {isMobile && (activeTab === 'effects' || activeTab === 'gradients') && (
         <div ref={setSettingsSlot} data-panel-scroll className="wav-sheet-settings wav-on-black overflow-y-auto overflow-x-hidden border-b border-wav-line-strong empty:border-0" style={pinnedStyle} />
       )}

@@ -5,6 +5,7 @@ import { Equalizer } from '@phosphor-icons/react';
 import { useLearn, ModCategoryCtx, bindingColor, bindingLabel } from './LearnContext';
 import { firstReaction } from '../utils/firstReaction';
 import { boundNow } from '../utils/modSources';
+import { createDoubleTap, restingValue } from '../utils/restingValues';
 import { resolveParam } from '../utils/modResolve';
 import { percentRange, toPercent, fromPercent } from '../utils/sliderScale';
 
@@ -12,7 +13,7 @@ import { percentRange, toPercent, fromPercent } from '../utils/sliderScale';
 // tracks start at the same x and end at the same x whichever tab the row is in.
 // A slider that moves in fractions shows 0-100 (see utils/sliderScale.ts); the value it reads and writes keeps its real units.
 // Sizes: label 4.75rem (a long label wraps to two lines), value 3rem. Mobile sizing comes from .wav-mobile rules in index.css.
-export function SliderRow({ label, title, param: paramProp, value, onChange, onNumberChange, min, max, step, convert, children }: {
+export function SliderRow({ label, title, param: paramProp, value, onChange, onNumberChange, min, max, step, convert, rest: restProp, children }: {
   label: ReactNode;
   title?: string;
   // The audio setting this slider drives, when its label cannot say so (the styled gradients' two shape sliders).
@@ -23,6 +24,8 @@ export function SliderRow({ label, title, param: paramProp, value, onChange, onN
   onNumberChange?: (value: number) => void;
   // For a slider whose places are not the setting's own values: how to get from one to the other.
   convert?: { toReal: (shown: number) => number; fromReal: (value: number) => number };
+  // Where a double-click puts it, for a row that is not one of the picture's settings (those are known already).
+  rest?: number;
   // Extra control that sits after the value box (Duotone's randomise button).
   children?: ReactNode;
   min?: number | string;
@@ -58,6 +61,17 @@ export function SliderRow({ label, title, param: paramProp, value, onChange, onN
     if (recording) move.add(real(v));
     else if (playing) learn!.stopMove(param!);
     set(v);
+  };
+  // Double-click or double-tap the track or the name: back to where the setting starts. A small mark shows the place.
+  const start = restingValue(param), rest = restProp ?? (start === undefined ? undefined : convert ? convert.fromReal(start) : start);
+  const lo = Number(min ?? 0), hi = Number(max ?? 100);
+  const restAt = rest === undefined || rest < lo || rest > hi || hi <= lo ? null : (rest - lo) / (hi - lo);
+  const moved = restAt !== null && Math.abs(value - rest!) > (hi - lo) / 200;
+  // Counted as it goes down and answered as it lifts, when the slider has already jumped to the finger. (A touched slider sends no click.)
+  const isSecondTap = useRef(createDoubleTap()), again = useRef(false);
+  const tap = restAt === null || recording ? {} : {
+    onPointerDown: (e: React.PointerEvent) => { again.current = isSecondTap.current(e.clientX, e.clientY, e.timeStamp); },
+    onPointerUp: () => { if (again.current) { again.current = false; change(rest!, onChange); } },
   };
   // While a move is being recorded, holding the slider starts it; one that can't be recorded says so.
   const onRecordTap = (e: React.SyntheticEvent) => {
@@ -97,11 +111,12 @@ export function SliderRow({ label, title, param: paramProp, value, onChange, onN
       data-slider-row
       data-param={learn ? param ?? '' : undefined}
       className={`grid items-center gap-1 ${recording ? `cursor-pointer ${param ? 'outline outline-1 outline-[#f87171]' : 'opacity-50'}` : ''}`}
-      style={{ gridTemplateColumns: `4.75rem minmax(0,1fr) 3rem${reacts ? ' 1.25rem' : ''}${children ? ' auto' : ''}` }} title={title}>
-      <label className="text-[10px] text-white leading-[1.15]">
+      style={{ gridTemplateColumns: `4.75rem minmax(0,1fr) 3rem${reacts ? ' 1.25rem' : ''}${children ? ' auto' : ''}` }} title={title ?? (restAt !== null ? 'Double-click to reset' : undefined)}>
+      <label {...tap} className={`text-[10px] leading-[1.15] select-none ${moved ? 'text-white' : 'text-wav-text-2'}`}>
         {label}
       </label>
-      <div className="relative flex items-center min-w-0">
+      <div className="relative flex items-center min-w-0" {...tap}>
+        {restAt !== null && <span aria-hidden="true" className="wav-rest-track"><span style={{ left: `${restAt * 100}%` }} /></span>}
         <input
           ref={move.range}
           type="range" min={bounds.min} max={bounds.max} step={bounds.step} value={showing}
@@ -117,7 +132,7 @@ export function SliderRow({ label, title, param: paramProp, value, onChange, onN
         title={pct ? `Actual value ${Number(value.toFixed(4))}` : undefined}
         aria-label={typeof label === 'string' ? `${label.replace(/:$/, '')} value` : undefined}
         onChange={(e) => change(fromShown(Number(e.target.value)), onNumberChange ?? onChange)}
-        className="wav-slider-value text-[10px] text-white w-full min-w-0 text-right bg-wav-field border border-wav-line rounded px-1"
+        className={`wav-slider-value text-[10px] w-full min-w-0 text-right tabular-nums px-1 ${moved ? 'text-white' : 'text-wav-text-2'}`}
       />
       {reacts && (param ? (
         <button

@@ -52,8 +52,8 @@ function SoundTab({ band, onChange, onListen, onFile }: { band: string; onChange
       { id: 'hit', label: 'Each hit', title: 'Jumps on every hit in the window, then falls back' },
       { id: 'level', label: 'The level', title: 'Rises and falls with how loud the window is' },
     ]} />
-    <SliderRow label="Attack ms:" title="How long it takes to get there. 0 is instant." value={r.attack} onChange={(attack) => set({ attack })} min={0} max={ATTACK_MAX_MS} step={5} />
-    <SliderRow label="Release ms:" title="How long it takes to fall back" value={r.release} onChange={(release) => set({ release })} min={RELEASE_MIN_MS} max={RELEASE_MAX_MS} step={10} />
+    <SliderRow label="Attack ms:" title="How long it takes to get there. 0 is instant." rest={NEW_REACTION.attack} value={r.attack} onChange={(attack) => set({ attack })} min={0} max={ATTACK_MAX_MS} step={5} />
+    <SliderRow label="Release ms:" title="How long it takes to fall back" rest={NEW_REACTION.release} value={r.release} onChange={(release) => set({ release })} min={RELEASE_MIN_MS} max={RELEASE_MAX_MS} step={10} />
   </>);
 }
 
@@ -197,7 +197,7 @@ export function ReactionPanel({ isMobile, drawerRef, onListen, onFile }: { isMob
   return createPortal(
     <div
       ref={panel} role="dialog" aria-label={`What moves ${open.name}`} tabIndex={-1} data-reaction-panel
-      className={`fixed z-50 overflow-y-auto bg-black border border-wav-line outline-none ${isMobile ? 'wav-mobile wav-reaction' : ''}`}
+      className={`fixed z-50 overflow-y-auto bg-wav-surface border border-wav-line outline-none ${isMobile ? 'wav-mobile wav-reaction' : ''}`}
       style={{ ...place, minHeight: tall || undefined }}
     >
       <div style={isMobile ? undefined : { zoom: POPOVER_SCALE }}>
@@ -215,7 +215,7 @@ export function ReactionPanel({ isMobile, drawerRef, onListen, onFile }: { isMob
           {kind === 'camera' && <CameraTab band={b!.band} onChange={change} />}
           {kind === 'move' && <MoveTab band={b && sourceKind(b.band) === 'move' ? b.band : null} onChange={change} />}
           {kind !== 'off' && kind !== 'move' && (
-            <SliderRow label="Amount %:" title="How far it moves, as a share of the slider. Below zero it moves the other way." value={percent} onChange={(v) => edit({ amount: percentToAmount(param, v) })} min={-100} max={100} step={1} />
+            <SliderRow label="Amount %:" title="How far it moves, as a share of the slider. Below zero it moves the other way." rest={NEW_AMOUNT} value={percent} onChange={(v) => edit({ amount: percentToAmount(param, v) })} min={-100} max={100} step={1} />
           )}
           {kind === 'sound' && (() => { const r = parseEq(b!.band) ?? WHOLE_BANDS[b!.band]; return r && <p className="text-[10px] text-wav-text-3">Hears {hzLabel(r.lo)} to {hzLabel(r.hi)}. Drag the window, or an edge to resize it.</p>; })()}
         </div>

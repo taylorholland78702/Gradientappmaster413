@@ -23,7 +23,7 @@ export const MobileBar = forwardRef<HTMLElement, MobileBarProps>(function Mobile
   const holds = useHolds();
   const icon = 'w-[22px] h-[22px]';
   const btn = (active: boolean) =>
-    `relative h-[52px] min-w-0 flex flex-col items-center justify-center gap-0.5 transition-colors ${active ? 'bg-white text-black font-bold' : 'text-white active:bg-wav-hover'}`;
+    `relative h-[52px] min-w-0 flex flex-col items-center justify-center gap-0.5 transition-colors ${active ? 'wav-on' : 'text-white active:bg-wav-hover'}`;
   const label = (text: string) => <span className="text-[9px] leading-none">{text}</span>;
   const tab = (id: 'gradients' | 'effects' | 'color' | 'audio', text: string, glyph: React.ReactNode) => (
     <button onClick={() => setActiveTab(activeTab === id ? null : id)} aria-label={`${text} tab`} aria-pressed={activeTab === id} className={btn(activeTab === id)}>
@@ -35,7 +35,7 @@ export const MobileBar = forwardRef<HTMLElement, MobileBarProps>(function Mobile
       ref={ref}
       data-role="panel"
       aria-label="wāv controls"
-      className="wav-mobile flex-shrink-0 w-full pointer-events-auto bg-black grid grid-cols-6"
+      className="wav-mobile flex-shrink-0 w-full pointer-events-auto bg-wav-surface grid grid-cols-6"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       <button onClick={p.handleWavClick} aria-label={holds.size ? `Shuffle, keeping ${holdsLabel(holds)}` : 'Shuffle to a new look'} className={btn(p.isWavPressed)}>
@@ -54,7 +54,7 @@ export const MobileBar = forwardRef<HTMLElement, MobileBarProps>(function Mobile
         className={btn(isMoreOpen)}
       >
         <DotsThree weight="bold" className={icon} />{label('More')}
-        {p.isAutoShuffleOn && <span aria-hidden="true" className={`absolute top-2 right-3 w-1.5 h-1.5 rounded-full ${isMoreOpen ? 'bg-black' : 'bg-white'}`} />}
+        {p.isAutoShuffleOn && <span aria-hidden="true" className={`absolute top-2 right-3 w-1.5 h-1.5 rounded-full bg-white`} />}
       </button>
     </nav>
   );

@@ -15,7 +15,7 @@ export function PedalKnobs() {
         aria-pressed={on}
         onClick={() => { if (!on && midi.status !== 'ready') void enableMidi(); learn.setAll(prev => toggleKnobTemplate(prev, PEDAL_KNOBS, Date.now())); }}
         title="Binds a MIDI controller's first three knobs (CC 21, 22, 23) to Bias, Gain and Feedback. Re-learn or remove them in the Audio panel."
-        className={`wav-choice text-[11px] transition-all ${on ? 'bg-white text-black font-semibold' : 'bg-wav-field text-white'}`}
+        className={`wav-choice text-[11px] transition-all ${on ? 'wav-on' : 'bg-wav-field text-white'}`}
       >{on ? 'Three knobs mapped (CC 21–23)' : 'Map three MIDI knobs'}</button>
       <span className="text-[10px] text-wav-text-3">Turns on MIDI input. Each knob is an ordinary binding, so it can be re-learned in the Audio panel.</span>
     </div>

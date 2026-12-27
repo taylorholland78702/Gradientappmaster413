@@ -431,7 +431,7 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
         {/* One Speed for every animated gradient. */}
         {(STYLE_FIELD_GRADIENT_TYPES.includes(gradientType) || ANIMATED_GRADIENTS.includes(gradientType)) && (
           <div className="w-full flex flex-col gap-2 px-1.5 py-1">
-            <SliderRow label="Speed:" title="How fast the gradient animates. The [ and ] keys step it too." value={vcrPlaybackSpeed} onChange={setVcrPlaybackSpeed} min="0.1" max="4" step="0.1" />
+            <SliderRow rest={1} label="Speed:" title="How fast the gradient animates. The [ and ] keys step it too." value={vcrPlaybackSpeed} onChange={setVcrPlaybackSpeed} min="0.1" max="4" step="0.1" />
           </div>
         )}
         {gradientType === 'grid' && (
@@ -914,7 +914,7 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
                       aria-pressed={active}
                       className={`wav-choice px-1 py-1.5 lg:py-1 text-[10px] capitalize transition-all whitespace-nowrap border-b border-wav-line-strong ${!isLastColumn ? 'border-r border-wav-line-strong' : ''} ${
                         active
-                          ? 'bg-white text-black font-bold'
+                          ? 'wav-on'
                           : 'text-white hover:bg-wav-hover'
                       }`}
                     >

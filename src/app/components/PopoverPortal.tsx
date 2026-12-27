@@ -53,7 +53,7 @@ export function PopoverPortal({ anchor, popoverRef, isMobile, title, icon, onClo
           matches the drawers' (15px semibold, hairline underneath). */}
       <div style={isMobile ? undefined : { zoom: POPOVER_SCALE }}>
         <div
-          className={`sticky top-0 z-10 flex items-center justify-center gap-2 border-b border-wav-line-strong ${isMobile ? 'bg-black text-white' : 'bg-wav-surface'}`}
+          className="sticky top-0 z-10 flex items-center justify-center gap-2 border-b border-wav-line-strong bg-wav-surface text-white"
           style={isMobile ? { height: 44 } : { padding: '6px 12px' }}
         >
           {icon}

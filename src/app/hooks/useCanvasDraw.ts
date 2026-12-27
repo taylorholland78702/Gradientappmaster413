@@ -1,4 +1,5 @@
 import { audioPitch, getPitchMode } from '../utils/audioPitch';
+import { noteRestingValues } from '../utils/restingValues';
 import { eqCalm } from '../utils/eqReact';
 import { boundNow, moveSetting, hasSoundlessSource } from '../utils/modSources';
 import { getSwitchTransition, pushOffsets, PUSH_MS, growRadius, GROW_MS } from './useSwitchTransition';
@@ -210,6 +211,7 @@ export type { CanvasDrawParams };
 export { exportRender };
 
 export function useCanvasDraw(params: CanvasDrawParams) {
+  noteRestingValues(params);
   const lastSecondRef = useRef<string | null>(null);
   const {
     isMobile,
