@@ -1084,6 +1084,17 @@ export function InteractiveGradient() {
   // but a real "present in the layout, absent from the painted/hit-tested
   // page" case — a portal sidesteps the whole ancestor-clipping chain.
   const { popoverMode, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, autoShufflePopoverRef, openAutoShufflePopover, openExportPopover, openIntensityPopover, openRefinePopover, openMorePopover, openGesturesPopover, openAboutPanel } = usePopoutAnchor({ panelRef, isMobile, activeTab, setActiveTab, setIsAboutOpen });
+  // The scene browser covers the picture and the drawer beside the rail. Any other panel opening, or the controls being hidden, closes it.
+  const [isBrowseOpen, setIsBrowseOpen] = useState(false);
+  const toggleBrowse = () => {
+    setAutoShufflePopoverAnchor(null); setIsAboutOpen(false); setIsControlsVisible(true);
+    setIsBrowseOpen(open => !open);
+  };
+  const tabWhenLooked = useRef(activeTab);
+  useEffect(() => {
+    if (tabWhenLooked.current !== activeTab || autoShufflePopoverAnchor || isAboutOpen || !isControlsVisible) setIsBrowseOpen(false);
+    tabWhenLooked.current = activeTab;
+  }, [activeTab, autoShufflePopoverAnchor, isAboutOpen, isControlsVisible]);
   // Undo to previous state (up to 10 levels)
   // Apply a snapshot's values to live state (shared by undo and redo)
 
@@ -1301,7 +1312,7 @@ export function InteractiveGradient() {
   useFullscreenSync({ containerRef, setIsFullscreen });
   const toggleFullscreenMode = useFullscreenMode({ setIsControlsVisible, isControlsVisible });
 
-  useGlobalHotkeys({ shuffleAudiovisuals, gradientTypeRef, undoLastChange, redoLastChange, shuffleGradientType, randomizeEffects, setActiveTab, setIsControlsVisible, exportAsPNG: saveWallpaper, resetToDefaults, toggleVCRRecording: startVideoTake, toggleVCRPlayback, setVcrPlaybackSpeed, setRotationDirection, evolveWithFactor, setIsMultiFxMode, isAboutOpen, setIsAboutOpen, activeTab, isControlsVisible, toggleDisplayWindow, setIsAutoShuffleOn, toggleGifRecording, toggleFullscreenMode, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, applyGradientLook, goBack, goForward });
+  useGlobalHotkeys({ toggleBrowse, shuffleAudiovisuals, gradientTypeRef, undoLastChange, redoLastChange, shuffleGradientType, randomizeEffects, setActiveTab, setIsControlsVisible, exportAsPNG: saveWallpaper, resetToDefaults, toggleVCRRecording: startVideoTake, toggleVCRPlayback, setVcrPlaybackSpeed, setRotationDirection, evolveWithFactor, setIsMultiFxMode, isAboutOpen, setIsAboutOpen, activeTab, isControlsVisible, toggleDisplayWindow, setIsAutoShuffleOn, toggleGifRecording, toggleFullscreenMode, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, applyGradientLook, goBack, goForward });
 
   useDrawerTouchScroll({ activeTab, drawerRef, isMobile });
 
@@ -1477,6 +1488,7 @@ export function InteractiveGradient() {
   // instead of being covered. Built once here and placed on whichever side
   // matches the layout (left of canvas on desktop, below it on mobile).
   const controlRailProps = {
+    toggleBrowse, isBrowseOpen,
     onWordmarkClick: openAboutPanel,
     handleWavClick,
     isWavPressed,

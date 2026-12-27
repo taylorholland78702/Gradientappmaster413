@@ -5,7 +5,6 @@ import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Image, Shuffle, TextT } from '@phosphor-icons/react';
 import { type EffectType } from '../constants/gradientEffects';
-import { costOf, totalCost, MULTI_FX_COST_BUDGET } from '../constants/effectCost';
 import { EFFECTS_UI_LIST, EFFECT_LABELS } from '../constants/effectRegistry';
 import { EffectSection, EffectOrderCtx } from './EffectSection';
 import { EffectAreaCtx } from './EffectAreaRow';
@@ -14,6 +13,7 @@ import { moveItem } from '../utils/moveItem';
 import { EMOJI_PICKER_CATEGORIES, isEmojiRenderable, pickRandomEmojiSet } from '../constants/emojiPicker';
 import { SliderRow } from './SliderRow';
 import { PicturePicker, type PictureSheet } from './PicturePicker';
+import { afterEffectPress, isOverBudget } from '../utils/pickScene';
 import effectPictures from '../../assets/effect-pictures.webp';
 import { EFFECT_GROUPS, PICTURE_COLUMNS, PICTURE_ORDER } from '../constants/effectGroups';
 import { AngleDial } from './AngleDial';
@@ -442,8 +442,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
     for (const key of Object.keys(values)) setters[key]?.(values[key]);
   };
 
-  const wouldExceedBudget = (id: EffectType) => isMultiFxMode && !activeEffects.includes(id)
-    && totalCost(activeEffects) + costOf(id) > MULTI_FX_COST_BUDGET;
+  const wouldExceedBudget = (id: EffectType) => isOverBudget(id, activeEffects, isMultiFxMode);
   // Phones: the tapped effect's own settings come into view in the pinned area.
   const tappedRef = useRef<EffectType | null>(null);
   const pickEffect = (id: EffectType) => {
@@ -452,9 +451,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
     tappedRef.current = id;
     // Turning Emoji on draws a fresh random set each time.
     if (id === 'emoji' && !isActive) setEmojiChars(pickRandomEmojiSet(5));
-    if (isMultiFxMode) setActiveEffects(isActive ? activeEffects.filter(e => e !== id) : [...activeEffects, id]);
-    // One at a time: the only active effect turns off, any other replaces what is on.
-    else setActiveEffects(isActive && activeEffects.length === 1 ? [] : [id]);
+    setActiveEffects(afterEffectPress(id, activeEffects, isMultiFxMode));
   };
   useLayoutEffect(() => {
     const id = tappedRef.current;

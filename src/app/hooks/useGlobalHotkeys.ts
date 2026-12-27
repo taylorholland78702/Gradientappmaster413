@@ -11,7 +11,7 @@ export interface GlobalHotkeyParams {
   shuffleAudiovisuals: Action; gradientTypeRef: MutableRefObject<GradientType>;
   undoLastChange: Action; redoLastChange: Action; shuffleGradientType: Action; randomizeEffects: Action;
   exportAsPNG: Action; resetToDefaults: Action; toggleVCRRecording: Action; toggleVCRPlayback: Action;
-  toggleDisplayWindow: Action; toggleGifRecording: Action; toggleFullscreenMode: Action; goBack: Action; goForward: Action;
+  toggleBrowse: Action; toggleDisplayWindow: Action; toggleGifRecording: Action; toggleFullscreenMode: Action; goBack: Action; goForward: Action;
   evolveWithFactor: (factor: number) => void;
   applyGradientLook: (look: GradientLook) => void;
   setActiveTab: Dispatch<SetStateAction<TabId | null>>; activeTab: TabId | null;
@@ -27,7 +27,7 @@ export interface GlobalHotkeyParams {
 // Global keyboard shortcuts. Moved out of InteractiveGradient unchanged; the handlers and flags it
 // reacts to come in as one object and keep the same effect dependencies.
 export function useGlobalHotkeys(p: GlobalHotkeyParams) {
-  const { shuffleAudiovisuals, gradientTypeRef, undoLastChange, redoLastChange, shuffleGradientType, randomizeEffects, setActiveTab, setIsControlsVisible, exportAsPNG, resetToDefaults, toggleVCRRecording, toggleVCRPlayback, setVcrPlaybackSpeed, setRotationDirection, evolveWithFactor, setIsMultiFxMode, isAboutOpen, setIsAboutOpen, activeTab, isControlsVisible, toggleDisplayWindow, setIsAutoShuffleOn, toggleGifRecording, toggleFullscreenMode, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, applyGradientLook, goBack, goForward } = p;
+  const { toggleBrowse, shuffleAudiovisuals, gradientTypeRef, undoLastChange, redoLastChange, shuffleGradientType, randomizeEffects, setActiveTab, setIsControlsVisible, exportAsPNG, resetToDefaults, toggleVCRRecording, toggleVCRPlayback, setVcrPlaybackSpeed, setRotationDirection, evolveWithFactor, setIsMultiFxMode, isAboutOpen, setIsAboutOpen, activeTab, isControlsVisible, toggleDisplayWindow, setIsAutoShuffleOn, toggleGifRecording, toggleFullscreenMode, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, applyGradientLook, goBack, goForward } = p;
   // Which Look the L key lands on next, per press (not tied to which chip is highlighted).
   const lookIndexRef = useRef(-1);
 
@@ -78,6 +78,10 @@ export function useGlobalHotkeys(p: GlobalHotkeyParams) {
           e.preventDefault();
           if (e.shiftKey) shuffleAudiovisuals();
           else setActiveTab(prev => prev === 'audio' ? null : 'audio');
+          break;
+        case 'b': case 'B':
+          e.preventDefault();
+          if (!IS_DISPLAY_MODE) toggleBrowse();
           break;
         case 'c': case 'C':
           e.preventDefault();

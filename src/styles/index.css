@@ -575,3 +575,9 @@ input[type="number"] {
 .wav-mobile .wav-live-track > span { width: 10px; height: 10px; margin: -5px 0 0 -5px; box-shadow: 0 0 0 1.5px #000; }
 /* The reaction panel leaves room for the picture above it, so its rows sit a little closer. */
 .wav-mobile.wav-reaction { --ctl-h: 36px; }
+
+/* The scene browser's tiles. The star shows on the tile being pointed at, and stays once it is on; a finger can't point, so there it always shows. */
+.wav-scene { content-visibility: auto; contain-intrinsic-size: auto 176px auto 134px; }
+.wav-scene-star { width: 36px; height: 36px; opacity: 0; filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 1px #000); transition: opacity 120ms; }
+.wav-scene:hover .wav-scene-star, .wav-scene-star:focus-visible, .wav-scene-star.is-on { opacity: 1; }
+@media (hover: none) { .wav-scene-star { width: 44px; height: 44px; opacity: 1; } }
