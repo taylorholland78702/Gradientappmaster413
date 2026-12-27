@@ -35,8 +35,7 @@ import {
   type ColorRGB, type GradientType, type EffectType,
   DEFAULT_COLORS,
   migrateId, migrateIds,
-  GRADIENT_DISPLAY_NAMES,
-  STYLE_FIELD_GRADIENT_TYPES } from '../constants/gradientEffects';
+  GRADIENT_DISPLAY_NAMES } from '../constants/gradientEffects';
 import { STYLE_SHAPE_CONTROLS } from '../constants/styleShapeControls';
 import { useAngleState } from '../hooks/state/useAngleState';
 import { useAsciiState } from '../hooks/state/useAsciiState';
@@ -1456,18 +1455,13 @@ export function InteractiveGradient() {
     subBassMultiplier, subBassBeatSync, liveSubBassLevel,
     zoomBeatEnabled, shakeBeatEnabled, contrastBeatEnabled, paletteBeatEnabled,
     audioBindings, gradientType, activeEffects,
-    quickBindKeys: (() => {
-      // Styled gradients register '<camelId>Scale' / '<camelId>Speed' in MODULATABLE_PARAMS.
-      const id = gradientType.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
-      return STYLE_FIELD_GRADIENT_TYPES.includes(gradientType) ? { scale: `${id}Scale`, speed: `${id}Speed` } : null;
-    })(),
   };
   const audioPanelActions = {
+    setAudioBindings,
     setReduceFlash, setAudioHueDrift,
     setSelectedAudioDeviceId, setIsAudioControlsOpen, setMicError,
     setMasterSensitivity, setAutoGainEnabled, setDepthLayerEnabled, setDepthLayerStrength, setBassMultiplier, setMidsMultiplier, setTrebleMultiplier,
     setReactionSmoothing,
-    setAudioBindings,
     setSubBassMultiplier, setSubBassBeatSync,
     setBassBeatSync, setMidsBeatSync, setTrebleBeatSync,
     startMicVisualization, stopMicVisualization,

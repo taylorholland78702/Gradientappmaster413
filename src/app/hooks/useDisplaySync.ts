@@ -1,4 +1,5 @@
 import { useCallback, useEffect } from 'react';
+import { eqReceive, eqSend } from '../utils/eqReact';
 import { IS_DISPLAY_MODE, IS_EMBED, IS_STANDALONE_DISPLAY, DISPLAY_SYNC_KEY, DISPLAY_ANIM_SYNC_KEY } from '../constants/displayMode';
 import type { useMiscState } from './state/useMiscState';
 import type { useHalftoneState } from './state/useHalftoneState';
@@ -115,6 +116,7 @@ export function useDisplaySync({
       av.audioMidsLevel = v.audioMidsLevel ?? 0;
       av.audioTrebleLevel = v.audioTrebleLevel ?? 0;
       av.audioEnergy = v.audioEnergy ?? 0;
+      if (v.eqLevels) eqReceive(v.eqLevels);
       // Write the live, already-eased color straight into the ref the draw
       // loop actually reads (see gradientColorsRef above) — not through
       // setGradientColors/applySnapshot, which only update React state and
@@ -172,6 +174,7 @@ export function useDisplaySync({
         halftoneTime: halftoneTimeRef.current,
         blendLive: { ...blendLive },
         breakdownLive: { ...breakdownLive },
+        eqLevels: eqSend(),
         // Reaction-Diffusion's whole Gray-Scott field (not just a scalar
         // clock) — without this, Display seeds its own grid with
         // Math.random() on mount and runs an entirely independent

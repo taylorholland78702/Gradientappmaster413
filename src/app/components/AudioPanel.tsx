@@ -1,62 +1,28 @@
-import React, { useEffect, useState } from 'react';
-import { CaretDown, Plus, Microphone, MicrophoneSlash, Shuffle, X } from '@phosphor-icons/react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { CaretDown, Equalizer, Plus, Microphone, MicrophoneSlash, Shuffle, X } from '@phosphor-icons/react';
 import { findSource, sourcesOf, paramGroups, bindingLabel } from '../constants/modulationTree';
 import { AudioParamPicker } from './AudioParamPicker';
 import type { AudioBinding } from '../hooks/state/useAudioBindingsState';
 import { BandMeter } from './BandMeter';
-import { AmountScrub } from './AmountScrub';
-import { choice } from './choice';
+import { choice, ChoiceChips } from './choice';
 import { Switch } from './Switch';
 import { SliderRow } from './SliderRow';
-import { ChoiceChips } from './choice';
 import { MOTION_LEVELS, motionSettings, setMotionSettings, audioMotion, type MotionLevel } from '../utils/audioMotion';
 import { TAB_AUDIO_ID } from '../constants/audioInput';
-import { useLearn, AUDIO_PANEL_SOURCES, type LearnBand, BAND_LABELS as LEARN_LABELS, BAND_COLORS, NEW_BINDING_AMOUNT } from './LearnContext';
+import { useLearn, bindingColor, bindingLabel as sourceName } from './LearnContext';
 import { randomBindings } from '../utils/randomBindings';
+import { firstReaction } from '../utils/firstReaction';
 import { usePitchMode, PITCH_MODES, audioPitch, type PitchMode } from '../utils/audioPitch';
-import { MOVE_ENDS, isMoveBand, moveBand, parseMove, type MoveEnd } from '../utils/sliderMoves';
-import { LFO_SHAPES, LFO_MIN_HZ, LFO_MAX_HZ, LFO_SYNC_RATES, parseLfo, lfoBand, lfoSyncBand, modLevel, roundHz, isLfoBand, type LfoShape } from '../utils/modSources';
-import { getMidiValue, isMidiBand, useMidiState, enableMidi, disableMidi, armMidiLearn, cancelMidiLearn, parseMidi, midiBand, midiLabel } from '../utils/midiBus';
-import { CAMERA_BANDS, CAMERA_BAND_LABELS, isCameraBand, getCameraValue, useCameraActive } from '../utils/cameraSignals';
+import { isMoveBand } from '../utils/sliderMoves';
+import { amountToPercent, modLevel } from '../utils/modSources';
+import { useMidiState, enableMidi, disableMidi } from '../utils/midiBus';
 import { useAudioSync, AUDIO_SYNC_MAX_MS } from '../hooks/useAudioSync';
 import { useNoiseFloor } from '../hooks/useNoiseFloor';
-
-const BAND_LABELS: Record<AudioBinding['band'], string> = {
-  sub: 'Sub', mids: 'Mids', treble: 'Treble', energy: 'Energy',
-};
-
-// The source choices in the pickers: four audio bands, an LFO, or a MIDI control. A MIDI choice starts unset and is learned.
-const sourceValue = (band: string): string => {
-  if (isLfoBand(band)) return 'lfo';
-  if (isMoveBand(band)) return 'move';
-  const m = parseMidi(band);
-  return m ? `midi-${m.kind}` : band;
-};
-const bandForSource = (value: string): string =>
-  value === 'lfo' ? lfoBand('sine', 0.25)
-    : value === 'midi-cc' ? midiBand('cc', null) : value === 'midi-note' ? midiBand('note', null) : value === 'midi-bend' ? midiBand('bend', null)
-    : value;
-const SourceOptions = () => (<>
-  {Object.keys(BAND_LABELS).map(band => (<option key={band} value={band}>{BAND_LABELS[band as keyof typeof BAND_LABELS]}</option>))}
-  <option value="lfo">LFO</option>
-  <option value="midi-cc">MIDI knob</option>
-  <option value="midi-note">MIDI key</option>
-  <option value="midi-bend">MIDI pitch wheel</option>
-  {CAMERA_BANDS.map(b => (<option key={b} value={b}>{CAMERA_BAND_LABELS[b]}</option>))}
-</>);
 
 // Beat controls: off is a quiet outline, on is filled with the same purple as the top of the level meters, so a lit
 // control stands out without a wall of white blocks.
 const toggle = (on: boolean, layout = '') =>
   `wav-choice px-1.5 text-[10px] transition-all ${layout} ${on ? 'bg-[#a855f7] text-white font-bold' : 'border border-wav-line bg-transparent text-wav-text-2 hover:bg-wav-hover'}`.replace(/\s+/g, ' ').trim();
-
-// One-tap bindings for the active gradient's shared Scale / Speed.
-const QUICK_BINDS: { label: string; target: 'scale' | 'speed'; band: AudioBinding['band']; amount: number }[] = [
-  { label: 'Scale ← Bass', target: 'scale', band: 'sub', amount: 0.6 },
-  { label: 'Scale ← Energy', target: 'scale', band: 'energy', amount: 0.5 },
-  { label: 'Speed ← Mids', target: 'speed', band: 'mids', amount: 1 },
-  { label: 'Speed ← Treble', target: 'speed', band: 'treble', amount: 1.2 },
-];
 
 export interface AudioPanelState {
   isMicActive: boolean;
@@ -91,13 +57,12 @@ export interface AudioPanelState {
   contrastBeatEnabled: boolean;
   paletteBeatEnabled: boolean;
   audioBindings: AudioBinding[];
-  // The active gradient's own Scale/Speed modulation keys (styled gradients), for the quick-bind chips.
-  quickBindKeys: { scale: string; speed: string } | null;
   gradientType: string | null;
   activeEffects: readonly string[];
 }
 
 export interface AudioPanelActions {
+  setAudioBindings: (updater: (prev: AudioBinding[]) => AudioBinding[]) => void;
   setMicError: (v: string | null) => void;
   setSelectedAudioDeviceId: (id: string) => void;
   setIsAudioControlsOpen: (open: boolean) => void;
@@ -123,7 +88,6 @@ export interface AudioPanelActions {
   setShakeBeatEnabled: (v: boolean) => void;
   setContrastBeatEnabled: (v: boolean) => void;
   setPaletteBeatEnabled: (v: boolean) => void;
-  setAudioBindings: (updater: AudioBinding[] | ((prev: AudioBinding[]) => AudioBinding[])) => void;
 }
 
 interface AudioPanelProps {
@@ -131,36 +95,66 @@ interface AudioPanelProps {
   actions: AudioPanelActions;
 }
 
-// "Bind a slider": choosing a band starts learning; every slider in the app then binds to it with a touch (see
-// LearnContext.tsx). Chips use the band's colour while learning, the same colour a bound slider's dot shows.
-function LearnRow() {
+// How far a row's setting is being moved right now, drawn straight to the page so the panel is not rebuilt for it.
+function LiveBar({ band, color, name }: { band: string; color: string; name: string }) {
+  const bar = useRef<HTMLDivElement>(null);
+  const levels = useRef({ sub: 0, mids: 0, treble: 0, energy: 0 });
+  levels.current = useContext(BandLevels);
+  useEffect(() => {
+    let raf = 0;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      if (bar.current) bar.current.style.transform = `scaleX(${Math.min(1, Math.max(0, modLevel(band, levels.current, performance.now() / 1000)))})`;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [band]);
+  return <div className="h-1 bg-wav-hover overflow-hidden" role="img" aria-label={`${name}, live`}><div ref={bar} className="h-full origin-left" style={{ background: color, transform: 'scaleX(0)' }} /></div>;
+}
+const BandLevels = createContext({ sub: 0, mids: 0, treble: 0, energy: 0 });
+
+// Every slider something moves, whichever panel it is in. A row opens the same reaction panel as the button beside the slider.
+function Reacting({ gradientType, activeEffects }: { gradientType: string | null; activeEffects: readonly string[] }) {
   const learn = useLearn();
-  const midi = useMidiState();
+  const [adding, setAdding] = useState(false);
+  const firstKey = () => { const src = findSource('gradient', gradientType ?? '') ?? sourcesOf('gradient')[0]; return paramGroups(src)[0].params[0].param.key; };
   if (!learn) return null;
-  const pick = (band: LearnBand, on: boolean) => {
-    if (!on && band === 'midi' && midi.status !== 'ready') void enableMidi();
-    learn.setBand(on ? null : band);
-  };
+  const { bindings } = learn;
   return (
-    <div className="flex flex-col gap-2.5">
-      <div className="flex items-baseline justify-between gap-2">
-        <label className="text-[10px] text-wav-text-2 font-medium">Bind a slider</label>
-        <span className="text-[9px] text-wav-text-3">{learn.band ? 'Now touch any slider' : 'Pick a source, then touch a slider'}</span>
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[10px] text-wav-text-2 font-medium">Reacting</span>
+        <button
+          onClick={() => learn.setAll(() => randomBindings(gradientType, activeEffects))}
+          title="Starts again with a random set for the gradient and effects that are on" aria-label="Shuffle what reacts"
+          className={choice(false, 'flex items-center gap-1 shrink-0')}
+        ><Shuffle weight="regular" className="w-3.5 h-3.5" /><span>Shuffle</span></button>
       </div>
-      <div className="flex gap-2" role="group" aria-label="Source to learn">
-        {AUDIO_PANEL_SOURCES.map(band => {
-          const on = learn.band === band;
-          return (
-            <button
-              key={band}
-              onClick={() => pick(band, on)}
-              aria-pressed={on}
-              className={`wav-choice flex-1 px-1.5 text-[10px] transition-all ${on ? 'text-black font-bold' : 'border border-wav-line bg-transparent text-wav-text-2 hover:bg-wav-hover'}`}
-              style={on ? { background: BAND_COLORS[band] } : { boxShadow: `inset 0 -2px 0 ${BAND_COLORS[band]}` }}
-            >{LEARN_LABELS[band]}</button>
-          );
-        })}
-      </div>
+      {bindings.length === 0 && <p className="text-[10px] text-wav-text-3">Nothing yet. Tap <Equalizer weight="regular" className="inline w-3.5 h-3.5 align-text-bottom" aria-label="the bars" /> beside any slider in Gradient or Effects to make it move with the sound.</p>}
+      {bindings.length > 0 && (
+        <div className="flex flex-col gap-1">
+          {bindings.map(b => {
+            const name = bindingLabel(b.param), color = bindingColor(b.band);
+            return (
+              <div key={b.id} className="flex items-stretch bg-wav-field">
+                <button
+                  onClick={(e) => learn.setOpen({ param: b.param, name, row: e.currentTarget.getBoundingClientRect() })}
+                  aria-label={`${name} follows ${sourceName(b.band)}. Change it`}
+                  className="flex-1 min-w-0 flex flex-col gap-1 px-2 py-1.5 text-left hover:bg-wav-hover"
+                >
+                  <span className="text-[10px] text-white break-words">{name}</span>
+                  <span className="flex justify-between gap-2 text-[9px] text-wav-text-2"><span className="min-w-0 truncate" style={{ color }}>{sourceName(b.band)}</span>{!isMoveBand(b.band) && <span className="shrink-0 tabular-nums">{amountToPercent(b.param, b.amount)}%</span>}</span>
+                  <LiveBar band={b.band} color={color} name={name} />
+                </button>
+                <button onClick={() => learn.setAll(prev => prev.filter(x => x.id !== b.id))} title="Stop it" aria-label={`Stop ${name} reacting`} className="wav-tap w-7 shrink-0 flex items-center justify-center text-wav-text-3 hover:text-white"><X weight="bold" className="w-3 h-3" /></button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {adding
+        ? <AudioParamPicker startOpen value={firstKey()} gradientType={gradientType} activeEffects={activeEffects} onChange={(param) => { setAdding(false); learn.setAll(prev => (prev.some(b => b.param === param) ? prev : [...prev, firstReaction(param)])); learn.setOpen({ param, name: bindingLabel(param) }); }} />
+        : <button onClick={() => setAdding(true)} className={choice(false, 'flex items-center justify-center gap-1')}><Plus weight="bold" className="w-3 h-3" /><span>Add a slider by name</span></button>}
     </div>
   );
 }
@@ -175,29 +169,17 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
     liveBassLevel, liveMidsLevel, liveTrebleLevel,
     audioFileName, waveformData, audioFileMetadata,
     subBassMultiplier, subBassBeatSync, liveSubBassLevel,
-    audioBindings, quickBindKeys, gradientType, activeEffects,
+    gradientType, activeEffects,
     zoomBeatEnabled, shakeBeatEnabled, contrastBeatEnabled, paletteBeatEnabled, reduceFlash,
   } = state;
 
-  // The setting the next binding will drive (see AudioParamPicker); opens on the first setting of the gradient on screen.
-  const [modParam, setModParam] = useState(() => {
-    const src = findSource('gradient', gradientType ?? '') ?? sourcesOf('gradient')[0];
-    return paramGroups(src)[0].params[0].param.key;
-  });
-  // The field follows the gradient on screen until a setting is picked by hand.
-  useEffect(() => {
-    const src = findSource('gradient', gradientType ?? '');
-    if (src) setModParam(paramGroups(src)[0].params[0].param.key);
-  }, [gradientType]);
-  const [modBand, setModBand] = useState<AudioBinding['band']>('mids');
-  // Modulation (the only thing behind this toggle) opens by default now —
-  // the toggle itself stays, just for collapsing it back once open.
-  const [showAdvanced, setShowAdvanced] = useState(true);
+  // The finer controls stay folded away until they are wanted.
+  const [showMore, setShowMore] = useState(false);
 
   const {
     setSelectedAudioDeviceId, setMicError,
     setAutoGainEnabled, setDepthLayerEnabled, setDepthLayerStrength, setBassMultiplier, setMidsMultiplier, setTrebleMultiplier,
-    setSubBassMultiplier, setSubBassBeatSync, setAudioBindings,
+    setSubBassMultiplier, setSubBassBeatSync,
     setBassBeatSync, setMidsBeatSync, setTrebleBeatSync,
     startMicVisualization, stopMicVisualization, onAudioFileClick,
     setZoomBeatEnabled, setShakeBeatEnabled, setContrastBeatEnabled, setPaletteBeatEnabled, setReduceFlash, setAudioHueDrift,
@@ -212,15 +194,7 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
   const anyBeat = BANDS.some(b => b.beat);
   // Sharing a tab's or the screen's sound needs a desktop browser (phones have no screen-share API).
   const canShareTabAudio = typeof navigator !== 'undefined' && typeof navigator.mediaDevices?.getDisplayMedia === 'function';
-  // The live level of whatever band a binding listens to, for the bar on its row.
-  const hasLfo = audioBindings.some(b => isLfoBand(b.band) || isMoveBand(b.band) || isMidiBand(b.band) || isCameraBand(b.band));
-  const cameraActive = useCameraActive();
-  const [, lfoTick] = useState(0);
-  useEffect(() => { if (!hasLfo) return; const id = window.setInterval(() => lfoTick(n => n + 1), 100); return () => window.clearInterval(id); }, [hasLfo]);
-  const bandLevel = (band: AudioBinding['band']) =>
-    isLfoBand(band) || isMoveBand(band) ? modLevel(band, { sub: 0, mids: 0, treble: 0, energy: 0 }, performance.now() / 1000) : isMidiBand(band) ? getMidiValue(band) : isCameraBand(band) ? getCameraValue(band) :
-    band === 'sub' ? liveSubBassLevel : band === 'mids' ? liveMidsLevel : band === 'treble' ? liveTrebleLevel
-      : Math.max(liveSubBassLevel, liveBassLevel, liveMidsLevel, liveTrebleLevel);
+  const levels = { sub: liveSubBassLevel, mids: liveMidsLevel, treble: liveTrebleLevel, energy: Math.max(liveSubBassLevel, liveBassLevel, liveMidsLevel, liveTrebleLevel) };
 
   return (
     <>
@@ -329,9 +303,8 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
 
             {/* Motion: the simple way. Whenever sound is arriving the picture moves with it, with no other switch to set. The faders and
                 FX below are the finer controls on top of this. */}
+            <BandLevels.Provider value={levels}><Reacting gradientType={gradientType} activeEffects={activeEffects} /></BandLevels.Provider>
             <MotionControls />
-            <PitchControls />
-            <MidiControls />
 
             {/* Four bands. The bar is both the live level and the gain: drag it to set how hard the band reacts. */}
             <div className="flex gap-2.5 items-start overflow-hidden">
@@ -368,179 +341,24 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
                 <label className="text-[10px] text-wav-text-2" title="Mutes shake, palette snaps, treble color flips, and softens and slows the contrast and zoom pulses">Reduce flashing</label>
                 <Switch on={reduceFlash} onChange={setReduceFlash} label="Reduce flashing" />
               </div>
+            </div>
+
+            <button
+              onClick={() => setShowMore(!showMore)} aria-expanded={showMore}
+              className="flex items-center justify-between w-full pt-4 pb-1 border-t border-wav-line text-left"
+            >
+              <span className="text-[10px] text-wav-text-2 font-medium">More</span>
+              <CaretDown weight="regular" className={`w-4 h-4 text-wav-text-3 transition-transform shrink-0 ${showMore ? 'rotate-180' : ''}`} />
+            </button>
+            {showMore && (<>
+              <PitchControls />
+              <MidiControls />
+              <div className="flex flex-col gap-2.5">
               <SliderRow label="Color drift" title="While sound plays, the palette slowly turns through the hues. Turn it down to keep your colors exactly as you chose them." value={audioHueDrift} onChange={setAudioHueDrift} min={0} max={1} step={0.01} />
               <SliderRow label="Noise floor" title="Steady background sound (room tone, a fan, a hissy mic) is ignored, so the picture settles in quiet passages and still moves on music, beats and voices. Raise it until a quiet room goes still." value={noiseFloor} onChange={setNoiseFloorValue} min={0} max={1} step={0.01} />
               <SliderRow label="Sync delay" title="If the picture moves before you hear the sound (Bluetooth speakers or headphones, a TV, AirPlay), raise this until they line up. It can only delay the picture, never move it earlier." value={syncMs} onChange={setSyncMs} min={0} max={AUDIO_SYNC_MAX_MS} step={10} />
-            </div>
-
-            {/* Learn: pick a band, then touch any slider in the app to bind it. */}
-            <LearnRow />
-
-            {/* Advanced — Modulation (bind any slider to an audio band) is
-                the most powerful and least-needed-by-default section, so
-                it's opt-in rather than always taking up space. */}
-            <button
-              onClick={() => setShowAdvanced(!showAdvanced)}
-              className="flex items-center justify-between w-full pt-4 pb-1 border-t border-wav-line text-left bg-transparent outline-none hover:bg-transparent active:bg-transparent focus:outline-none appearance-none"
-            >
-              <span className="text-[10px] text-wav-text-2 font-medium">Advanced</span>
-              <CaretDown weight="regular" className={`w-4 h-4 text-wav-text-3 transition-transform shrink-0 ${showAdvanced ? 'rotate-180' : ''}`} />
-            </button>
-
-            {showAdvanced && (
-              /* Modulation — bind any slider in the app to an audio band.
-                 Applied generically by param key in useCanvasDraw.ts, so
-                 every entry in MODULATABLE_PARAMS works without a bind-icon
-                 on each individual slider row. */
-              <div className="flex flex-col gap-3">
-                {/* Shuffle: a fresh random set of bindings, drawn only from the gradient and effects that are on. */}
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] text-wav-text-2">Bindings</span>
-                  <button
-                    onClick={() => setAudioBindings(randomBindings(gradientType, activeEffects))}
-                    title="Replace the bindings with a random set for the gradient and effects that are on"
-                    aria-label="Shuffle bindings"
-                    className={`${toggle(false)} gap-1 shrink-0`}
-                  >
-                    <Shuffle weight="regular" className="w-3.5 h-3.5" />
-                    <span>Shuffle</span>
-                  </button>
-                </div>
-                {quickBindKeys && (
-                  <div className="flex flex-col gap-1.5">
-                    <span className="text-[10px] text-wav-text-2">Quick bind for this gradient</span>
-                    <div className="flex flex-wrap gap-1">
-                      {QUICK_BINDS.map(q => {
-                        const param = quickBindKeys[q.target];
-                        const existing = audioBindings.find(b => b.param === param && b.band === q.band);
-                        return (
-                          <button
-                            key={q.label}
-                            onClick={() => setAudioBindings(prev => existing
-                              ? prev.filter(x => x.id !== existing.id)
-                              : [...prev, { id: `${Date.now()}-${Math.random()}`, param, band: q.band, amount: q.amount }])}
-                            aria-pressed={!!existing}
-                            title={`${existing ? 'Remove' : 'Add'} a binding: ${q.label}`}
-                            className={choice(!!existing)}
-                          >
-                            {q.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-                {audioBindings.length > 0 && (
-                  <div className="flex flex-col gap-2.5">
-                    {audioBindings.map((b) => {
-                      const bindingName = bindingLabel(b.param);
-                      return (
-                        <div key={b.id} data-drag-row className="flex flex-col gap-2 bg-wav-field px-2 py-2">
-                          <div className="flex items-start justify-between gap-2">
-                            <span className="text-[10px] text-white min-w-0 break-words">{bindingName}</span>
-                            <button
-                              onClick={() => setAudioBindings(prev => prev.filter(x => x.id !== b.id))}
-                              className="relative wav-hit text-wav-text-3 hover:text-white transition-all shrink-0"
-                              title="Remove binding"
-                              aria-label="Remove binding"
-                            >
-                              <X weight="bold" className="w-3 h-3" />
-                            </button>
-                          </div>
-                          <div className="flex flex-wrap items-center gap-2">
-                          <select
-                            aria-label={`Source for ${bindingName}`}
-                            value={sourceValue(b.band)}
-                            onChange={(e) => e.target.value !== 'move' && setAudioBindings(prev => prev.map(x => x.id === b.id ? { ...x, band: bandForSource(e.target.value) } : x))}
-                            className="text-[10px] text-white bg-wav-field border border-wav-line rounded px-1 py-0.5 flex-shrink-0"
-                          >
-                            {isMoveBand(b.band) && <option value="move">Your move</option>}
-                            <SourceOptions />
-                          </select>
-                          {isCameraBand(b.band) && !cameraActive && (
-                            <span className="text-[10px] text-wav-text-3">Turn on Use camera in Effects, Photo.</span>
-                          )}
-                          {parseMidi(b.band) && parseMidi(b.band)!.kind !== 'bend' && (
-                            <MidiLearnButton band={b.band} onLearned={(band) => setAudioBindings(prev => prev.map(x => x.id === b.id ? { ...x, band } : x))} />
-                          )}
-                          {parseMove(b.band) && (() => {
-                            const m = parseMove(b.band)!;
-                            const set = (change: Partial<typeof m>) => setAudioBindings(prev => prev.map(x => x.id === b.id ? { ...x, band: moveBand({ ...m, ...change }) } : x));
-                            return (<>
-                              <select aria-label={`How the move for ${bindingName} repeats`} value={m.end} onChange={(e) => set({ end: e.target.value as MoveEnd })} className="text-[10px] text-white bg-wav-field border border-wav-line rounded px-1 py-0.5 flex-shrink-0">
-                                {MOVE_ENDS.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
-                              </select>
-                              <input
-                                type="number" min={0.3} max={60} step={0.5} value={m.seconds} aria-label={`Seconds the move for ${bindingName} takes`} title="How many seconds the move takes. More is slower."
-                                onChange={(e) => { const v = Number(e.target.value); if (Number.isFinite(v) && v >= 0.3) set({ seconds: v }); }}
-                                className="w-12 text-[10px] text-white bg-wav-field border border-wav-line rounded px-1 py-0.5 flex-shrink-0"
-                              />
-                            </>);
-                          })()}
-                          {parseLfo(b.band) && (() => {
-                            const l = parseLfo(b.band)!;
-                            return (<>
-                              <select
-                                aria-label={`LFO shape for ${bindingName}`}
-                                value={l.shape}
-                                onChange={(e) => setAudioBindings(prev => prev.map(x => x.id === b.id ? { ...x, band: l.sync ? lfoSyncBand(e.target.value as LfoShape, l.sync) : lfoBand(e.target.value as LfoShape, l.hz) } : x))}
-                                className="text-[10px] text-white bg-wav-field border border-wav-line rounded px-1 py-0.5 flex-shrink-0"
-                              >
-                                {LFO_SHAPES.map(sh => <option key={sh.id} value={sh.id}>{sh.label}</option>)}
-                              </select>
-                              <select
-                                aria-label={`LFO rate mode for ${bindingName}`}
-                                value={l.sync ? String(l.sync) : 'free'}
-                                title="Free runs at a set speed; the others lock to the music's tempo and make one cycle in that length of time (120 BPM until a tempo is heard)"
-                                onChange={(e) => setAudioBindings(prev => prev.map(x => x.id === b.id ? { ...x, band: e.target.value === 'free' ? lfoBand(l.shape, l.hz || 0.25) : lfoSyncBand(l.shape, Number(e.target.value)) } : x))}
-                                className="text-[10px] text-white bg-wav-field border border-wav-line rounded px-1 py-0.5 flex-shrink-0"
-                              >
-                                <option value="free">Hz</option>
-                                {LFO_SYNC_RATES.map(r => <option key={r.cycles} value={String(r.cycles)}>{r.label}</option>)}
-                              </select>
-                              {!l.sync && (
-                                <input
-                                  type="number" min={LFO_MIN_HZ} max={LFO_MAX_HZ} step={0.05} value={l.hz}
-                                  aria-label={`LFO rate in hertz for ${bindingName}`}
-                                  title="How many times a second the LFO repeats"
-                                  onChange={(e) => { const v = Number(e.target.value); if (Number.isFinite(v)) setAudioBindings(prev => prev.map(x => x.id === b.id ? { ...x, band: lfoBand(l.shape, roundHz(v)) } : x)); }}
-                                  className="w-12 text-[10px] text-white bg-wav-field border border-wav-line rounded px-1 py-0.5 flex-shrink-0"
-                                />
-                              )}
-                            </>);
-                          })()}
-                          {/* What it is doing right now: the band's live level times the amount. */}
-                          <div className="flex-1 min-w-[48px] h-1.5 bg-wav-hover overflow-hidden" role="img" aria-label={`${bindingName} live drive`} title="Live drive: the band's level times the amount">
-                            <div className={`h-full ${b.amount < 0 ? 'bg-wav-recording' : 'bg-wav-ok'}`} style={{ width: `${Math.min(100, bandLevel(b.band) * Math.abs(b.amount) * 100)}%` }} />
-                          </div>
-                          <AmountScrub value={b.amount} label={`Amount for ${bindingName}`} onChange={(v) => setAudioBindings(prev => prev.map(x => x.id === b.id ? { ...x, amount: v } : x))} title="Amount — multiplies the band's live level before adding it to the control's base value. Drag sideways to change." />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-                <AudioParamPicker value={modParam} onChange={setModParam} gradientType={gradientType} activeEffects={activeEffects} />
-                <div className="flex items-center gap-1">
-                  <select
-                    aria-label="Modulation source"
-                    value={sourceValue(modBand)}
-                    onChange={(e) => setModBand(bandForSource(e.target.value))}
-                    className="wav-tap text-[10px] text-white bg-wav-field border border-wav-line rounded px-1 py-1 flex-shrink-0"
-                  >
-                    <SourceOptions />
-                  </select>
-                  <button
-                    onClick={() => setAudioBindings(prev => [...prev, { id: `${Date.now()}-${Math.random()}`, param: modParam, band: modBand, amount: NEW_BINDING_AMOUNT }])}
-                    className="relative wav-hit p-1 bg-wav-field text-white hover:bg-wav-hover transition-all flex-shrink-0"
-                    title="Add modulation binding"
-                    aria-label="Add modulation binding"
-                  >
-                    <Plus weight="bold" className="w-3 h-3" />
-                  </button>
-                </div>
               </div>
-            )}
+            </>)}
 
           </div>
       </div>
@@ -642,29 +460,6 @@ function PitchControls() {
 }
 
 
-// Learn button for a MIDI binding: press it, then move a knob or press a key on the controller. Shows what it is set to.
-function MidiLearnButton({ band, onLearned }: { band: string; onLearned: (band: string) => void }) {
-  const midi = useMidiState();
-  const [armed, setArmed] = useState(false);
-  useEffect(() => () => { if (armed) cancelMidiLearn(); }, [armed]);
-  const m = parseMidi(band)!;
-  const set = m.num !== null;
-  const start = async () => {
-    if (armed) { cancelMidiLearn(); setArmed(false); return; }
-    if (midi.status !== 'ready') await enableMidi();
-    setArmed(true);
-    armMidiLearn((t) => { setArmed(false); onLearned(midiBand(m.kind === 'bend' ? t.kind : m.kind === 'note' ? 'note' : 'cc', t.num)); });
-  };
-  return (
-    <button
-      onClick={start}
-      className={`text-[10px] px-1.5 py-0.5 border flex-shrink-0 transition-all ${armed ? 'bg-[#a855f7] border-[#a855f7] text-white animate-pulse' : 'border-wav-line text-white hover:bg-wav-hover'}`}
-      title={m.kind === 'cc' ? 'Press, then move a knob or fader on your controller' : 'Press, then press a key on your controller'}
-      aria-label={armed ? 'Listening for MIDI, press to cancel' : `Learn MIDI control (${midiLabel(band)})`}
-    >{armed ? 'Listening…' : set ? midiLabel(band).replace('MIDI ', '') : 'Learn'}</button>
-  );
-}
-
 // Turns MIDI input on and says what it can hear.
 function MidiControls() {
   const midi = useMidiState();
@@ -672,7 +467,7 @@ function MidiControls() {
   const note = midi.status === 'unsupported' ? 'This browser has no MIDI. Use Chrome or Edge on a computer or Android phone.'
     : midi.status === 'denied' ? 'MIDI was blocked. Allow it for this site in the browser, then try again.'
     : on ? (midi.devices.length ? `Hearing ${midi.devices.join(', ')}` : 'On. Plug in a controller.')
-    : 'Plug in a controller, turn on, then add a binding with the MIDI source and press Learn.';
+    : 'Plug in a controller, turn on, then pick MIDI for any slider and press Learn.';
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between gap-2">

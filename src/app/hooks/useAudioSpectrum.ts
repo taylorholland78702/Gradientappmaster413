@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { eqHear, eqSilence } from '../utils/eqReact';
 import { audioSpectrum, bandEdges, summarizeSpectrum, summarizeWave, SPEC_BANDS } from '../utils/audioSpectrum';
 
 if (import.meta.env.DEV && typeof window !== 'undefined') (window as unknown as Record<string, unknown>).__audioSpectrum = audioSpectrum; // for testing from a browser
@@ -11,7 +12,7 @@ export function useAudioSpectrum({ analyserRef, isAudioEnabled, analyserVersion 
 }) {
   useEffect(() => {
     const analyser = analyserRef.current;
-    const reset = () => { audioSpectrum.active = false; audioSpectrum.bands.fill(0); audioSpectrum.wave.fill(0); audioSpectrum.level = 0; };
+    const reset = () => { audioSpectrum.active = false; audioSpectrum.bands.fill(0); audioSpectrum.wave.fill(0); audioSpectrum.level = 0; eqSilence(); };
     if (!isAudioEnabled || !analyser) { reset(); return; }
     const freq = new Uint8Array(analyser.frequencyBinCount);
     const time = new Uint8Array(analyser.fftSize);
@@ -23,6 +24,7 @@ export function useAudioSpectrum({ analyserRef, isAudioEnabled, analyserVersion 
       const now = performance.now(); const dt = now - last; last = now;
       analyser.getByteFrequencyData(freq);
       analyser.getByteTimeDomainData(time);
+      eqHear(freq, analyser.context.sampleRate, dt);
       summarizeSpectrum(freq, edges, audioSpectrum.bands, state, dt);
       summarizeWave(time, audioSpectrum.wave);
       let m = 0; for (let i = 0; i < SPEC_BANDS; i++) m += audioSpectrum.bands[i]; audioSpectrum.level = m / SPEC_BANDS;

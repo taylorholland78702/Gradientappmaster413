@@ -586,3 +586,11 @@ input[type="number"] {
   display: inline-block;
   animation: wav-letter-drop 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
+
+/* The dot that shows where a source has a slider right now. It runs between the middles of the thumb's two end places. */
+.wav-live-track { position: absolute; left: 4.5px; right: 4.5px; top: 50%; height: 0; pointer-events: none; }
+.wav-live-track > span { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; }
+.wav-mobile .wav-live-track { left: 12px; right: 12px; }
+.wav-mobile .wav-live-track > span { width: 10px; height: 10px; margin: -5px 0 0 -5px; box-shadow: 0 0 0 1.5px #000; }
+/* The reaction panel leaves room for the picture above it, so its rows sit a little closer. */
+.wav-mobile.wav-reaction { --ctl-h: 36px; }

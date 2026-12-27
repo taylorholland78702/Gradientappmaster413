@@ -9,8 +9,8 @@ import { SHEET_HEADER, type SheetHeights } from '../utils/sheet';
 import { useSheetDrag, useSlideAside } from '../hooks/useSheetDrag';
 import { useIsSideways } from '../hooks/useIsSideways';
 import { PICKER_ROW_HEIGHT } from './PicturePicker';
-import { useMidiState } from '../utils/midiBus';
-import { LearnProvider, useLearn, BAND_LABELS, BAND_COLORS } from './LearnContext';
+import { LearnProvider, useLearn, SOURCE_COLORS } from './LearnContext';
+import { ReactionPanel } from './ReactionPanel';
 
 const AudioPanel = lazy(() => import('./AudioPanel').then((m) => ({ default: m.AudioPanel })));
 const PresetsPanel = lazy(() => import('./PresetsPanel').then((m) => ({ default: m.PresetsPanel })));
@@ -53,27 +53,14 @@ export interface ControlDrawerProps {
   audioActions: AudioPanelActions;
 }
 
-// Shown under the title on every tab while a band is being learned: say what a tap will do, report what just
-// happened, and offer a way out.
-function LearnBanner() {
+// Shown under the title on every tab while a move is being recorded: say what to do, report what just happened, and offer a way out.
+function RecordBanner() {
   const learn = useLearn();
-  const midi = useMidiState();
-  // What just happened, once recording a move has ended by itself.
-  if (learn && !learn.band && learn.notice) return <div className="w-full px-3 py-1.5 text-[10px] text-white" role="status" style={{ borderTop: `2px solid ${BAND_COLORS.move}` }}>{learn.notice}</div>;
-  if (!learn?.band) return null;
-  const hint = learn.band === 'midi'
-    ? midi.status === 'unsupported' ? 'This browser has no MIDI. Try Chrome or Edge on a computer.'
-      : midi.status === 'denied' ? 'MIDI access was blocked. Allow it in the browser to learn a knob.'
-      : midi.status !== 'ready' ? 'Turning on MIDI…'
-      : learn.waiting ? 'Now move a knob or press a key on your controller'
-      : 'Touch a slider, then move a knob on your controller'
-    : learn.band === 'move' ? 'Hold a slider, move it, let go. It keeps repeating that'
-    : learn.band === 'lfo' ? 'Touch any slider to give it an LFO'
-    : `Touch any slider to bind it to ${BAND_LABELS[learn.band]}`;
+  if (!learn || (!learn.recording && !learn.notice)) return null;
   return (
-    <div className="w-full flex items-center justify-between gap-2 px-3 py-1.5 text-[10px] text-white" role="status" style={{ borderTop: `2px solid ${BAND_COLORS[learn.band]}` }}>
-      <span className="min-w-0 truncate">{learn.waiting || !learn.notice ? hint : learn.notice}</span>
-      <button onClick={() => learn.setBand(null)} className="shrink-0 px-2 py-0.5 bg-white text-black font-bold">Done</button>
+    <div className="w-full flex items-center justify-between gap-2 px-3 py-1.5 text-[10px] text-white" role="status" style={{ borderTop: `2px solid ${SOURCE_COLORS.move}` }}>
+      <span className="min-w-0 truncate">{learn.notice ?? 'Hold a slider, move it, let go. It keeps repeating that'}</span>
+      {learn.recording && <button onClick={() => learn.setRecording(false)} className="shrink-0 px-2 py-0.5 bg-white text-black font-bold">Done</button>}
     </div>
   );
 }
@@ -82,10 +69,10 @@ function LearnBanner() {
 function RecordMoveButton({ isMobile }: { isMobile: boolean }) {
   const learn = useLearn();
   if (!learn) return null;
-  const on = learn.band === 'move';
+  const on = learn.recording;
   return (
     <button
-      onClick={() => learn.setBand(on ? null : 'move')} aria-pressed={on} aria-label="Record a slider move" title="Record a slider move: it repeats what you do to it"
+      onClick={() => { learn.setOpen(null); learn.setRecording(!on); }} aria-pressed={on} aria-label="Record a slider move" title="Record a slider move: it repeats what you do to it"
       className={`absolute top-0 h-full flex items-center justify-center ${isMobile ? 'right-11 w-11' : 'right-0 w-10'} ${on ? 'bg-white text-black' : 'text-white hover:bg-wav-hover'}`}
     ><Record weight={on ? 'fill' : 'regular'} className="w-4 h-4" /></button>
   );
@@ -200,7 +187,7 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
       </>)}
       {(activeTab === 'gradients' || activeTab === 'effects' || activeTab === 'color') && <RecordMoveButton isMobile={isMobile} />}
     </div>
-    <div className="sticky z-10 bg-black" style={{ top: isMobile ? SHEET_HEADER : 30 * DESKTOP_DRAWER_SCALE }}><LearnBanner />
+    <div className="sticky z-10 bg-black" style={{ top: isMobile ? SHEET_HEADER : 30 * DESKTOP_DRAWER_SCALE }}><RecordBanner />
       {isMobile && (activeTab === 'effects' || activeTab === 'gradients') && (
         <div ref={setSettingsSlot} data-panel-scroll className="wav-sheet-settings wav-on-black overflow-y-auto overflow-x-hidden border-b border-wav-line-strong empty:border-0" style={pinnedStyle} />
       )}
@@ -234,6 +221,7 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
       </div>
     </div>
     </div>
+    <ReactionPanel isMobile={isMobile} drawerRef={drawerRef} onListen={() => audioActions.startMicVisualization(audioState.selectedAudioDeviceId)} onFile={audioActions.onAudioFileClick} />
     </LearnProvider>
   );
 });
