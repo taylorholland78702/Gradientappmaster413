@@ -1,3 +1,4 @@
+import { IS_PLUGIN } from '../utils/pluginHost';
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { CaretDown, Equalizer, Plus, Microphone, MicrophoneSlash, Shuffle, Waveform, X } from '@phosphor-icons/react';
 import { findSource, sourcesOf, paramGroups, bindingLabel } from '../constants/modulationTree';
@@ -214,8 +215,8 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
           <button
             onClick={() => isMicActive ? stopMicVisualization() : startMicVisualization(selectedAudioDeviceId)}
             className="wav-choice flex-1 px-2 py-1.5 text-xs font-semibold transition-all text-white hover:bg-wav-hover flex items-center justify-center"
-            title={isMicActive ? 'Turn Mic Off' : 'Turn Mic On (A)'}
-            aria-label={isMicActive ? 'Turn Mic Off' : 'Turn Mic On'}
+            title={IS_PLUGIN ? (isMicActive ? 'Stop listening to the track' : 'Listen to the track') : isMicActive ? 'Turn Mic Off' : 'Turn Mic On (A)'}
+            aria-label={IS_PLUGIN ? (isMicActive ? 'Stop listening to the track' : 'Listen to the track') : isMicActive ? 'Turn Mic Off' : 'Turn Mic On'}
           >
             {isMicActive
               // Green while actual signal is coming through, so the mic
@@ -224,6 +225,7 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
               ? <Microphone weight="regular" className={`w-4 h-4 transition-colors ${Math.max(liveSubBassLevel, liveBassLevel, liveMidsLevel, liveTrebleLevel) > 0.04 ? 'text-wav-ok' : ''}`} />
               : <MicrophoneSlash weight="regular" className="w-4 h-4" />}
           </button>
+          {!IS_PLUGIN && (<>
           <div className="w-px h-4 bg-wav-line-strong flex-shrink-0" />
           {/* Device select — a Microphone icon alongside the caret ties this
               dropdown visually to the mic toggle next to it (previously
@@ -257,6 +259,7 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
             <span className="text-xs font-semibold whitespace-nowrap pointer-events-none">Input</span>
             <CaretDown weight="regular" className="w-4 h-4 pointer-events-none" />
           </div>
+          </>)}
           <div className="w-px h-4 bg-wav-line-strong flex-shrink-0" />
           {/* Upload — labeled now (was a bare + with only a hover title),
               since a plus on its own next to a mic icon and a device

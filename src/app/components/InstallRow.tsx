@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from 'react';
 import { installState, promptInstall, subscribeInstall } from '../utils/pwa';
+import { IS_PLUGIN } from '../utils/pluginHost';
 
 // "Install WĀV" in the About panel: opens the browser's install prompt, or on iPhone and iPad says how to add it to the Home Screen.
 export function InstallRow() {
   const state = useSyncExternalStore(subscribeInstall, installState, () => 'unavailable' as const);
-  if (state === 'unavailable') return null;
+  if (IS_PLUGIN || state === 'unavailable') return null;
   return (
     <div className="flex flex-col gap-2">
       <p className="font-semibold text-white">Install WĀV</p>

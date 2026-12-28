@@ -1,3 +1,4 @@
+import { appAddress, IS_PLUGIN } from '../utils/pluginHost';
 import { useCallback, useEffect } from 'react';
 import { eqReceive, eqSend } from '../utils/eqReact';
 import { IS_DISPLAY_MODE, IS_EMBED, IS_STANDALONE_DISPLAY, DISPLAY_SYNC_KEY, DISPLAY_ANIM_SYNC_KEY } from '../constants/displayMode';
@@ -259,9 +260,10 @@ export function useDisplaySync({
   // keyboard-dispatched window.open() came back null), so the window would
   // silently fail to appear. Copying the link and letting the user open it
   // themselves (new tab, or drag to a second monitor) always works.
+  // Nothing in the plugin: a browser window cannot hear the one inside a music program.
   const toggleDisplayWindow = useCallback(() => {
-    if (IS_DISPLAY_MODE) return;
-    const url = `${window.location.origin}${window.location.pathname}?display=1`;
+    if (IS_DISPLAY_MODE || IS_PLUGIN) return;
+    const url = `${appAddress()}?display=1`;
     navigator.clipboard?.writeText(url).catch(() => {});
     setIsDisplayLinkCopied(true);
     setTimeout(() => setIsDisplayLinkCopied(false), 2500);

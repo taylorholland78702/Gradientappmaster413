@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, type SetStateAction } from 'react';
 import { IS_DISPLAY_MODE } from '../constants/displayMode';
+import { IS_PLUGIN } from '../utils/pluginHost';
 
 // "Go fullscreen": the whole page goes fullscreen and the controls hide, in one step. Doing it again, or pressing Esc, brings the
 // controls back. The page element (not the canvas box) is made fullscreen so the popouts, which render at the page level, still work.
@@ -47,6 +48,8 @@ export function useFullscreenMode({ setIsControlsVisible, isControlsVisible }: U
     }
     hidByMode.current = true;
     setIsControlsVisible(false);
+    // Inside a plugin's window there is no screen to fill: the clean view fills the window.
+    if (IS_PLUGIN) return;
     try {
       const p = root.requestFullscreen?.() ?? root.webkitRequestFullscreen?.();
       // Refused (a browser policy or a blocked frame): the controls stay hidden, which is the clean view; the toggle shows them again.

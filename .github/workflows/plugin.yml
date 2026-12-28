@@ -1,0 +1,56 @@
+# Builds the plugin and desktop app for Mac and Windows. The files are at the bottom of the run's page, under Artifacts.
+name: Plugin
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['plugin/**', '.github/workflows/plugin.yml']
+permissions:
+  contents: read
+concurrency:
+  group: plugin-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-14, name: Mac }
+          - { os: windows-2022, name: Windows }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - name: Get WebView2 (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $dir = "$env:USERPROFILE\AppData\Local\PackageManagement\NuGet\Packages"
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          nuget install Microsoft.Web.WebView2 -Version 1.0.2903.40 -OutputDirectory $dir
+      - run: cmake -S plugin -B build-plugin -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build-plugin --config Release --parallel 3
+      - name: Sign for this machine only and pack (Mac)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir out
+          for f in build-plugin/Wav_artefacts/Release/{VST3/*.vst3,AU/*.component,Standalone/*.app}; do
+            codesign --force --deep -s - "$f"
+            ditto "$f" "out/$(basename "$f")"
+          done
+          ditto -c -k out WAV-Visuals-Mac.zip
+      - name: Pack (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path build-plugin/Wav_artefacts/Release/VST3/*.vst3, build-plugin/Wav_artefacts/Release/Standalone/*.exe -DestinationPath WAV-Visuals-Windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WAV-Visuals-${{ matrix.name }}
+          path: WAV-Visuals-*.zip
+          if-no-files-found: error

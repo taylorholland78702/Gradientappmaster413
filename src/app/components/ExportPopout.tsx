@@ -1,3 +1,4 @@
+import { appAddress, IS_PLUGIN } from '../utils/pluginHost';
 import { useState, type ReactNode } from 'react';
 import { ChoiceChips, choice } from './choice';
 import { useIsSideways } from '../hooks/useIsSideways';
@@ -64,7 +65,7 @@ export function ExportPopout({
 
   if (tab === 'share') return (<>
       <HandoffRow getLook={getHandoffLook} copiedKey={copiedKey} copyText={copyText} />
-      {!isMobile && <LiveOutputRow copiedKey={copiedKey} copyText={copyText} />}
+      {!isMobile && !IS_PLUGIN && <LiveOutputRow copiedKey={copiedKey} copyText={copyText} />}
       <div className={SECTION}>
         <span className="text-[10px] text-wav-text-2" title="A snippet that shows this look, live, on any web page">Embed on a website</span>
         <ChoiceChips<EmbedKind>
@@ -189,7 +190,7 @@ function GifLoopRow() {
 }
 
 // A second window that mirrors this one with no controls, for a projector or a capture app (OBS, a virtual camera).
-const liveOutputUrl = () => `${window.location.origin}${window.location.pathname}?display=1`;
+const liveOutputUrl = () => `${appAddress()}?display=1`;
 function LiveOutputRow({ copiedKey, copyText }: { copiedKey: string | null; copyText: (key: string, text: string) => void }) {
   return (
     <div className={SECTION}>

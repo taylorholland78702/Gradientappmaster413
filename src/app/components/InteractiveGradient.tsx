@@ -181,6 +181,7 @@ import { GradientAppView } from './GradientAppView';
 import { useMasterClock } from '../hooks/useMasterClock';
 import { usePopoutAnchor } from '../hooks/usePopoutAnchor';
 import { useAutoColor } from '../hooks/useAutoColor';
+import { usePluginLook } from '../hooks/usePluginLook';
 import { useReduceFlash } from '../hooks/useReduceFlash';
 import { useBeatEffects } from '../hooks/useBeatEffects';
 import { usePhotoUpload } from '../hooks/usePhotoUpload';
@@ -637,6 +638,25 @@ export function InteractiveGradient() {
   // case). usePresets reads `uid` from here rather than signing in itself.
   const authState = useAuth();
 
+  const applyPresetData = (rawData: PresetData) => {
+    const data = sanitizeSnapshot(rawData);
+    applySnapshot({
+      ...data,
+      gradientType: data.gradientType ? migrateId(data.gradientType) as GradientType : 'angle',
+      activeEffects: migrateIds(data.activeEffects) as EffectType[],
+    });
+    // Snap the refs the draw loop actually reads straight to the saved
+    // values instead of letting them ease in from whatever was on screen
+    // before the click (the same ~1-2s ease used for organic in-app
+    // changes, e.g. picking a new palette). Without this, the same preset
+    // could render differently each time depending on what was showing
+    // right before it was loaded, and any screenshot/comparison taken in
+    // that window would catch it mid-transition.
+    const restoredColors = data.gradientColors || DEFAULT_COLORS;
+    gradientColorsRef.current = restoredColors.map((c: ColorRGB) => ({ ...c }));
+    gradientAngleRef.current = data.gradientAngle ?? 45;
+    zoomRef.current = data.zoom ?? 1;
+  };
   // usePresets — preset save/load/delete/rename
   const presets = usePresets({
     // Presets used to save/restore only ~20 fields — a leftover from before
@@ -649,28 +669,11 @@ export function InteractiveGradient() {
     // perpetually-stale field list.
     getCurrentState: () => buildSnapshot(),
     takePicture: () => takePicture(canvasRef.current),
-    applyPresetData: (rawData: PresetData) => {
-      const data = sanitizeSnapshot(rawData);
-      applySnapshot({
-        ...data,
-        gradientType: data.gradientType ? migrateId(data.gradientType) as GradientType : 'angle',
-        activeEffects: migrateIds(data.activeEffects) as EffectType[],
-      });
-      // Snap the refs the draw loop actually reads straight to the saved
-      // values instead of letting them ease in from whatever was on screen
-      // before the click (the same ~1-2s ease used for organic in-app
-      // changes, e.g. picking a new palette). Without this, the same preset
-      // could render differently each time depending on what was showing
-      // right before it was loaded, and any screenshot/comparison taken in
-      // that window would catch it mid-transition.
-      const restoredColors = data.gradientColors || DEFAULT_COLORS;
-      gradientColorsRef.current = restoredColors.map((c: ColorRGB) => ({ ...c }));
-      gradientAngleRef.current = data.gradientAngle ?? 45;
-      zoomRef.current = data.zoom ?? 1;
-    },
+    applyPresetData,
     uid: authState.uid,
   });
 
+  usePluginLook({ getLook: () => buildSnapshot(), applyLook: applyPresetData });
   useSharedPresetLink({ getApplySnapshot: () => applySnapshot, gradientAngleRef, gradientColorsRef, setIsAutoMode, zoomRef });
 
   const {
@@ -1325,6 +1328,7 @@ export function InteractiveGradient() {
   // startRecording/stopRecording/toggleVCRRecording/toggleVCRPlayback/handleStop are now in useVCRPlayback hook
 
   useFullscreenSync({ containerRef, setIsFullscreen });
+  const showControls = useCallback(() => setIsControlsVisible(true), [setIsControlsVisible]);
   const toggleFullscreenMode = useFullscreenMode({ setIsControlsVisible, isControlsVisible });
 
   useGlobalHotkeys({ toggleBrowse, toggleTimeline: () => toggleTimeline(), shuffleAudiovisuals, gradientTypeRef, undoLastChange, redoLastChange, shuffleGradientType, randomizeEffects, setActiveTab, setIsControlsVisible, exportAsPNG: saveWallpaper, resetToDefaults, toggleVCRRecording: startVideoTake, toggleVCRPlayback, setVcrPlaybackSpeed, setRotationDirection, evolveWithFactor, setIsMultiFxMode, isAboutOpen, setIsAboutOpen, activeTab, isControlsVisible, toggleDisplayWindow, setIsAutoShuffleOn, toggleGifRecording, toggleFullscreenMode, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, applyGradientLook, goBack, goForward });
@@ -1570,7 +1574,7 @@ export function InteractiveGradient() {
     handleMouseDown={handleMouseDown} handleMouseMove={handleMouseMove} handleMouseUp={handleMouseUp} handlePhotoFileChange={handlePhotoFileChange}
     handleTouchCancel={handleTouchCancel} handleTouchEnd={handleTouchEnd} handleTouchMove={handleTouchMove} handleTouchStart={handleTouchStart}
     handleWheel={handleWheel} hasRevealed={hasRevealed} isAboutOpen={isAboutOpen} isAutoShuffleOn={isAutoShuffleOn}
-    isControlsVisible={isControlsVisible} isDisplayLinkCopied={isDisplayLinkCopied} isMobile={isMobile} isRecording={isRecording}
+    isControlsVisible={isControlsVisible} showControls={showControls} isDisplayLinkCopied={isDisplayLinkCopied} isMobile={isMobile} isRecording={isRecording}
     sheet={sheet} motionDenied={motionDenied} panelRef={panelRef} photoInputRef={photoInputRef}
     popoverMode={popoverMode} railRect={railRect} savePreview={savePreview} reduceFlash={reduceFlash} setReduceFlash={setReduceFlash} loadAudioFile={loadAudioFile} videoResult={videoResult ?? gifResult} clearVideoResult={() => { clearVideoResult(); clearGifResult(); }} setAutoShuffleIntervalSec={setAutoShuffleIntervalSec}
     setAutoShufflePopoverAnchor={setAutoShufflePopoverAnchor} setAutoShuffleScope={setAutoShuffleScope} setExportAspect={setExportAspect} setExportSize={setExportSize}

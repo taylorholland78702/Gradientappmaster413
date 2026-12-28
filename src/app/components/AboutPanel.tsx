@@ -1,3 +1,4 @@
+import { IS_PLUGIN } from '../utils/pluginHost';
 import { Fragment, type RefObject } from 'react';
 import { Eye, EyeSlash, ArrowUUpLeft, ArrowUUpRight, ArrowsClockwise, Shuffle, Gradient, MagicWand, SpeakerHigh, Palette, Camera, Gif, FloppyDisk, Circle, Play, Stop, Rewind, FastForward, ArrowClockwise, ArrowsOut, Infinity as InfinityIcon } from '@phosphor-icons/react';
 import { Kbd } from './Kbd';
@@ -126,7 +127,7 @@ export function AboutPanel({
             <p className="flex items-center justify-between gap-2"><span className="flex items-center gap-2"><ArrowClockwise weight="regular" className="w-4 h-4 shrink-0" /> Reverse — flip the rotation direction</span><Kbd label="D" /></p>
             <p className="flex items-center justify-between gap-2"><span className="flex items-center gap-2"><Eye weight="regular" className="w-4 h-4 shrink-0" /> Hide or show the control rail</span><Kbd label="H" /></p>
             <p className="flex items-center justify-between gap-2"><span className="flex items-center gap-2"><ArrowsOut weight="regular" className="w-4 h-4 shrink-0" /> Fullscreen — fill the screen with the controls hidden; Esc or the same key brings them back</span><Kbd label="Shift+H" /></p>
-            <p className="flex items-center justify-between gap-2"><span className="flex items-center gap-2"><EyeSlash weight="regular" className="w-4 h-4 shrink-0" /> Copy Display link — open it for live/projector output with no UI</span><Kbd label="Shift+P" /></p>
+            {!IS_PLUGIN && <p className="flex items-center justify-between gap-2"><span className="flex items-center gap-2"><EyeSlash weight="regular" className="w-4 h-4 shrink-0" /> Copy Display link — open it for live/projector output with no UI</span><Kbd label="Shift+P" /></p>}
           </div>
 
           <div className="flex flex-col gap-3">

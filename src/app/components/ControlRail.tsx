@@ -1,3 +1,4 @@
+import { IS_PLUGIN } from '../utils/pluginHost';
 import React, { forwardRef } from 'react';
 import {
   LockSimple, Shuffle, Infinity as InfinityIcon, Camera, Gif, Circle,
@@ -272,7 +273,7 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
       <button
         onClick={toggleFullscreenMode}
         className={`${railBtnBase} text-white hover:bg-wav-hover`}
-        title="Fullscreen — hide the controls and fill the screen (Shift+H; Esc to come back)"
+        title={IS_PLUGIN ? 'Hide the controls (move the pointer to bring them back)' : 'Fullscreen — hide the controls and fill the screen (Shift+H; Esc to come back)'}
         aria-label="Fullscreen"
       >
         <ArrowsOut weight="regular" className={iconCls} />
