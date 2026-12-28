@@ -70,5 +70,23 @@ export function keepParts<T extends object>(before: T, rolled: T, h: Holds): T {
   if ('audioBindings' in out) out.audioBindings = [...bindings(from.audioBindings).filter(kept), ...bindings(out.audioBindings).filter(b => !kept(b))];
   return out as T;
 }
+/** A shuffle of one part: the look you had, with that part alone from the roll. Sound, layers and speed are left as they were. */
+export function onlyPart<T extends object>(before: T, rolled: T, part: LookPart, h: Holds = new Set()): T {
+  const from = rolled as Look, out: Look = { ...(before as Look) };
+  for (const key of Object.keys(from)) {
+    const parts = partsOf(key);
+    // Clocks run on. A setting two parts share stays put: the other part is still using it.
+    if (isClock(key) || (parts.length === 1 && parts[0] === part)) out[key] = from[key];
+  }
+  if (part === 'effects' && h.has('colors') && Array.isArray(out.activeEffects)) out.activeEffects = out.activeEffects.filter(e => !RECOLORING_EFFECTS.includes(e as string));
+  return out as T;
+}
+/** Whether shuffling one part changed what you would notice first: which gradient it is, or which effects are on. */
+export function isSamePart(before: object, now: object, part: LookPart): boolean {
+  const a = before as Look, b = now as Look;
+  if (part === 'gradient') return a.gradientType === b.gradientType;
+  const on = (l: Look) => [...(l.activeEffects as string[] | undefined ?? [])].sort().join();
+  return part === 'effects' && (on(b) === '' || on(a) === on(b));
+}
 const TARGETS = new Map(MODULATABLE_PARAMS.filter(p => p.target).map(p => [p.key, p.target!]));
 const targetKey = (param: string) => TARGETS.get(param) ?? param;

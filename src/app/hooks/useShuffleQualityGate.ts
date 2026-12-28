@@ -6,7 +6,7 @@ import { scoreFrame, bestCandidate, GOOD_ENOUGH, type FrameCandidate } from '../
 import { shuffleLearning } from '../utils/shuffleLearning';
 import { forgetLookBlend } from '../utils/lookBlend';
 import { forgetVariations, isTrying } from '../utils/lookVariations';
-import { getHolds, keepParts } from '../utils/shuffleHolds';
+import { getHolds, isSamePart, keepParts, onlyPart, type LookPart } from '../utils/shuffleHolds';
 import { shuffleMarks, type PendingLook } from '../utils/shuffleMarks';
 import type { FrameFeatures } from '../utils/frameScore';
 import { paletteStats, type PaletteStats } from '../utils/paletteStats';
@@ -80,18 +80,20 @@ export function useShuffleQualityGate({ evolve, canvasRef, gradientTypeRef, targ
   const overlayRef = useRef<HTMLCanvasElement | null>(null);
   useEffect(() => () => { overlayRef.current?.remove(); }, []);
 
-  return useCallback((factor: number) => {
-    if (isTrying()) return;
+  // With `only`, that one part is shuffled, locked or not, and the rest of the look is left alone.
+  return useCallback((factor: number, only?: LookPart) => {
+    if (isTrying() || (only && busyRef.current)) return;
     forgetVariations();
     forgetLookBlend();
     const canvas = canvasRef.current;
     // Marking teaches Shuffle about whole looks, so nothing is kept while it runs.
     const holds = shuffleMarks.active ? new Set<never>() : getHolds();
-    const holding = holds.size > 0;
+    const holding = !!only || holds.size > 0;
     const before = beforeRef.current ?? { look: getSnapshotRef.current(), speed: getSpeedRef.current?.() };
     const putBack = () => {
-      applyCandidateRef.current(keepParts(before.look, getSnapshotRef.current(), holds));
-      if (holds.has('speed') && before.speed !== undefined) setSpeedRef.current?.(before.speed);
+      const rolled = getSnapshotRef.current();
+      applyCandidateRef.current(only ? onlyPart(before.look, rolled, only, holds) : keepParts(before.look, rolled, holds));
+      if ((only || holds.has('speed')) && before.speed !== undefined) setSpeedRef.current?.(before.speed);
     };
     // Small nudges, the standalone player, a hidden tab, or a shuffle already being judged: just run it.
     if (factor < 1 || IS_DISPLAY_MODE || document.hidden || busyRef.current || !canvas) {
@@ -124,7 +126,8 @@ export function useShuffleQualityGate({ evolve, canvasRef, gradientTypeRef, targ
           if (holding) { putBack(); await waitForFrames(); }
           const type = gradientTypeRef.current;
           const measured = measureFrame(canvas);
-          const dull = (measured !== null && isDullFrame(measured.stats, type)) || isDullPalette(targetColorsRef.current, type);
+          const dull = (measured !== null && isDullFrame(measured.stats, type)) || isDullPalette(targetColorsRef.current, type)
+            || (!!only && isSamePart(before.look, getSnapshotRef.current(), only));
           const score = measured ? scoreFrame(measured.features, type) : 0.5;
           candidates.push({ score, dull, value: getSnapshotRef.current() });
           frames.push(measured ? measured.features : null);

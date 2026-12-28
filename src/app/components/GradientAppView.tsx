@@ -48,6 +48,7 @@ export interface GradientAppViewParams {
   timeline: Omit<SongTimelineProps, 'left'> | null;
   canvasRef: MutableRefObject<HTMLCanvasElement>;
   containerRef: MutableRefObject<HTMLDivElement>;
+  shuffleOne: ComponentProps<typeof ControlDrawer>['shuffleOne'];
   controlDrawerTabProps: Omit<ComponentProps<typeof ControlDrawer>['tabProps'], 'combine' | 'openFullSize'>;
   controlRailProps: Omit<ComponentProps<typeof ControlRail>, 'ref'>;
   openMorePopover: (triggerEl?: HTMLElement | null) => void;
@@ -169,6 +170,7 @@ export function GradientAppView(p: GradientAppViewParams) {
         sheet={sheet}
         onClose={() => controlRailProps.setActiveTab(null)}
         onOpenRow={controlRailProps.setActiveTab}
+        shuffleOne={p.shuffleOne}
         tabProps={{
           ...controlDrawerTabProps, openFullSize: controlRailProps.toggleBrowse,
           combine: { blendProps, openRecord: () => { openOnVideo(); controlRailProps.openExportPopover(); }, makeVariations, pickVariation, isTaking: controlRailProps.isRecording || controlRailProps.isRecordingGif },

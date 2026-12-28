@@ -44,10 +44,7 @@ const ASCII_CHARSET_POOL = [' .:-=+*x#%@', ' .oO0@', ' ░▒▓█', ' -~=+^*#&
 // across the entire canvas from Pixelate+Duotone stacked on Particles via
 // the unprotected "Shuffle Effects" path below). Single effects (even
 // heavy ones) left it dim-but-visible in testing; it was stacks of 3+ that
-// tipped it over. Shared by feelingLucky (the main Shuffle/Auto Shuffle/
-// Feeling Lucky path) and randomizeEffects (the standalone "Shuffle
-// Effects" button) — the latter used to have none of this protection at
-// all, which is what actually reproduced the flat-color result.
+// tipped it over.
 // The dark-ground styled gradients (a thin ring / beam / bokeh discs on near-black)
 // are sparse in the same way: posterising or smearing them leaves a flat field.
 const SPARSE_CONTENT_GRADIENTS: GradientType[] = ['particles', 'attractor', 'fireworks', 'lightning', 'eclipse', 'edge-glow', 'bokeh', 'embers'];
@@ -677,12 +674,6 @@ export function useRandomization(params: RandomizationParams) {
     setWaveDistortionRotation(Math.floor(Math.random() * 361));          // 0–360
     setAsciiChars(ASCII_CHARSET_POOL[Math.floor(Math.random() * ASCII_CHARSET_POOL.length)]);
 
-    // Formerly lived only inline in feelingLucky, so the two subordinate
-    // shuffle buttons (Shuffle Gradient / Shift+G, Shuffle Effects /
-    // Shift+F) — which both call only randomizeUncoveredParams() — never
-    // touched any of this despite their own comments claiming they
-    // randomize "the new type's/effect's own sliders". Moved here so all
-    // three shuffle entry points share one source of truth.
     setBlurMotionAmount(Math.floor(Math.random() * 50) + 10);        // 10–59
     setBlurMotionDirection(Math.floor(Math.random() * 360));           // 0–360
     setBlurGaussianAmount(randIntInRange(RANGES.blurGaussianAmount));
@@ -770,51 +761,6 @@ export function useRandomization(params: RandomizationParams) {
     setAuraGlowOpacity(Math.random() * 0.9 + 0.1);                      // 0.1–1
 
   }, []);
-  const shuffleGradientType = useCallback(() => {
-    saveCurrentState();
-    const currentIndex = gradientType ? FULL_GRADIENT_TYPES.indexOf(gradientType) : -1;
-    let newIndex;
-    do {
-      newIndex = Math.floor(Math.random() * FULL_GRADIENT_TYPES.length);
-    } while (newIndex === currentIndex && FULL_GRADIENT_TYPES.length > 1);
-    setGradientType(FULL_GRADIENT_TYPES[newIndex]);
-    // Also randomize the new type's own shape params — previously this
-    // button only ever changed WHICH type was selected, leaving every
-    // type's own sliders exactly where they were (often just defaults),
-    // so e.g. shuffling onto Radial Burst always showed the same size.
-    randomizeUncoveredParams();
-  }, [gradientType, FULL_GRADIENT_TYPES, saveCurrentState, randomizeUncoveredParams]);
-  const randomizeEffects = useCallback(() => {
-    saveCurrentState();
-    // Randomly select 1-8 effects from the full effect list (previously a
-    // stale hardcoded subset that excluded every effect added after it was
-    // written — ALL_EFFECTS is the single source of truth for what exists).
-    // Same sparse-content-gradient protection as feelingLucky below — this
-    // button used to have none at all, which is what actually reproduced
-    // the flat-single-color result (Pixelate+Duotone stacked on Particles,
-    // verified via pixel sampling to have zero variance across the whole
-    // canvas).
-    const sparseGradient = isSparseContentGradient(gradientType);
-    const pool = sparseGradient ? ALL_EFFECTS.filter(e => !CONTENT_ERASERS.includes(e)) : ALL_EFFECTS;
-    // Intensity sets how many effects can stack: a calm shuffle keeps a few, a wild one can pile up to eight.
-    const intensity = SHUFFLE_INTENSITY;
-    const maxEffects = sparseGradient ? 2 : Math.max(1, Math.round(1 + 7 * intensity));
-    const numEffects = Math.floor(Math.random() * maxEffects) + 1;
-    const shuffled = [...pool].sort(() => Math.random() - 0.5);
-    const selectedEffects = shuffled.slice(0, numEffects);
-
-    setActiveEffects(selectedEffects);
-    if (selectedEffects.includes('emoji')) setEmojiChars(pickRandomEmojiSet(5));
-    if (selectedEffects.length > 1) {
-      setIsMultiFxMode(true);
-    }
-    setResolutionMultiplier(resolutionForEffectCost(selectedEffects.reduce((sum, e) => sum + costOf(e), 0), isMobile));
-    // Previously this button only ever picked WHICH effects were active —
-    // every effect's own sliders (bloom radius, mirror tiles, emoji size,
-    // etc.) stayed wherever they last were, so repeated shuffles looked
-    // identical apart from which effects were on.
-    randomizeUncoveredParams();
-  }, [gradientType, saveCurrentState, randomizeUncoveredParams, setResolutionMultiplier]);
   // Optional overrides let feelingLucky pass the gradient/effects it JUST
   // picked in this same call — without them, this closes over gradientType/
   // activeEffects from the render that triggered it, which is the state
@@ -1328,8 +1274,6 @@ export function useRandomization(params: RandomizationParams) {
 
   return {
     randomizeUncoveredParams,
-    shuffleGradientType,
-    randomizeEffects,
     feelingLucky,
     evolveWithFactor,
     shuffleAudiovisuals,
