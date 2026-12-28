@@ -1,3 +1,4 @@
+import { IS_PLUGIN } from './pluginHost';
 // Installing WĀV as an app: the browser offers an install prompt once (Chrome, Edge and Android), which we hold on to so a button
 // can open it later. iPhone and iPad have no prompt, only Share, then Add to Home Screen, so they get that hint instead.
 interface InstallEvent extends Event { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> }
@@ -42,6 +43,6 @@ export function watchInstall(): void {
 /** Registers the offline service worker (production only, and not inside another page). */
 export function registerServiceWorker(): void {
   if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
-  if (!import.meta.env.PROD || window.top !== window.self) return;
+  if (IS_PLUGIN || !import.meta.env.PROD || window.top !== window.self) return;
   window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => { /* offline use just will not be available */ }); });
 }

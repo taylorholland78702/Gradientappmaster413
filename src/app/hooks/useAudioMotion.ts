@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { createAudioEngine } from '../utils/audioEngine';
 import { audioMotion, motionSettings, motionFromEngine, NEUTRAL_MOTION } from '../utils/audioMotion';
+import { hostTempo } from '../utils/pluginHost';
 import { isFlashReduced } from './useReduceFlash';
 
 // Runs the audio engine whenever sound is arriving (a file, a mic or a shared tab) and Motion is on, and publishes what the picture
@@ -23,7 +24,9 @@ export function useAudioMotion({ analyserRef, isAudioEnabled, analyserVersion }:
       if (motionSettings.level === 'off') { if (audioMotion.active) Object.assign(audioMotion, NEUTRAL_MOTION); return; }
       analyser.getFloatFrequencyData(spectrum);
       const e = engine.update(spectrum, performance.now());
-      const m = motionFromEngine(e, motionSettings, isFlashReduced());
+      // A music program knows its own tempo and where the bar starts, so there is nothing to work out by ear.
+      const song = hostTempo();
+      const m = motionFromEngine(song ? { ...e, ...song, confidence: 1 } : e, motionSettings, isFlashReduced());
       // ease back to rest rather than snapping when the sound stops
       const settle = e.energy < 0.02 && e.hit < 0.02;
       Object.assign(audioMotion, m, { active: true });

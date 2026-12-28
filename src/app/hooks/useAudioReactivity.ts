@@ -3,6 +3,7 @@ import { TAB_AUDIO_ID } from '../constants/audioInput';
 import { useState, useEffect, useCallback, useRef, type ChangeEvent } from 'react';
 import { getAudioSyncMs, subscribeAudioSync } from './useAudioSync';
 import { wireAnalysis, setDelayMs } from './audioSyncGraph';
+import { hostAnalyser, IS_PLUGIN } from '../utils/pluginHost';
 import { songShape } from '../utils/songAnalysis';
 import { setSong } from '../utils/songTimeline';
 
@@ -384,7 +385,22 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
     }
   };
 
+  // In the plugin the sound is the track it sits on, already on its way here: there is nothing to ask for.
+  const listenToHost = () => {
+    audioRef.current?.pause();
+    closeUnlessTrack(audioContextRef.current);
+    audioContextRef.current = null;
+    syncDelayRef.current = null;
+    analyserRef.current = hostAnalyser as unknown as AnalyserNode;
+    setAnalyserVersion(v => v + 1);
+    setMicError(null);
+    setIsMicActive(true);
+    setIsAudioEnabled(true);
+    setIsAudioReactive(true);
+  };
+
   const startMicVisualization = async (deviceId?: string) => {
+    if (IS_PLUGIN) return listenToHost();
     if (deviceId === TAB_AUDIO_ID) return startTabAudio();
     setMicError(null);
     // A track loaded while the browser is still asking wins.
@@ -536,7 +552,7 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
     // 8.6-20.6kHz) dumped hi-hats and snare crack — the stuff that actually
     // reads as "treble" — into the mids band, leaving treble to average
     // near-silent ultrasonic bins.
-    const nyquist = (audioContextRef.current?.sampleRate || 44100) / 2;
+    const nyquist = (analyser.context?.sampleRate || 44100) / 2;
     const hzToBin = (hz: number) => Math.min(bufferLength - 1, Math.max(0, Math.round((hz / nyquist) * bufferLength)));
     const subBassLo = hzToBin(20), subBassHi = Math.max(subBassLo + 1, hzToBin(60));
     const bassLo = subBassHi, bassHi = Math.max(bassLo + 1, hzToBin(250));

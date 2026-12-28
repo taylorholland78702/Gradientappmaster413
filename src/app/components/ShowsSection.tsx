@@ -1,3 +1,4 @@
+import { appAddress } from '../utils/pluginHost';
 import { useRef, useState } from 'react';
 import { Play, Stop, Plus, CaretDown, ArrowUp, ArrowDown, X, Trash, PencilSimple } from '@phosphor-icons/react';
 import { ChoiceChips } from './choice';
@@ -93,7 +94,7 @@ function ShowEditor({ show, getCurrentLook, folders }: { show: Show; getCurrentL
         <button
           disabled={show.steps.length === 0}
           onClick={() => {
-            const url = `${window.location.origin}${window.location.pathname}?show=${showToParam(show)}`;
+            const url = `${appAddress()}?show=${showToParam(show)}`;
             if (url.length > MAX_SHOW_LINK_CHARS) { flash('Too long for a link. Use Save file'); return; }
             navigator.clipboard?.writeText(url).then(() => flash('Link copied'), () => flash('Could not copy the link'));
           }}

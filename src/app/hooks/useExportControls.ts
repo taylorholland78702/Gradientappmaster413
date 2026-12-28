@@ -1,3 +1,4 @@
+import { appAddress } from '../utils/pluginHost';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   type ExportSize, type ExportAspect, type VideoSize, type VideoTargetId, type TakeLength, EXPORT_SIZES, EXPORT_ASPECTS, VIDEO_SIZES,
@@ -95,7 +96,7 @@ export function useExportControls({
   // The player link for what is on screen right now (?display=1&preset=…: the look with no controls).
   // shareParam keeps only what the look needs, compressed (utils/shareLink.ts).
   const currentPlayerUrl = () =>
-    `${window.location.origin}${window.location.pathname}?display=1&preset=${shareParam(buildSnapshot() as Record<string, unknown>)}`;
+    `${appAddress()}?display=1&preset=${shareParam(buildSnapshot() as Record<string, unknown>)}`;
 
   // Export gradient as PNG. With a size picked, the artwork is re-rendered at that
   // size (full-resolution gradients, no pixel budget) for a few frames, the

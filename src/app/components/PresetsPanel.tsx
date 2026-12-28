@@ -1,3 +1,4 @@
+import { appAddress } from '../utils/pluginHost';
 import React, { lazy, Suspense, useState, useMemo, useRef, useEffect } from 'react';
 import { FloppyDisk, PencilSimple, Minus, FolderSimple, FolderPlus, CaretDown, Plus, LinkSimple, Check, SignOut, MonitorPlay, Play, Stop, FilmStrip, Image as ImageIcon } from '@phosphor-icons/react';
 import { ChoiceChips, TabGrid } from './choice';
@@ -168,7 +169,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = (props) => {
   // exact same look via the ?preset= param handled in InteractiveGradient.
   const handleCopyLink = (preset: Preset) => {
     const encoded = shareParam(preset.data as Record<string, unknown>);
-    const url = `${window.location.origin}${window.location.pathname}?preset=${encoded}`;
+    const url = `${appAddress()}?preset=${encoded}`;
     navigator.clipboard?.writeText(url).catch(() => {});
     setCopiedLinkId(preset.id);
     clipStaysHere(preset);
@@ -185,7 +186,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = (props) => {
   // existing Display Link button avoids window.open entirely).
   const handleOpenStandalone = (preset: Preset) => {
     const encoded = shareParam(preset.data as Record<string, unknown>);
-    const url = `${window.location.origin}${window.location.pathname}?display=1&preset=${encoded}`;
+    const url = `${appAddress()}?display=1&preset=${encoded}`;
     window.open(url, '_blank', 'noopener,noreferrer');
     clipStaysHere(preset);
   };
