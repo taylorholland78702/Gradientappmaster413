@@ -1,5 +1,6 @@
 import { orientedGrid } from '../utils/canvasScale';
 import { blendLive } from '../utils/lookBlend';
+import { NO_LAYERS } from '../utils/layers';
 import { NO_AREAS } from '../utils/effectAreas';
 import { NO_WEIGHTS } from '../utils/blendLooks';
 import type { Snapshot, SnapshotParams } from './snapshotTypes';
@@ -12,7 +13,7 @@ export type { SnapshotParams };
 export function useSnapshot(params: SnapshotParams) {
   const {
     activeEffects, angleCenterX, angleCenterY, angleStartOffset, angleHardEdge, setAngleHardEdge, asciiChars, asciiColor,
-    asciiSize, auroraBandCount, auroraBandHeight, auroraWaveSpeed, autoGainEnabled, depthLayerEnabled, depthLayerStrength, blendGradient, setBlendGradient, blendEffects, effectAreas, setBlendEffects, setEffectAreas, baseAIColors,
+    asciiSize, auroraBandCount, auroraBandHeight, auroraWaveSpeed, autoGainEnabled, depthLayerEnabled, depthLayerStrength, layers, setLayers, blendGradient, setBlendGradient, blendEffects, effectAreas, setBlendEffects, setEffectAreas, baseAIColors,
     bassBeatSync, bassMax, bassMin, bassMultiplier, bassSmoothing, bassThreshold,
     bloomIntensity, bloomRadius, blurGaussianAmount, blurMotionAmount, blurMotionDirection, blurRadialAmount,
     blurType, causticsBrightness, causticsScale, causticsSpeed, chromaticAngle, chromaticOffset,
@@ -273,7 +274,7 @@ export function useSnapshot(params: SnapshotParams) {
       halftoneCMYK,
       isAudioEnabled, isAudioReactive,
       bassMultiplier, midsMultiplier, trebleMultiplier, subBassMultiplier,
-      masterSensitivity, autoGainEnabled, depthLayerEnabled, depthLayerStrength, blendGradient, blendEffects, effectAreas,
+      masterSensitivity, autoGainEnabled, depthLayerEnabled, depthLayerStrength, blendGradient, blendEffects, effectAreas, layers,
       bassBeatSync, midsBeatSync, trebleBeatSync, subBassBeatSync,
       bassSmoothing, midsSmoothing, trebleSmoothing,
       bassThreshold, midsThreshold, trebleThreshold,
@@ -348,7 +349,7 @@ export function useSnapshot(params: SnapshotParams) {
       halftoneCMYK,
       isAudioEnabled, isAudioReactive,
       bassMultiplier, midsMultiplier, trebleMultiplier, subBassMultiplier,
-      masterSensitivity, autoGainEnabled, depthLayerEnabled, depthLayerStrength, blendGradient, blendEffects, effectAreas,
+      masterSensitivity, autoGainEnabled, depthLayerEnabled, depthLayerStrength, blendGradient, blendEffects, effectAreas, layers,
       bassBeatSync, midsBeatSync, trebleBeatSync, subBassBeatSync,
       bassSmoothing, midsSmoothing, trebleSmoothing,
       bassThreshold, midsThreshold, trebleThreshold,
@@ -626,6 +627,7 @@ export function useSnapshot(params: SnapshotParams) {
     setBlendGradient(snapshot.blendGradient ?? null);
     setBlendEffects(snapshot.blendEffects ?? NO_WEIGHTS);
     setEffectAreas(snapshot.effectAreas ?? NO_AREAS);
+    setLayers(snapshot.layers ?? NO_LAYERS);
     setDepthLayerStrength(snapshot.depthLayerStrength ?? 2);
     setBassBeatSync(snapshot.bassBeatSync ?? true);
     setMidsBeatSync(snapshot.midsBeatSync ?? false);

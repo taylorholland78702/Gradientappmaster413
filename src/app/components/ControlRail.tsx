@@ -1,12 +1,12 @@
 import React, { forwardRef } from 'react';
 import {
   Shuffle, Infinity as InfinityIcon, Gauge, Camera, Gif, Circle,
-  Gradient, MagicWand, SpeakerHigh, Palette, FloppyDisk, ArrowsOut,
+  Gradient, MagicWand, SpeakerHigh, Palette, StackSimple, FloppyDisk, ArrowsOut,
   Funnel, SquaresFour,
 } from '@phosphor-icons/react';
 import { holdsLabel, useHolds } from '../utils/shuffleHolds';
 
-type TabId = 'gradients' | 'effects' | 'audio' | 'color' | 'presets';
+type TabId = 'gradients' | 'effects' | 'layers' | 'audio' | 'color' | 'presets';
 
 export interface ControlRailProps {
   // Wordmark — click opens About. No drag handle any more: the rail is a
@@ -212,6 +212,9 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
       </button>
       <button onClick={() => setActiveTab(activeTab === 'effects' ? null : 'effects')} title="Effects (F)" aria-label="Effects tab" className={tabBtnClass('effects')}>
         <MagicWand weight="regular" className={iconCls} />
+      </button>
+      <button onClick={() => setActiveTab(activeTab === 'layers' ? null : 'layers')} title="Layers: a second scene, text and a logo (Y)" aria-label="Layers tab" className={tabBtnClass('layers')}>
+        <StackSimple weight="regular" className={iconCls} />
       </button>
       <button onClick={() => setActiveTab(activeTab === 'audio' ? null : 'audio')} title="Audio (A)" aria-label="Audio tab" className={tabBtnClass('audio')}>
         <SpeakerHigh

@@ -262,6 +262,7 @@ const HEAVY_GRADIENTS = new Set(['julia', 'caustics', 'noise', 'marble', 'metaba
 // The slowest gradients overall (ranked in the performance audit). They may also drop below the display's native size
 // when frames are still slow after every normal step (see EMERGENCY_FLOORS in adaptiveQuality.ts).
 const SLOW_GRADIENTS = new Set([...HEAVY_GRADIENTS, 'iridescent', 'glass', 'contour', 'ring']);
+export const isHeavyGradient = (id: string): boolean => HEAVY_GRADIENTS.has(id);
 
 // The render-target size for a frame: the main canvas's backing size, scaled
 // down uniformly if it exceeds `budget` pixels, but never below the display

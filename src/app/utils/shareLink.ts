@@ -1,3 +1,4 @@
+import { shareableLayers } from './layers';
 import { deflateSync, Inflate } from 'fflate';
 import { SHARE_DEFAULTS_V1 } from '../constants/shareDefaults';
 import { activeCategories, isRelevant } from '../constants/shareRelevance';
@@ -57,6 +58,7 @@ export function compactLook(snapshot: Snapshot): Snapshot {
   const out: Snapshot = {};
   for (const [key, raw] of Object.entries(snapshot)) {
     if (raw === undefined || raw === null || !(isRelevant(key, look, categories) || (secondLook && isRelevant(key, secondLook, secondCategories)))) continue;
+    if (key === 'layers') { const kept = shareableLayers(raw); if (kept) out.layers = roundDeep(kept); continue; }
     if ((key === 'blendEffects' || key === 'effectAreas') && Object.keys(raw as object).length === 0) continue;
     if ((COLOR_LISTS as readonly string[]).includes(key) && isColorList(raw)) { out[key] = raw.map(hex); continue; }
     const value = roundDeep(raw);

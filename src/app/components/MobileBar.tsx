@@ -18,7 +18,7 @@ const MORE_POPOUTS: readonly (PopoverMode | null)[] = ['more', 'autoShuffle', 'i
  *  in More, or behind the capture button over the picture. */
 export const MobileBar = forwardRef<HTMLElement, MobileBarProps>(function MobileBar(p, ref) {
   const { activeTab, setActiveTab, openPopout } = p;
-  const isMoreOpen = MORE_POPOUTS.includes(openPopout) || activeTab === 'presets' || p.isAboutOpen;
+  const isMoreOpen = MORE_POPOUTS.includes(openPopout) || activeTab === 'presets' || activeTab === 'layers' || p.isAboutOpen;
   const hearing = Math.max(p.liveSubBassLevel, p.liveBassLevel, p.liveMidsLevel, p.liveTrebleLevel, p.audioEnergy) > 0.04;
   const holds = useHolds();
   const icon = 'w-[22px] h-[22px]';

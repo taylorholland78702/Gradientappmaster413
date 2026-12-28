@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { shuffleLearning } from '../utils/shuffleLearning';
 import { getFirebase } from '../../firebase';
 import { notify } from '../utils/notify';
+import { releaseLogo } from '../utils/logoFile';
 import { asClipRef, hasClipToKeep, keepCurrentClip, lookUsesPicture, releaseClip, type ClipRef } from '../utils/clipStore';
 import { PICTURE_GRADIENTS } from '../constants/pictureGradients';
 import { ANON, editSync, mergePresets, readSync } from '../utils/presetSync';
@@ -342,6 +343,7 @@ export function usePresets(params: UsePresetsParams) {
     const newPresets = savedPresetsRef.current.filter(p => p.id !== id);
     commitPresets(newPresets);
     void releaseClip(asClipRef(target.clip));
+    releaseLogo(target.data);
     removePicture(id);
     // Deleting another account's preset while signed out of it only takes it off this device. Its own cloud copy is left alone.
     const owner = readSync().owner[id] ?? '';
@@ -379,6 +381,7 @@ export function usePresets(params: UsePresetsParams) {
     const newPresets = savedPresetsRef.current.map(p => p.id === id ? updated : p);
     commitPresets(newPresets);
     if (oldClip && oldClip.id !== clip?.id) void releaseClip(oldClip);
+    releaseLogo(before.data);
     void sendPreset(updated);
   };
 
