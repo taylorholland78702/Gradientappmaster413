@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ALL_EFFECTS, AUDIO_EFFECTS, EFFECT_IDS } from './effectRegistry';
+import { ALL_EFFECTS, RETIRED_EFFECTS, AUDIO_EFFECTS, EFFECT_IDS } from './effectRegistry';
 import { FULL_GRADIENT_TYPES, FEELING_LUCKY_GRADIENT_TYPES, AUDIO_GRADIENTS, GRADIENT_DISPLAY_NAMES } from './gradientEffects';
 import { GRADIENT_LOOKS } from './gradientLooks';
 import { SHARE_DEFAULTS_V1 } from './shareDefaults';
@@ -47,7 +47,7 @@ const NEW_GRADIENTS = ['model3d', 'pointcloud', 'metalblobs', 'metalsea', 'fract
 describe('wiring of newer effects', () => {
   for (const [id, params] of Object.entries(NEW_EFFECT_PARAMS)) {
     it(`${id} is in Shuffle's pool, share links, limits and audio binding`, () => {
-      expect(ALL_EFFECTS as string[]).toContain(id);
+      expect((ALL_EFFECTS as string[]).includes(id)).toBe(!(RETIRED_EFFECTS as string[]).includes(id));
       expect((lookNames as unknown as { effects: Record<string, string> }).effects[id], `look name for ${id}`).toBeTruthy();
       for (const key of params) {
         expect(key in SHARE_DEFAULTS_V1, `${key} default`).toBe(true);

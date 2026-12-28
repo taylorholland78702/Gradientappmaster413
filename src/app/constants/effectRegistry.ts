@@ -240,8 +240,8 @@ const EFFECT_REGISTRY = {
   'glass-lens': { drawFn: applyGlassLens, label: 'Glass Lens', cost: 3, category: ['Glass Lens'], audio: false },
   'tile-wall': { drawFn: applyTileWall, label: 'Tile Wall', cost: 4, category: ['Tile Wall'], audio: false },
   'row-slide': { drawFn: applyRowSlide, label: 'Row Slide', cost: 2, category: ['Row Slide'], audio: false },
-  'layer': { drawFn: applyLayer, label: 'Layer', cost: 3, category: ['Layer'], audio: false },
-  'layersplit': { drawFn: applyLayerSplit, label: 'Layer Split', cost: 3, category: ['Layer Split'], audio: false },
+  'layer': { drawFn: applyLayer, label: 'Overlay', cost: 3, category: ['Layer'], audio: false },
+  'layersplit': { drawFn: applyLayerSplit, label: 'Split', cost: 3, category: ['Layer Split'], audio: false },
   'backdrop': { drawFn: applyBackdrop, label: 'Backdrop', cost: 2, category: ['Backdrop'], audio: false },
   'frostglass': { drawFn: applyFrost, label: 'Frosted Glass', cost: 3, category: ['Frosted Glass'], audio: false },
   'pedal': { drawFn: applyPedal, label: 'Pedal', cost: 3, category: ['Pedal'], audio: false },
@@ -302,23 +302,27 @@ export type EffectType = keyof typeof EFFECT_REGISTRY | 'none';
 
 export const EFFECT_IDS = Object.keys(EFFECT_REGISTRY) as EffectType[];
 
+// Effects that Layers now does better: Caption is Text there, and Layer is Second scene. Looks saved with one still draw it and
+// show its settings, but it can't be picked and Shuffle leaves it out.
+export const RETIRED_EFFECTS: EffectType[] = ['caption', 'layer'];
+
 // Every effect that has a button in the Effects tab, in the order the grid
 // renders them.
-export const EFFECTS_UI_LIST: EffectType[] = EFFECT_IDS;
+export const EFFECTS_UI_LIST: EffectType[] = EFFECT_IDS.filter((id) => !RETIRED_EFFECTS.includes(id));
 
 // Kept in sync automatically now (derived from EFFECT_IDS) — every effect
 // that has a button belongs here so Shuffle can pick it, and nothing
 // without a button is listed. Exception: 'photo' has a button but is
 // deliberately excluded from this pool — it's a no-op until the user
 // uploads an image, so a random shuffle landing on it would just look
-// broken. 'caption' is excluded too: its words are the person's own.
-export const ALL_EFFECTS: EffectType[] = EFFECT_IDS.filter((id) => id !== 'photo' && id !== 'caption');
+// broken.
+export const ALL_EFFECTS: EffectType[] = EFFECTS_UI_LIST.filter((id) => id !== 'photo');
 
 // Same 'photo' exclusion as ALL_EFFECTS above, for the same reason — it's
 // flagged audio:true (it does react once an image is loaded) but a random
 // pick here has no way to know whether one actually has been.
-export const AUDIO_EFFECTS: EffectType[] = EFFECT_IDS.filter(
-  (id) => EFFECT_REGISTRY[id as keyof typeof EFFECT_REGISTRY].audio && id !== 'photo' && id !== 'caption',
+export const AUDIO_EFFECTS: EffectType[] = EFFECTS_UI_LIST.filter(
+  (id) => EFFECT_REGISTRY[id as keyof typeof EFFECT_REGISTRY].audio && id !== 'photo',
 );
 
 export const EFFECT_LABELS: Record<string, string> = Object.fromEntries(

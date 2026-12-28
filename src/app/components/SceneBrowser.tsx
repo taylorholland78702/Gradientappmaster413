@@ -1,6 +1,6 @@
 import type React from 'react';
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowsOutSimple, Image, MagnifyingGlass, Pause, Play, Star, TextT, X } from '@phosphor-icons/react';
+import { ArrowsOutSimple, Image, MagnifyingGlass, Pause, Play, Star, X } from '@phosphor-icons/react';
 import type { EffectType } from '../constants/effectRegistry';
 import { pickRandomEmojiSet } from '../constants/emojiPicker';
 import type { GradientType } from '../constants/gradientEffects';
@@ -10,6 +10,7 @@ import { SCENES, findScenes, groupScenes, type Scene, type SceneKind } from '../
 import { toggleFavorite, useFavorites } from '../utils/favorites';
 import { afterEffectPress, chooseGradient, isOverBudget, type GradientSetters } from '../utils/pickScene';
 import { Switch } from './Switch';
+import { MakeLook } from './MakeLook';
 import { choice, TabGrid } from './choice';
 
 // Each scene's moving picture: 2.5 seconds, looping. Fetched only when its tile comes near the screen.
@@ -18,8 +19,10 @@ const loopOf = (key: string): string | undefined => FILES[`../../assets/loops/${
 
 type View = SceneKind | 'favorites';
 const VIEWS: { id: View; label: string }[] = [
-  { id: 'gradients', label: 'Gradients' }, { id: 'effects', label: 'Effects' }, { id: 'looks', label: 'Looks' }, { id: 'favorites', label: 'Favorites' },
+  { id: 'looks', label: 'Looks' }, { id: 'gradients', label: 'Gradients' }, { id: 'effects', label: 'Effects' }, { id: 'favorites', label: 'Favorites' },
 ];
+// Beside the picture it is for whole looks: gradients and effects are picked in Look. A search still finds everything.
+const PANEL_VIEWS: typeof VIEWS = [{ id: 'looks', label: 'All' }, { id: 'favorites', label: 'Favorites' }];
 const STILL_KEY = 'wavBrowseStill';
 const startsStill = () => {
   try { const s = localStorage.getItem(STILL_KEY); if (s !== null) return s === '1'; } catch { /* storage blocked: go by the system setting */ }
@@ -41,7 +44,7 @@ export type SceneBrowserProps = SceneProps & { isMobile: boolean } & ({
   inPanel: false; left: number; onClose: () => void;
 } | {
   /** Inside the Presets panel, beside the picture. */
-  inPanel: true; onFullSize: () => void; aboveLooks: React.ReactNode;
+  inPanel: true; onFullSize: () => void; /** A button at the end of a group's heading. */ afterHeading?: (group: string) => React.ReactNode;
 });
 
 /** The moving picture, or its first frame when previews are held still. */
@@ -69,7 +72,7 @@ const SceneTile = memo(function SceneTile({ scene, isOn, isStarred, isStill, sho
         className={`block w-full text-left ${blocked ? 'opacity-30 cursor-not-allowed' : ''}`}
       >
         <span className="relative flex items-center justify-center w-full overflow-hidden bg-wav-field text-white" style={{ aspectRatio: '8 / 5' }}>
-          {src ? <Loop key={String(isStill)} src={src} isStill={isStill} /> : scene.id === 'caption' ? <TextT className="w-7 h-7" /> : <Image className="w-7 h-7" />}
+          {src ? <Loop key={String(isStill)} src={src} isStill={isStill} /> : <Image className="w-7 h-7" />}
           <span className={`absolute inset-0 ${isOn ? 'border-[3px] border-white' : 'group-hover:border group-hover:border-white'}`} />
         </span>
         <span className={`flex items-baseline gap-2 min-w-0 py-1 ${small ? 'text-[10px] leading-3' : 'text-[12px] leading-4'} ${isOn ? 'px-1.5 wav-on' : 'text-white'}`}>
@@ -86,11 +89,11 @@ const SceneTile = memo(function SceneTile({ scene, isOn, isStarred, isStill, sho
   );
 });
 
-/** Every gradient, effect and ready-made look in one place, by a picture that moves, with search and favorites: the Scenes tab of
- *  Presets, and the same thing full size. */
+/** What the app comes with, by a picture that moves, with search and favorites: the ready-made looks in the Looks tab of Presets, and
+ *  every look, gradient and effect full size. */
 export default function SceneBrowser(p: SceneBrowserProps) {
   const { isMobile, inPanel, gradientType, activeEffects, isMultiFxMode } = p;
-  const [view, setView] = useState<View>('gradients');
+  const [view, setView] = useState<View>('looks');
   const [text, setText] = useState('');
   const [isStill, setIsStill] = useState(startsStill);
   const setIsMoving = (on: boolean) => { setIsStill(!on); try { localStorage.setItem(STILL_KEY, on ? '0' : '1'); } catch { /* not saved this time */ } };
@@ -141,17 +144,17 @@ export default function SceneBrowser(p: SceneBrowserProps) {
     <label className={`flex items-center gap-2 bg-wav-field border border-wav-line focus-within:border-white ${isMobile ? `h-11 px-3 ${inPanel ? 'flex-1 min-w-0' : ''}` : inPanel ? 'h-7 px-2 flex-1 min-w-0' : 'h-9 px-3 w-72'}`}>
       <MagnifyingGlass className={`${small ? 'w-3 h-3' : 'w-4 h-4'} shrink-0 text-wav-text-2`} />
       <input
-        ref={searchRef} type="text" enterKeyHint="search" value={text} onChange={e => setText(e.target.value)} aria-label="Search scenes" placeholder={`Search ${SCENES.length} scenes`}
+        ref={searchRef} type="text" enterKeyHint="search" value={text} onChange={e => setText(e.target.value)} aria-label="Search looks, gradients and effects, or describe a mood" placeholder="Search, or describe a mood"
         className="flex-1 min-w-0 bg-transparent text-white outline-none placeholder:text-wav-text-2" style={{ fontSize: isMobile ? 16 : inPanel ? 10 : 13 }}
       />
       {text && <button type="button" onClick={() => { setText(''); searchRef.current?.focus(); }} aria-label="Clear search" className="w-7 h-7 -mr-2 flex items-center justify-center text-wav-text-2 hover:text-white"><X weight="bold" className="w-3.5 h-3.5" /></button>}
     </label>
   );
   const grid = (<>
-    {count === 0 && <p className={`py-10 text-center text-wav-text-2 ${small ? 'text-[10px]' : 'text-[13px]'}`}>{search ? `Nothing matches “${search}”.` : 'Press the star on any scene to keep it here.'}</p>}
+    {count === 0 && <p className={`py-10 text-center text-wav-text-2 ${small ? 'text-[10px]' : 'text-[13px]'}`}>{search ? `Nothing is called “${search}”.` : 'Press the star on any picture to keep it here.'}</p>}
     {count > 0 && sections.map(sec => (
       <section key={sec.label} aria-label={sec.label || (search ? 'Search results' : 'Favorites')}>
-        {sec.label ? <h3 className={small ? 'pt-3 pb-1.5 text-[10px] font-bold' : inPanel ? 'pt-3 pb-2 text-[12px] font-bold' : 'pt-5 pb-2 text-[13px] font-bold'}>{sec.label} <span className="font-normal text-wav-text-2">{sec.items.length}</span></h3> : <div className={inPanel ? 'h-2' : 'h-4'} />}
+        {sec.label ? <div className="flex items-end justify-between gap-2"><h3 className={small ? 'pt-3 pb-1.5 text-[10px] font-bold' : inPanel ? 'pt-3 pb-2 text-[12px] font-bold' : 'pt-5 pb-2 text-[13px] font-bold'}>{sec.label} <span className="font-normal text-wav-text-2">{sec.items.length}</span></h3>{p.inPanel === true && p.afterHeading?.(sec.label)}</div> : <div className={inPanel ? 'h-2' : 'h-4'} />}
         <div className={`grid gap-y-2 ${inPanel ? 'gap-x-2' : 'gap-x-3'}`} style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${inPanel ? 100 : isMobile ? 150 : 176}px, 1fr))` }}>
           {sec.items.map(s => (
             <SceneTile
@@ -163,6 +166,7 @@ export default function SceneBrowser(p: SceneBrowserProps) {
       </section>
     ))}
   </>);
+  const makeLook = search && <MakeLook text={search} isNothingFound={count === 0} isMobile={isMobile} loadLook={look => { p.loadPreset(look as BuiltInPreset); if (p.inPanel === false) p.onClose(); }} />;
   const status = <span className="sr-only" role="status">{count} {count === 1 ? 'scene' : 'scenes'}</span>;
 
   if (p.inPanel === true) return (
@@ -180,10 +184,10 @@ export default function SceneBrowser(p: SceneBrowserProps) {
             </button>
           )}
         </div>
-        <TabGrid<View> oneRow ariaLabel="What to browse" value={search ? null : view} onChange={v => { setText(''); setView(v); }} options={VIEWS} />
+        <TabGrid<View> oneRow ariaLabel="What to browse" value={search ? null : view} onChange={v => { setText(''); setView(v); }} options={PANEL_VIEWS} />
+        {makeLook}
         {status}
       </div>
-      {view === 'looks' && !search && p.aboveLooks}
       {grid}
     </div>
   );
@@ -226,6 +230,7 @@ export default function SceneBrowser(p: SceneBrowserProps) {
         )}
       </div>
       <div ref={listRef} className={`flex-1 min-h-0 overflow-y-auto overscroll-contain ${isMobile ? 'px-3' : 'px-5'}`} style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom, 0px))' }}>
+        {makeLook && <div className="pt-3 max-w-md">{makeLook}</div>}
         {grid}
       </div>
     </div>

@@ -1022,16 +1022,16 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('layer') && (
-                <EffectSection id="layer" label="Layer" isMulti={isMulti} expanded={!collapsedEffects.has('layer')} onToggle={toggleEffectCollapsed}>
-                  <TabGrid ariaLabel="Layer looks" value={null} onChange={(name) => applyLook(LAYER_LOOKS.find(l => l.name === name)!.values)} options={LAYER_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
+                <EffectSection id="layer" label="Overlay" isMulti={isMulti} expanded={!collapsedEffects.has('layer')} onToggle={toggleEffectCollapsed}>
+                  <TabGrid ariaLabel="Overlay looks" value={null} onChange={(name) => applyLook(LAYER_LOOKS.find(l => l.name === name)!.values)} options={LAYER_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <TabGrid ariaLabel="layerMode" value={layerMode} onChange={setLayerMode} options={[{ id: 'screen', label: 'Screen' }, { id: 'multiply', label: 'Multiply' }]} />
                   <SliderRow label="Style:" title="Which gradient is laid over: 1 Light Rails, 2 Prism Spokes, 3 Starfield, 4 Beams, 5 Phyllotaxis, 6 Facet Drift, 7 Epicycle, 8 Wire Reveal. It uses your palette read backwards." value={layerStyle} onChange={setLayerStyle} min="1" max="8" step="1" />
                   <SliderRow label="Opacity:" title="How strongly the second gradient shows." value={layerOpacity} onChange={setLayerOpacity} min="0" max="1" step="0.05" />
                 </EffectSection>
               )}
               {activeEffects.includes('layersplit') && (
-                <EffectSection id="layersplit" label="Layer Split" isMulti={isMulti} expanded={!collapsedEffects.has('layersplit')} onToggle={toggleEffectCollapsed}>
-                  <TabGrid ariaLabel="Layer Split looks" value={null} onChange={(name) => applyLook(LAYER_SPLIT_LOOKS.find(l => l.name === name)!.values)} options={LAYER_SPLIT_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
+                <EffectSection id="layersplit" label="Split" isMulti={isMulti} expanded={!collapsedEffects.has('layersplit')} onToggle={toggleEffectCollapsed}>
+                  <TabGrid ariaLabel="Split looks" value={null} onChange={(name) => applyLook(LAYER_SPLIT_LOOKS.find(l => l.name === name)!.values)} options={LAYER_SPLIT_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <TabGrid ariaLabel="splitMode" value={splitMode} onChange={setSplitMode} options={[{ id: 'bars', label: 'Bars' }, { id: 'diagonal', label: 'Diagonal' }]} />
                   <SliderRow label="Style:" title="Which gradient shows through: 1 Light Rails, 2 Prism Spokes, 3 Starfield, 4 Beams, 5 Phyllotaxis, 6 Facet Drift, 7 Epicycle, 8 Wire Reveal. It uses your palette read backwards." value={splitStyle} onChange={setSplitStyle} min="1" max="8" step="1" />
                   <SliderRow label="Size:" title="How much of the frame the second gradient covers: thin stripes or a wide band." value={splitSize} onChange={setSplitSize} min="0.05" max="1" step="0.05" />

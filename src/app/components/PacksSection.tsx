@@ -31,7 +31,7 @@ export function PacksSection() {
                   on ? (
                     <button onClick={() => { if (window.confirm(`Remove the ${p.name}? Its looks and loops are taken off this device.`)) removePack(p.id); }} className="wav-tap self-start text-[10px] text-wav-text-3 hover:text-white transition-colors">Remove from this device</button>
                   ) : (
-                    <button onClick={() => installPack(p.id)} title={`Adds the ${p.folder} folder and ${p.loops} loops in Shows`} className="wav-tap self-start px-2 py-1 text-[10px] text-white bg-wav-field border border-wav-line rounded hover:bg-wav-hover transition-colors">Add to my presets</button>
+                    <button onClick={() => installPack(p.id)} title={`Adds ${p.loops} loops in Shows, and lets you play its looks as a show`} className="wav-tap self-start px-2 py-1 text-[10px] text-white bg-wav-field border border-wav-line rounded hover:bg-wav-hover transition-colors">Add to my presets</button>
                   )
                 ) : (
                   <button disabled title="There is no checkout yet" className="wav-tap self-start px-2 py-1 text-[10px] text-wav-text-3 border border-wav-line rounded opacity-50 cursor-not-allowed">Not on sale yet</button>

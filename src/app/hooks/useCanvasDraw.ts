@@ -1059,6 +1059,8 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     }
 
     drawTitles(titles, layers, false);
+    // Moving text needs a new frame even when the background is still.
+    if (layers.words && layers.words.reveal !== 'none') drawParamsDirtyRef.current = true;
 
     drawBreakdownLabel(ctx, displayWidth, displayHeight);
     }; // end drawRef.current assignment

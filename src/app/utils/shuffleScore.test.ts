@@ -147,11 +147,11 @@ describe('rolling a look', () => {
 
 describe('shuffle before and after (400 seeded shuffles each)', () => {
   const N = 400;
-  const run = (next: (rng: () => number, h: ShuffleHistory) => { gradient: GradientType; effects: EffectType[] }) => {
+  const run = (next: (rng: () => number, h: ShuffleHistory) => { gradient: GradientType; effects: EffectType[] }, count = N) => {
     const rng = seeded(2024);
     const h = new ShuffleHistory();
     const out: { gradient: GradientType; effects: EffectType[] }[] = [];
-    for (let i = 0; i < N; i++) {
+    for (let i = 0; i < count; i++) {
       const r = next(rng, h);
       out.push(r);
       h.record('gradient', r.gradient); h.record('effect', r.effects);
@@ -186,8 +186,9 @@ describe('shuffle before and after (400 seeded shuffles each)', () => {
   });
 
   it('still reaches every gradient and every effect', () => {
-    const rolls = run((rng, h) => chooseLook(options(), chooseMood(h, rng), h, rng));
-    expect(new Set(rolls.map(r => r.gradient)).size).toBeGreaterThan(FEELING_LUCKY_GRADIENT_TYPES.length * 0.9);
+    // 400 would leave about a tenth of the gradients out by chance alone.
+    const rolls = run((rng, h) => chooseLook(options(), chooseMood(h, rng), h, rng), 800);
+    expect(new Set(rolls.map(r => r.gradient)).size).toBeGreaterThan(FEELING_LUCKY_GRADIENT_TYPES.length * 0.95);
     const seen = new Set(rolls.flatMap(r => r.effects));
     const missing = (ALL_EFFECTS as EffectType[]).filter(e => !seen.has(e));
     expect(missing).toEqual([]);
