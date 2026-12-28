@@ -139,6 +139,14 @@ export default function SongTimeline(p: SongTimelineProps) {
   const [tool, setTool] = useState<Tool>('draw');
   const [panel, setPanel] = useState<'add' | 'change' | 'curve' | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  // How tall this is, for what has to stay above it (ShuffleDock).
+  useEffect(() => {
+    const el = rootRef.current, { style } = document.documentElement;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(() => style.setProperty('--wav-timeline-h', `${el.offsetHeight}px`));
+    watch.observe(el);
+    return () => { watch.disconnect(); style.removeProperty('--wav-timeline-h'); };
+  }, []);
   const scroller = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const headRef = useRef<HTMLDivElement>(null);

@@ -1,17 +1,15 @@
-import { holdsLabel, LOOK_PARTS, setHold, useHolds } from '../utils/shuffleHolds';
+import { LOOK_PARTS, setHold, useHolds } from '../utils/shuffleHolds';
 import { Switch } from './Switch';
-import { AUTO_SHUFFLE_MIN_SEC, AUTO_SHUFFLE_MAX_SEC, AUTO_SHUFFLE_SCOPES, type AutoShuffleScope } from '../constants/autoShuffle';
-import { ChoiceChips, choice } from './choice';
+import { AUTO_SHUFFLE_MIN_SEC, AUTO_SHUFFLE_MAX_SEC } from '../constants/autoShuffle';
+import { choice } from './choice';
 import { autoShuffleSliderMax, autoShuffleSecToSlider, autoShuffleSliderToSec } from '../utils/autoShuffle';
 
-// The Auto Shuffle popout: on/off, interval slider and what to change.
+// The Auto Shuffle popout: on/off, interval slider and what Shuffle keeps.
 export function AutoShufflePopout({
   isAutoShuffleOn, setIsAutoShuffleOn, autoShuffleIntervalSec, setAutoShuffleIntervalSec,
-  autoShuffleScope, setAutoShuffleScope,
 }: {
   isAutoShuffleOn: boolean; setIsAutoShuffleOn: (updater: (prev: boolean) => boolean) => void;
   autoShuffleIntervalSec: number; setAutoShuffleIntervalSec: (sec: number) => void;
-  autoShuffleScope: AutoShuffleScope; setAutoShuffleScope: (scope: AutoShuffleScope) => void;
 }) {
   const holds = useHolds();
   return (<>
@@ -42,12 +40,6 @@ export function AutoShufflePopout({
           <span className="text-wav-text-2">sec</span>
         </label>
       </div>
-      <ChoiceChips
-        ariaLabel="What Auto Shuffle changes"
-        options={AUTO_SHUFFLE_SCOPES.map(o => ({ id: o.id, label: o.label, title: o.hint }))}
-        value={autoShuffleScope}
-        onChange={setAutoShuffleScope}
-      />
       <div className="flex flex-col gap-1 pt-2 border-t border-wav-line">
         <span className="text-[10px] text-wav-text-2" title="Shuffle changes everything else">Keep while shuffling</span>
         <div className="grid grid-cols-2 gap-1" role="group" aria-label="Keep while shuffling">
@@ -61,7 +53,7 @@ export function AutoShufflePopout({
             );
           })}
         </div>
-        {holds.size > 0 && <p className="text-[10px] text-wav-text-3">{autoShuffleScope !== 'all' && holds.has(autoShuffleScope) ? `Nothing will change: you are keeping ${holdsLabel(holds)}.` : 'Shuffle and Auto Shuffle change only the rest, until you turn this off or close the app.'}</p>}
+        {holds.size > 0 && <p className="text-[10px] text-wav-text-3">Shuffle and Auto Shuffle change only the rest, until you turn this off or close the app.</p>}
       </div>
   </>);
 }

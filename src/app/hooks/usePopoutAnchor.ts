@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type MutableRefObject, type SetStateAction } from 'react';
+import { POPOVER_SCALE } from '../constants/autoShuffle';
 
 /** 'more' and 'gestures' are the phone's: More holds what isn't on the bottom bar. */
 export type PopoverMode = 'autoShuffle' | 'export' | 'more' | 'gestures';
@@ -36,7 +37,9 @@ export function usePopoutAnchor(p: UsePopoutAnchorParams) {
     setPopoverMode(mode);
     // Its own popout now — opening it closes whatever tab drawer/About
     // panel happened to be open instead of stacking on top of it.
-    setActiveTab(null);
+    // Auto Shuffle on desktop is over the picture, clear of the drawer, so the drawer can stay.
+    const isOverPicture = mode === 'autoShuffle' && !isMobile;
+    if (!isOverPicture) setActiveTab(null);
     setIsAboutOpen(false);
     autoShuffleTriggerElRef.current = triggerEl ?? null;
     const railEl = panelRef.current;
@@ -44,18 +47,17 @@ export function usePopoutAnchor(p: UsePopoutAnchorParams) {
     if (isMobile) {
       setAutoShufflePopoverAnchor({ bottom: window.innerHeight - rect.top, left: 0, width: window.innerWidth });
     } else {
-      // Unlike the tab drawer/About panel, this one pops out level with the
-      // button that opened it rather than flush to the top of the rail —
-      // fall back to the rail's own top if it was opened without a trigger
-      // element (e.g. a future keyboard shortcut).
-      // Much narrower than the tab drawer it pops out next to — its only
-      // content is a toggle and one interval slider, not a full panel's
-      // worth of controls, so there's no reason to match the drawer's width.
+      // Much narrower than the tab drawer: neither popout has a full panel's worth of controls.
       const triggerRect = triggerEl ? triggerEl.getBoundingClientRect() : rect;
       // The export popout is tall and its button sits near the bottom of the rail, so
       // it grows upward from the button's bottom edge instead of downward off-screen.
       if (mode === 'export') setAutoShufflePopoverAnchor({ bottom: Math.max(8, window.innerHeight - triggerRect.bottom), left: rect.right, width: 240 });
-      else setAutoShufflePopoverAnchor({ top: triggerRect.top, left: rect.right, width: 240 });
+      else {
+        // Above its button, kept on screen.
+        const wide = 240 * POPOVER_SCALE;
+        const left = triggerEl ? Math.max(8, Math.min(window.innerWidth - wide - 8, triggerRect.right - wide)) : rect.right;
+        setAutoShufflePopoverAnchor({ bottom: triggerEl ? window.innerHeight - triggerRect.top + 8 : 72, left, width: 240 });
+      }
     }
   };
   const openExportPopover = (triggerEl?: HTMLElement | null) => {

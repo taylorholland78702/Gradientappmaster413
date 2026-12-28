@@ -1054,11 +1054,10 @@ export function InteractiveGradient() {
 
   const {
     isAutoShuffleOn, setIsAutoShuffleOn, isNewPresetPending, setIsNewPresetPending,
-    autoShuffleIntervalSec, setAutoShuffleIntervalSec, autoShuffleScope, setAutoShuffleScope,
+    autoShuffleIntervalSec, setAutoShuffleIntervalSec,
     isAutoShuffleOnRef,
   } = useAutoShuffle({
-    shuffleGradientType, randomizeEffects, randomColor, saveCurrentState, setTargetColors,
-    gradientColorsRef, evolveWithFactor, bassOnsetTick, isAudioActive: isAudioEnabled && isAudioReactive,
+    evolveWithFactor, bassOnsetTick, isAudioActive: isAudioEnabled && isAudioReactive,
   });
   // While Auto Shuffle changes the look on a timer, leaving a look alone says nothing about it.
   shuffleLearning.paused = isAutoShuffleOn;
@@ -1333,7 +1332,7 @@ export function InteractiveGradient() {
   const showControls = useCallback(() => setIsControlsVisible(true), [setIsControlsVisible]);
   const toggleFullscreenMode = useFullscreenMode({ setIsControlsVisible, isControlsVisible });
 
-  useGlobalHotkeys({ toggleBrowse, toggleTimeline: () => toggleTimeline(), shuffleAudiovisuals, gradientTypeRef, undoLastChange, redoLastChange, shuffleGradientType, randomizeEffects, setActiveTab, setIsControlsVisible, exportAsPNG: saveWallpaper, resetToDefaults, toggleVCRRecording: startVideoTake, toggleVCRPlayback, setVcrPlaybackSpeed, setRotationDirection, evolveWithFactor, setIsMultiFxMode, isAboutOpen, setIsAboutOpen, activeTab, isControlsVisible, toggleDisplayWindow, setIsAutoShuffleOn, toggleGifRecording, toggleFullscreenMode, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, applyGradientLook, goBack, goForward });
+  useGlobalHotkeys({ toggleBrowse, toggleTimeline: () => toggleTimeline(), shuffleAudiovisuals, gradientTypeRef, undoLastChange, redoLastChange, shuffleGradientType, randomizeEffects, shuffleColors, setActiveTab, setIsControlsVisible, exportAsPNG: saveWallpaper, resetToDefaults, toggleVCRRecording: startVideoTake, toggleVCRPlayback, setVcrPlaybackSpeed, setRotationDirection, evolveWithFactor, setIsMultiFxMode, isAboutOpen, setIsAboutOpen, activeTab, isControlsVisible, toggleDisplayWindow, setIsAutoShuffleOn, toggleGifRecording, toggleFullscreenMode, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, applyGradientLook, goBack, goForward });
 
   useDrawerTouchScroll({ activeTab, drawerRef, isMobile });
 
@@ -1408,11 +1407,11 @@ export function InteractiveGradient() {
     effectSpeeds, setEffectSpeed,
     gridEffectSpeed, setGridEffectSpeed, liquidSpeed, setLiquidSpeed, halftoneMoveSpeed, setHalftoneMoveSpeed,
     // Color
-    isAutoColor, setIsAutoColor, saveCurrentState, setTargetColors, gradientColors, randomColor, applyGradientLook, applyPalette, shuffleColors, keepFamily, setKeepFamily, structuralSeed, setStructuralSeed,
+    isAutoColor, setIsAutoColor, saveCurrentState, setTargetColors, gradientColors, applyGradientLook, applyPalette, keepFamily, setKeepFamily, structuralSeed, setStructuralSeed,
     submittedAIPrompt, setSubmittedAIPrompt, setBaseAIColors, setGradientColors, setColorsInstant, aiPrompt, setAIPrompt,
     isKeywordHelpOpen, setIsKeywordHelpOpen, handleAIPromptSubmit, setIsAIColorPickerOpen,
     // Gradients
-    gradientType, setGradientType, getGradientDisplayName, shuffleGradientType, gridRows, setGridRows, gridColumns, setGridColumns,
+    gradientType, setGradientType, getGradientDisplayName, gridRows, setGridRows, gridColumns, setGridColumns,
     gridCellAngleStep, setGridCellAngleStep, gridHardEdge, setGridHardEdge, polygon2Sides, setPolygon2Sides, concentricRingCount, setConcentricRingCount,
     auroraBandCount, setAuroraBandCount, auroraBandHeight, setAuroraBandHeight, auroraWaveSpeed, setAuroraWaveSpeed,
     causticsBrightness, setCausticsBrightness, causticsScale, causticsSpeed, setCausticsScale, setCausticsSpeed, lavaBlobCount, setLavaBlobCount,
@@ -1569,7 +1568,7 @@ export function InteractiveGradient() {
     areaPainter={areaPainter} breakdown={breakdown} timeline={timeline}
     aboutDialogRef={aboutDialogRef} activeTab={activeTab} audioFile={audioFile} audioPanelActions={audioPanelActions}
     audioPanelState={audioPanelState} audioRef={audioRef} autoShuffleIntervalSec={autoShuffleIntervalSec} autoShufflePopoverAnchor={autoShufflePopoverAnchor}
-    autoShufflePopoverRef={autoShufflePopoverRef} autoShuffleScope={autoShuffleScope} canvasRef={canvasRef} containerRef={containerRef}
+    autoShufflePopoverRef={autoShufflePopoverRef} canvasRef={canvasRef} containerRef={containerRef}
     controlDrawerTabProps={controlDrawerTabProps} controlRailProps={controlRailProps} openMorePopover={openMorePopover} pickRecentLook={pickRecentLook} makeVariations={makeVariations} pickVariation={pickVariation} blendProps={blendProps} openGesturesPopover={openGesturesPopover} copiedKey={copiedKey} copyText={copyText}
     currentPlayerUrl={currentPlayerUrl} getHandoffLook={() => ({ colors: gradientColors, stops: paletteStops, gradientType, angle: gradientAngle })} dismissWavHint={dismissWavHint} drawerRef={drawerRef} exportAsPNG={exportAsPNG} saveWallpaper={saveWallpaper}
     exportAspect={exportAspect} exportSize={exportSize} videoSize={videoSize} setVideoSize={setVideoSize} videoTarget={videoTarget} setVideoTarget={setVideoTarget} takeLength={takeLength} setTakeLength={setTakeLength} audioOffset={audioOffset} setAudioOffset={setAudioOffset} fadeIn={fadeIn} setFadeIn={setFadeIn} fadeOut={fadeOut} setFadeOut={setFadeOut} startTrackTake={startTrackTake} hasTrackFile={!!audioFile} audioHasSource={!!audioFile || isMicActive} getAudioAnalyser={() => analyserRef.current} fileInputRef={fileInputRef} handleFileUpload={handleFileUpload}
@@ -1579,7 +1578,7 @@ export function InteractiveGradient() {
     isControlsVisible={isControlsVisible} showControls={showControls} isDisplayLinkCopied={isDisplayLinkCopied} isMobile={isMobile} isRecording={isRecording}
     sheet={sheet} motionDenied={motionDenied} panelRef={panelRef} photoInputRef={photoInputRef}
     popoverMode={popoverMode} railRect={railRect} savePreview={savePreview} reduceFlash={reduceFlash} setReduceFlash={setReduceFlash} loadAudioFile={loadAudioFile} videoResult={videoResult ?? gifResult} clearVideoResult={() => { clearVideoResult(); clearGifResult(); }} setAutoShuffleIntervalSec={setAutoShuffleIntervalSec}
-    setAutoShufflePopoverAnchor={setAutoShufflePopoverAnchor} setAutoShuffleScope={setAutoShuffleScope} setExportAspect={setExportAspect} setExportSize={setExportSize}
+    setAutoShufflePopoverAnchor={setAutoShufflePopoverAnchor} setExportAspect={setExportAspect} setExportSize={setExportSize}
     setIsAboutOpen={setIsAboutOpen} setIsAutoShuffleOn={setIsAutoShuffleOn} setSavePreview={setSavePreview}
     shakeEnabled={shakeEnabled} shakeWrapperRef={shakeWrapperRef} showWavHint={showWavHint}
     startVideoTake={startVideoTake} tiltEnabled={tiltEnabled} toggleMotion={toggleMotion}

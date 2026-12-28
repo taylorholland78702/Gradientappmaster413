@@ -1,5 +1,4 @@
 import React from 'react';
-import { Shuffle } from '@phosphor-icons/react';
 import { type ColorRGB } from '../constants/gradientEffects';
 import { hexToRgb, samplePalette, DEFAULT_PALETTE_BIAS, DEFAULT_PALETTE_SHARP } from '../utils/color';
 import { PALETTE_GROUPS, type PalettePreset } from '../constants/palettePresets';
@@ -13,14 +12,13 @@ export interface ColorTabProps {
   setTargetColors: (colors: ColorRGB[]) => void;
   setColorsInstant: (colors: ColorRGB[]) => void;
   gradientColors: ColorRGB[];
-  randomColor: () => ColorRGB;
   paletteStops: number[] | null;
   setPaletteStops: (v: number[] | null) => void;
 }
 
 
 const ColorTabInner: React.FC<ColorTabProps> = ({
-  saveCurrentState, setTargetColors, setColorsInstant, gradientColors, randomColor,
+  saveCurrentState, setTargetColors, setColorsInstant, gradientColors,
   paletteStops, setPaletteStops,
 }) => {
 
@@ -51,16 +49,6 @@ const ColorTabInner: React.FC<ColorTabProps> = ({
 
   return (
     <>
-      {/* Icon-only, full-width, same treatment as the Gradients tab's own
-          Shuffle button (border-b doubling as the divider before the first
-          section below it). Rolls a new random color for every stop. */}
-      <button
-        onClick={() => { saveCurrentState(); setTargetColors(gradientColors.map(() => randomColor())); }}
-        className="wav-choice w-full px-1 py-1.5 text-[10px] font-semibold transition-all text-white hover:bg-wav-hover flex items-center justify-center gap-1.5 border-b border-wav-line-strong"
-        title="Shuffle Colors"
-        aria-label="Shuffle Colors"
-      ><Shuffle weight="regular" className="w-4 h-4" /></button>
-
       {/* The palette: how many colors, and the ramp itself with one handle per color. */}
       <section className="w-full px-1.5 pt-2 flex flex-col gap-2" aria-label="Palette">
         <div className="flex items-center justify-between">

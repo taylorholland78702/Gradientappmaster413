@@ -9,7 +9,7 @@ type Anchor = { top?: number; bottom?: number; left: number; width: number; heig
 
 export interface GlobalHotkeyParams {
   shuffleAudiovisuals: Action; gradientTypeRef: MutableRefObject<GradientType>;
-  undoLastChange: Action; redoLastChange: Action; shuffleGradientType: Action; randomizeEffects: Action;
+  undoLastChange: Action; redoLastChange: Action; shuffleGradientType: Action; randomizeEffects: Action; shuffleColors: Action;
   exportAsPNG: Action; resetToDefaults: Action; toggleVCRRecording: Action; toggleVCRPlayback: Action;
   toggleBrowse: Action; toggleTimeline: Action; toggleDisplayWindow: Action; toggleGifRecording: Action; toggleFullscreenMode: Action; goBack: Action; goForward: Action;
   evolveWithFactor: (factor: number) => void;
@@ -27,7 +27,7 @@ export interface GlobalHotkeyParams {
 // Global keyboard shortcuts. Moved out of InteractiveGradient unchanged; the handlers and flags it
 // reacts to come in as one object and keep the same effect dependencies.
 export function useGlobalHotkeys(p: GlobalHotkeyParams) {
-  const { toggleBrowse, toggleTimeline, shuffleAudiovisuals, gradientTypeRef, undoLastChange, redoLastChange, shuffleGradientType, randomizeEffects, setActiveTab, setIsControlsVisible, exportAsPNG, resetToDefaults, toggleVCRRecording, toggleVCRPlayback, setVcrPlaybackSpeed, setRotationDirection, evolveWithFactor, setIsMultiFxMode, isAboutOpen, setIsAboutOpen, activeTab, isControlsVisible, toggleDisplayWindow, setIsAutoShuffleOn, toggleGifRecording, toggleFullscreenMode, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, applyGradientLook, goBack, goForward } = p;
+  const { toggleBrowse, toggleTimeline, shuffleAudiovisuals, gradientTypeRef, undoLastChange, redoLastChange, shuffleGradientType, randomizeEffects, shuffleColors, setActiveTab, setIsControlsVisible, exportAsPNG, resetToDefaults, toggleVCRRecording, toggleVCRPlayback, setVcrPlaybackSpeed, setRotationDirection, evolveWithFactor, setIsMultiFxMode, isAboutOpen, setIsAboutOpen, activeTab, isControlsVisible, toggleDisplayWindow, setIsAutoShuffleOn, toggleGifRecording, toggleFullscreenMode, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, applyGradientLook, goBack, goForward } = p;
   // Which Look the L key lands on next, per press (not tied to which chip is highlighted).
   const lookIndexRef = useRef(-1);
 
@@ -93,7 +93,8 @@ export function useGlobalHotkeys(p: GlobalHotkeyParams) {
           break;
         case 'c': case 'C':
           e.preventDefault();
-          setActiveTab(prev => prev === 'color' ? null : 'color');
+          if (e.shiftKey) shuffleColors();
+          else setActiveTab(prev => prev === 'color' ? null : 'color');
           break;
         case 'p': case 'P':
           e.preventDefault();
@@ -187,7 +188,7 @@ export function useGlobalHotkeys(p: GlobalHotkeyParams) {
     window.addEventListener('keydown', handleGlobalKeyDown);
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, [
-    undoLastChange, redoLastChange, shuffleGradientType, randomizeEffects,
+    undoLastChange, redoLastChange, shuffleGradientType, randomizeEffects, shuffleColors,
     setActiveTab, setIsControlsVisible, exportAsPNG, resetToDefaults,
     toggleVCRRecording, toggleVCRPlayback, setVcrPlaybackSpeed, setRotationDirection,
     evolveWithFactor, setIsMultiFxMode, isAboutOpen, setIsAboutOpen, activeTab,

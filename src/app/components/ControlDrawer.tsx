@@ -11,6 +11,8 @@ import { useSheetDrag, useSlideAside } from '../hooks/useSheetDrag';
 import { useIsSideways } from '../hooks/useIsSideways';
 import { PICKER_ROW_HEIGHT } from './PicturePicker';
 import { LearnProvider, useLearn, SOURCE_COLORS } from './LearnContext';
+import { HoldButton } from './HoldButton';
+import type { LookPart } from '../utils/shuffleHolds';
 import { ReactionPanel } from './ReactionPanel';
 
 const AudioPanel = lazy(() => import('./AudioPanel').then((m) => ({ default: m.AudioPanel })));
@@ -27,6 +29,9 @@ const TAB_LABELS: Record<TabId, string> = {
   color: 'Color',
   presets: 'Presets',
 };
+
+/** The part of a look a panel is about, which its title can lock. */
+const TAB_PART: Partial<Record<TabId, LookPart>> = { gradients: 'gradient', effects: 'effects', color: 'colors' };
 
 // Desktop drawer content is rendered at its normal (mobile-matching) size,
 // then scaled up 30% as a whole via CSS transform — same technique and
@@ -185,10 +190,14 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
         <button {...handle} aria-label={`Panel size: ${size}. Drag, or tap to change`} className="absolute inset-0 touch-none cursor-grab active:cursor-grabbing">
           <span className="absolute top-1.5 left-1/2 -translate-x-1/2 w-11 h-1 rounded-full bg-wav-line-strong" />
         </button>
-        <div ref={setHeaderSlot} className="absolute left-0 top-0 h-full flex items-center" />
+        <div className="absolute left-0 top-0 h-full flex items-center">
+          {TAB_PART[activeTab] && <HoldButton part={TAB_PART[activeTab]} className="w-11" />}
+          <div ref={setHeaderSlot} className="h-full flex items-center" />
+        </div>
         <button onClick={onClose} aria-label="Close panel" className="absolute right-0 top-0 w-11 h-full flex items-center justify-center text-white"><X weight="bold" className="w-4 h-4" /></button>
       </>)}
-      {(activeTab === 'gradients' || activeTab === 'effects' || activeTab === 'color') && <RecordMoveButton isMobile={isMobile} />}
+      {!isMobile && TAB_PART[activeTab] && <div className="absolute left-0 top-0 h-full"><HoldButton part={TAB_PART[activeTab]} className="w-10" /></div>}
+      {TAB_PART[activeTab] && <RecordMoveButton isMobile={isMobile} />}
     </div>
     <div className="sticky z-10 bg-wav-surface" style={{ top: isMobile ? SHEET_HEADER : 30 * DESKTOP_DRAWER_SCALE }}><RecordBanner />
       {isMobile && (activeTab === 'effects' || activeTab === 'gradients') && (

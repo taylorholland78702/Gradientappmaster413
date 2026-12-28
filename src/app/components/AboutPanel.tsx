@@ -1,26 +1,21 @@
 import { IS_PLUGIN } from '../utils/pluginHost';
 import { Fragment, type RefObject } from 'react';
-import { Eye, EyeSlash, ArrowUUpLeft, ArrowUUpRight, ArrowsClockwise, Shuffle, Gradient, MagicWand, SpeakerHigh, Palette, Camera, Gif, FloppyDisk, Circle, Play, Stop, Rewind, FastForward, ArrowClockwise, ArrowsOut, Infinity as InfinityIcon } from '@phosphor-icons/react';
+import { Eye, EyeSlash, ArrowUUpLeft, ArrowUUpRight, ArrowsClockwise, Shuffle, Gradient, MagicWand, SpeakerHigh, Palette, Camera, Gif, FloppyDisk, Circle, Play, Stop, Rewind, FastForward, ArrowClockwise, ArrowsOut, LockSimple, Infinity as InfinityIcon } from '@phosphor-icons/react';
 import { Kbd } from './Kbd';
 import { InstallRow } from './InstallRow';
 import { DeviceSettings } from './DeviceSettings';
 import { Switch, SwitchTrack } from './Switch';
 import { TOUCH_GESTURES, KEY_GESTURES } from '../constants/gestureGuide';
-import { AUTO_SHUFFLE_MIN_SEC, AUTO_SHUFFLE_MAX_SEC } from '../constants/autoShuffle';
-import { autoShuffleSliderMax, autoShuffleSecToSlider, autoShuffleSliderToSec, formatAutoShuffleInterval } from '../utils/autoShuffle';
 import { motionSensorsSupported } from '../utils/motionPermission';
 
 export function AboutPanel({
   isMobile, railRect, dialogRef, onClose,
-  isAutoShuffleOn, setIsAutoShuffleOn, autoShuffleIntervalSec, setAutoShuffleIntervalSec,
   shakeEnabled, tiltEnabled, toggleMotion, motionDenied, reduceFlash, setReduceFlash,
 }: {
   isMobile: boolean;
   railRect: { top: number; left: number; right: number; bottom: number; width: number; height: number } | null;
   dialogRef: RefObject<HTMLDivElement | null>;
   onClose: () => void;
-  isAutoShuffleOn: boolean; setIsAutoShuffleOn: (updater: (prev: boolean) => boolean) => void;
-  autoShuffleIntervalSec: number; setAutoShuffleIntervalSec: (sec: number) => void;
   reduceFlash: boolean; setReduceFlash: (on: boolean) => void;
   shakeEnabled: boolean; tiltEnabled: boolean; toggleMotion: (kind: 'shake' | 'tilt') => void; motionDenied: boolean;
 }) {
@@ -72,49 +67,14 @@ export function AboutPanel({
             <p className="font-semibold text-white">{isMobile ? 'Bottom bar' : 'Rail'}</p>
             {isMobile
               ? <p>Presets, Layers, Auto Shuffle, Fullscreen and Gestures are under <strong>More</strong>. The round camera button over the picture saves images and records video and GIFs; while it records, it is the stop button.</p>
-              : <p>Click the <strong>wāv</strong> mark at the top of the rail for this About screen.</p>}
+              : <p>Shuffle is over the picture. The camera button saves images and records video and GIFs; while it records, it is the stop button. Click the <strong>wāv</strong> mark for this About screen.</p>}
           </div>
 
           <div className="flex flex-col gap-3">
-            <p className="font-semibold text-white">{isMobile ? 'Buttons' : 'Rail buttons'}</p>
+            <p className="font-semibold text-white">{isMobile ? 'Buttons' : 'Main actions'}</p>
             <p className="flex items-center justify-between gap-2"><span className="flex items-center gap-2"><Shuffle weight="regular" className="w-4 h-4 shrink-0" /> Shuffle — remix everything at once: gradient, colors, and effects</span><Kbd label="Shift+W" /></p>
-            <button
-              onClick={() => setIsAutoShuffleOn(prev => !prev)}
-              className="flex items-center justify-between gap-2 text-left"
-              aria-pressed={isAutoShuffleOn}
-            >
-              <span className="flex items-center gap-2"><InfinityIcon weight="regular" className="w-4 h-4 shrink-0" /> Auto Shuffle — remix every {formatAutoShuffleInterval(autoShuffleIntervalSec)}</span>
-              <span className="flex items-center gap-2">
-                <Kbd label="⌥⇧W" />
-                <SwitchTrack on={isAutoShuffleOn} />
-              </span>
-            </button>
-            {/* Auto Shuffle interval — log-scale slider (see
-                autoShuffleSecToSlider/autoShuffleSliderToSec) so 1s-3600s
-                are all reachable with useful precision, plus a direct
-                number input for typing an exact value. Adjustable
-                whether Auto Shuffle is currently on or off. */}
-            <div className="flex items-center gap-2 pl-6">
-              <input
-                type="range"
-                min={0}
-                max={autoShuffleSliderMax}
-                value={autoShuffleSecToSlider(autoShuffleIntervalSec)}
-                onChange={(e) => setAutoShuffleIntervalSec(autoShuffleSliderToSec(Number(e.target.value)))}
-                className="flex-1"
-                aria-label="Auto Shuffle interval"
-              />
-              <input
-                type="number"
-                min={AUTO_SHUFFLE_MIN_SEC}
-                max={AUTO_SHUFFLE_MAX_SEC}
-                value={autoShuffleIntervalSec}
-                onChange={(e) => setAutoShuffleIntervalSec(Number(e.target.value))}
-                className="text-[10px] text-white w-12 text-right bg-wav-hover border border-wav-line rounded px-1"
-                aria-label="Auto Shuffle interval in seconds"
-              />
-              <span className="text-[10px] text-wav-text-3 shrink-0">sec</span>
-            </div>
+            <p className="flex items-center justify-between gap-2"><span className="flex items-center gap-2"><InfinityIcon weight="regular" className="w-4 h-4 shrink-0" /> Auto Shuffle — a new look on a timer</span><Kbd label="⌥⇧W" /></p>
+            <p className="flex items-center gap-2"><LockSimple weight="regular" className="w-4 h-4 shrink-0" /> Lock, at the top of Gradient, Effects and Color — Shuffle leaves that part alone</p>
             <p className="flex items-center justify-between gap-2"><span className="flex items-center gap-2"><Camera weight="regular" className="w-4 h-4 shrink-0" /> Save PNG — save the current frame as an 8K image shaped like your screen; the button opens the save and embed options, S saves right away</span><Kbd label="S" /></p>
             <p className="flex items-center justify-between gap-2"><span className="flex items-center gap-2"><Circle weight="regular" className="w-4 h-4 shrink-0" /> Record — start or stop a 4K video of the live animation</span><Kbd label="V" /></p>
             <p className="flex items-center justify-between gap-2"><span className="flex items-center gap-2"><Gif weight="regular" className="w-4 h-4 shrink-0" /> GIF — start/stop recording an animated GIF</span><Kbd label="Shift+S" /></p>
@@ -182,8 +142,9 @@ export function AboutPanel({
 
           <div className="flex flex-col gap-3">
             <p className="font-semibold text-white">Randomizing</p>
-            <p>Five ways to randomize, from smallest to biggest change:</p>
+            <p>Six ways to randomize, from smallest to biggest change:</p>
             <p className="flex items-center justify-between gap-2"><span><span className="text-white font-semibold">Nudge</span> — a small drift in color, angle, and zoom. Never changes the gradient type or which effects are active.</span><Kbd label="W" /></p>
+            <p className="flex items-center justify-between gap-2"><span><span className="text-white font-semibold">Shuffle Colors</span> — a new palette from the library. Everything else stays put.</span><Kbd label="Shift+C" /></p>
             <p className="flex items-center justify-between gap-2"><span><span className="text-white font-semibold">Shuffle Effects</span> — reshuffles which effects are active and their sliders. Gradient type and colors stay put.</span><Kbd label="Shift+F" /></p>
             <p className="flex items-center justify-between gap-2"><span><span className="text-white font-semibold">Shuffle Gradient</span> — reshuffles the gradient type and its sliders. Effects and colors stay put.</span><Kbd label="Shift+G" /></p>
             <p className="flex items-center justify-between gap-2"><span><span className="text-white font-semibold">Shuffle Audio Controls</span> — reshuffles sensitivity, band multipliers, beat-sync toggles, and Modulation bindings (scoped to the current gradient and active effects). Gradient, effects, and colors stay put.</span><Kbd label="Shift+A" /></p>
