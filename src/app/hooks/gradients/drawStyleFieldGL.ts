@@ -25,7 +25,7 @@ import { PICTURE_GRADIENTS } from '../../constants/pictureGradients';
 import { isMirrored } from '../../utils/cameraSource';
 
 export type StyleFieldId =
-  | 'laserfans' | 'lasersheets' | 'cloudsunrise' | 'cloudstorm'
+  | 'laserfans' | 'lasersheets' | 'cloudsunrise' | 'cloudstorm' | 'smokecolumn' | 'smokeburst' | 'crystalcluster' | 'crystalcave'
   | 'smoke' | 'glass' | 'mesh' | 'mercury' | 'contour' | 'tunnel'
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'

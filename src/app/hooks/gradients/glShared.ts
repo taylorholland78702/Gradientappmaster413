@@ -258,7 +258,7 @@ export const HEAVY_FIELD_PIXEL_BUDGET = 2_600_000;
 const HEAVY_GRADIENTS = new Set(['julia', 'caustics', 'noise', 'marble', 'metaballs', 'voronoi', 'lava-lamp', 'embers', 'bokeh', 'waves', 'spectral', 'prism',
   // ranked slowest in the second performance audit
   'globecraters', 'softcells', 'pastelmaze', 'flowlines', 'crumple', 'discs', 'bubblering', 'shells', 'cloth', 'beams', 'automata', 'particlering', 'mercury', 'satin', 'smoke', 'glassblob', 'specscope', 'starfield', 'constellation',
-  'laserfans', 'lasersheets', 'cloudsunrise', 'cloudstorm']);
+  'laserfans', 'lasersheets', 'cloudsunrise', 'cloudstorm', 'smokecolumn', 'smokeburst', 'crystalcluster', 'crystalcave']);
 // The slowest gradients overall (ranked in the performance audit). They may also drop below the display's native size
 // when frames are still slow after every normal step (see EMERGENCY_FLOORS in adaptiveQuality.ts).
 const SLOW_GRADIENTS = new Set([...HEAVY_GRADIENTS, 'iridescent', 'glass', 'contour', 'ring']);

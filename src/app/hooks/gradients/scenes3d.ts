@@ -1,6 +1,9 @@
 // The 3D scenes: Lasers (Fans, Sheets) and Clouds (Sunrise, Storm). Each is a `shade()` body for drawStyleFieldGL.ts, so it gets the
 // same clock, palette, drag-to-move center, Scale and Swirl as every other styled gradient. y points up in here.
 
+import { MATTER_BODIES } from './scenes3dMatter';
+import { VOLUME_NOISE } from './scenes3dNoise';
+
 // ---------------------------------------------------------------- Lasers
 // An open-air stage at night: ten projectors in mirrored pairs, a ring of lights behind them that shows the spectrum, and a crowd.
 // All the beams of one projector lie in a plane, so a pixel only has to look at the three beams nearest to where it meets that plane.
@@ -213,15 +216,7 @@ vec3 shade(vec2 p, vec2 uv, float t) {
 
 // ---------------------------------------------------------------- Clouds
 // A flight over a sea of clouds. The clouds are a solid volume that each pixel's ray walks through, with softer noise farther away.
-// uVol is a small repeating block of random values (see cloudNoise), which costs one lookup where the hash noise costs eight.
-const SKY = `
-precision highp sampler3D;
-uniform sampler3D uVol;
-float n3(vec3 p) {
-  vec3 i = floor(p), f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return texture(uVol, (i + f + 0.5) / 32.0).r;
-}
+const SKY = VOLUME_NOISE + `
 vec3 gFlight = vec3(0.0);
 // How far to the side the sun or moon stands: less in a tall picture, so it stays in view.
 float aside(float x) { return x * min(1.0, 0.72 * uSize.x / uSize.y); }
@@ -376,10 +371,10 @@ vec3 cloudColor(vec3 pos, vec3 rd, vec3 L, float thin, float high, float den, fl
         c += gFlash * s.w * fall * (0.55 + 0.9 * (1.0 - min(den, 1.0)));
       }`);
 
-export const SCENE_BODIES = { laserfans: FANS, lasersheets: SHEETS, cloudsunrise: SUNRISE, cloudstorm: STORM };
+export const SCENE_BODIES = { laserfans: FANS, lasersheets: SHEETS, cloudsunrise: SUNRISE, cloudstorm: STORM, ...MATTER_BODIES };
 
 /** Scenes that read the noise block, and that are soft enough to be drawn at fewer pixels and enlarged. */
-export const VOLUME_SCENES = new Set<string>(['cloudsunrise', 'cloudstorm']);
+export const VOLUME_SCENES = new Set<string>(['cloudsunrise', 'cloudstorm', 'smokecolumn', 'smokeburst']);
 export const VOLUME_PIXEL_BUDGET = 520_000;
 export const VOLUME_EXPORT_BUDGET = 2_100_000;
 
