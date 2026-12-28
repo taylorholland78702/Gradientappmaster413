@@ -1,7 +1,8 @@
 import { IS_PLUGIN } from '../utils/pluginHost';
 import { forwardRef, useRef } from 'react';
-import { Camera, Stop, SpeakerHigh, StackSimple, FloppyDisk, ArrowsOut } from '@phosphor-icons/react';
+import { ArrowUUpLeft, Camera, Infinity as InfinityIcon, LockSimple, Shuffle, Stop, SpeakerHigh, StackSimple, FloppyDisk, ArrowsOut } from '@phosphor-icons/react';
 import { isLookRow, type LookRow } from '../constants/lookRows';
+import { holdsLabel, useHolds } from '../utils/shuffleHolds';
 
 type TabId = 'gradients' | 'effects' | 'layers' | 'audio' | 'color' | 'presets';
 
@@ -31,7 +32,7 @@ export interface ControlRailProps {
   isFinalizingGif: boolean;
   isRecordingGif: boolean;
 
-  // Undo / Redo — reachable via ⌘Z/⌘⇧Z only, not a rail button.
+  // Undo has a rail button; Redo is ⌘⇧Z only.
   undoLastChange: () => void;
   redoLastChange: () => void;
   /** The place of the last saved step: -1 when there is nothing to undo. */
@@ -67,25 +68,30 @@ const DESKTOP_RAIL_CONTENT_W = 56;
 const DESKTOP_RAIL_SCALED_W = Math.round(DESKTOP_RAIL_CONTENT_W * DESKTOP_RAIL_SCALE);
 
 /**
- * Desktop's rail: the places to go (Presets, Look, Audio) at the top, Save and Fullscreen at the bottom. Shuffle is over the
- * picture (ShuffleDock). Phones have the six-button MobileBar.
+ * Desktop's rail, everything together from the top: a new look (Shuffle, Auto Shuffle, Undo), the places to go (Presets, Look,
+ * Audio), then Save and Fullscreen. Phones have MobileBar.
  */
 export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function ControlRail(props, ref) {
   const {
-    onWordmarkClick, openExportPopover, isBrowseOpen, toggleGifRecording, toggleFullscreenMode, isFinalizingGif, isRecordingGif,
+    onWordmarkClick, handleWavClick, undoLastChange, undoDepth, isAutoShuffleOn, isNewPresetPending, autoShuffleIntervalSec, formatAutoShuffleInterval,
+    openAutoShufflePopover, openExportPopover, isBrowseOpen, toggleGifRecording, toggleFullscreenMode, isFinalizingGif, isRecordingGif,
     activeTab, setActiveTab, isMicActive, liveSubBassLevel, liveBassLevel, liveMidsLevel, liveTrebleLevel, audioEnergy,
     isRecording, isEncoding, encodingProgress, recordVideo,
   } = props;
   const isTaking = isRecording || isRecordingGif, saveName = captureName(props);
+  const holds = useHolds();
   const isLookOpen = isLookRow(activeTab);
   // Look opens on the row it was last on.
   const lastRow = useRef<LookRow>('gradients');
   if (isLookRow(activeTab)) lastRow.current = activeTab;
 
   const iconCls = 'w-[19px] h-[19px]';
-  const btn = (on: boolean) => `w-full h-[49px] flex flex-col items-center justify-center gap-1 flex-shrink-0 transition-colors ${on ? 'wav-on' : 'text-white hover:bg-wav-hover'}`;
+  const btn = (on: boolean) => `w-full h-[49px] flex flex-col items-center justify-center gap-1 flex-shrink-0 transition-colors disabled:text-wav-text-3 ${on ? 'wav-on' : 'text-white enabled:hover:bg-wav-hover'}`;
   const label = (text: string) => <span className="text-[9px] leading-none">{text}</span>;
   const isHearing = Math.max(liveSubBassLevel, liveBassLevel, liveMidsLevel, liveTrebleLevel, audioEnergy) > 0.04;
+
+  const divider = <span aria-hidden="true" className="w-8 h-px my-1 bg-wav-line-strong flex-shrink-0" />;
+  const every = isAutoShuffleOn ? formatAutoShuffleInterval(autoShuffleIntervalSec) : '';
 
   // InteractiveGradient doesn't mount this while the controls are hidden (H), so there is no collapsed state.
   return (
@@ -114,6 +120,26 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
         ))}
       </button>
 
+      <button
+        onClick={handleWavClick} className={`${btn(false)} relative`}
+        title={holds.size ? `Shuffle, keeping ${holdsLabel(holds)} (Shift+W)` : 'Shuffle (Shift+W)'}
+        aria-label={holds.size ? `Shuffle, keeping ${holdsLabel(holds)}` : 'Shuffle to a new look'}
+      >
+        <Shuffle className={iconCls} />{label('Shuffle')}
+        {holds.size > 0 && <LockSimple aria-hidden="true" weight="fill" className="absolute top-1.5 right-2.5 w-2.5 h-2.5" />}
+      </button>
+      <button
+        onClick={e => openAutoShufflePopover(e.currentTarget)} aria-pressed={isAutoShuffleOn} disabled={isNewPresetPending} className={btn(isAutoShuffleOn)}
+        title={isAutoShuffleOn ? `Auto Shuffle: a new look every ${every} (⌥⇧W turns it off)` : 'Auto Shuffle: a new look on a timer (⌥⇧W), and what Shuffle keeps'}
+        aria-label="Auto Shuffle settings"
+      >
+        <InfinityIcon className={iconCls} />{label(isAutoShuffleOn ? every : 'Auto')}
+      </button>
+      <button onClick={undoLastChange} disabled={undoDepth < 0} title="Undo (⌘Z)" aria-label="Undo" className={btn(false)}>
+        <ArrowUUpLeft className={iconCls} />{label('Undo')}
+      </button>
+      {divider}
+
       <button onClick={() => setActiveTab(activeTab === 'presets' ? null : 'presets')} aria-pressed={activeTab === 'presets' || isBrowseOpen} title="Presets: your looks, ready-made looks and blends (P)" aria-label="Presets tab" className={btn(activeTab === 'presets' || isBrowseOpen)}>
         <FloppyDisk className={iconCls} />{label('Presets')}
       </button>
@@ -125,11 +151,13 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
         <SpeakerHigh className={`${iconCls} transition-colors ${isMicActive ? (isHearing ? 'text-wav-ok' : 'text-wav-recording') : ''}`} />{label('Audio')}
       </button>
 
+      {divider}
+
       {/* One way to save. While a video or GIF is being recorded it is the stop button. */}
       <button
         onClick={(e) => { if (isRecording) recordVideo(); else if (isRecordingGif) toggleGifRecording(); else openExportPopover(e.currentTarget); }}
         disabled={isEncoding || isFinalizingGif}
-        className={`${btn(false)} mt-auto`}
+        className={btn(false)}
         title={isEncoding || isFinalizingGif || isTaking ? saveName : 'Save & share: image, video, GIF or link (S saves an image right away, V records)'}
         aria-label={saveName}
       >

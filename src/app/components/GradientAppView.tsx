@@ -22,7 +22,6 @@ import type { PopoverMode } from '../hooks/usePopoutAnchor';
 import type { SheetHeights } from '../utils/sheet';
 import { MobileBar, WavButton } from './MobileBar';
 import { ControlRail } from './ControlRail';
-import { ShuffleDock } from './ShuffleDock';
 import { NoticeToast } from './NoticeToast';
 import { RailPopouts } from './RailPopouts';
 import { WavHint } from './WavHint';
@@ -221,9 +220,7 @@ export function GradientAppView(p: GradientAppViewParams) {
           after the canvas's fixed z-0 wrapper) painted above the canvas
           across the entire non-dock area and silently swallowed every
           click/drag meant for it in desktop layout. */}
-      <div className="relative flex-1 min-w-0 min-h-0 pointer-events-none">
-        {!isMobile && isControlsVisible && !IS_EMBED && !p.areaPainter && !p.breakdown && <ShuffleDock {...controlRailProps} />}
-      </div>
+      <div className="relative flex-1 min-w-0 min-h-0 pointer-events-none" />
       {isMobile && isControlsVisible && <div className="relative z-10 flex-shrink-0">{dock}</div>}
       {isMobile && isControlsVisible && !IS_EMBED && !autoShufflePopoverAnchor && !isAboutOpen && !p.areaPainter && !p.breakdown && <WavButton onOpen={openMorePopover} />}
 

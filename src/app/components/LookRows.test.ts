@@ -25,7 +25,7 @@ describe('Look', () => {
   });
   it('is one button in the rail, on for every one of its rows', () => {
     const rail = (activeTab: string | null) => renderToStaticMarkup(createElement(ControlRail, { activeTab, liveSubBassLevel: 0 } as unknown as ControlRailProps));
-    expect([...rail(null).matchAll(/<span class="text-\[9px\][^"]*">([^<]+)</g)].map(m => m[1])).toEqual(['Presets', 'Look', 'Audio', 'Save', 'Fullscreen']);
+    expect([...rail(null).matchAll(/<span class="text-\[9px\][^"]*">([^<]+)</g)].map(m => m[1])).toEqual(['Shuffle', 'Auto', 'Undo', 'Presets', 'Look', 'Audio', 'Save', 'Fullscreen']);
     for (const row of ['gradients', 'color', 'effects', 'layers']) expect(rail(row)).toMatch(/aria-pressed="true"[^>]*aria-label="Look tab"/);
   });
   it('can pick every effect the old list had', () => {

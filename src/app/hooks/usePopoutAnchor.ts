@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type MutableRefObject, type SetStateAction } from 'react';
-import { POPOVER_SCALE } from '../constants/autoShuffle';
 
 /** 'more' and 'gestures' are the phone's: the wāv mark opens 'more', which has what isn't on the bottom bar. */
 export type PopoverMode = 'autoShuffle' | 'export' | 'more' | 'gestures';
@@ -37,9 +36,7 @@ export function usePopoutAnchor(p: UsePopoutAnchorParams) {
     setPopoverMode(mode);
     // Its own popout now — opening it closes whatever tab drawer/About
     // panel happened to be open instead of stacking on top of it.
-    // Auto Shuffle on desktop is over the picture, clear of the drawer, so the drawer can stay.
-    const isOverPicture = mode === 'autoShuffle' && !isMobile;
-    if (!isOverPicture) setActiveTab(null);
+    setActiveTab(null);
     setIsAboutOpen(false);
     autoShuffleTriggerElRef.current = triggerEl ?? null;
     const railEl = panelRef.current;
@@ -49,15 +46,8 @@ export function usePopoutAnchor(p: UsePopoutAnchorParams) {
     } else {
       // Much narrower than the tab drawer: neither popout has a full panel's worth of controls.
       const triggerRect = triggerEl ? triggerEl.getBoundingClientRect() : rect;
-      // The export popout is tall and its button sits near the bottom of the rail, so
-      // it grows upward from the button's bottom edge instead of downward off-screen.
-      if (mode === 'export') setAutoShufflePopoverAnchor({ bottom: Math.max(8, window.innerHeight - triggerRect.bottom), left: rect.right, width: 240 });
-      else {
-        // Above its button, kept on screen.
-        const wide = 240 * POPOVER_SCALE;
-        const left = triggerEl ? Math.max(8, Math.min(window.innerWidth - wide - 8, triggerRect.right - wide)) : rect.right;
-        setAutoShufflePopoverAnchor({ bottom: triggerEl ? window.innerHeight - triggerRect.top + 8 : 72, left, width: 240 });
-      }
+      // Level with its button. PopoverPortal moves it up when there isn't room below.
+      setAutoShufflePopoverAnchor({ top: Math.max(8, triggerRect.top), left: rect.right, width: 240 });
     }
   };
   const openExportPopover = (triggerEl?: HTMLElement | null) => {

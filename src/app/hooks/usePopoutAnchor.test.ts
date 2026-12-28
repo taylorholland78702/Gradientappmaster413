@@ -17,33 +17,33 @@ function setup(over: { isMobile?: boolean; activeTab?: string | null } = {}) {
 }
 
 describe('usePopoutAnchor', () => {
-  it('Auto Shuffle opens above its button on desktop and leaves the drawer open', () => {
+  it('opens beside the rail on desktop, level with its button', () => {
     const { hook } = setup();
     const trigger = document.createElement('button');
-    trigger.getBoundingClientRect = () => ({ top: 700, bottom: 740, right: 800 }) as DOMRect;
+    trigger.getBoundingClientRect = () => ({ top: 220, bottom: 250 }) as DOMRect;
     hook.act(() => hook.current.openAutoShufflePopover(trigger));
     expect(hook.current.popoverMode).toBe('autoShuffle');
-    expect(hook.current.autoShufflePopoverAnchor).toMatchObject({ bottom: window.innerHeight - 692, left: 488, width: 240 });
+    expect(hook.current.autoShufflePopoverAnchor).toMatchObject({ top: 220, left: 60, width: 240 });
     hook.unmount();
   });
 
-  it('Save & share grows upward from their button', () => {
+  it('Save & share opens level with its button too', () => {
     const { hook } = setup();
     const trigger = document.createElement('button');
-    trigger.getBoundingClientRect = () => ({ top: 400, bottom: window.innerHeight - 20 }) as DOMRect;
+    trigger.getBoundingClientRect = () => ({ top: 400, bottom: 460 }) as DOMRect;
     hook.act(() => hook.current.openExportPopover(trigger));
     expect(hook.current.popoverMode).toBe('export');
-    expect(hook.current.autoShufflePopoverAnchor).toMatchObject({ bottom: 20, left: 60 });
+    expect(hook.current.autoShufflePopoverAnchor).toMatchObject({ top: 400, left: 60 });
     hook.unmount();
   });
 
   it('Auto Shuffle swaps with Save & share', () => {
     const { hook } = setup();
     const trigger = document.createElement('button');
-    trigger.getBoundingClientRect = () => ({ top: 120, bottom: 150, right: 500 }) as DOMRect;
+    trigger.getBoundingClientRect = () => ({ top: 120, bottom: 150 }) as DOMRect;
     hook.act(() => hook.current.openAutoShufflePopover(trigger));
     expect(hook.current.popoverMode).toBe('autoShuffle');
-    expect(hook.current.autoShufflePopoverAnchor).toMatchObject({ left: 188 });
+    expect(hook.current.autoShufflePopoverAnchor).toMatchObject({ top: 120, left: 60 });
     hook.act(() => hook.current.openExportPopover());
     expect(hook.current.popoverMode).toBe('export');
     hook.act(() => hook.current.openAutoShufflePopover(trigger));
