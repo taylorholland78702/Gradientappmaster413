@@ -32,7 +32,7 @@ export interface EffectsTabProps {
   isMobile: boolean;
   /** Phones: the pinned area under the panel title that the active effect's settings are shown in. */
   settingsSlot?: HTMLElement | null;
-  /** Phones: the left of the panel's title bar, for Shuffle and Multi. */
+  /** Phones: the left of the panel's title bar, for Multi. */
   headerSlot?: HTMLElement | null;
   /** Phones: the panel is at full height, so the pictures are a grid; upright, that leaves no room for the settings. */
   isPickerFull?: boolean;
@@ -48,7 +48,6 @@ export interface EffectsTabProps {
   isMultiFxMode: boolean; setIsMultiFxMode: (v: boolean) => void;
   collapsedEffects: Set<string>;
   toggleEffectCollapsed: (id: string) => void;
-  randomizeEffects: () => void;
 
   // Kaleidoscope
   kaleidoscopeSegments: number; setKaleidoscopeSegments: (v: number) => void;
@@ -374,7 +373,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
   const {
     isMobile, settingsSlot, headerSlot, isPickerFull = false, isSettingsHidden = false, onAdjust,
     effectAreas, setEffectAreas, paintArea, showBreakdown, gradientColors,
-    activeEffects, setActiveEffects, isMultiFxMode, setIsMultiFxMode, collapsedEffects, toggleEffectCollapsed, randomizeEffects,
+    activeEffects, setActiveEffects, isMultiFxMode, setIsMultiFxMode, collapsedEffects, toggleEffectCollapsed,
     kaleidoscopeSegments, setKaleidoscopeSegments, kaleidoscopeRotateSpeed, setKaleidoscopeRotateSpeed,
     asciiSize, setAsciiSize, asciiChars, setAsciiChars, asciiColor, setAsciiColor,
     emojiChars, setEmojiChars, emojiSize, setEmojiSize, emojiRotateSpeed, setEmojiRotateSpeed,
@@ -471,7 +470,6 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
     <>
         {isMobile && (<>
           {headerSlot && createPortal(<>
-            <button type="button" onClick={randomizeEffects} aria-label="Shuffle Effects" className="w-11 h-full flex items-center justify-center text-white"><Shuffle weight="regular" className="w-4 h-4" /></button>
             <button type="button" onClick={toggleMulti} aria-pressed={isMultiFxMode} title="Stack more than one effect" className={`h-11 px-3 text-[11px] font-semibold ${isMultiFxMode ? 'wav-on' : 'bg-wav-hover text-white'}`}>Multi</button>
           </>, headerSlot)}
           <PicturePicker
@@ -488,7 +486,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
             provides that surface. Used to double up into a visible
             card-in-a-card when the drawer wrapped this component. */}
         {!isMobile && <div className="w-full">
-          {/* Top row: MULTI + Shuffle + RESET — folded into the same rounded rectangle as the effects grid below */}
+          {/* Top row: MULTI + RESET — folded into the same rounded rectangle as the effects grid below */}
           <div className="w-full flex gap-0 border-b border-wav-line-strong">
             <button
               onClick={toggleMulti}
@@ -496,12 +494,6 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
               className={`wav-choice flex-1 px-0.5 py-1.5 text-[10px] font-semibold transition-all whitespace-nowrap border-r border-wav-line-strong ${isMultiFxMode ? 'wav-on' : 'text-white hover:bg-wav-hover'}`}
               title="Toggle Multi-FX (M)"
             >Multi</button>
-            <button
-              onClick={randomizeEffects}
-              className="wav-choice flex-1 px-0.5 py-1.5 text-[10px] font-semibold transition-all text-white hover:bg-wav-hover flex items-center justify-center border-r border-wav-line-strong"
-              title="Shuffle Effects (Shift+F)"
-              aria-label="Shuffle Effects"
-            ><Shuffle weight="regular" className="w-4 h-4" /></button>
             <button
               onClick={() => { setActiveEffects([]); setIsMultiFxMode(false); }}
               aria-pressed={activeEffects.length === 0 && !isMultiFxMode}
@@ -741,8 +733,8 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                         setDuotoneColor2(randomHex());
                         if (duotoneThreeColor) setDuotoneColor3(randomHex());
                       }}
-                      title="Shuffle Colors"
-                      aria-label="Shuffle Colors"
+                      title="Shuffle the two duotone colors"
+                      aria-label="Shuffle duotone colors"
                       className="shrink-0 p-1 rounded bg-wav-field text-white hover:bg-wav-hover transition-all"
                     >
                       <Shuffle weight="regular" className="w-3 h-3" />

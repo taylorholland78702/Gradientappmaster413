@@ -1,10 +1,6 @@
 import { IS_PLUGIN } from '../utils/pluginHost';
 import React, { forwardRef } from 'react';
-import {
-  LockSimple, Shuffle, Infinity as InfinityIcon, Camera, Gif, Circle,
-  Gradient, MagicWand, SpeakerHigh, Palette, StackSimple, FloppyDisk, ArrowsOut,
-} from '@phosphor-icons/react';
-import { holdsLabel, useHolds } from '../utils/shuffleHolds';
+import { Camera, Stop, Gradient, MagicWand, SpeakerHigh, Palette, StackSimple, FloppyDisk, ArrowsOut } from '@phosphor-icons/react';
 
 type TabId = 'gradients' | 'effects' | 'layers' | 'audio' | 'color' | 'presets';
 
@@ -21,8 +17,6 @@ export interface ControlRailProps {
   isNewPresetPending: boolean;
   autoShuffleIntervalSec: number;
   formatAutoShuffleInterval: (sec: number) => string;
-  autoShufflePopoverAnchor: unknown;
-  setAutoShufflePopoverAnchor: (v: null) => void;
   openAutoShufflePopover: (triggerEl?: HTMLElement | null) => void;
   /** Presets at full size: every gradient, effect and look, moving. */
   toggleBrowse: () => void;
@@ -31,7 +25,6 @@ export interface ControlRailProps {
   openExportPopover: (triggerEl?: HTMLElement | null) => void;
 
   // Export
-  exportAsPNG: () => void;
   toggleGifRecording: () => void;
   toggleFullscreenMode: () => void;
   isFinalizingGif: boolean;
@@ -40,6 +33,7 @@ export interface ControlRailProps {
   // Undo / Redo — reachable via ⌘Z/⌘⇧Z only, not a rail button.
   undoLastChange: () => void;
   redoLastChange: () => void;
+  /** The place of the last saved step: -1 when there is nothing to undo. */
   undoDepth: number;
   redoDepth: number;
 
@@ -60,6 +54,10 @@ export interface ControlRailProps {
   // Starts a 4K take, or stops the one running.
   recordVideo: () => void;
 }
+
+/** What the one Save button does right now, for its label. */
+export const captureName = (p: Pick<ControlRailProps, 'isRecording' | 'isEncoding' | 'encodingProgress' | 'isRecordingGif' | 'isFinalizingGif'>): string =>
+  p.isEncoding ? `Encoding, ${p.encodingProgress} percent` : p.isFinalizingGif ? 'Finalizing GIF' : p.isRecording ? 'Stop recording' : p.isRecordingGif ? 'Stop GIF recording' : 'Save or record';
 
 // Short centered hairline between rail groups.
 const RailSep = () => <div className="w-5 h-px bg-wav-line-strong my-0.5 flex-shrink-0" />;
@@ -85,16 +83,13 @@ export const WORDMARK_BOX_H = 91;
 
 /**
  * The left-edge icon rail replacing the old draggable 3-row card. Every
- * control the card used to have is here — visibility, shuffle, export,
- * transport, then the 5 panel tabs — just regrouped into one strip.
- * Desktop only: phones have the six-button MobileBar.
+ * panel is here, then Save and Fullscreen. Shuffle is over the picture
+ * (ShuffleDock). Desktop only: phones have the six-button MobileBar.
  */
 export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function ControlRail(props, ref) {
   const {
     onWordmarkClick,
-    handleWavClick, isWavPressed, isAutoShuffleOn, isNewPresetPending,
-    autoShuffleIntervalSec, formatAutoShuffleInterval, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, openAutoShufflePopover, openExportPopover, isBrowseOpen,
-    exportAsPNG, toggleGifRecording, toggleFullscreenMode, isFinalizingGif, isRecordingGif,
+    openExportPopover, isBrowseOpen, toggleGifRecording, toggleFullscreenMode, isFinalizingGif, isRecordingGif,
     activeTab, setActiveTab, isMicActive, liveSubBassLevel, liveBassLevel, liveMidsLevel, liveTrebleLevel, audioEnergy,
     isRecording, isEncoding, encodingProgress, recordVideo,
   } = props;
@@ -102,8 +97,8 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
   const tabBtnClass = (tab: TabId) =>
     `${railBtnBase} ${activeTab === tab ? 'bg-wav-active text-white' : 'text-white hover:bg-wav-hover hover:text-white'}`;
 
-  const holds = useHolds();
   const iconCls = 'w-[19px] h-[19px]';
+  const isTaking = isRecording || isRecordingGif, saveName = captureName(props);
 
   // No collapsed state any more — InteractiveGradient.tsx doesn't mount
   // ControlRail/ControlDrawer at all while isControlsVisible is false, so
@@ -163,28 +158,6 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
         </>
       </button>
 
-      <button
-        onClick={handleWavClick}
-        className={`${railBtnBase} ${isWavPressed ? 'bg-wav-active text-white' : 'text-white hover:bg-wav-hover'}`}
-        title={holds.size ? `Shuffle, keeping ${holdsLabel(holds)} (Shift+W)` : 'Shuffle (Shift+W)'}
-        aria-label="Shuffle to a new look"
-      >
-        <Shuffle weight="regular" className={iconCls} />
-      </button>
-      <button
-        onClick={(e) => openAutoShufflePopover(e.currentTarget)}
-        className={`${railBtnBase} relative ${isAutoShuffleOn ? 'bg-wav-active text-white' : 'text-white hover:bg-wav-hover'} ${isNewPresetPending ? 'opacity-40 pointer-events-none' : ''}`}
-        title={`Auto Shuffle — remix every ${formatAutoShuffleInterval(autoShuffleIntervalSec)} (⌥⇧W)${holds.size ? `. Keeping ${holdsLabel(holds)}` : ', and what Shuffle keeps'}`}
-        aria-label="Auto Shuffle settings"
-        aria-pressed={isAutoShuffleOn}
-        disabled={isNewPresetPending}
-      >
-        <InfinityIcon weight="regular" className={iconCls} />
-        {holds.size > 0 && <LockSimple aria-hidden="true" weight="fill" className="absolute top-0.5 right-0.5 w-2 h-2" />}
-      </button>
-
-      <RailSep />
-
       <button onClick={() => setActiveTab(activeTab === 'presets' ? null : 'presets')} title="Presets: scenes, saved looks and blends (P)" aria-label="Presets tab" className={`${railBtnBase} ${activeTab === 'presets' || isBrowseOpen ? 'bg-wav-active text-white' : 'text-white hover:bg-wav-hover'}`}>
         <FloppyDisk weight="regular" className={iconCls} />
       </button>
@@ -216,59 +189,18 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
 
       <RailSep />
 
-      {/* Record Video — moved ahead of Save PNG/Record GIF (was in a
-          separate VCRControls sub-component alongside the now-removed
-          Play/Stop and Playback Speed buttons; with just this one button
-          left there, it's simpler inlined here directly). */}
+      {/* One way to save. While a video or GIF is being recorded it is the stop button. */}
       <button
-        onClick={recordVideo}
-        disabled={isEncoding}
-        className={`${railBtnBase} text-white hover:bg-wav-hover relative`}
-        title={isEncoding ? `Encoding… ${encodingProgress}%` : isRecording ? 'Stop recording (V)' : 'Record 4K video (V)'}
-        aria-label={isEncoding ? `Encoding, ${encodingProgress} percent` : 'Record Video'}
-      >
-        {isEncoding ? (
-          <svg width="19" height="19" viewBox="0 0 16 16">
-            <circle cx="8" cy="8" r="6" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="1.5" />
-            <circle
-              cx="8" cy="8" r="6"
-              fill="none"
-              stroke="#facc15"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeDasharray={`${(encodingProgress / 100) * 37.7} 37.7`}
-              transform="rotate(-90 8 8)"
-            />
-          </svg>
-        ) : (
-          <Circle weight={isRecording ? 'fill' : 'regular'} className={`${iconCls} ${isRecording ? 'text-wav-recording' : ''}`} />
-        )}
-      </button>
-      <button
-        onClick={(e) => openExportPopover(e.currentTarget)}
+        onClick={(e) => { if (isRecording) recordVideo(); else if (isRecordingGif) toggleGifRecording(); else openExportPopover(e.currentTarget); }}
+        disabled={isEncoding || isFinalizingGif}
         className={`${railBtnBase} text-white hover:bg-wav-hover`}
-        title="Save PNG — 8K, shaped like your screen (S saves right away)"
-        aria-label="Save PNG"
+        title={isEncoding || isFinalizingGif || isTaking ? saveName : 'Save & share: image, video, GIF or link (S saves an image right away, V records)'}
+        aria-label={saveName}
       >
-        <Camera weight="regular" className={iconCls} />
-      </button>
-      <button
-        onClick={toggleGifRecording}
-        disabled={isFinalizingGif}
-        className={`${railBtnBase} text-white hover:bg-wav-hover relative`}
-        title={isFinalizingGif ? 'Finalizing GIF…' : isRecordingGif ? 'Stop GIF recording (click to finish)' : 'Record GIF (Shift+S)'}
-        aria-label={isFinalizingGif ? 'Finalizing GIF' : isRecordingGif ? 'Stop GIF recording' : 'Record GIF'}
-      >
-        {isFinalizingGif ? (
-          <svg width="19" height="19" viewBox="0 0 16 16" className="animate-spin">
-            <circle cx="8" cy="8" r="6" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="1.5" />
-            <path d="M8 2 A6 6 0 0 1 14 8" fill="none" stroke="#facc15" strokeWidth="1.5" strokeLinecap="round" />
-          </svg>
-        ) : isRecordingGif ? (
-          <Circle weight="fill" className={`${iconCls} text-wav-recording animate-pulse`} />
-        ) : (
-          <Gif weight="regular" className={iconCls} />
-        )}
+        {isEncoding ? <span className="text-[9px] font-semibold tabular-nums">{encodingProgress}%</span>
+          : isFinalizingGif ? <span className="w-4 h-4 rounded-full border-2 border-wav-line-strong border-t-white animate-spin" />
+          : isTaking ? <Stop weight="fill" className={`${iconCls} text-wav-recording`} />
+          : <Camera weight="regular" className={iconCls} />}
       </button>
       <button
         onClick={toggleFullscreenMode}

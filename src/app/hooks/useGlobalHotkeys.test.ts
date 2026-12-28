@@ -12,7 +12,7 @@ function params(overrides: Partial<GlobalHotkeyParams> = {}): GlobalHotkeyParams
   const fn = () => vi.fn();
   return {
     shuffleAudiovisuals: fn(), gradientTypeRef: { current: 'angle' },
-    undoLastChange: fn(), redoLastChange: fn(), shuffleGradientType: fn(), randomizeEffects: fn(),
+    undoLastChange: fn(), redoLastChange: fn(), shuffleGradientType: fn(), randomizeEffects: fn(), shuffleColors: fn(),
     exportAsPNG: fn(), resetToDefaults: fn(), toggleVCRRecording: fn(), toggleVCRPlayback: fn(),
     toggleDisplayWindow: fn(), toggleGifRecording: fn(), goBack: fn(), goForward: fn(),
     evolveWithFactor: fn(), applyGradientLook: fn(),
@@ -44,6 +44,16 @@ describe('useGlobalHotkeys', () => {
     expect(toggle('gradients')).toBeNull();
     press('G', { shiftKey: true });
     expect(p.shuffleGradientType).toHaveBeenCalledTimes(1);
+    h.unmount();
+  });
+
+  it('C toggles the Color tab, Shift+C picks a new palette', () => {
+    const p = params(); const h = renderHook(useGlobalHotkeys, p);
+    press('C', { shiftKey: true });
+    expect(p.shuffleColors).toHaveBeenCalledTimes(1);
+    expect(p.setActiveTab).not.toHaveBeenCalled();
+    press('c');
+    expect(p.setActiveTab).toHaveBeenCalledTimes(1);
     h.unmount();
   });
 

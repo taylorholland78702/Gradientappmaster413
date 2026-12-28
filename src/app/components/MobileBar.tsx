@@ -1,6 +1,6 @@
 import React, { forwardRef } from 'react';
 import { Shuffle, Gradient, MagicWand, SpeakerHigh, Palette, DotsThree, Camera, LockSimple, Stop } from '@phosphor-icons/react';
-import type { ControlRailProps } from './ControlRail';
+import { captureName, type ControlRailProps } from './ControlRail';
 import { holdsLabel, useHolds } from '../utils/shuffleHolds';
 import type { PopoverMode } from '../hooks/usePopoutAnchor';
 
@@ -65,7 +65,7 @@ export function CaptureButton({ isRecording, isEncoding, encodingProgress, isRec
   'isRecording' | 'isEncoding' | 'encodingProgress' | 'isRecordingGif' | 'isFinalizingGif' | 'recordVideo' | 'toggleGifRecording' | 'openExportPopover'>) {
   const isTaking = isRecording || isRecordingGif;
   const isBusy = isEncoding || isFinalizingGif;
-  const name = isEncoding ? `Encoding, ${encodingProgress} percent` : isFinalizingGif ? 'Finalizing GIF' : isRecording ? 'Stop recording' : isRecordingGif ? 'Stop GIF recording' : 'Save or record';
+  const name = captureName({ isRecording, isEncoding, encodingProgress, isRecordingGif, isFinalizingGif });
   return (
     <button
       onClick={(e) => { if (isRecording) recordVideo(); else if (isRecordingGif) toggleGifRecording(); else openExportPopover(e.currentTarget); }}

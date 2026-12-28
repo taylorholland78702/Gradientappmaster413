@@ -6,7 +6,7 @@ import { GRADIENT_GROUPS, GRADIENT_PICTURE_COLUMNS, GRADIENT_PICTURE_ORDER } fro
 import { chooseGradient } from '../utils/pickScene';
 import { MODE_PICTURE_COLUMNS, MODE_PICTURE_ORDER } from '../constants/modePictures';
 import { padY, useDrawnFlipped } from '../utils/drawnFlip';
-import { ArrowClockwise, ArrowCounterClockwise, CaretRight, Shuffle } from '@phosphor-icons/react';
+import { ArrowClockwise, ArrowCounterClockwise, CaretRight } from '@phosphor-icons/react';
 import { type ColorRGB, type GradientType, FULL_GRADIENT_TYPES, STYLE_FIELD_GRADIENT_TYPES, GRADIENT_FAMILIES, familyOf } from '../constants/gradientEffects';
 import { GRADIENT_LOOKS, type GradientLook } from '../constants/gradientLooks';
 import { LooksMenu } from './LooksMenu';
@@ -37,8 +37,6 @@ export interface GradientsTabProps extends ModelRowsProps {
   isMobile?: boolean;
   /** Phones: the pinned area above the list that the settings are drawn into (see ControlDrawer). */
   settingsSlot?: HTMLElement | null;
-  /** Phones: as in EffectsTabProps. */
-  headerSlot?: HTMLElement | null;
   isPickerFull?: boolean;
   isSettingsHidden?: boolean;
   onAdjust?: () => void;
@@ -47,7 +45,6 @@ export interface GradientsTabProps extends ModelRowsProps {
   gradientType: GradientType;
   setGradientType: (t: GradientType) => void;
   getGradientDisplayName: (t: GradientType) => string;
-  shuffleGradientType: () => void;
 
   // Auto-rotate direction — shared across most gradient types (whichever
   // ones animate gradientAngle on their own); previously only reachable
@@ -181,7 +178,6 @@ export interface GradientsTabProps extends ModelRowsProps {
   // Applies a named Look (palette + Scale/Speed/...) for the styled-field gradients
   applyGradientLook: (look: GradientLook) => void;
   applyPalette: (palette: PalettePreset) => void;
-  shuffleColors: () => void;
   gradientColors: ColorRGB[];
   structuralSeed: number;
   setStructuralSeed: (v: number) => void;
@@ -272,8 +268,8 @@ export interface GradientsTabProps extends ModelRowsProps {
 
 const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
   const {
-    isMobile, settingsSlot, headerSlot, isPickerFull = false, isSettingsHidden = false, onAdjust, onExpand,
-    gradientType, setGradientType, getGradientDisplayName, shuffleGradientType,
+    isMobile, settingsSlot, isPickerFull = false, isSettingsHidden = false, onAdjust, onExpand,
+    gradientType, setGradientType, getGradientDisplayName,
     rotationDirection, setRotationDirection,
     gridRows, setGridRows, gridColumns, setGridColumns, gridCellAngleStep, setGridCellAngleStep, gridHardEdge, setGridHardEdge,
     polygon2Sides, setPolygon2Sides, concentricRingCount, setConcentricRingCount,
@@ -295,7 +291,7 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
     lightningBoltCount, setLightningBoltCount, lightningJitter, setLightningJitter, lightningBranchiness, setLightningBranchiness,
     reactionDiffusionFeed, setReactionDiffusionFeed, reactionDiffusionKill, setReactionDiffusionKill, reactionDiffusionSpeed, setReactionDiffusionSpeed,
     fieldContrast, setFieldContrast, paletteMode, setPaletteMode, paletteBands, setPaletteBands,
-    fieldScale, setFieldScale, fieldSpeed, setFieldSpeed, vcrPlaybackSpeed, setVcrPlaybackSpeed, fieldShapeA, setFieldShapeA, fieldShapeB, setFieldShapeB, fieldShapeC, setFieldShapeC, fieldSwirl, setFieldSwirl, applyGradientLook, applyPalette, shuffleColors, gradientColors,
+    fieldScale, setFieldScale, fieldSpeed, setFieldSpeed, vcrPlaybackSpeed, setVcrPlaybackSpeed, fieldShapeA, setFieldShapeA, fieldShapeB, setFieldShapeB, fieldShapeC, setFieldShapeC, fieldSwirl, setFieldSwirl, applyGradientLook, applyPalette, gradientColors,
     topographicScale, setTopographicScale, topographicBands, setTopographicBands, topographicLineWidth, setTopographicLineWidth,
     waveInterferenceSourceCount, setWaveInterferenceSourceCount, waveInterferenceFrequency, setWaveInterferenceFrequency, waveInterferenceSpeed, setWaveInterferenceSpeed,
     meshWireframeGridSize, setMeshWireframeGridSize, meshWireframeJitter, setMeshWireframeJitter, meshWireframeLineWidth, setMeshWireframeLineWidth,
@@ -414,12 +410,6 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
                 onPalette={applyPalette}
               />
             </div>
-            <button
-              onClick={shuffleColors}
-              title="Shuffle colors — a random palette from the library"
-              aria-label="Shuffle colors"
-              className="px-2.5 flex items-center justify-center text-white bg-wav-field hover:bg-wav-hover border border-wav-line transition-all"
-            ><Shuffle weight="regular" className="w-4 h-4" /></button>
           </div>
         </div>
   );
@@ -862,8 +852,6 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
         {pinned}
 
         {isMobile && (<>
-          {headerSlot && createPortal(
-            <button type="button" onClick={shuffleGradientType} aria-label="Shuffle Gradient Type" className="w-11 h-full flex items-center justify-center text-white"><Shuffle weight="regular" className="w-4 h-4" /></button>, headerSlot)}
           {modesFamily ? (
             <PicturePicker
               key={modesFamily.id} groupsLabel={`${modesFamily.label} modes`} groups={[{ id: modesFamily.id, label: `${modesFamily.label} modes`, items: modeOptions.map(m => m.id) }]}
@@ -879,15 +867,6 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
 
         {/* Gradient Type Buttons - one rounded rectangle, 2 columns, thin dividing lines */}
         {!isMobile && <div className="w-full">
-          {/* Shuffle — picks a random type and randomizes its own shape
-              params too (same shuffleGradientType used by the Shift+G
-              shortcut), matching Effects' own Shuffle button. */}
-          <button
-            onClick={shuffleGradientType}
-            className="wav-choice w-full px-1 py-1.5 text-[10px] font-semibold transition-all text-white hover:bg-wav-hover flex items-center justify-center gap-1.5 border-b border-wav-line-strong"
-            title="Shuffle Gradient Type"
-            aria-label="Shuffle Gradient Type"
-          ><Shuffle weight="regular" className="w-4 h-4" /></button>
           {(() => {
             const COLS = 2;
             // One entry per family (its Mode switch lives below), one per gradient otherwise,

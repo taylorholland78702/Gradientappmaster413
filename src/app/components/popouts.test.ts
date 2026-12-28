@@ -133,20 +133,18 @@ describe('AutoShufflePopout', () => {
   const base = {
     isAutoShuffleOn: false, setIsAutoShuffleOn: vi.fn(),
     autoShuffleIntervalSec: 7, setAutoShuffleIntervalSec: vi.fn(),
-    autoShuffleScope: 'all' as const, setAutoShuffleScope: vi.fn(),
   };
 
-  it('lists the scopes, with the interval in seconds and no preset buttons', () => {
+  it('has the interval in seconds, and only one list of parts', () => {
     const html = renderToStaticMarkup(createElement(AutoShufflePopout, base));
-    expect(groupLabels(html, 'What Auto Shuffle changes')).toEqual(['All', 'Gradient', 'Effects', 'Colors']);
+    expect(html.match(/role="group"/g)).toHaveLength(1);
     expect(html).not.toContain('Auto Shuffle interval presets');
     expect(html).toMatch(/aria-label="Auto Shuffle interval in seconds"[^>]*\/?>\s*<span[^>]*>sec</);
   });
 
-  it('reflects on/off state and the chosen scope', () => {
-    const on = renderToStaticMarkup(createElement(AutoShufflePopout, { ...base, isAutoShuffleOn: true, autoShuffleScope: 'colors' }));
+  it('reflects on/off state', () => {
+    const on = renderToStaticMarkup(createElement(AutoShufflePopout, { ...base, isAutoShuffleOn: true }));
     expect(on).toContain('Turn off Auto Shuffle');
-    expect(on).toMatch(/aria-pressed="true"[^>]*title="Only roll a new palette"/);
     const off = renderToStaticMarkup(createElement(AutoShufflePopout, base));
     expect(off).toContain('Turn on Auto Shuffle');
   });
@@ -155,7 +153,7 @@ describe('AutoShufflePopout', () => {
 describe('Auto Shuffle: what stays', () => {
   it('has the parts to keep while shuffling', () => {
     const html = renderToStaticMarkup(createElement(AutoShufflePopout, {
-      isAutoShuffleOn: false, setIsAutoShuffleOn: vi.fn(), autoShuffleIntervalSec: 7, setAutoShuffleIntervalSec: vi.fn(), autoShuffleScope: 'all', setAutoShuffleScope: vi.fn(),
+      isAutoShuffleOn: false, setIsAutoShuffleOn: vi.fn(), autoShuffleIntervalSec: 7, setAutoShuffleIntervalSec: vi.fn(),
     }));
     expect(groupLabels(html, 'Keep while shuffling')).toEqual(LOOK_PARTS.map(p => p.label));
   });

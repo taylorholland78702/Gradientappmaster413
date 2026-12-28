@@ -17,13 +17,13 @@ function setup(over: { isMobile?: boolean; activeTab?: string | null } = {}) {
 }
 
 describe('usePopoutAnchor', () => {
-  it('opens beside the rail on desktop, level with the button for Auto Shuffle', () => {
+  it('Auto Shuffle opens above its button on desktop and leaves the drawer open', () => {
     const { hook } = setup();
     const trigger = document.createElement('button');
-    trigger.getBoundingClientRect = () => ({ top: 220, bottom: 250 }) as DOMRect;
+    trigger.getBoundingClientRect = () => ({ top: 700, bottom: 740, right: 800 }) as DOMRect;
     hook.act(() => hook.current.openAutoShufflePopover(trigger));
     expect(hook.current.popoverMode).toBe('autoShuffle');
-    expect(hook.current.autoShufflePopoverAnchor).toMatchObject({ top: 220, left: 60, width: 240 });
+    expect(hook.current.autoShufflePopoverAnchor).toMatchObject({ bottom: window.innerHeight - 692, left: 488, width: 240 });
     hook.unmount();
   });
 
@@ -37,13 +37,13 @@ describe('usePopoutAnchor', () => {
     hook.unmount();
   });
 
-  it('Auto Shuffle opens level with its button, and swaps with Save & share', () => {
+  it('Auto Shuffle swaps with Save & share', () => {
     const { hook } = setup();
     const trigger = document.createElement('button');
-    trigger.getBoundingClientRect = () => ({ top: 120, bottom: 150 }) as DOMRect;
+    trigger.getBoundingClientRect = () => ({ top: 120, bottom: 150, right: 500 }) as DOMRect;
     hook.act(() => hook.current.openAutoShufflePopover(trigger));
     expect(hook.current.popoverMode).toBe('autoShuffle');
-    expect(hook.current.autoShufflePopoverAnchor).toMatchObject({ top: 120, left: 60 });
+    expect(hook.current.autoShufflePopoverAnchor).toMatchObject({ left: 188 });
     hook.act(() => hook.current.openExportPopover());
     expect(hook.current.popoverMode).toBe('export');
     hook.act(() => hook.current.openAutoShufflePopover(trigger));
@@ -84,7 +84,7 @@ describe('usePopoutAnchor', () => {
   it('a press outside closes the popout, one on the trigger does not', () => {
     const { hook } = setup();
     const trigger = document.createElement('button'); document.body.appendChild(trigger);
-    trigger.getBoundingClientRect = () => ({ top: 10, bottom: 20 }) as DOMRect;
+    trigger.getBoundingClientRect = () => ({ top: 10, bottom: 20, right: 30 }) as DOMRect;
     hook.act(() => hook.current.openAutoShufflePopover(trigger));
     // In the app this is the portaled popout element.
     const popout = document.createElement('div'); document.body.appendChild(popout);
