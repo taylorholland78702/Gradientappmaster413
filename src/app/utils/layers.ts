@@ -33,7 +33,15 @@ export interface SceneLayer { type: string; mix: SceneMix; amount: number; scale
 interface Placed { size: number; opacity: number; x: number; y: number; glow: number; /** How far it grows with the bass. */ pulse: number; /** Drawn before the effects, so they act on it too. */ under: boolean }
 export interface WordsLayer extends Placed { text: string; font: WordFont; fill: WordFill; outline: boolean; spacing: number }
 export interface LogoLayer extends Placed { file: ClipRef; fill: LogoFill }
-export interface Layers { scene?: SceneLayer; words?: WordsLayer; logo?: LogoLayer }
+export const MODEL_MOTIONS = [
+  { id: 'spin', label: 'Spin', title: 'Turns all the way around' }, { id: 'sway', label: 'Sway', title: 'Rocks from side to side, so the front stays in view' },
+] as const;
+export type ModelMotion = (typeof MODEL_MOTIONS)[number]['id'];
+/** The model that 3D Model and Point Cloud show, as the background or as the second scene. Without a file they show the built-in knot. */
+export interface ModelSetup { file?: ClipRef; /** Degrees, to stand the model up. */ turn: number; tip: number; motion: ModelMotion }
+export const MODEL_GRADIENTS: readonly string[] = ['model3d', 'pointcloud'];
+export const PLAIN_MODEL: ModelSetup = { turn: 0, tip: 0, motion: 'spin' };
+export interface Layers { scene?: SceneLayer; words?: WordsLayer; logo?: LogoLayer; model?: ModelSetup }
 export const NO_LAYERS: Layers = {};
 
 export const MAX_WORDS = 80;
@@ -93,16 +101,21 @@ export function cleanLayers(raw: unknown): Layers {
   }
   const l = obj(src.logo), file = asClipRef(l?.file);
   if (l && file) out.logo = { ...cleanPlaced(l, LOGO_SIZE, newLogo(file)), file, fill: oneOf(l.fill, LOGO_FILLS, 'original') };
+  const m = obj(src.model), shape = asClipRef(m?.file);
+  if (m) out.model = { turn: num(m.turn, -180, 180, 0), tip: num(m.tip, -180, 180, 0), motion: oneOf(m.motion, MODEL_MOTIONS, 'spin'), ...(shape ? { file: shape } : {}) };
   return out;
 }
 
 /** The logo file a saved look keeps, so it can be thrown away with the look. */
 export const logoFileOf = (data: unknown): ClipRef | undefined => asClipRef(obj(obj(obj(data)?.layers)?.logo)?.file);
 
-/** What a link can carry: a logo is a file on this device, so it stays behind. */
+/** The same for a model. */
+export const modelFileOf = (data: unknown): ClipRef | undefined => asClipRef(obj(obj(obj(data)?.layers)?.model)?.file);
+
+/** What a link can carry: a logo or a model is a file on this device, so it stays behind. */
 export const shareableLayers = (raw: unknown): Layers | null => {
-  const { scene, words } = cleanLayers(raw);
-  return scene || words ? { ...(scene ? { scene } : {}), ...(words ? { words } : {}) } : null;
+  const { scene, words, model } = cleanLayers(raw), own = model && !model.file ? model : undefined;
+  return scene || words || own ? { ...(scene ? { scene } : {}), ...(words ? { words } : {}), ...(own ? { model: own } : {}) } : null;
 };
 
 /** The layers `t` of the way from one look to another. The same scene, words or logo moves across; a different one fades out and the next one in. */
@@ -124,5 +137,6 @@ export function mixLayers(a: Layers = NO_LAYERS, b: Layers = NO_LAYERS, t: numbe
     ? lerp(a.words, b.words, near.words) : { ...near.words, opacity: near.words.opacity * fade };
   if (near.logo) out.logo = a.logo && b.logo && a.logo.file.id === b.logo.file.id
     ? lerp(a.logo, b.logo, near.logo) : { ...near.logo, opacity: near.logo.opacity * fade };
+  if (near.model) out.model = a.model && b.model && a.model.file?.id === b.model.file?.id ? lerp(a.model, b.model, near.model) : near.model;
   return out;
 }

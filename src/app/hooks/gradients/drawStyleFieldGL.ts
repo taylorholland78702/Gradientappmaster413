@@ -20,12 +20,13 @@ import { FULLSCREEN_VERT_SRC, JS_MOD_GLSL, colorMappingGLSL, linkProgram, drawFi
 import type { DrawCtx } from '../canvasDrawTypes';
 import { thirdShapeRange } from '../../constants/styleShapeControls';
 import { SCENE_BODIES, VOLUME_SCENES, VOLUME_PIXEL_BUDGET, VOLUME_EXPORT_BUDGET, bindCloudNoise, budgetScale } from './scenes3d';
+import { MODEL_BODIES, drawModel } from './scenes3dModels';
 import { audioSpectrum } from '../../utils/audioSpectrum';
 import { PICTURE_GRADIENTS } from '../../constants/pictureGradients';
 import { isMirrored } from '../../utils/cameraSource';
 
 export type StyleFieldId =
-  | 'cloudsunrise' | 'cloudstorm' | 'metalblobs' | 'metalsea' | 'fractalbulb' | 'fractalhalls' | 'smokecolumn' | 'smokeburst' | 'crystalcluster' | 'crystalcave'
+  | 'model3d' | 'pointcloud' | 'cloudsunrise' | 'cloudstorm' | 'metalblobs' | 'metalsea' | 'fractalbulb' | 'fractalhalls' | 'smokecolumn' | 'smokeburst' | 'crystalcluster' | 'crystalcave'
   | 'smoke' | 'glass' | 'mesh' | 'mercury' | 'contour' | 'tunnel'
   | 'prism' | 'holographic' | 'waves'
   | 'edge-glow' | 'curtains' | 'eclipse' | 'rays' | 'bokeh'
@@ -4718,6 +4719,14 @@ export function drawStyleFieldGL(id: StyleFieldId, P: DrawCtx): CanvasGradient |
   const time = fieldAnimTime ?? 0;
   const scale = 3 * (fieldScale ?? 1) / Math.max(0.05, zoom ?? 1);
 
+  const level = (v: number) => (audio ? Math.min(1, v / 5) : 0), bass = level(audioSubBassLevel), mids = level(audioMidsLevel), treble = level(audioTrebleLevel);
+  const isModel = Object.prototype.hasOwnProperty.call(MODEL_BODIES, id);
+  if (isModel) {
+    const shapes = { a: fieldShapeA ?? 1, b: fieldShapeB ?? 1, c: fieldShapeC ?? 0 };
+    drawModel(gl, id, { w: glCanvas.width, h: glCanvas.height, displayWidth, displayHeight, centerX, centerY, scale, time, ...shapes, bass, mids, treble, setup: P.layers?.model },
+      PRELUDE, p => setColorUniforms(gl, p, gradientColors, fieldContrast, paletteMode, paletteBands));
+  }
+
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   // The cloud scenes walk a long way through a volume for every pixel, and are soft, so they fill only a corner of the canvas and are
   // enlarged below.
@@ -4728,6 +4737,7 @@ export function drawStyleFieldGL(id: StyleFieldId, P: DrawCtx): CanvasGradient |
   gl.useProgram(program);
   setSizeUniform(gl, program, glCanvas.width, glCanvas.height);
   if (volume) bindCloudNoise(gl, program);
+  if (isModel) gl.uniform1i(gl.getUniformLocation(program, 'uModel'), 0);
   gl.uniform2f(gl.getUniformLocation(program, 'uCenter'), centerX, centerY);
   gl.uniform1f(gl.getUniformLocation(program, 'uScale'), scale);
   gl.uniform1f(gl.getUniformLocation(program, 'uTime'), time);
@@ -4743,9 +4753,9 @@ export function drawStyleFieldGL(id: StyleFieldId, P: DrawCtx): CanvasGradient |
   gl.uniform1fv(gl.getUniformLocation(program, 'uWave'), audioSpectrum.wave);
   gl.uniform1f(gl.getUniformLocation(program, 'uSpecOn'), audioSpectrum.active ? 1 : 0);
   gl.uniform1f(gl.getUniformLocation(program, 'uSeed'), (structuralSeed ?? 0) % 97);
-  gl.uniform1f(gl.getUniformLocation(program, 'uBass'), audio ? Math.min(1, audioSubBassLevel / 5) : 0);
-  gl.uniform1f(gl.getUniformLocation(program, 'uMids'), audio ? Math.min(1, audioMidsLevel / 5) : 0);
-  gl.uniform1f(gl.getUniformLocation(program, 'uTreble'), audio ? Math.min(1, audioTrebleLevel / 5) : 0);
+  gl.uniform1f(gl.getUniformLocation(program, 'uBass'), bass);
+  gl.uniform1f(gl.getUniformLocation(program, 'uMids'), mids);
+  gl.uniform1f(gl.getUniformLocation(program, 'uTreble'), treble);
   if (TEXTURED.has(id)) {
     const src = P.photoImageRef?.current ?? null;
     const on = bindPhotoTexture(gl, src);

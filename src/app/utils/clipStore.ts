@@ -3,7 +3,7 @@ import { notify } from './notify';
 // The picture or video a saved look was made with. The file itself is far too big for localStorage or the cloud copy of a preset, so
 // it is kept in this browser's IndexedDB and the preset (or show step) carries only a small reference to it. A clip therefore stays
 // on the device it was saved on: it is never uploaded, and share links do not include it.
-export interface ClipRef { id: string; name: string; kind: 'video' | 'image' }
+export interface ClipRef { id: string; name: string; kind: 'video' | 'image' | 'model' }
 interface ClipRecord { name: string; type: string; blob: Blob }
 
 export const MAX_CLIP_BYTES = 200 * 1024 * 1024;
@@ -55,7 +55,7 @@ export const setClipBackendForTest = (b: ClipBackend | null): void => { backend 
 export function asClipRef(raw: unknown): ClipRef | undefined {
   const c = raw as Partial<ClipRef> | null | undefined;
   if (!c || typeof c !== 'object' || typeof c.id !== 'string' || !c.id) return undefined;
-  return { id: c.id, name: typeof c.name === 'string' && c.name ? c.name : 'clip', kind: c.kind === 'image' ? 'image' : 'video' };
+  return { id: c.id, name: typeof c.name === 'string' && c.name ? c.name : 'clip', kind: c.kind === 'image' || c.kind === 'model' ? c.kind : 'video' };
 }
 
 // What the Photo effect is showing right now: a file, the camera (which has nothing to keep), or nothing.
@@ -65,7 +65,7 @@ export const newClipId = (): string => `clip-${Date.now().toString(36)}-${Math.r
 export const setCurrentClip = (c: Current): void => { current = c; };
 export const currentClipId = (): string | null => (current && current !== 'camera' ? current.id : null);
 
-const word = (kind: ClipRef['kind']) => (kind === 'image' ? 'picture' : 'video');
+const word = (kind: ClipRef['kind']) => ({ image: 'picture', video: 'video', model: 'model' }[kind]);
 
 // Whether a look shows the loaded picture at all. One that is loaded but not in use is not worth keeping with the look.
 export function lookUsesPicture(data: unknown, pictureGradients: readonly string[]): boolean {

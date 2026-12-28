@@ -7,13 +7,14 @@ import { GRADIENT_PICTURE_COLUMNS, GRADIENT_PICTURE_ORDER } from '../constants/g
 import { STYLE_SHAPE_CONTROLS, SHAPE_MAX, SHAPE_MIN } from '../constants/styleShapeControls';
 import {
   LOGO_FILLS, LOGO_SIZE, MAX_LINES, MAX_WORDS, SCENE_MIXES, SCENE_SCALE, WORD_FILLS, WORD_FONTS, WORD_SIZE,
-  canBeScene, isSceneInside, newLogo, newScene, newWords, restingShapes, trimWords, type Layers, type LogoLayer, type SceneLayer, type WordsLayer,
+  MODEL_GRADIENTS, canBeScene, isSceneInside, newLogo, newScene, newWords, restingShapes, trimWords, type Layers, type LogoLayer, type SceneLayer, type WordsLayer,
 } from '../utils/layers';
 import { wordFamily } from '../utils/layerFonts';
 import { addLogo } from '../utils/logoFile';
 import { notify } from '../utils/notify';
 import { ChoiceChips, choice } from './choice';
 import { LooksMenu } from './LooksMenu';
+import { ModelRows } from './ModelRows';
 import { PictureTile } from './PicturePicker';
 import { PointPad } from './PointPad';
 import { SliderRow } from './SliderRow';
@@ -98,6 +99,7 @@ function SceneSettings({ scene, inside, change, p }: { scene: SceneLayer; inside
       {entry && entry.modes.length > 1 && (
         <ChoiceChips ariaLabel="Mode of the second scene" options={entry.modes.map(m => ({ id: m.type as string, label: m.label }))} value={scene.type} onChange={pick} />
       )}
+      {MODEL_GRADIENTS.includes(type) && <ModelRows layers={p.layers} setLayers={p.setLayers} saveCurrentState={p.saveCurrentState} />}
       {inside
         ? <p className="text-[10px] text-wav-text-2">It plays inside the text or logo that is filled with Scene. Give those another fill to see it everywhere.</p>
         : <>

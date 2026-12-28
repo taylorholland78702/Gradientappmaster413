@@ -146,6 +146,8 @@ export const STYLE_SHAPE_CONTROLS: Partial<Record<GradientType, [ShapeControl, S
   liquidlight: [{ label: 'Stir', hint: 'How hard the color is stirred' }, { label: 'Film', hint: 'How many contour lines there are, and how bright' }],
   wake: [{ label: 'Trail', hint: 'How long the fading trail behind each head is' }, { label: 'Glow', hint: 'How much light spills around the ring' }],
   dandelion: [{ label: 'Bloom', hint: 'How far the filaments reach' }, { label: 'Beads', hint: 'How bright the beads and seed heads are' }],
+  model3d: [{ label: 'Polish', hint: 'From soft and matte to a mirror' }, { label: 'Punch', hint: 'How far the sound pushes the shape around' }, { label: 'Twist', hint: 'Wrings the shape around its middle', min: 0, max: 2, initial: 0 }],
+  pointcloud: [{ label: 'Dot size', hint: 'How large the points are' }, { label: 'Punch', hint: 'How far the sound pushes the shape around' }, { label: 'Scatter', hint: 'How far the points drift off the shape', min: 0, max: 2, initial: 0 }],
   metalblobs: [{ label: 'Size', hint: 'How large the blobs are' }, { label: 'Ripples', hint: 'How much the surface ripples' }, { label: 'Merge', hint: 'How readily the blobs run together' }],
   metalsea: [{ label: 'Swell', hint: 'How high the waves roll' }, { label: 'Ripples', hint: 'How strong the small waves on top are' }, { label: 'Light', hint: 'How bright the light on the horizon is' }],
   fractalbulb: [{ label: 'Power', hint: 'How many lobes the shape grows' }, { label: 'Glow', hint: 'How much light comes from inside the folds' }, { label: 'Cut', hint: 'Slices the shape open toward you', min: 0, max: 1, initial: 0 }],

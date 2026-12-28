@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { releaseLogo } from '../utils/logoFile';
+import { releaseLayerFiles } from '../utils/layerFiles';
 import { asClipRef, releaseClip, type ClipRef } from '../utils/clipStore';
 
 // Shows: scenes you put together yourself and keep. A show is a named list of steps; each step is a look (a full copy of its
@@ -74,7 +74,7 @@ export const renameShow = (id: string, name: string) => { if (name.trim()) edit(
 export const deleteShow = (id: string) => {
   const gone = getShow(id)?.steps ?? [];
   commit(shows.filter(s => s.id !== id));
-  gone.forEach(st => { void releaseClip(st.clip); releaseLogo(st.data); });
+  gone.forEach(st => { void releaseClip(st.clip); releaseLayerFiles(st.data); });
 };
 export const setShowOrder = (id: string, order: ShowOrder) => edit(id, s => ({ ...s, order }));
 export const setShowTiming = (id: string, timing: ShowTiming) => edit(id, s => ({ ...s, timing }));
@@ -93,7 +93,7 @@ export const removeStep = (id: string, stepId: string) => {
   const gone = getShow(id)?.steps.find(x => x.id === stepId);
   edit(id, s => ({ ...s, steps: s.steps.filter(x => x.id !== stepId) }));
   void releaseClip(gone?.clip);
-  releaseLogo(gone?.data);
+  releaseLayerFiles(gone?.data);
 };
 export const setStepHold = (id: string, stepId: string, hold: number) => edit(id, s => ({ ...s, steps: s.steps.map(x => (x.id === stepId ? { ...x, hold: validHold(hold) } : x)) }));
 export function moveStep(id: string, stepId: string, dir: -1 | 1): void {

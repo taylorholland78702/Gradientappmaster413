@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LOGO_FILLS, MAX_LINES, MAX_WORDS, SCENE_MIXES, WORD_FILLS, WORD_FONTS, canBeScene, cleanLayers, isSceneInside, mixLayers, newLogo, newScene, newWords, shareableLayers, type Layers } from './layers';
+import { LOGO_FILLS, MAX_LINES, MAX_WORDS, SCENE_MIXES, WORD_FILLS, WORD_FONTS, canBeScene, cleanLayers, isSceneInside, mixLayers, newLogo, newScene, newWords, shareableLayers, type Layers, PLAIN_MODEL, modelFileOf } from './layers';
 import { compactLook } from './shareLink';
 import { sanitizeSnapshot } from './sanitizeSnapshot';
 import { blendLooks } from './blendLooks';
@@ -67,5 +67,22 @@ describe('titles', () => {
   it('leaves near-black colors out of a title', () => {
     expect(readableColors([{ r: 0, g: 0, b: 0 }, { r: 255, g: 80, b: 0 }])).toHaveLength(1);
     expect(readableColors([{ r: 0, g: 0, b: 0 }])[0].r).toBe(255);
+  });
+});
+
+describe('the 3D model of a look', () => {
+  const file = { id: 'clip-1', name: 'duck.glb', kind: 'model' as const };
+  it('is kept with the look and cleaned, but never put in a link', () => {
+    const model = { file, turn: 40, tip: 999, motion: 'nonsense' };
+    expect(cleanLayers({ model }).model).toEqual({ file, turn: 40, tip: 180, motion: 'spin' });
+    expect(modelFileOf({ layers: { model } })).toEqual(file);
+    expect(shareableLayers({ model })).toBeNull();
+    expect(shareableLayers({ model: { ...PLAIN_MODEL, motion: 'sway' } })).toEqual({ model: { ...PLAIN_MODEL, motion: 'sway' } });
+  });
+  it('turns on its way to another look with the same model, and changes over halfway to another', () => {
+    const a = { model: { ...PLAIN_MODEL, file } }, b = { model: { ...PLAIN_MODEL, file, turn: 90 } }, c = { model: PLAIN_MODEL };
+    expect(mixLayers(a, b, 0.5).model).toMatchObject({ file, turn: 45 });
+    expect(mixLayers(a, c, 0.4).model?.file).toEqual(file);
+    expect(mixLayers(a, c, 0.6).model?.file).toBeUndefined();
   });
 });

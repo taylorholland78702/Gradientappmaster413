@@ -8,7 +8,7 @@ mat2 rot(float a) { float s = sin(a), c = cos(a); return mat2(c, -s, s, c); }
 
 // ---------------------------------------------------------------- Liquid metal
 // Metal has almost no color of its own: all of it is the studio around it. The palette colors the studio's lights.
-const STUDIO = COMMON + `
+export const STUDIO = COMMON + `
 vec3 gKey, gStrip, gRim, gMid, gLow;
 void setStudio() {
   gKey = mix(hue(0.99), vec3(1.0), 0.45) * 2.3;
