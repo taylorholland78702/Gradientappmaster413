@@ -1,82 +1,71 @@
-import React, { forwardRef } from 'react';
-import { Shuffle, Gradient, MagicWand, SpeakerHigh, Palette, DotsThree, Camera, LockSimple, Stop } from '@phosphor-icons/react';
+import { forwardRef, useRef, type ReactNode } from 'react';
+import { Shuffle, SpeakerHigh, StackSimple, FloppyDisk, Camera, LockSimple, Stop } from '@phosphor-icons/react';
 import { captureName, type ControlRailProps } from './ControlRail';
+import { isLookRow, type LookRow } from '../constants/lookRows';
 import { holdsLabel, useHolds } from '../utils/shuffleHolds';
 import type { PopoverMode } from '../hooks/usePopoutAnchor';
 
 export type MobileBarProps = ControlRailProps & {
   /** The popout that is open, or null. */
   openPopout: PopoverMode | null;
-  isAboutOpen: boolean;
-  openMorePopover: (triggerEl?: HTMLElement | null) => void;
 };
 
-/** What lives behind More: while any of it is open, More is the highlighted button. */
-const MORE_POPOUTS: readonly (PopoverMode | null)[] = ['more', 'autoShuffle', 'gestures'];
-
-/** The phone's bottom bar: six labelled buttons across the full width. Everything the desktop rail has beyond these is
- *  in More, or behind the capture button over the picture. */
+/** The phone's bottom bar: the same places as desktop's rail, with Shuffle in the middle. The rest is behind the wāv mark (WavButton). */
 export const MobileBar = forwardRef<HTMLElement, MobileBarProps>(function MobileBar(p, ref) {
-  const { activeTab, setActiveTab, openPopout } = p;
-  const isMoreOpen = MORE_POPOUTS.includes(openPopout) || activeTab === 'presets' || activeTab === 'layers' || p.isAboutOpen;
-  const hearing = Math.max(p.liveSubBassLevel, p.liveBassLevel, p.liveMidsLevel, p.liveTrebleLevel, p.audioEnergy) > 0.04;
+  const { activeTab, setActiveTab } = p;
+  const isHearing = Math.max(p.liveSubBassLevel, p.liveBassLevel, p.liveMidsLevel, p.liveTrebleLevel, p.audioEnergy) > 0.04;
   const holds = useHolds();
+  const isLookOpen = isLookRow(activeTab);
+  // Look opens on the part it was last on.
+  const lastRow = useRef<LookRow>('gradients');
+  if (isLookRow(activeTab)) lastRow.current = activeTab;
+  const isTaking = p.isRecording || p.isRecordingGif, isBusy = p.isEncoding || p.isFinalizingGif;
   const icon = 'w-[22px] h-[22px]';
-  const btn = (active: boolean) =>
-    `relative h-[52px] min-w-0 flex flex-col items-center justify-center gap-0.5 transition-colors ${active ? 'wav-on' : 'text-white active:bg-wav-hover'}`;
-  const label = (text: string) => <span className="text-[9px] leading-none">{text}</span>;
-  const tab = (id: 'gradients' | 'effects' | 'color' | 'audio', text: string, glyph: React.ReactNode) => (
-    <button onClick={() => setActiveTab(activeTab === id ? null : id)} aria-label={`${text} tab`} aria-pressed={activeTab === id} className={btn(activeTab === id)}>
-      {glyph}{label(text)}
-    </button>
+  const item = (text: string, name: string, on: boolean, glyph: ReactNode, onClick: (e: React.MouseEvent<HTMLButtonElement>) => void, disabled = false) => (
+    <button
+      type="button" onClick={onClick} aria-label={name} aria-pressed={on} disabled={disabled}
+      className={`relative h-[52px] min-w-0 flex flex-col items-center justify-center gap-0.5 transition-colors ${on ? 'wav-on' : 'text-white active:bg-wav-hover'}`}
+    >{glyph}<span className="text-[9px] leading-none">{text}</span></button>
   );
   return (
     <nav
       ref={ref}
       data-role="panel"
       aria-label="wāv controls"
-      className="wav-mobile flex-shrink-0 w-full pointer-events-auto bg-wav-surface grid grid-cols-6"
+      className="wav-mobile flex-shrink-0 w-full pointer-events-auto bg-wav-surface grid grid-cols-5"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
-      <button onClick={p.handleWavClick} aria-label={holds.size ? `Shuffle, keeping ${holdsLabel(holds)}` : 'Shuffle to a new look'} className={btn(p.isWavPressed)}>
-        <Shuffle weight="regular" className={icon} />{label('Shuffle')}
-        {holds.size > 0 && <LockSimple aria-hidden="true" weight="fill" className="absolute top-1.5 right-2.5 w-3 h-3" />}
-      </button>
-      {tab('gradients', 'Gradient', <Gradient weight="regular" className={icon} />)}
-      {tab('effects', 'Effects', <MagicWand weight="regular" className={icon} />)}
-      {tab('color', 'Color', <Palette weight="regular" className={icon} />)}
-      {/* While the microphone is on: green when it hears something, red when it doesn't. */}
-      {tab('audio', 'Audio', <SpeakerHigh weight="regular" className={`${icon} transition-colors ${p.isMicActive ? (hearing ? 'text-wav-ok' : 'text-wav-recording') : ''}`} />)}
+      {item('Presets', 'Presets tab', activeTab === 'presets' || p.isBrowseOpen, <FloppyDisk className={icon} />, () => setActiveTab(activeTab === 'presets' ? null : 'presets'))}
+      {item('Look', 'Look tab', isLookOpen, <StackSimple className={icon} />, () => setActiveTab(isLookOpen ? null : lastRow.current))}
       <button
-        onClick={(e) => p.openMorePopover(e.currentTarget)}
-        aria-label={p.isAutoShuffleOn ? 'More (Auto Shuffle is on)' : 'More'}
-        aria-pressed={isMoreOpen}
-        className={btn(isMoreOpen)}
+        type="button" onClick={p.handleWavClick}
+        aria-label={`${holds.size ? `Shuffle, keeping ${holdsLabel(holds)}` : 'Shuffle to a new look'}${p.isAutoShuffleOn ? ' (Auto Shuffle is on)' : ''}`}
+        className={`relative h-[52px] flex items-center justify-center text-black transition-colors ${p.isWavPressed ? 'bg-wav-text-2' : 'bg-white active:bg-wav-text-2'}`}
       >
-        <DotsThree weight="bold" className={icon} />{label('More')}
-        {p.isAutoShuffleOn && <span aria-hidden="true" className={`absolute top-2 right-3 w-1.5 h-1.5 rounded-full bg-white`} />}
+        <Shuffle className="w-7 h-7" />
+        {holds.size > 0 && <LockSimple aria-hidden="true" weight="fill" className="absolute top-1.5 right-1.5 w-3.5 h-3.5" />}
+        {p.isAutoShuffleOn && <span aria-hidden="true" className="absolute top-2 left-2 w-2 h-2 rounded-full bg-black" />}
       </button>
+      {/* While the microphone is on: green when it hears something, red when it doesn't. */}
+      {item('Audio', 'Audio tab', activeTab === 'audio', <SpeakerHigh className={`${icon} transition-colors ${p.isMicActive ? (isHearing ? 'text-wav-ok' : 'text-wav-recording') : ''}`} />, () => setActiveTab(activeTab === 'audio' ? null : 'audio'))}
+      {/* While a video or GIF is being recorded this is the stop button. */}
+      {item(isBusy ? 'Saving' : isTaking ? 'Stop' : 'Save', captureName(p), p.openPopout === 'export',
+        p.isEncoding ? <span className="h-[22px] flex items-center text-[12px] font-semibold tabular-nums">{p.encodingProgress}%</span>
+          : p.isFinalizingGif ? <span className="w-5 h-5 rounded-full border-2 border-wav-line-strong border-t-white animate-spin" />
+          : isTaking ? <Stop weight="fill" className={`${icon} text-wav-recording`} />
+          : <Camera className={icon} />,
+        e => { if (p.isRecording) p.recordVideo(); else if (p.isRecordingGif) p.toggleGifRecording(); else p.openExportPopover(e.currentTarget); }, isBusy)}
     </nav>
   );
 });
 
-/** The round button over the picture. It opens Save & share; while a video or GIF is being recorded it is the stop button. */
-export function CaptureButton({ isRecording, isEncoding, encodingProgress, isRecordingGif, isFinalizingGif, recordVideo, toggleGifRecording, openExportPopover }: Pick<ControlRailProps,
-  'isRecording' | 'isEncoding' | 'encodingProgress' | 'isRecordingGif' | 'isFinalizingGif' | 'recordVideo' | 'toggleGifRecording' | 'openExportPopover'>) {
-  const isTaking = isRecording || isRecordingGif;
-  const isBusy = isEncoding || isFinalizingGif;
-  const name = captureName({ isRecording, isEncoding, encodingProgress, isRecordingGif, isFinalizingGif });
+/** The mark at the top left of a phone's picture: recent looks, Auto Shuffle, fullscreen and help. */
+export function WavButton({ onOpen }: { onOpen: (el: HTMLElement) => void }) {
   return (
     <button
-      onClick={(e) => { if (isRecording) recordVideo(); else if (isRecordingGif) toggleGifRecording(); else openExportPopover(e.currentTarget); }}
-      disabled={isBusy}
-      aria-label={name}
-      className={`absolute right-4 bottom-full mb-4 w-[52px] h-[52px] rounded-full border-2 border-white flex items-center justify-center pointer-events-auto text-white ${isTaking || isBusy ? '' : 'wav-capture-idle'} ${isTaking && !isBusy ? 'bg-wav-recording' : 'bg-wav-surface'}`}
-    >
-      {isEncoding ? <span className="text-[12px] font-semibold tabular-nums">{encodingProgress}%</span>
-        : isFinalizingGif ? <span className="w-5 h-5 rounded-full border-2 border-wav-line-strong border-t-white animate-spin" />
-        : isTaking ? <Stop weight="fill" className="w-6 h-6" />
-        : <Camera weight="regular" className="w-6 h-6" />}
-    </button>
+      type="button" onClick={e => onOpen(e.currentTarget)} aria-label="wāv menu: recent looks, Auto Shuffle, fullscreen and help"
+      className="wav-mobile absolute z-10 h-11 px-3 flex items-center bg-wav-surface text-white font-black leading-none pointer-events-auto active:bg-wav-hover"
+      style={{ top: 'calc(env(safe-area-inset-top, 0px) + 8px)', left: 'calc(env(safe-area-inset-left, 0px) + 8px)', fontFamily: "'Space Grotesk', sans-serif", fontSize: 20 }}
+    >wāv</button>
   );
 }

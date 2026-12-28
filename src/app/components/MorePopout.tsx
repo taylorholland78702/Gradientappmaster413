@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
-import { ArrowsOut, CaretRight, FloppyDisk, HandSwipeLeft, Infinity as InfinityIcon, Info, StackSimple, Waveform } from '@phosphor-icons/react';
+import { ArrowsOut, CaretRight, HandSwipeLeft, Infinity as InfinityIcon, Info } from '@phosphor-icons/react';
 import { holdsLabel, useHolds } from '../utils/shuffleHolds';
 import type { RecentLook } from '../utils/recentLooks';
 import { RecentStrip } from './RecentStrip';
@@ -8,9 +8,6 @@ import { formatAutoShuffleInterval } from '../utils/autoShuffle';
 
 export interface MorePopoutProps {
   pickRecentLook: (look: RecentLook) => void;
-  openTimeline: () => void;
-  openLayers: () => void;
-  openPresets: () => void;
   openAutoShuffle: () => void;
   toggleFullscreen: () => void;
   openGestures: () => void;
@@ -19,14 +16,11 @@ export interface MorePopoutProps {
   autoShuffleIntervalSec: number;
 }
 
-/** The phone's More list: everything that isn't on the bottom bar. */
+/** What the phone's wāv mark opens: everything that isn't on the bottom bar. */
 export function MorePopout(p: MorePopoutProps) {
   const holds = useHolds();
   const cls = 'w-5 h-5 shrink-0';
   const rows: { label: string; note: string; icon: ReactNode; onClick: () => void }[] = [
-    { label: 'Presets', note: 'Scenes, saved looks, blends', icon: <FloppyDisk className={cls} />, onClick: p.openPresets },
-    { label: 'Song timeline', note: 'Looks and curves over a track', icon: <Waveform className={cls} />, onClick: p.openTimeline },
-    { label: 'Layers', note: 'Second scene, text, logo', icon: <StackSimple className={cls} />, onClick: p.openLayers },
     { label: 'Auto Shuffle', note: holds.size ? `Keeping ${holdsLabel(holds)}` : p.isAutoShuffleOn ? `Every ${formatAutoShuffleInterval(p.autoShuffleIntervalSec)}` : 'Off', icon: <InfinityIcon className={cls} />, onClick: p.openAutoShuffle },
     { label: 'Fullscreen', note: 'Hold to come back', icon: <ArrowsOut className={cls} />, onClick: p.toggleFullscreen },
     { label: 'Gestures', note: 'Flick, pinch, hold', icon: <HandSwipeLeft className={cls} />, onClick: p.openGestures },

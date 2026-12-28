@@ -105,7 +105,7 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
   // Desktop: Gradient, Color, Effects and Layers are the rows of one panel, Look.
   const isLook = !isMobile && isLookRow(activeTab);
   const part = LOOK_ROWS.find(r => r.id === activeTab)?.part;
-  const title = !activeTab ? '' : isLook ? 'Look' : TAB_LABELS[activeTab];
+  const title = !activeTab ? '' : isLookRow(activeTab) ? 'Look' : TAB_LABELS[activeTab];
   const bodyRef = useRef<HTMLDivElement>(null);
   // Desktop's Gradient and Effects show either the settings of what is on, or everything there is to pick from.
   const [isPicking, setIsPicking] = useState(false);
@@ -142,7 +142,7 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
     drawerRef.current?.scrollTo({ top: 0 });
   }, [activeTab]);
 
-  const { size, setSize, handle } = useSheetDrag({ drawerRef, heights: sheet, tab: activeTab, onClose });
+  const { size, setSize, handle, tabHandle } = useSheetDrag({ drawerRef, heights: sheet, tab: activeTab, onClose });
   const [phonePanel, setPhonePanel] = useState<HTMLDivElement | null>(null);
   useSlideAside(phonePanel);
   // The smallest size is for the sliders. Where a row of looks comes first (VHS) none would be showing, so bring them up.
@@ -155,13 +155,12 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
   // Gradients and Effects on a phone: the settings take whatever the group names and one row of pictures leave, so the pictures stay put
   // whatever is on. At full height the pictures take over, except sideways, where the two are side by side.
   const isSideways = useIsSideways();
-  const [headerSlot, setHeaderSlot] = useState<HTMLDivElement | null>(null);
   const isSettingsHidden = isMobile && size === 'full' && !isSideways;
   const besideHeader = `var(--sheet-h) - ${SHEET_HEADER}px`;
   const aboveRow = `${besideHeader} - ${PICKER_ROW_HEIGHT}px`;
   const pinnedStyle: React.CSSProperties | undefined = isSettingsHidden || isSideways ? undefined
     : { height: activeTab === 'gradients' || tabProps.activeEffects.length ? `max(min(${size === 'peek' ? 152 : 104}px, ${besideHeader}), ${aboveRow})` : `max(0px, ${aboveRow})` };
-  const pickerProps = { settingsSlot, headerSlot, isPickerFull: size === 'full', isSettingsHidden, onAdjust: useCallback(() => setSize('half'), [setSize]) };
+  const pickerProps = { settingsSlot, isPickerFull: size === 'full', isSettingsHidden, onAdjust: useCallback(() => setSize('half'), [setSize]) };
   const expand = useCallback(() => setSize('full'), [setSize]);
   const setDrawer = useCallback((el: HTMLDivElement | null) => { drawerRef.current = el; setPhonePanel(isMobile ? el : null); }, [isMobile]);
 
@@ -194,7 +193,7 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
       className={`shrink-0 flex items-center justify-center sticky top-0 border-b border-wav-line-strong z-10 bg-wav-surface`}
       style={isMobile ? { height: SHEET_HEADER, paddingTop: 8 } : { padding: `${6 * DESKTOP_DRAWER_SCALE}px ${12 * DESKTOP_DRAWER_SCALE}px` }}
     >
-      <span className="text-white font-semibold" style={{ fontSize: isMobile ? 15 : 15 * DESKTOP_DRAWER_SCALE }}>{title}</span>
+      {!(isMobile && isLookRow(activeTab)) && <span className="text-white font-semibold" style={{ fontSize: isMobile ? 15 : 15 * DESKTOP_DRAWER_SCALE }}>{title}</span>}
       {isMobile && (<>
         {/* The whole title bar is the handle: drag it, tap it, or use the arrow keys. touch-none keeps the panel's own
             touch scrolling (useDrawerTouchScroll) out of it. */}
@@ -203,8 +202,18 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
         </button>
         <div className="absolute left-0 top-0 h-full flex items-center">
           {part && <HoldButton part={part} className="w-11" />}
-          <div ref={setHeaderSlot} className="h-full flex items-center" />
         </div>
+        {/* Look's four parts are the title. Dragging one still drags the panel, and tapping the open one changes its height. */}
+        {isLookRow(activeTab) && (
+          <div role="group" aria-label="Parts of the look" className="absolute left-11 right-[88px] top-0 h-full flex">
+            {LOOK_ROWS.map(r => (
+              <button
+                key={r.id} type="button" aria-pressed={r.id === activeTab} {...tabHandle(() => { if (r.id === activeTab) handle.onClick(); else onOpenRow(r.id); })}
+                className={`flex-auto px-1 pt-2 text-[13px] touch-none border-b-2 ${r.id === activeTab ? 'text-white font-semibold border-white' : 'text-wav-text-2 border-transparent'}`}
+              >{r.label}</button>
+            ))}
+          </div>
+        )}
         <button onClick={onClose} aria-label="Close panel" className="absolute right-0 top-0 w-11 h-full flex items-center justify-center text-white"><X weight="bold" className="w-4 h-4" /></button>
       </>)}
       {part && <RecordMoveButton isMobile={isMobile} />}

@@ -20,7 +20,7 @@ import { ControlDrawer, DESKTOP_DRAWER_SCALED_W } from './ControlDrawer';
 import type { SongTimelineProps } from './SongTimeline';
 import type { PopoverMode } from '../hooks/usePopoutAnchor';
 import type { SheetHeights } from '../utils/sheet';
-import { CaptureButton, MobileBar } from './MobileBar';
+import { MobileBar, WavButton } from './MobileBar';
 import { ControlRail } from './ControlRail';
 import { ShuffleDock } from './ShuffleDock';
 import { NoticeToast } from './NoticeToast';
@@ -178,11 +178,10 @@ export function GradientAppView(p: GradientAppViewParams) {
         audioActions={audioPanelActions}
       />
 
-      {isMobile && !autoShufflePopoverAnchor && !isAboutOpen && <CaptureButton {...controlRailProps} />}
       {isMobile && (
         <MobileBar
           ref={panelRef} {...controlRailProps}
-          openPopout={autoShufflePopoverAnchor ? popoverMode : null} isAboutOpen={isAboutOpen} openMorePopover={openMorePopover}
+          openPopout={autoShufflePopoverAnchor ? popoverMode : null}
         />
       )}
     </div>
@@ -226,6 +225,7 @@ export function GradientAppView(p: GradientAppViewParams) {
         {!isMobile && isControlsVisible && !IS_EMBED && !p.areaPainter && !p.breakdown && <ShuffleDock {...controlRailProps} />}
       </div>
       {isMobile && isControlsVisible && <div className="relative z-10 flex-shrink-0">{dock}</div>}
+      {isMobile && isControlsVisible && !IS_EMBED && !autoShufflePopoverAnchor && !isAboutOpen && !p.areaPainter && !p.breakdown && <WavButton onOpen={openMorePopover} />}
 
       {/* Upper Right Controls */}
       <div className={`absolute top-4 right-4 flex flex-col gap-2 pointer-events-auto transition-opacity duration-300 ${isControlsVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
@@ -327,10 +327,7 @@ export function GradientAppView(p: GradientAppViewParams) {
         exportProps={{ isRecording: controlRailProps.isRecording, isEncoding: controlRailProps.isEncoding, isRecordingGif: controlRailProps.isRecordingGif, isFinalizingGif: controlRailProps.isFinalizingGif, recordVideo: controlRailProps.recordVideo, toggleGifRecording: controlRailProps.toggleGifRecording, copiedKey, copyText, currentPlayerUrl, getHandoffLook, saveWallpaper, videoSize, setVideoSize, videoTarget, setVideoTarget, takeLength, setTakeLength, audioOffset, setAudioOffset, fadeIn, setFadeIn, fadeOut, setFadeOut, startTrackTake, hasTrackFile, audioHasSource, getAudioAnalyser }}
         autoShuffleProps={{ isAutoShuffleOn, setIsAutoShuffleOn, autoShuffleIntervalSec, setAutoShuffleIntervalSec }}
         moreProps={{
-          openTimeline: controlRailProps.toggleTimeline,
           pickRecentLook,
-          openLayers: () => controlRailProps.setActiveTab('layers'),
-          openPresets: () => controlRailProps.setActiveTab('presets'),
           openAutoShuffle: () => controlRailProps.openAutoShufflePopover(),
           toggleFullscreen: () => { setAutoShufflePopoverAnchor(null); controlRailProps.toggleFullscreenMode(); },
           openGestures: openGesturesPopover, openAbout: () => controlRailProps.onWordmarkClick?.(),
