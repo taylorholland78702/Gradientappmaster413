@@ -1,5 +1,5 @@
 import type { ColorRGB } from '../../constants/gradientEffects';
-import type { Layers, LogoLayer, WordsLayer } from '../../utils/layers';
+import type { Layers, LogoLayer, WordReveal, WordsLayer } from '../../utils/layers';
 import { wordFamily } from '../../utils/layerFonts';
 import { logoPicture } from '../../utils/logoFile';
 import { getScratchCanvas } from '../../utils/scratchCanvas';
@@ -27,11 +27,11 @@ export function readableColors(colors: ColorRGB[]): ColorRGB[] {
 const LINE = 1.05;
 
 /** Where each letter of each line goes, for text whose letters are `px` tall. With no extra spacing a line is one piece, which keeps the font's own kerning. */
-export function layOut(text: string, px: number, spacing: number, widthOf: (s: string) => number): { width: number; height: number; pieces: { s: string; x: number; y: number }[] } {
+export function layOut(text: string, px: number, spacing: number, widthOf: (s: string) => number, isSplit = spacing > 0): { width: number; height: number; pieces: { s: string; x: number; y: number }[] } {
   const lines = text.split('\n'), gap = spacing * px * 0.8, pieces: { s: string; x: number; y: number }[] = [];
   let width = 0;
   const rows = lines.map(line => {
-    const parts = gap > 0 ? [...line] : [line], w = parts.map(widthOf);
+    const parts = isSplit ? [...line] : [line], w = parts.map(widthOf);
     const total = w.reduce((a, b) => a + b, 0) + gap * Math.max(0, parts.length - 1);
     width = Math.max(width, total);
     return { parts, w, total };
@@ -81,6 +81,16 @@ function stamp(f: TitleFrame, place: Placed, fill: string, width: number, height
   ctx.restore();
 }
 
+/** How clear letter `i` of `count` is at `sec` seconds, and how far below its place, in letter heights. */
+export function letterAt(reveal: WordReveal, i: number, count: number, sec: number): { alpha: number; drop: number } {
+  if (reveal === 'none') return { alpha: 1, drop: 0 };
+  // Long text comes in faster, so that no text takes more than three seconds.
+  const rate = Math.max(7, count / 3), build = count / rate, hold = 2.2, t = sec % (build + hold + 0.8);
+  if (reveal === 'type') return { alpha: t >= i / rate && t < build + hold ? 1 : 0, drop: 0 };
+  const come = Math.max(0, Math.min(1, (t - i / rate) / 0.45)), leave = Math.max(0, Math.min(1, 1 - (t - build - hold) / 0.5));
+  return { alpha: come * leave, drop: reveal === 'rise' ? (1 - come) * 0.7 : 0 };
+}
+
 function drawWords(f: TitleFrame, l: WordsLayer): void {
   const text = l.text.trim();
   if (!text) return;
@@ -90,7 +100,7 @@ function drawWords(f: TitleFrame, l: WordsLayer): void {
   let px = l.size * f.W, set = { width: 0, height: 0, pieces: [] as { s: string; x: number; y: number }[] };
   for (let i = 0; i < 2; i++) {
     measure.font = `${px}px ${family}`;
-    set = layOut(text, px, l.spacing, s => measure.measureText(s).width);
+    set = layOut(text, px, l.spacing, s => measure.measureText(s).width, l.spacing > 0 || l.reveal !== 'none');
     const over = Math.max(set.width / (f.W * 0.96), set.height / (f.H * 0.98));
     if (over <= 1.001) break;
     px /= over;
@@ -100,7 +110,14 @@ function drawWords(f: TitleFrame, l: WordsLayer): void {
     c.font = `${px}px ${family}`;
     c.textBaseline = 'middle'; c.textAlign = 'left'; c.lineJoin = 'round';
     c.lineWidth = Math.max(1, px * 0.028);
-    for (const p of set.pieces) { if (l.outline) c.strokeText(p.s, p.x, p.y); else c.fillText(p.s, p.x, p.y); }
+    const sec = performance.now() / 1000;
+    set.pieces.forEach((p, i) => {
+      const { alpha, drop } = letterAt(l.reveal, i, set.pieces.length, sec);
+      if (alpha < 0.004) return;
+      c.globalAlpha = alpha;
+      if (l.outline) c.strokeText(p.s, p.x, p.y + drop * px); else c.fillText(p.s, p.x, p.y + drop * px);
+    });
+    c.globalAlpha = 1;
   });
 }
 

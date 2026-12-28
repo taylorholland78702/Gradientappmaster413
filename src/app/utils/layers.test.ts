@@ -4,7 +4,7 @@ import { compactLook } from './shareLink';
 import { sanitizeSnapshot } from './sanitizeSnapshot';
 import { blendLooks } from './blendLooks';
 import { partsOf } from './shuffleHolds';
-import { layOut, readableColors } from '../hooks/layers/drawTitles';
+import { layOut, readableColors, letterAt } from '../hooks/layers/drawTitles';
 
 const file = { id: 'a1', name: 'mark.svg', kind: 'image' as const };
 const full: Layers = { scene: newScene('smoke'), words: { ...newWords(), text: 'NIGHT\nDRIVE' }, logo: newLogo(file) };
@@ -85,4 +85,16 @@ describe('the 3D model of a look', () => {
     expect(mixLayers(a, c, 0.4).model?.file).toEqual(file);
     expect(mixLayers(a, c, 0.6).model?.file).toBeUndefined();
   });
+});
+
+it('brings text in letter by letter, holds it and starts over', () => {
+  expect(letterAt('none', 5, 9, 0)).toEqual({ alpha: 1, drop: 0 });
+  for (const how of ['type', 'fade', 'rise'] as const) {
+    expect(letterAt(how, 6, 7, 0).alpha).toBe(0);
+    expect(letterAt(how, 6, 7, 2)).toEqual({ alpha: 1, drop: 0 });
+    expect(letterAt(how, 0, 7, 3.9).alpha).toBe(0);
+    expect(letterAt(how, 79, 80, 4).alpha).toBe(1); // the longest text is in within about three seconds
+  }
+  expect(letterAt('rise', 0, 7, 0.1).drop).toBeGreaterThan(0);
+  expect(cleanLayers({ words: { text: 'a', reveal: 'spin' } }).words?.reveal).toBe('none');
 });

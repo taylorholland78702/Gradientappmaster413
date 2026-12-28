@@ -15,8 +15,8 @@ describe('scene browser list', () => {
     expect(new Set(SCENES.map(s => s.key)).size).toBe(SCENES.length);
     expect(SCENES.filter(s => !s.name || !s.group)).toEqual([]);
   });
-  it('has a moving picture for each, except the two that need the person\'s own words or image, and no strays', () => {
-    const none = ['e-caption', 'e-photo'];
+  it('has a moving picture for each, except the one that needs the person\'s own image, and no strays', () => {
+    const none = ['e-photo'];
     expect(SCENES.filter(s => !files.has(s.key)).map(s => s.key).sort()).toEqual(none);
     expect(files.size).toBe(SCENES.length - none.length);
   });

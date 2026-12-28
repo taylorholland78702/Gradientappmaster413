@@ -28,10 +28,16 @@ export const LOGO_FILLS = [
 export type WordFill = (typeof WORD_FILLS)[number]['id'];
 export type LogoFill = (typeof LOGO_FILLS)[number]['id'];
 
+/** How the words come in. They stay a moment, leave, and start over. */
+export const WORD_REVEALS = [
+  { id: 'none', label: 'Still' }, { id: 'type', label: 'Type' }, { id: 'fade', label: 'Fade' }, { id: 'rise', label: 'Rise' },
+] as const;
+export type WordReveal = (typeof WORD_REVEALS)[number]['id'];
+
 export interface SceneLayer { type: string; mix: SceneMix; amount: number; scale: number; shapes: number[]; /** Its own palette, or null for the background's. */ colors: ColorRGB[] | null }
 /** Where and how a title sits. x and y are its middle, 0 to 100; size is a share of the picture's width. */
 interface Placed { size: number; opacity: number; x: number; y: number; glow: number; /** How far it grows with the bass. */ pulse: number; /** Drawn before the effects, so they act on it too. */ under: boolean }
-export interface WordsLayer extends Placed { text: string; font: WordFont; fill: WordFill; outline: boolean; spacing: number }
+export interface WordsLayer extends Placed { text: string; font: WordFont; fill: WordFill; outline: boolean; spacing: number; reveal: WordReveal }
 export interface LogoLayer extends Placed { file: ClipRef; fill: LogoFill }
 export const MODEL_MOTIONS = [
   { id: 'spin', label: 'Spin', title: 'Turns all the way around' }, { id: 'sway', label: 'Sway', title: 'Rocks from side to side, so the front stays in view' },
@@ -58,7 +64,7 @@ export const newScene = (background: string): SceneLayer => {
   const type = background === 'metalblobs' ? 'crystalcluster' : 'metalblobs';
   return { type, mix: 'light', amount: 1, scale: 1, shapes: restingShapes(type), colors: null };
 };
-export const newWords = (): WordsLayer => ({ text: 'Your text', font: 'grotesk', fill: 'white', outline: false, spacing: 0, size: 0.12, opacity: 1, x: 50, y: 50, glow: 0, pulse: 0, under: false });
+export const newWords = (): WordsLayer => ({ text: 'Your text', font: 'grotesk', fill: 'white', outline: false, spacing: 0, reveal: 'none', size: 0.12, opacity: 1, x: 50, y: 50, glow: 0, pulse: 0, under: false });
 export const newLogo = (file: ClipRef): LogoLayer => ({ file, fill: 'original', size: 0.3, opacity: 1, x: 50, y: 50, glow: 0, pulse: 0, under: false });
 
 /** The scene plays inside the words or the logo instead of over the whole picture as soon as one of them is filled with it. */
@@ -97,7 +103,7 @@ export function cleanLayers(raw: unknown): Layers {
   }
   const w = obj(src.words);
   if (w && typeof w.text === 'string') {
-    out.words = { ...cleanPlaced(w, WORD_SIZE, newWords()), text: trimWords(w.text), font: oneOf(w.font, WORD_FONTS, 'grotesk'), fill: oneOf(w.fill, WORD_FILLS, 'white'), outline: w.outline === true, spacing: num(w.spacing, 0, 1, 0) };
+    out.words = { ...cleanPlaced(w, WORD_SIZE, newWords()), text: trimWords(w.text), font: oneOf(w.font, WORD_FONTS, 'grotesk'), fill: oneOf(w.fill, WORD_FILLS, 'white'), outline: w.outline === true, reveal: oneOf(w.reveal, WORD_REVEALS, 'none'), spacing: num(w.spacing, 0, 1, 0) };
   }
   const l = obj(src.logo), file = asClipRef(l?.file);
   if (l && file) out.logo = { ...cleanPlaced(l, LOGO_SIZE, newLogo(file)), file, fill: oneOf(l.fill, LOGO_FILLS, 'original') };

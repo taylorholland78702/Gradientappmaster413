@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import effectsTabSource from '../components/EffectsTab.tsx?raw';
 import gradientsTabSource from '../components/GradientsTab.tsx?raw';
 import randomizationSource from '../hooks/useRandomization.ts?raw';
-import { ALL_EFFECTS, EFFECT_IDS, EFFECT_MOD_CATEGORY } from './effectRegistry';
+import { ALL_EFFECTS, RETIRED_EFFECTS, EFFECT_IDS, EFFECT_MOD_CATEGORY } from './effectRegistry';
 import { AUDIO_GRADIENTS, FEELING_LUCKY_GRADIENT_TYPES, FULL_GRADIENT_TYPES } from './gradientEffects';
 import { MODULATABLE_PARAMS } from './modulatableParams';
 import { modCategoriesFor } from './gradientModCategories';
@@ -15,8 +15,8 @@ describe('Shuffle and audio coverage', () => {
     }
   });
 
-  it('every effect except Photo and Caption can be picked by Shuffle', () => {
-    expect(ALL_EFFECTS.length).toBe(EFFECT_IDS.length - 2);
+  it('every effect that can be picked, except Photo, can also be picked by Shuffle', () => {
+    expect(ALL_EFFECTS.length).toBe(EFFECT_IDS.length - 1 - RETIRED_EFFECTS.length);
   });
 
   it('every gradient has its own audio-bindable settings', () => {

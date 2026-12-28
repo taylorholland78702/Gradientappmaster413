@@ -114,7 +114,7 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
         ))}
       </button>
 
-      <button onClick={() => setActiveTab(activeTab === 'presets' ? null : 'presets')} aria-pressed={activeTab === 'presets' || isBrowseOpen} title="Presets: scenes, saved looks and blends (P)" aria-label="Presets tab" className={btn(activeTab === 'presets' || isBrowseOpen)}>
+      <button onClick={() => setActiveTab(activeTab === 'presets' ? null : 'presets')} aria-pressed={activeTab === 'presets' || isBrowseOpen} title="Presets: your looks, ready-made looks and blends (P)" aria-label="Presets tab" className={btn(activeTab === 'presets' || isBrowseOpen)}>
         <FloppyDisk className={iconCls} />{label('Presets')}
       </button>
       <button onClick={() => setActiveTab(isLookOpen ? null : lastRow.current)} aria-pressed={isLookOpen} title="Look: the gradient (G), its color (C), effects (F) and layers (Y)" aria-label="Look tab" className={btn(isLookOpen)}>

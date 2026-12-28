@@ -11,7 +11,6 @@ import { RAT_PACK_FOLDER } from '../constants/ratPackPresets';
 import { FRESH_LOOKS_FOLDER } from '../constants/freshLooksPresets';
 import { PACK_FOLDERS } from '../constants/packs';
 import { PacksSection } from './PacksSection';
-import { PromptLookRow } from './PromptLookRow';
 import { CombinePanel, type CombinePanelProps } from './CombinePanel';
 import type { SceneProps } from './SceneBrowser';
 import type { RecentLook } from '../utils/recentLooks';
@@ -42,12 +41,14 @@ interface AuthUser {
 }
 
 const UNCATEGORIZED = 'Uncategorized';
+const MANY_PRESETS = 24;
 const isBuiltInFolder = (folder: string) => folder === RAT_PACK_FOLDER || folder === FRESH_LOOKS_FOLDER || PACK_FOLDERS.includes(folder);
 
-/** Everything the app can show, what you saved, making a new look out of others, and playing them one after another. */
-type View = 'scenes' | 'saved' | 'combine' | 'shows';
-const VIEWS: { id: View; label: string }[] = [{ id: 'scenes', label: 'Scenes' }, { id: 'saved', label: 'Saved' }, { id: 'combine', label: 'Combine' }, { id: 'shows', label: 'Shows' }];
-let lastView: View = 'scenes';
+/** What you saved, the looks that come with the app, making a new look out of others, and playing them one after another. */
+type View = 'looks' | 'saved' | 'combine' | 'shows';
+const VIEWS: { id: View; label: string }[] = [{ id: 'saved', label: 'Saved' }, { id: 'looks', label: 'Looks' }, { id: 'combine', label: 'Combine' }, { id: 'shows', label: 'Shows' }];
+/** The tab it was on. The first time that is Saved, or Looks for someone who hasn't saved any. */
+let lastView: View | null = null;
 
 export interface PresetsPanelProps extends Omit<SceneProps, 'loadPreset' | 'getCurrentLook'> {
   combine: CombinePanelProps;
@@ -125,7 +126,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = (props) => {
   const [email, setEmail] = useState('');
   const [isSignInOpen, setIsSignInOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const [view, setViewState] = useState<View>(() => (getLookBlend().from && getLookBlend().to ? 'combine' : lastView));
+  const [view, setViewState] = useState<View>(() => (getLookBlend().from && getLookBlend().to ? 'combine' : lastView ?? (props.savedPresets.some(s => !s.builtin) ? 'saved' : 'looks')));
   const setView = (v: View) => { lastView = v; setViewState(v); rootRef.current?.closest('[role="dialog"]')?.scrollTo({ top: 0 }); };
   const [password, setPassword] = useState('');
 
@@ -297,7 +298,6 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = (props) => {
     const folders = [...groups.keys()].sort((a, b) => {
       if (a === UNCATEGORIZED) return isBuiltInFolder(b) ? -1 : 1;
       if (b === UNCATEGORIZED) return isBuiltInFolder(a) ? 1 : -1;
-      // The ready-made looks are under Scenes too, so your own folders come first here.
       if (isBuiltInFolder(a) !== isBuiltInFolder(b)) return isBuiltInFolder(a) ? 1 : -1;
       return a.localeCompare(b);
     });
@@ -307,7 +307,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = (props) => {
     }));
   }, [savedPresets, folderNames]);
 
-  // Folders start closed on load — collapsedFolders can't just default to
+  // A long list starts with its folders closed — collapsedFolders can't just default to
   // "all of them" up front since folderNames/savedPresets arrive
   // asynchronously (Firestore/localStorage) and are empty on first render.
   // Runs once, the first time any folders actually show up, and never
@@ -317,8 +317,22 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = (props) => {
   useEffect(() => {
     if (hasCollapsedOnLoad.current || grouped.length === 0) return;
     hasCollapsedOnLoad.current = true;
-    setCollapsedFolders(new Set(grouped.map(g => g.folder)));
+    if (savedPresets.filter(s => !s.builtin).length > MANY_PRESETS) setCollapsedFolders(new Set(grouped.map(g => g.folder)));
   }, [grouped]);
+
+  // Saved is only what is yours: the ready-made looks are under Looks. (Shows can use both.)
+  const own = useMemo(() => grouped.map(g => ({ ...g, items: g.items.filter(s => !s.builtin) })).filter(g => g.items.length > 0 || !isBuiltInFolder(g.folder) && g.folder !== UNCATEGORIZED), [grouped]);
+  const playButton = (folder: string) => {
+    const isPlaying = playlist.folder === folder;
+    return (
+      <button
+        type="button" onClick={() => (isPlaying ? stopPlaylist() : playFolder(folder))}
+        title={isPlaying ? 'Stop the show' : `Play ${folder} as a show: each look in turn, ${playlist.hold} seconds each`}
+        aria-label={isPlaying ? `Stop playing ${folder}` : `Play ${folder} as a show`}
+        className={`flex items-center justify-center ${isMobile ? 'w-11 h-11' : 'w-6 h-6'} flex-shrink-0 transition-colors ${isPlaying ? 'text-white' : 'text-wav-text-3 hover:text-white'}`}
+      >{isPlaying ? <Stop weight="fill" className="w-3.5 h-3.5" /> : <Play weight="regular" className="w-3.5 h-3.5" />}</button>
+    );
+  };
 
   const iconPad = isMobile ? 'px-2.5 py-3' : 'px-1.5 py-1';
   // Sign-in — anonymous sessions already save presets, but only in this browser; signing in with email lets the same presets follow you across devices.
@@ -419,9 +433,9 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = (props) => {
           <ChoiceChips ariaLabel="Show order" options={PLAYLIST_ORDERS.map(o => ({ id: o.id, label: o.label, title: o.hint }))} value={playlist.order} onChange={setPlaylistOrder} />
         </div>
       )}
-      {view === 'scenes' && (
+      {view === 'looks' && (
         <Suspense fallback={null}>
-          <SceneBrowser {...props} inPanel onFullSize={props.openFullSize} loadPreset={handleLoadPreset} aboveLooks={<PromptLookRow loadLook={(p) => handleLoadPreset(p as Preset)} />} />
+          <SceneBrowser {...props} inPanel onFullSize={props.openFullSize} loadPreset={handleLoadPreset} afterHeading={folder => (savedPresets.filter(s => s.folder === folder).length >= PLAYLIST_MIN_LOOKS ? playButton(folder) : null)} />
         </Suspense>
       )}
       {view === 'combine' && <CombinePanel {...props.combine} />}
@@ -510,10 +524,10 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = (props) => {
       )}
 
       {/* Saved presets list, grouped by folder */}
-      {savedPresets.length === 0 && !isAddingPreset && grouped.length === 0 ? (
-        <div className="px-3 py-1.5 text-[10px] text-wav-text-3 italic">No saved presets</div>
+      {own.length === 0 ? (
+        !isAddingPreset && <p className={`px-3 py-6 text-center text-wav-text-2 ${isMobile ? 'text-[13px]' : 'text-[10px]'}`}>Nothing saved yet. Press Preset to keep the look on screen.</p>
       ) : (
-        grouped.map(({ folder, items }) => {
+        own.map(({ folder, items }) => {
           const isCollapsed = collapsedFolders.has(folder);
           const isUncategorized = folder === UNCATEGORIZED;
           const isDropTarget = dragOverFolder === folder;
@@ -548,16 +562,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = (props) => {
                     <CaretDown weight="regular" className={`w-3 h-3 flex-shrink-0 transition-transform ${isCollapsed ? '-rotate-90' : ''}`} />
                   </button>
                 )}
-                {items.length >= PLAYLIST_MIN_LOOKS && renamingFolder !== folder && (
-                  <button
-                    onClick={() => (playlist.folder === folder ? stopPlaylist() : playFolder(folder))}
-                    title={playlist.folder === folder ? 'Stop the show' : `Play this folder as a show: each look in turn, ${playlist.hold} seconds each`}
-                    aria-label={playlist.folder === folder ? `Stop playing ${folder}` : `Play ${folder} as a show`}
-                    className={`flex items-center justify-center ${isMobile ? 'w-11 h-11' : 'w-6 h-6'} flex-shrink-0 transition-colors ${playlist.folder === folder ? 'text-white' : 'text-wav-text-3 hover:text-white'}`}
-                  >
-                    {playlist.folder === folder ? <Stop weight="fill" className="w-3.5 h-3.5" /> : <Play weight="regular" className="w-3.5 h-3.5" />}
-                  </button>
-                )}
+                {items.length >= PLAYLIST_MIN_LOOKS && renamingFolder !== folder && playButton(folder)}
                 {!isUncategorized && !isBuiltInFolder(folder) && renamingFolder !== folder && (
                   <div className={`flex items-center transition-opacity flex-shrink-0 ${isMobile ? 'opacity-60' : 'opacity-0 group-hover:opacity-100'}`}>
                     <button

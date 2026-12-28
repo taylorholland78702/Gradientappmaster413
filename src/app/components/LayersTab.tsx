@@ -5,7 +5,7 @@ import { GRADIENT_LOOKS } from '../constants/gradientLooks';
 import { GRADIENT_PICTURE_ORDER } from '../constants/gradientGroups';
 import { STYLE_SHAPE_CONTROLS, SHAPE_MAX, SHAPE_MIN } from '../constants/styleShapeControls';
 import {
-  LOGO_FILLS, LOGO_SIZE, MAX_LINES, MAX_WORDS, SCENE_MIXES, SCENE_SCALE, WORD_FILLS, WORD_FONTS, WORD_SIZE,
+  LOGO_FILLS, LOGO_SIZE, MAX_LINES, MAX_WORDS, SCENE_MIXES, SCENE_SCALE, WORD_FILLS, WORD_FONTS, WORD_REVEALS, WORD_SIZE,
   MODEL_GRADIENTS, canBeScene, isSceneInside, newLogo, newScene, newWords, restingShapes, trimWords, type Layers, type LogoLayer, type SceneLayer, type WordsLayer,
 } from '../utils/layers';
 import { wordFamily } from '../utils/layerFonts';
@@ -174,7 +174,7 @@ export const LayersTab: React.FC<LayersTabProps> = (p) => {
       <Part name="Second scene" note="Another gradient over this one" on={!!layers.scene} onToggle={on => put('scene', on ? newScene(p.gradientType) : undefined)}>
         {layers.scene && <SceneSettings scene={layers.scene} inside={isSceneInside(layers)} change={change('scene')} p={p} />}
       </Part>
-      <Part name="Text" note="A name, a title, a date" on={!!layers.words} onToggle={on => put('words', on ? newWords() : undefined)}>
+      <Part name="Text" note="A name, a title, a caption" on={!!layers.words} onToggle={on => put('words', on ? newWords() : undefined)}>
         {layers.words && (<>
           <textarea
             value={layers.words.text} onChange={e => toWords({ text: trimWords(e.target.value) })} onFocus={e => { saveCurrentState(); if (e.target.value === 'Your text') e.target.select(); }}
@@ -184,6 +184,7 @@ export const LayersTab: React.FC<LayersTabProps> = (p) => {
           <FontChips value={layers.words.font} onChange={font => { saveCurrentState(); toWords({ font }); }} />
           <Row label="Fill"><ChoiceChips ariaLabel="Text fill" options={WORD_FILLS.map(f => ({ ...f, title: f.id === 'scene' ? 'The second scene plays inside the letters' : undefined }))} value={layers.words.fill} onChange={id => fill('words', id)} /></Row>
           <ChoiceChips ariaLabel="Letters" options={[{ id: 'solid', label: 'Solid' }, { id: 'outline', label: 'Outline' }]} value={layers.words.outline ? 'outline' : 'solid'} onChange={v => { saveCurrentState(); toWords({ outline: v === 'outline' }); }} />
+          <Row label="Motion"><ChoiceChips ariaLabel="How the text comes in" options={WORD_REVEALS.map(r => ({ ...r }))} value={layers.words.reveal} onChange={reveal => { saveCurrentState(); toWords({ reveal }); }} /></Row>
           <SliderRow label="Spacing:" value={layers.words.spacing} onChange={v => toWords({ spacing: v })} min={0} max={1} step={0.01} rest={0} />
           <Placing value={layers.words} size={WORD_SIZE} name="Text" change={toWords} />
         </>)}

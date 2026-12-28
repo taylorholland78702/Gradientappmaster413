@@ -1,6 +1,6 @@
 import type { EffectType } from './effectRegistry';
 
-/** The phone Effects panel sorts the effects into these groups. Every effect is in exactly one (see effectGroups.test.ts). */
+/** The phone Effects panel sorts the effects into these groups. Every effect that can be picked is in exactly one (see effectGroups.test.ts). */
 export const EFFECT_GROUPS: { id: string; label: string; items: EffectType[] }[] = [
   { id: 'light', label: 'Light', items: [
     'aura-glow', 'bloom', 'chromatic', 'duotone', 'focushunt', 'heat-halo', 'invert', 'neon-edges',
@@ -23,14 +23,13 @@ export const EFFECT_GROUPS: { id: string; label: string; items: EffectType[] }[]
     'polar-warp', 'slit-scan', 'vanish', 'wave',
   ] },
   { id: 'collage', label: 'Collage', items: [
-    'annotate', 'backdrop', 'caption', 'dada', 'layer', 'layersplit', 'photo', 'shatter',
-    'tile-puzzle', 'track',
+    'annotate', 'backdrop', 'dada', 'layersplit', 'photo', 'shatter', 'tile-puzzle', 'track',
   ] },
 ];
 
 /** Where each effect's picture is in src/assets/effect-pictures.webp: cells of 240 x 150, left to right, top to bottom. The
  *  pictures were taken in the app on the striped Globe, some with stronger settings than an effect starts with so that it
- *  shows at this size. Caption and Photo have none: they need the person's own words or image. A new picture goes at the end. */
+ *  shows at this size. Photo has none: it needs the person's own image. Layer keeps its place in the sheet though it is retired. A new picture goes at the end. */
 export const PICTURE_COLUMNS = 8;
 export const PICTURE_ORDER: EffectType[] = [
   'annotate', 'ascii', 'aura-glow', 'backdrop', 'beads', 'bloom', 'blur', 'checker-warp',

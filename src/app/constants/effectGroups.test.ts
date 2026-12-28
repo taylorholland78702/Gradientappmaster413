@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { EFFECT_IDS } from './effectRegistry';
+import { EFFECTS_UI_LIST, EFFECT_IDS } from './effectRegistry';
 import { EFFECT_GROUPS, PICTURE_ORDER } from './effectGroups';
 
 describe('effect groups', () => {
-  it('put every effect in exactly one group', () => {
-    expect(EFFECT_GROUPS.flatMap(g => g.items).sort()).toEqual([...EFFECT_IDS].sort());
+  it('put every effect that can be picked in exactly one group', () => {
+    expect(EFFECT_GROUPS.flatMap(g => g.items).sort()).toEqual([...EFFECTS_UI_LIST].sort());
   });
 
   it('are an even number of groups, each with an even number of effects', () => {
