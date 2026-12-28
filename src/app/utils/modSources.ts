@@ -3,6 +3,7 @@ import type { AudioBand } from '../hooks/state/useAudioBindingsState';
 import { getMidiValue, isMidiBand } from './midiBus';
 import { getCameraValue, isCameraBand } from './cameraSignals';
 import { isMoveBand, loopTake, wholeRepeats, moveClock, movePlace, moveValue, parseMove } from './sliderMoves';
+import { getMacroValue, isMacroBand } from './macros';
 import { eqValue, isEqBand } from './eqReact';
 import { MODULATABLE_PARAMS, MODULATION_GAIN } from '../constants/modulatableParams';
 import { SNAPSHOT_LIMITS } from '../constants/snapshotLimits';
@@ -99,6 +100,7 @@ export function modLevel(band: string, audio: Record<AudioBand, number>, tSec: n
   if (isEqBand(band)) return eqValue(band);
   if (isMidiBand(band)) return getMidiValue(band, tSec);
   if (isCameraBand(band)) return getCameraValue(band);
+  if (isMacroBand(band)) return getMacroValue(band);
   if (isMoveBand(band)) { const m = parseMove(band); return m ? movePlace(m, moveClock()) : 0; }
   const l = parseLfo(band);
   if (!l) return 0;
@@ -152,10 +154,10 @@ export function moveSetting(binding: { param: string; band: string; amount: numb
   if (change !== null) return soFar + change;
   const both = binding.band.endsWith(':both'), level = modLevel(binding.band, audio, tSec) - (both ? 0.5 : 0);
   const next = soFar + level * binding.amount * (MODULATION_GAIN[binding.param] ?? 1);
-  // The four whole bands may push past the slider's ends, as the looks made with them expect. A window on the sound stays inside them,
+  // The four whole bands may push past the slider's ends, as the looks made with them expect. A window on the sound or a macro stays inside them,
   // and nothing goes below the slider's lowest place.
   if (isAudioBand(binding.band)) return next;
-  const { min, max } = paramSwing(binding.param), eq = isEqBand(binding.band);
+  const { min, max } = paramSwing(binding.param), eq = isEqBand(binding.band) || isMacroBand(binding.band);
   return eq || both ? Math.min(Math.max(max, own), Math.max(Math.min(min, own), next)) : binding.amount < 0 ? Math.max(Math.min(min, own), next) : next;
 }
 /** Where each bound setting was in the last picture drawn, for the dot on its slider. */

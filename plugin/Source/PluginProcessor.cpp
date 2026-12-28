@@ -10,7 +10,18 @@ juce::AudioProcessor::BusesProperties WavProcessor::makeBuses()
              : listening.withOutput ("Output", juce::AudioChannelSet::stereo(), true);
 }
 
-WavProcessor::WavProcessor() : AudioProcessor (makeBuses()) {}
+WavProcessor::WavProcessor() : AudioProcessor (makeBuses())
+{
+    for (int i = 0; i < numMacros; ++i)
+    {
+        const auto number = juce::String (i + 1);
+        addParameter (macros[(size_t) i] = new juce::AudioParameterFloat (juce::ParameterID { "macro" + number, 1 }, "Macro " + number,
+            juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.0f, juce::AudioParameterFloatAttributes()
+                .withLabel ("%")
+                .withStringFromValueFunction ([] (float v, int) { return juce::String (juce::roundToInt (v * 100.0f)); })
+                .withValueFromStringFunction ([] (const juce::String& text) { return text.getFloatValue() / 100.0f; })));
+    }
+}
 
 bool WavProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
@@ -69,6 +80,8 @@ void WavProcessor::getStateInformation (juce::MemoryBlock& destination)
     xml.setAttribute ("version", 1);
     xml.setAttribute ("width", width.load());
     xml.setAttribute ("height", height.load());
+    for (int i = 0; i < numMacros; ++i)
+        xml.setAttribute (macros[(size_t) i]->getParameterID(), (double) macros[(size_t) i]->get());
     xml.setAttribute ("look", getLook());
     copyXmlToBinary (xml, destination);
 }
@@ -85,6 +98,8 @@ void WavProcessor::setStateInformation (const void* data, int size)
         const juce::ScopedLock sl (lookLock);
         look = xml->getStringAttribute ("look");
     }
+    for (auto* macro : macros)
+        *macro = (float) xml->getDoubleAttribute (macro->getParameterID(), 0.0);
     sendChangeMessage(); // the window, if it is open, shows it
 }
 

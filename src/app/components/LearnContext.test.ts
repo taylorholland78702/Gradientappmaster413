@@ -47,7 +47,7 @@ describe('what moves a slider', () => {
   });
 
   it('every kind of binding has a label and a colour for its dot', () => {
-    for (const b of ['sub', 'eq:45:130:hit:5:350', 'eq:200:900:level:20:200', 'lfo:tri:0.5', 'midi:cc:21', 'midi:bend', 'cam:motion']) {
+    for (const b of ['sub', 'eq:45:130:hit:5:350', 'eq:200:900:level:20:200', 'lfo:tri:0.5', 'midi:cc:21', 'midi:bend', 'cam:motion', 'macro:3']) {
       expect(bindingLabel(b)).toBeTruthy();
       expect(bindingColor(b)).toMatch(/^#/);
     }

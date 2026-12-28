@@ -4,16 +4,17 @@ import { isMoveBand, moveBand, type SliderMove } from '../utils/sliderMoves';
 import { isAudioBand, isLfoBand } from '../utils/modSources';
 import { newBinding } from '../utils/firstReaction';
 import { eqLabel, parseEq } from '../utils/eqReact';
+import { isMacroBand, macroLabel } from '../utils/macros';
 import { isMidiBand, midiLabel } from '../utils/midiBus';
 import { isCameraBand, CAMERA_BAND_LABELS, type CameraBand } from '../utils/cameraSignals';
 
 // What moves the sliders. The drawer owns this, so it carries across tabs; sliders and the reaction panel read it through useLearn().
-export type SourceKind = 'sound' | 'lfo' | 'midi' | 'camera' | 'move';
-export const SOURCE_LABELS: Record<SourceKind, string> = { sound: 'Sound', lfo: 'LFO', midi: 'MIDI', camera: 'Camera', move: 'Move' };
+export type SourceKind = 'sound' | 'lfo' | 'midi' | 'camera' | 'move' | 'macro';
+export const SOURCE_LABELS: Record<SourceKind, string> = { sound: 'Sound', lfo: 'LFO', midi: 'MIDI', camera: 'Camera', move: 'Move', macro: 'Macro' };
 // One color per source, on a slider's button and in the reaction panel.
-export const SOURCE_COLORS: Record<SourceKind, string> = { sound: '#a855f7', lfo: '#34d399', midi: '#fb923c', camera: '#94a3b8', move: '#f87171' };
+export const SOURCE_COLORS: Record<SourceKind, string> = { sound: '#a855f7', lfo: '#34d399', midi: '#fb923c', camera: '#94a3b8', move: '#f87171', macro: '#38bdf8' };
 export const sourceKind = (band: string): SourceKind =>
-  isMoveBand(band) ? 'move' : isLfoBand(band) ? 'lfo' : isMidiBand(band) ? 'midi' : isCameraBand(band) ? 'camera' : 'sound';
+  isMoveBand(band) ? 'move' : isMacroBand(band) ? 'macro' : isLfoBand(band) ? 'lfo' : isMidiBand(band) ? 'midi' : isCameraBand(band) ? 'camera' : 'sound';
 export const bindingColor = (band: string): string => SOURCE_COLORS[sourceKind(band)];
 const WHOLE_BANDS: Record<string, string> = { sub: 'Sub', mids: 'Mids', treble: 'Treble', energy: 'Loudness' };
 /** What a slider follows, in a few words. */
@@ -22,6 +23,7 @@ export const bindingLabel = (band: string): string => {
   return eq ? `${eqLabel(eq)}, ${eq.follow === 'hit' ? 'each hit' : 'the level'}`
     : isAudioBand(band) ? WHOLE_BANDS[band]
     : kind === 'camera' ? CAMERA_BAND_LABELS[band as CameraBand] ?? 'Camera'
+    : kind === 'macro' ? macroLabel(band)
     : kind === 'midi' ? midiLabel(band) : kind === 'move' ? 'Your move' : SOURCE_LABELS[kind];
 };
 

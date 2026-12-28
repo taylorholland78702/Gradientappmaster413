@@ -13,6 +13,9 @@ import { amountToPercent, percentToAmount, isAudioBand, LFO_MAX_HZ, LFO_MIN_HZ, 
 import { MOVE_ENDS, moveBand, parseMove, type MoveEnd } from '../utils/sliderMoves';
 import { armMidiLearn, cancelMidiLearn, enableMidi, midiBand, midiLabel, parseMidi, useMidiState } from '../utils/midiBus';
 import { CAMERA_BANDS, CAMERA_BAND_LABELS, useCameraActive, type CameraBand } from '../utils/cameraSignals';
+import { MACRO_BANDS, macroIndex, macroLabel } from '../utils/macros';
+import { IS_PLUGIN } from '../utils/pluginHost';
+import { MacroSlider } from './MacroControls';
 import { audioSpectrum } from '../utils/audioSpectrum';
 
 const WIDTH = 260;
@@ -119,6 +122,20 @@ function CameraTab({ band, onChange }: { band: string; onChange: Change }) {
   </>);
 }
 
+function MacroTab({ band, onChange }: { band: string; onChange: Change }) {
+  return (<>
+    <ChoiceChips ariaLabel="Which macro" value={band} onChange={onChange} options={MACRO_BANDS.map((b, i) => ({ id: b, label: String(i + 1), title: macroLabel(b) }))} />
+    <ReactionTrail band={band} color={SOURCE_COLORS.macro} />
+    {IS_PLUGIN && macroIndex(band) >= 0
+      ? <MacroSlider index={macroIndex(band)} />
+      : <p className="text-[10px] text-wav-text-2">Macros move only in the WĀV plugin, where your music program drives them.</p>}
+  </>);
+}
+
+// In the plugin the music program handles MIDI, and it reaches the picture through the macros. A look that already uses the other one keeps it in the list.
+const SOURCES: SourceKind[] = ['sound', 'lfo', IS_PLUGIN ? 'macro' : 'midi', 'camera', 'move'];
+const sourcesFor = (kind: SourceKind | 'off'): SourceKind[] => (kind === 'off' || SOURCES.includes(kind) ? SOURCES : [...SOURCES, kind]);
+
 function MoveTab({ band, onChange }: { band: string | null; onChange: Change }) {
   const learn = useLearn()!;
   const m = band ? parseMove(band) : null;
@@ -136,7 +153,7 @@ function MoveTab({ band, onChange }: { band: string | null; onChange: Change }) 
   </>);
 }
 
-const FIRST_BAND: Record<Exclude<SourceKind, 'move'>, string> = { sound: eqBand(NEW_REACTION), lfo: lfoBand('sine', 0.25), midi: midiBand('cc', null), camera: CAMERA_BANDS[0] };
+const FIRST_BAND: Record<Exclude<SourceKind, 'move'>, string> = { sound: eqBand(NEW_REACTION), lfo: lfoBand('sine', 0.25), midi: midiBand('cc', null), camera: CAMERA_BANDS[0], macro: MACRO_BANDS[0] };
 
 /** What moves one slider, and how. Opened from the button beside the slider: next to the drawer on a computer, over it on a phone. */
 export function ReactionPanel({ isMobile, drawerRef, onListen, onFile }: { isMobile: boolean; drawerRef: RefObject<HTMLDivElement | null>; onListen: () => void; onFile: () => void }) {
@@ -188,7 +205,9 @@ export function ReactionPanel({ isMobile, drawerRef, onListen, onFile }: { isMob
     if (b) kept.current[sourceKind(b.band)] = b.band;
     if (k === kind || k === 'move') return;
     if (k === 'off') { if (b) learn.setAll(prev => prev.filter(x => x.id !== b.id)); return; }
-    const band = kept.current[k] ?? FIRST_BAND[k], amount = percentToAmount(param, NEW_AMOUNT);
+    // A macro nothing uses yet, so giving it a job here does not add to another.
+    const free = MACRO_BANDS.find(m => !learn.bindings.some(x => x.band === m));
+    const band = kept.current[k] ?? (k === 'macro' && free ? free : FIRST_BAND[k]), amount = percentToAmount(param, NEW_AMOUNT);
     // The swing stays as it was set; a recorded move measures it differently, so what follows one starts fresh.
     if (b) edit({ band, amount: sourceKind(b.band) === 'move' ? amount : b.amount });
     else learn.setAll(prev => [...prev, newBinding(param, band, amount)]);
@@ -206,12 +225,13 @@ export function ReactionPanel({ isMobile, drawerRef, onListen, onFile }: { isMob
           <button onClick={() => learn.setOpen(null)} aria-label="Close" className="absolute right-0 top-0 w-11 h-full flex items-center justify-center text-white"><X weight="bold" className="w-3.5 h-3.5" /></button>
         </div>
         <div className="flex flex-col gap-2 p-2">
-          <ChoiceChips ariaLabel="What moves it" value={kind} onChange={choose} options={[{ id: 'off' as const, label: 'Off' }, ...(['sound', 'lfo', 'midi', 'camera', 'move'] as const).map(k => ({ id: k, label: SOURCE_LABELS[k] }))]} />
+          <ChoiceChips ariaLabel="What moves it" value={kind} onChange={choose} options={[{ id: 'off' as const, label: 'Off' }, ...sourcesFor(kind).map(k => ({ id: k, label: SOURCE_LABELS[k] }))]} />
           {mine.length > 1 && <ChoiceChips ariaLabel="It follows more than one thing. Pick one to change" value={b!.id} onChange={(id) => { setPicked(id); setWantsMove(false); }} options={mine.map(x => ({ id: x.id, label: bindingLabel(x.band) }))} />}
           {kind === 'off' && <p className="text-[10px] text-wav-text-2">Nothing moves this slider. Pick what it should follow.</p>}
           {kind === 'sound' && <SoundTab band={b!.band} onChange={change} onListen={onListen} onFile={onFile} />}
           {kind === 'lfo' && <LfoTab band={b!.band} onChange={change} />}
           {kind === 'midi' && <MidiTab band={b!.band} onChange={change} />}
+          {kind === 'macro' && <MacroTab band={b!.band} onChange={change} />}
           {kind === 'camera' && <CameraTab band={b!.band} onChange={change} />}
           {kind === 'move' && <MoveTab band={b && sourceKind(b.band) === 'move' ? b.band : null} onChange={change} />}
           {kind !== 'off' && kind !== 'move' && (

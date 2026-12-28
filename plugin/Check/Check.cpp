@@ -40,7 +40,7 @@ namespace
     };
 }
 
-class CheckApp final : public juce::JUCEApplication, private juce::Timer
+class CheckApp final : public juce::JUCEApplication, private juce::Timer, private juce::AudioProcessorParameter::Listener
 {
 public:
     const juce::String getApplicationName() override      { return "WavCheck"; }
@@ -65,6 +65,11 @@ public:
         juce::MemoryBlock opened;
         if (songFile.existsAsFile() && songFile.loadFileAsData (opened))
             first->setStateInformation (opened.getData(), (int) opened.getSize());
+        macro = findMacro (*first, 1);
+        say (macro != nullptr && findMacro (*first, 8) != nullptr, "it lists eight macros to automate");
+        turned = findMacro (*first, 2);
+        if (turned != nullptr)
+            turned->addListener (this);
         window = std::make_unique<Holder> (first->createEditorAndMakeActive());
         endsAt = juce::Time::getMillisecondCounter() + (juce::uint32) seconds * 1000;
         startedAt = juce::Time::getMillisecondCounterHiRes();
@@ -75,6 +80,8 @@ public:
     {
         stopTimer();
         window.reset();
+        if (turned != nullptr)
+            turned->removeListener (this);
         first.reset();
         setApplicationReturnValue (failures > 0 ? 1 : 0);
     }
@@ -100,6 +107,18 @@ private:
         return plugin;
     }
 
+    static juce::AudioProcessorParameter* findMacro (juce::AudioProcessor& plugin, int number)
+    {
+        for (auto* p : plugin.getParameters())
+            if (p->getName (64) == "Macro " + juce::String (number))
+                return p;
+        return nullptr;
+    }
+
+    // Macro 2 is left for turning in the window by hand.
+    void parameterValueChanged (int, float) override            {}
+    void parameterGestureChanged (int, bool isStarting) override { gestures += isStarting ? 1 : 0; }
+
     /** A thump on each beat and a tick between them. */
     float sampleAt (juce::int64 n) const
     {
@@ -124,6 +143,8 @@ private:
                 for (int i = 0; i < blockSize; ++i)
                     isUntouched = isUntouched && juce::exactlyEqual (before.getSample (c, i), sound.getSample (c, i));
             song.sample += blockSize;
+            if (macro != nullptr) // a curve on the timeline: up and down once every two bars
+                macro->setValue ((float) (0.5 - 0.5 * std::cos (juce::MathConstants<double>::twoPi * (double) song.sample / sampleRate * tempo / 480.0)));
         }
         if (juce::Time::getMillisecondCounter() >= endsAt)
         {
@@ -136,10 +157,15 @@ private:
     {
         say (isUntouched, "the sound comes out exactly as it went in (" + juce::String (song.sample) + " samples)");
         juce::MemoryBlock saved, savedAgain;
+        juce::AudioBuffer<float> silence (2, blockSize);
+        silence.clear();
+        juce::MidiBuffer noMidi;
+        first->processBlock (silence, noMidi); // hands over the last place on the curve
         first->getStateInformation (saved);
         // The look is long. With no window, or a page that never started, there is none.
         say (saved.getSize() > 2000, "the look on screen is saved with the song (" + juce::String (saved.getSize()) + " bytes)");
         window.reset();
+        std::printf ("      Macro 2 was turned by hand %d times and is at %.2f\n", gestures.load(), turned != nullptr ? (double) turned->getValue() : 0.0);
         if (songFile != juce::File())
             say (songFile.replaceWithData (saved.getData(), saved.getSize()), "the song is written to a file");
 
@@ -148,6 +174,9 @@ private:
             second->setStateInformation (saved.getData(), (int) saved.getSize());
             second->getStateInformation (savedAgain);
             say (saved == savedAgain, "a second copy opens the same song");
+            auto* same = findMacro (*second, 1);
+            say (same != nullptr && macro != nullptr && std::abs (same->getValue() - macro->getValue()) < 0.001f, "its macros are where they were ("
+                 + juce::String (macro != nullptr ? macro->getValue() : -1.0f, 3) + ", " + juce::String (same != nullptr ? same->getValue() : -1.0f, 3) + ")");
         }
         first->getStateInformation (savedAgain);
         say (saved == savedAgain, "closing the window keeps the look");
@@ -164,6 +193,9 @@ private:
     double startedAt = 0.0;
     bool isUntouched = true;
     int failures = 0;
+    juce::AudioProcessorParameter* macro = nullptr;
+    juce::AudioProcessorParameter* turned = nullptr;
+    std::atomic<int> gestures { 0 };
 };
 
 START_JUCE_APPLICATION (CheckApp)
