@@ -1,6 +1,6 @@
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+import React, { lazy, Suspense, useState, useMemo, useRef, useEffect } from 'react';
 import { FloppyDisk, PencilSimple, Minus, FolderSimple, FolderPlus, CaretDown, Plus, LinkSimple, Check, SignOut, MonitorPlay, Play, Stop, FilmStrip, Image as ImageIcon } from '@phosphor-icons/react';
-import { ChoiceChips } from './choice';
+import { ChoiceChips, TabGrid } from './choice';
 import { ShowsSection } from './ShowsSection';
 import { usePlaylist, playFolder, stopPlaylist, setPlaylistHold, setPlaylistOrder, PLAYLIST_HOLDS, PLAYLIST_ORDERS, PLAYLIST_MIN_LOOKS } from '../hooks/usePlaylist';
 import { shareParam } from '../utils/shareLink';
@@ -11,11 +11,15 @@ import { FRESH_LOOKS_FOLDER } from '../constants/freshLooksPresets';
 import { PACK_FOLDERS } from '../constants/packs';
 import { PacksSection } from './PacksSection';
 import { PromptLookRow } from './PromptLookRow';
-import { LooksGrid } from './LooksGrid';
+import { CombinePanel, type CombinePanelProps } from './CombinePanel';
+import type { SceneProps } from './SceneBrowser';
 import type { RecentLook } from '../utils/recentLooks';
 import { RecentStrip } from './RecentStrip';
 import { PresetPicture } from './PresetPicture';
 import { SHEET_HEADER } from '../utils/sheet';
+import { getLookBlend } from '../utils/lookBlend';
+
+const SceneBrowser = lazy(() => import('./SceneBrowser'));
 
 interface Preset {
   id: string;
@@ -39,11 +43,14 @@ interface AuthUser {
 const UNCATEGORIZED = 'Uncategorized';
 const isBuiltInFolder = (folder: string) => folder === RAT_PACK_FOLDER || folder === FRESH_LOOKS_FOLDER || PACK_FOLDERS.includes(folder);
 
-/** The phone panel is split in four, the ready-made looks first. Desktop has room for one list. */
-type PhoneView = 'looks' | 'saved' | 'shows' | 'describe';
-const PHONE_VIEWS: { id: PhoneView; label: string }[] = [{ id: 'looks', label: 'Looks' }, { id: 'saved', label: 'Saved' }, { id: 'shows', label: 'Shows' }, { id: 'describe', label: 'Describe' }];
+/** Everything the app can show, what you saved, making a new look out of others, and playing them one after another. */
+type View = 'scenes' | 'saved' | 'combine' | 'shows';
+const VIEWS: { id: View; label: string }[] = [{ id: 'scenes', label: 'Scenes' }, { id: 'saved', label: 'Saved' }, { id: 'combine', label: 'Combine' }, { id: 'shows', label: 'Shows' }];
+let lastView: View = 'scenes';
 
-export interface PresetsPanelProps {
+export interface PresetsPanelProps extends Omit<SceneProps, 'loadPreset' | 'getCurrentLook'> {
+  combine: CombinePanelProps;
+  openFullSize: () => void;
   // The settings of what is on screen now, for adding it to a saved show.
   getCurrentLook: () => unknown;
   pickRecentLook: (look: RecentLook) => void;
@@ -82,7 +89,8 @@ export interface PresetsPanelProps {
   onAddingPresetChange?: (isAdding: boolean) => void;
 }
 
-const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
+const PresetsPanelInner: React.FC<PresetsPanelProps> = (props) => {
+  const {
   isMobile,
   openNewPresetSignal,
   savedPresets,
@@ -111,13 +119,13 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
   signUpWithEmail,
   signOutUser,
   onAddingPresetChange,
-}) => {
+  } = props;
   const [emailMode, setEmailMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [isSignInOpen, setIsSignInOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const [view, setViewState] = useState<PhoneView>('looks');
-  const setView = (v: PhoneView) => { setViewState(v); rootRef.current?.closest('[role="dialog"]')?.scrollTo({ top: 0 }); };
+  const [view, setViewState] = useState<View>(() => (getLookBlend().from && getLookBlend().to ? 'combine' : lastView));
+  const setView = (v: View) => { lastView = v; setViewState(v); rootRef.current?.closest('[role="dialog"]')?.scrollTo({ top: 0 }); };
   const [password, setPassword] = useState('');
 
   const submitEmailForm = () => {
@@ -134,7 +142,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
   // so a normal tab-open (signal still at its initial value) doesn't also
   // auto-open the field.
   React.useEffect(() => {
-    if (openNewPresetSignal > 0) { setIsAddingPreset(true); setViewState('saved'); }
+    if (openNewPresetSignal > 0) { setIsAddingPreset(true); setView('saved'); }
   }, [openNewPresetSignal]);
   React.useEffect(() => {
     onAddingPresetChange?.(isAddingPreset);
@@ -286,17 +294,17 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
       groups.get(key)!.push(preset);
     });
     const folders = [...groups.keys()].sort((a, b) => {
-      if (a === UNCATEGORIZED) return isMobile && isBuiltInFolder(b) ? -1 : 1;
-      if (b === UNCATEGORIZED) return isMobile && isBuiltInFolder(a) ? 1 : -1;
-      // On a phone the ready-made looks have their own tab, so your own folders come first here.
-      if (isMobile && isBuiltInFolder(a) !== isBuiltInFolder(b)) return isBuiltInFolder(a) ? 1 : -1;
+      if (a === UNCATEGORIZED) return isBuiltInFolder(b) ? -1 : 1;
+      if (b === UNCATEGORIZED) return isBuiltInFolder(a) ? 1 : -1;
+      // The ready-made looks are under Scenes too, so your own folders come first here.
+      if (isBuiltInFolder(a) !== isBuiltInFolder(b)) return isBuiltInFolder(a) ? 1 : -1;
       return a.localeCompare(b);
     });
     return folders.map(folder => ({
       folder,
       items: [...groups.get(folder)!].sort((a, b) => a.name.localeCompare(b.name)),
     }));
-  }, [savedPresets, folderNames, isMobile]);
+  }, [savedPresets, folderNames]);
 
   // Folders start closed on load — collapsedFolders can't just default to
   // "all of them" up front since folderNames/savedPresets arrive
@@ -312,7 +320,6 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
   }, [grouped]);
 
   const iconPad = isMobile ? 'px-2.5 py-3' : 'px-1.5 py-1';
-  const shows = (v: PhoneView) => !isMobile || view === v;
   // Sign-in — anonymous sessions already save presets, but only in this browser; signing in with email lets the same presets follow you across devices.
   const account = (
       <div className="border-b border-wav-line-strong px-3 py-1.5">
@@ -393,13 +400,13 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
     // that surface. Used to double up into a visible card-in-a-card when
     // the drawer wrapped this component.
     <div ref={rootRef} className="w-full">
-      {isMobile && (
+      {isMobile ? (
         <div role="group" aria-label="Presets sections" className="sticky z-10 -mx-1.5 flex h-11 bg-wav-surface border-b border-wav-line-strong" style={{ top: SHEET_HEADER }}>
-          {PHONE_VIEWS.map(v => (
+          {VIEWS.map(v => (
             <button key={v.id} type="button" aria-pressed={v.id === view} onClick={() => setView(v.id)} className={`flex-1 text-[12px] font-semibold ${v.id === view ? 'wav-on' : 'text-white'}`}>{v.label}</button>
           ))}
         </div>
-      )}
+      ) : <div className="flex pt-1.5"><TabGrid<View> oneRow ariaLabel="Presets sections" value={view} onChange={setView} options={VIEWS} /></div>}
       {playlist.folder && (
         <div className="flex flex-col gap-1 border-b border-wav-line-strong px-3 py-1.5">
           <div className="flex items-center justify-between gap-2">
@@ -411,15 +418,17 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
           <ChoiceChips ariaLabel="Show order" options={PLAYLIST_ORDERS.map(o => ({ id: o.id, label: o.label, title: o.hint }))} value={playlist.order} onChange={setPlaylistOrder} />
         </div>
       )}
-      {isMobile && view === 'looks' && <LooksGrid current={getCurrentLook()} onPick={(l) => handleLoadPreset(l)} />}
-      {!isMobile && <RecentStrip onPick={pickRecentLook} tile="w-16" className="px-3 py-2 border-b border-wav-line-strong" />}
-      {shows('describe') && <PromptLookRow loadLook={(p) => handleLoadPreset(p as Preset)} />}
-      {!isMobile && <PacksSection />}
-      {shows('shows') && <ShowsSection getCurrentLook={getCurrentLook} folders={grouped.map(g => ({ folder: g.folder, items: g.items.map(p => ({ name: p.name, data: p.data, builtin: p.builtin, clip: p.clip })) }))} />}
-      {isMobile && view === 'shows' && <PacksSection />}
-      {!isMobile && account}
+      {view === 'scenes' && (
+        <Suspense fallback={null}>
+          <SceneBrowser {...props} inPanel onFullSize={props.openFullSize} loadPreset={handleLoadPreset} aboveLooks={<PromptLookRow loadLook={(p) => handleLoadPreset(p as Preset)} />} />
+        </Suspense>
+      )}
+      {view === 'combine' && <CombinePanel {...props.combine} />}
+      {!isMobile && view === 'saved' && <RecentStrip onPick={pickRecentLook} tile="w-16" className="px-3 py-2 border-b border-wav-line-strong" />}
+      {view === 'shows' && <ShowsSection getCurrentLook={getCurrentLook} folders={grouped.map(g => ({ folder: g.folder, items: g.items.map(p => ({ name: p.name, data: p.data, builtin: p.builtin, clip: p.clip })) }))} />}
+      {view === 'shows' && <PacksSection />}
 
-      {shows('saved') && (<>
+      {view === 'saved' && (<>
       {/* Add row — a single "+" trigger with a small menu, or whichever
           input it opened. Merged from two always-visible rows into one so
           the list isn't permanently pushed down by two "new..." prompts. */}
@@ -648,7 +657,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = ({
           );
         })
       )}
-      {isMobile && account}
+      {account}
       </>)}
     </div>
   );

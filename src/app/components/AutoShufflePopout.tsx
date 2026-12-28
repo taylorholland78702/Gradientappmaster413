@@ -1,7 +1,7 @@
-import { holdsLabel, useHolds } from '../utils/shuffleHolds';
+import { holdsLabel, LOOK_PARTS, setHold, useHolds } from '../utils/shuffleHolds';
 import { Switch } from './Switch';
 import { AUTO_SHUFFLE_MIN_SEC, AUTO_SHUFFLE_MAX_SEC, AUTO_SHUFFLE_SCOPES, type AutoShuffleScope } from '../constants/autoShuffle';
-import { ChoiceChips } from './choice';
+import { ChoiceChips, choice } from './choice';
 import { autoShuffleSliderMax, autoShuffleSecToSlider, autoShuffleSliderToSec } from '../utils/autoShuffle';
 
 // The Auto Shuffle popout: on/off, interval slider and what to change.
@@ -48,6 +48,20 @@ export function AutoShufflePopout({
         value={autoShuffleScope}
         onChange={setAutoShuffleScope}
       />
-      {holds.size > 0 && <p className="text-[10px] text-wav-text-3">{autoShuffleScope !== 'all' && holds.has(autoShuffleScope) ? `Nothing will change: Refine is keeping ${holdsLabel(holds)}.` : `Refine is keeping ${holdsLabel(holds)}.`}</p>}
+      <div className="flex flex-col gap-1 pt-2 border-t border-wav-line">
+        <span className="text-[10px] text-wav-text-2" title="Shuffle changes everything else">Keep while shuffling</span>
+        <div className="grid grid-cols-2 gap-1" role="group" aria-label="Keep while shuffling">
+          {LOOK_PARTS.map(p => {
+            const on = holds.has(p.id);
+            return (
+              <button
+                key={p.id} type="button" aria-pressed={on} title={p.title} disabled={!on && holds.size === LOOK_PARTS.length - 1}
+                onClick={() => setHold(p.id, !on)} className={`${choice(on)} disabled:opacity-50`}
+              >{p.label}</button>
+            );
+          })}
+        </div>
+        {holds.size > 0 && <p className="text-[10px] text-wav-text-3">{autoShuffleScope !== 'all' && holds.has(autoShuffleScope) ? `Nothing will change: you are keeping ${holdsLabel(holds)}.` : 'Shuffle and Auto Shuffle change only the rest, until you turn this off or close the app.'}</p>}
+      </div>
   </>);
 }

@@ -1,6 +1,5 @@
 import { audioPitch, getPitchMode } from '../utils/audioPitch';
 import { noteRestingValues } from '../utils/restingValues';
-import { eqCalm } from '../utils/eqReact';
 import { boundNow, moveSetting, hasSoundlessSource } from '../utils/modSources';
 import { getSwitchTransition, pushOffsets, PUSH_MS, growRadius, GROW_MS } from './useSwitchTransition';
 import { isFlashReduced } from './useReduceFlash';
@@ -30,7 +29,6 @@ import {
 } from '../constants/gradientEffects';
 import { pickRandomEmojiSet, splitGraphemes, EMOJI_PICKER_CATEGORIES } from '../constants/emojiPicker';
 import { GRADIENT_DRAW_FNS } from './gradients/_registry';
-import { getCalm, calmAudio, calmMotion } from './useCalm';
 import { setTileWallSource } from './effects/tileWallSource';
 import { EFFECT_DRAW_FNS } from './effects/_registry';
 import { runGLEffectChain, type GLEffectStage } from './effects/glEffectPipeline';
@@ -581,11 +579,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     const driftedColors = audioActiveForDrift || pitchHue ? rotateHue(gradientColors, (audioActiveForDrift ? hueDriftRef.current : 0) + pitchHue) : gradientColors;
     // Every palette interpolation site (CPU lerps + GL shaders) reads this.
     setActivePaletteMap(params.paletteStops, params.paletteBias, params.paletteSharp);
-    // Calm turns the picture's reaction to sound down, and slows the clocks the effects keep for themselves.
-    const calmNow = getCalm();
-    const calmAudioK = calmAudio(calmNow.audio);
-    eqCalm.amount = calmAudioK;
-    const boundLevels = { sub: (audioSubBassLevel || 0) * calmAudioK, mids: (audioMidsLevel || 0) * calmAudioK, treble: (audioTrebleLevel || 0) * calmAudioK, energy: (audioEnergy || 0) * calmAudioK };
+    const boundLevels = { sub: audioSubBassLevel || 0, mids: audioMidsLevel || 0, treble: audioTrebleLevel || 0, energy: audioEnergy || 0 };
     // Bindings to an LFO (or any non-sound source) apply even with audio off; audio bands then read as zero.
     const modClock = performance.now() / 1000;
     const audioBound = !!(audioBindings && audioBindings.length > 0 && ((isAudioEnabled && isAudioReactive) || hasSoundlessSource(audioBindings)));
@@ -596,7 +590,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
       fieldAnimTime, auroraAnimTime, turrellAnimTime, causticsAnimTime, lavaAnimTime, marbleAnimTime, metaballAnimTime,
       flowAnimTime, attractorAnimTime, liquidAnimTime, emojiAnimTime, hatchAnimTime, noiseAnimTime, radialAnimTime,
       voronoiAnimTime,
-      audioSubBassLevel: audioSubBassLevel * calmAudioK, audioMidsLevel: audioMidsLevel * calmAudioK, audioTrebleLevel: audioTrebleLevel * calmAudioK, audioEnergy: audioEnergy * calmAudioK,
+      audioSubBassLevel, audioMidsLevel, audioTrebleLevel, audioEnergy,
       centerX, centerY, maxRadius, fitRadius, angleRad, cosAngle, sinAngle,
       displayWidth, displayHeight, putScaledImageData, getDisplayImageData, putLowResImageData,
       // Overrides params' raw resolutionMultiplier with the pixel-budget-capped
@@ -615,7 +609,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     if (typeof drawCtx.fieldSpeed === 'number') av.fieldSpeedLive = Math.max(0, drawCtx.fieldSpeed);
     publishLiveSpeeds(av.liveSpeeds, drawCtx);
     // The effects that keep their own clock read their speed from here, with any audio binding already applied.
-    for (const key of EFFECT_SPEED_KEYS) effectSpeedsLive[key] = Math.max(0, (drawCtx as unknown as Record<string, number>)[`${key}Speed`] ?? 1) * calmMotion(calmNow.motion);
+    for (const key of EFFECT_SPEED_KEYS) effectSpeedsLive[key] = Math.max(0, (drawCtx as unknown as Record<string, number>)[`${key}Speed`] ?? 1);
     // The shared Speed also paces the effects that spin or drift inside the draw call.
     // Sizes in pixels shrink with the canvas, so a look made on a desktop keeps its proportions on a phone.
     const sizeScale = canvasSizeScale(displayWidth, displayHeight);

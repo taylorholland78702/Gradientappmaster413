@@ -3,7 +3,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ExportPopout } from './ExportPopout';
 import { AutoShufflePopout } from './AutoShufflePopout';
-import { IntensityPopout, splitIntensity, matchesMaster } from './IntensityPopout';
+import { DeviceSettings } from './DeviceSettings';
+import { LOOK_PARTS } from '../utils/shuffleHolds';
 
 const noop = () => {};
 
@@ -151,31 +152,19 @@ describe('AutoShufflePopout', () => {
   });
 });
 
-describe('IntensityPopout', () => {
-  const base = { shuffleIntensity: 0.5, setShuffleIntensity: vi.fn(), reduceFlash: false, setReduceFlash: vi.fn() };
-
-  it('offers one Intensity slider (Intense on the left, Calm on the right) with Fine-tune closed', () => {
-    const html = renderToStaticMarkup(createElement(IntensityPopout, base));
-    expect(html).toContain('aria-label="Intensity"');
-    expect(html).toMatch(/value="50"/);
-    expect(html).toContain('Lively');
-    expect(html).toMatch(/aria-expanded="false"/);
-    expect(html).not.toContain('aria-label="Motion"');
-    const wild = renderToStaticMarkup(createElement(IntensityPopout, { ...base, shuffleIntensity: 0.9, reduceFlash: true }));
-    expect(wild).toContain('Intense');
-    expect(wild).toContain('held back while Reduce flashing is on');
+describe('Auto Shuffle: what stays', () => {
+  it('has the parts to keep while shuffling', () => {
+    const html = renderToStaticMarkup(createElement(AutoShufflePopout, {
+      isAutoShuffleOn: false, setIsAutoShuffleOn: vi.fn(), autoShuffleIntervalSec: 7, setAutoShuffleIntervalSec: vi.fn(), autoShuffleScope: 'all', setAutoShuffleScope: vi.fn(),
+    }));
+    expect(groupLabels(html, 'Keep while shuffling')).toEqual(LOOK_PARTS.map(p => p.label));
   });
+});
 
-  it('splits one intensity into shuffle and calm', () => {
-    expect(splitIntensity(0.5)).toEqual({ shuffle: 0.5, calm: 0 });
-    expect(splitIntensity(1)).toEqual({ shuffle: 1, calm: 0 });
-    expect(splitIntensity(0)).toEqual({ shuffle: 0, calm: 1 });
-    expect(splitIntensity(0.25).calm).toBeCloseTo(0.5);
-  });
-
-  it('reports Custom once the fine-tune parts no longer match the master', () => {
-    expect(matchesMaster(0.5, { motion: 0, audio: 0, colour: 0 })).toBe(true);
-    expect(matchesMaster(0.25, { motion: 0.5, audio: 0.5, colour: 0.5 })).toBe(true);
-    expect(matchesMaster(0.5, { motion: 0.6, audio: 0, colour: 0 })).toBe(false);
+describe('DeviceSettings', () => {
+  it('keeps the flash switch, which used to be under Intensity', () => {
+    const html = renderToStaticMarkup(createElement(DeviceSettings, { reduceFlash: true, setReduceFlash: vi.fn() }));
+    expect(html).toMatch(/aria-label="Reduce flashing"/);
+    expect(html).toMatch(/aria-label="Smooth mode"/);
   });
 });

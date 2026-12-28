@@ -12,7 +12,7 @@ export type MobileBarProps = ControlRailProps & {
 };
 
 /** What lives behind More: while any of it is open, More is the highlighted button. */
-const MORE_POPOUTS: readonly (PopoverMode | null)[] = ['more', 'autoShuffle', 'intensity', 'refine', 'gestures'];
+const MORE_POPOUTS: readonly (PopoverMode | null)[] = ['more', 'autoShuffle', 'gestures'];
 
 /** The phone's bottom bar: six labelled buttons across the full width. Everything the desktop rail has beyond these is
  *  in More, or behind the capture button over the picture. */

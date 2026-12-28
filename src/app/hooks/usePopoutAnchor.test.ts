@@ -37,17 +37,17 @@ describe('usePopoutAnchor', () => {
     hook.unmount();
   });
 
-  it('Shuffle intensity is its own popout, level with its button, and swaps with Auto Shuffle', () => {
+  it('Auto Shuffle opens level with its button, and swaps with Save & share', () => {
     const { hook } = setup();
     const trigger = document.createElement('button');
     trigger.getBoundingClientRect = () => ({ top: 120, bottom: 150 }) as DOMRect;
-    hook.act(() => hook.current.openIntensityPopover(trigger));
-    expect(hook.current.popoverMode).toBe('intensity');
-    expect(hook.current.autoShufflePopoverAnchor).toMatchObject({ top: 120, left: 60 });
-    hook.act(() => hook.current.openAutoShufflePopover());
+    hook.act(() => hook.current.openAutoShufflePopover(trigger));
     expect(hook.current.popoverMode).toBe('autoShuffle');
-    hook.act(() => hook.current.openIntensityPopover(trigger));
-    hook.act(() => hook.current.openIntensityPopover(trigger));
+    expect(hook.current.autoShufflePopoverAnchor).toMatchObject({ top: 120, left: 60 });
+    hook.act(() => hook.current.openExportPopover());
+    expect(hook.current.popoverMode).toBe('export');
+    hook.act(() => hook.current.openAutoShufflePopover(trigger));
+    hook.act(() => hook.current.openAutoShufflePopover(trigger));
     expect(hook.current.autoShufflePopoverAnchor).toBeNull();
     hook.unmount();
   });

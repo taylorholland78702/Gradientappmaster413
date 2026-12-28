@@ -1,8 +1,7 @@
 import React, { forwardRef } from 'react';
 import {
-  Shuffle, Infinity as InfinityIcon, Gauge, Camera, Gif, Circle,
+  LockSimple, Shuffle, Infinity as InfinityIcon, Camera, Gif, Circle,
   Gradient, MagicWand, SpeakerHigh, Palette, StackSimple, FloppyDisk, ArrowsOut,
-  Funnel, SquaresFour,
 } from '@phosphor-icons/react';
 import { holdsLabel, useHolds } from '../utils/shuffleHolds';
 
@@ -24,14 +23,10 @@ export interface ControlRailProps {
   autoShufflePopoverAnchor: unknown;
   setAutoShufflePopoverAnchor: (v: null) => void;
   openAutoShufflePopover: (triggerEl?: HTMLElement | null) => void;
-  /** The scene browser: every gradient, effect and look, moving. */
+  /** Presets at full size: every gradient, effect and look, moving. */
   toggleBrowse: () => void;
   isBrowseOpen: boolean;
   toggleTimeline: () => void;
-  openRefinePopover: (triggerEl?: HTMLElement | null) => void;
-  openIntensityPopover: (triggerEl?: HTMLElement | null) => void;
-  // How calm or wild Shuffle runs, 0-1 (shown in the intensity button's tooltip).
-  shuffleIntensity: number;
   openExportPopover: (triggerEl?: HTMLElement | null) => void;
 
   // Export
@@ -97,7 +92,7 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
   const {
     onWordmarkClick,
     handleWavClick, isWavPressed, isAutoShuffleOn, isNewPresetPending,
-    autoShuffleIntervalSec, formatAutoShuffleInterval, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, openAutoShufflePopover, openExportPopover, openIntensityPopover, openRefinePopover, toggleBrowse, isBrowseOpen, shuffleIntensity,
+    autoShuffleIntervalSec, formatAutoShuffleInterval, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, openAutoShufflePopover, openExportPopover, isBrowseOpen,
     exportAsPNG, toggleGifRecording, toggleFullscreenMode, isFinalizingGif, isRecordingGif,
     activeTab, setActiveTab, isMicActive, liveSubBassLevel, liveBassLevel, liveMidsLevel, liveTrebleLevel, audioEnergy,
     isRecording, isEncoding, encodingProgress, recordVideo,
@@ -176,36 +171,21 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
         <Shuffle weight="regular" className={iconCls} />
       </button>
       <button
-        onClick={(e) => openRefinePopover(e.currentTarget)}
-        className={`${railBtnBase} ${holds.size ? 'bg-wav-active text-white' : 'text-white hover:bg-wav-hover'}`}
-        title={holds.size ? `Refine: Shuffle keeps ${holdsLabel(holds)}` : 'Refine: choose what Shuffle keeps'}
-        aria-label={holds.size ? `Refine (keeping ${holdsLabel(holds)})` : 'Refine'}
-      >
-        <Funnel weight="regular" className={iconCls} />
-      </button>
-      <button
         onClick={(e) => openAutoShufflePopover(e.currentTarget)}
-        className={`${railBtnBase} ${isAutoShuffleOn ? 'bg-wav-active text-white' : 'text-white hover:bg-wav-hover'} ${isNewPresetPending ? 'opacity-40 pointer-events-none' : ''}`}
-        title={`Auto Shuffle — remix every ${formatAutoShuffleInterval(autoShuffleIntervalSec)} (⌥⇧W)`}
+        className={`${railBtnBase} relative ${isAutoShuffleOn ? 'bg-wav-active text-white' : 'text-white hover:bg-wav-hover'} ${isNewPresetPending ? 'opacity-40 pointer-events-none' : ''}`}
+        title={`Auto Shuffle — remix every ${formatAutoShuffleInterval(autoShuffleIntervalSec)} (⌥⇧W)${holds.size ? `. Keeping ${holdsLabel(holds)}` : ', and what Shuffle keeps'}`}
         aria-label="Auto Shuffle settings"
         aria-pressed={isAutoShuffleOn}
         disabled={isNewPresetPending}
       >
         <InfinityIcon weight="regular" className={iconCls} />
-      </button>
-      <button
-        onClick={(e) => openIntensityPopover(e.currentTarget)}
-        className={`${railBtnBase} text-white hover:bg-wav-hover`}
-        title="Intensity — from Calm to Intense"
-        aria-label="Intensity"
-      >
-        <Gauge weight="regular" className={iconCls} />
+        {holds.size > 0 && <LockSimple aria-hidden="true" weight="fill" className="absolute top-0.5 right-0.5 w-2 h-2" />}
       </button>
 
       <RailSep />
 
-      <button onClick={toggleBrowse} aria-pressed={isBrowseOpen} title="Browse every scene (B)" aria-label="Browse" className={`${railBtnBase} ${isBrowseOpen ? 'bg-wav-active text-white' : 'text-white hover:bg-wav-hover'}`}>
-        <SquaresFour weight="regular" className={iconCls} />
+      <button onClick={() => setActiveTab(activeTab === 'presets' ? null : 'presets')} title="Presets: scenes, saved looks and blends (P)" aria-label="Presets tab" className={`${railBtnBase} ${activeTab === 'presets' || isBrowseOpen ? 'bg-wav-active text-white' : 'text-white hover:bg-wav-hover'}`}>
+        <FloppyDisk weight="regular" className={iconCls} />
       </button>
       <button onClick={() => setActiveTab(activeTab === 'gradients' ? null : 'gradients')} title="Gradient (G)" aria-label="Gradient tab" className={tabBtnClass('gradients')}>
         <Gradient weight="regular" className={iconCls} />
@@ -231,9 +211,6 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
       </button>
       <button onClick={() => setActiveTab(activeTab === 'color' ? null : 'color')} title="Color (C)" aria-label="Color tab" className={tabBtnClass('color')}>
         <Palette weight="regular" className={iconCls} />
-      </button>
-      <button onClick={() => setActiveTab(activeTab === 'presets' ? null : 'presets')} title="Presets (P)" aria-label="Presets tab" className={tabBtnClass('presets')}>
-        <FloppyDisk weight="regular" className={iconCls} />
       </button>
 
       <RailSep />

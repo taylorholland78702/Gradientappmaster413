@@ -139,13 +139,11 @@ export function eqReactor(band: string): Reactor | null {
   reactors.set(band, { r, used: performance.now() });
   return r;
 }
-/** Calm turns every reaction to sound down; the draw sets it each frame. */
-export const eqCalm = { amount: 1 };
 // The output window hears nothing itself: the main window sends it what each reaction is doing.
 let sent: Record<string, number> | null = null;
 export const eqReceive = (values: Record<string, number>): void => { sent = values; };
 export const eqSend = (): Record<string, number> => Object.fromEntries([...reactors].map(([band, e]) => [band, e.r.out]));
-export const eqValue = (band: string): number => (sent ? sent[band] ?? 0 : eqReactor(band)?.out ?? 0) * eqCalm.amount;
+export const eqValue = (band: string): number => (sent ? sent[band] ?? 0 : eqReactor(band)?.out ?? 0);
 
 /** Called for every frame while sound is arriving. */
 export function eqHear(bytes: ArrayLike<number>, sampleRate: number, dt: number): void {
