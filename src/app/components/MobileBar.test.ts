@@ -1,7 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { CaptureButton, MobileBar, type MobileBarProps } from './MobileBar';
+import { MobileBar, type MobileBarProps } from './MobileBar';
 import { MorePopout } from './MorePopout';
 import { ExportPopout } from './ExportPopout';
 
@@ -12,45 +12,36 @@ const bar = (over: Partial<MobileBarProps> = {}) => renderToStaticMarkup(createE
 } as MobileBarProps));
 const pressed = (html: string) => [...html.matchAll(/<button[^>]*aria-label="([^"]+)"[^>]*aria-pressed="true"/g)].map(m => m[1]);
 
+const labels = (html: string) => [...html.matchAll(/<span class="text-\[9px\][^"]*">([^<]+)</g)].map(m => m[1]);
+
 describe('MobileBar', () => {
-  it('is six labelled buttons', () => {
+  it('has the same places as desktop, with Shuffle in the middle', () => {
     const html = bar();
-    expect([...html.matchAll(/<span class="text-\[9px\][^"]*">([^<]+)</g)].map(m => m[1])).toEqual(['Shuffle', 'Gradient', 'Effects', 'Color', 'Audio', 'More']);
+    expect(labels(html)).toEqual(['Presets', 'Look', 'Audio', 'Save']);
+    expect([...html.matchAll(/<button[^>]*aria-label="([^"]+)"/g)].map(m => m[1])).toEqual(['Presets tab', 'Look tab', 'Shuffle to a new look', 'Audio tab', 'Save or record']);
     expect(pressed(html)).toEqual([]);
   });
-  it('highlights the open tab, and More for everything behind it', () => {
-    expect(pressed(bar({ activeTab: 'effects' }))).toEqual(['Effects tab']);
-    for (const over of [{ activeTab: 'presets' }, { isAboutOpen: true }, { openPopout: 'more' }, { openPopout: 'autoShuffle' }, { openPopout: 'gestures' }] as Partial<MobileBarProps>[]) expect(pressed(bar(over))).toEqual(['More']);
-    expect(pressed(bar({ openPopout: 'export' }))).toEqual([]);
+  it('highlights the open place, and Look for each of its parts', () => {
+    for (const activeTab of ['gradients', 'color', 'effects', 'layers'] as const) expect(pressed(bar({ activeTab }))).toEqual(['Look tab']);
+    expect(pressed(bar({ activeTab: 'presets' }))).toEqual(['Presets tab']);
+    expect(pressed(bar({ openPopout: 'export' }))).toEqual(['Save or record']);
+    expect(pressed(bar({ openPopout: 'more' }))).toEqual([]);
   });
   it('says when Auto Shuffle is on', () => {
-    expect(bar({ isAutoShuffleOn: true })).toContain('More (Auto Shuffle is on)');
+    expect(bar({ isAutoShuffleOn: true })).toContain('Shuffle to a new look (Auto Shuffle is on)');
   });
-});
-
-describe('CaptureButton', () => {
-  const props = { isRecording: false, isEncoding: false, encodingProgress: 0, isRecordingGif: false, isFinalizingGif: false };
-  const press = (over: Partial<typeof props>) => {
-    const recordVideo = vi.fn(), toggleGifRecording = vi.fn(), openExportPopover = vi.fn();
-    const el = CaptureButton({ ...props, ...over, recordVideo, toggleGifRecording, openExportPopover });
-    el.props.onClick({ currentTarget: null });
-    return [recordVideo, toggleGifRecording, openExportPopover].map(f => f.mock.calls.length);
-  };
-  it('opens Save & share, or stops whatever is recording', () => {
-    expect(press({})).toEqual([0, 0, 1]);
-    expect(press({ isRecording: true })).toEqual([1, 0, 0]);
-    expect(press({ isRecordingGif: true })).toEqual([0, 1, 0]);
-  });
-  it('shows encoding progress and cannot be pressed meanwhile', () => {
-    const html = renderToStaticMarkup(createElement(CaptureButton, { ...props, isEncoding: true, encodingProgress: 42, recordVideo: noop, toggleGifRecording: noop, openExportPopover: noop }));
+  it('turns Save into Stop while recording, and shows encoding progress', () => {
+    expect(bar({ isRecording: true })).toContain('aria-label="Stop recording"');
+    expect(labels(bar({ isRecordingGif: true }))).toContain('Stop');
+    const html = bar({ isEncoding: true, encodingProgress: 42 });
     expect(html).toContain('42%');
     expect(html).toContain('disabled');
   });
 });
 
-it('More lists the seven things that are not on the bar', () => {
-  const html = renderToStaticMarkup(createElement(MorePopout, { pickRecentLook: () => {}, openLayers: () => {}, openTimeline: () => {}, openPresets: noop, openAutoShuffle: noop, toggleFullscreen: noop, openGestures: noop, openAbout: noop, isAutoShuffleOn: true, autoShuffleIntervalSec: 10 }));
-  expect([...html.matchAll(/font-semibold[^>]*>([^<]+)</g)].map(m => m[1])).toEqual(['Presets', 'Song timeline', 'Layers', 'Auto Shuffle', 'Fullscreen', 'Gestures', 'About wāv']);
+it('the wāv mark lists the four things that are not on the bar', () => {
+  const html = renderToStaticMarkup(createElement(MorePopout, { pickRecentLook: () => {}, openAutoShuffle: noop, toggleFullscreen: noop, openGestures: noop, openAbout: noop, isAutoShuffleOn: true, autoShuffleIntervalSec: 10 }));
+  expect([...html.matchAll(/font-semibold[^>]*>([^<]+)</g)].map(m => m[1])).toEqual(['Auto Shuffle', 'Fullscreen', 'Gestures', 'About wāv']);
 });
 
 it('a video or a GIF can be started from Save & share, on a phone and on desktop', () => {

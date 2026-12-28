@@ -59,6 +59,8 @@ export interface PicturePickerProps {
   onPick: (id: string) => void;
   /** Leaves the grid for the settings; absent when they are already on screen. */
   onAdjust?: () => void;
+  /** Something more at the bottom of the full grid. */
+  footer?: React.ReactNode;
   /** Said of an item that can't be picked now; nothing for one that can. */
   blockedReason?: (id: string) => string | undefined;
   /** A small number on the picture. */
@@ -71,7 +73,7 @@ export interface PicturePickerProps {
 
 /** Choosing something on a phone by its picture. Below full height it is one sideways row for the chosen group, under the
  *  settings; at full height it is every group in a grid, and the group names jump to their part of it. */
-export function PicturePicker({ groupsLabel, groups, sheet, labelOf, active, isFull, onPick, onAdjust, blockedReason, badgeOf, iconOf, back }: PicturePickerProps) {
+export function PicturePicker({ groupsLabel, groups, sheet, labelOf, active, isFull, onPick, onAdjust, footer, blockedReason, badgeOf, iconOf, back }: PicturePickerProps) {
   const groupOf = (id: string) => groups.find(g => g.items.includes(id))?.id;
   const rootRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
@@ -164,9 +166,10 @@ export function PicturePicker({ groupsLabel, groups, sheet, labelOf, active, isF
             </section>
           ))}
         </div>
-        {onAdjust && active.length > 0 && (
+        {onAdjust && (active.length > 0 || footer) && (
           <div className="sticky bottom-0 z-10 flex items-center justify-between gap-2 pl-3 bg-wav-surface border-t border-wav-line-strong">
-            <span className="min-w-0 truncate text-[12px] text-white"><b>{labelOf(last)}{active.length > 1 ? ` + ${active.length - 1}` : ''}</b> is on</span>
+            <span className="flex-1 min-w-0 truncate text-[12px] text-white">{active.length ? <><b>{labelOf(last)}{active.length > 1 ? ` + ${active.length - 1}` : ''}</b> is on</> : 'Nothing is on'}</span>
+            {footer}
             <button type="button" onClick={onAdjust} className="shrink-0 h-11 px-5 bg-white text-black text-[12px] font-bold">Adjust</button>
           </div>
         )}

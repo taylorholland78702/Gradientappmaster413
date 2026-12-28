@@ -66,7 +66,7 @@ export function AboutPanel({
           <div className="flex flex-col gap-3">
             <p className="font-semibold text-white">{isMobile ? 'Bottom bar' : 'Rail'}</p>
             {isMobile
-              ? <p>Presets, Layers, Auto Shuffle, Fullscreen and Gestures are under <strong>More</strong>. The round camera button over the picture saves images and records video and GIFs; while it records, it is the stop button.</p>
+              ? <p>Shuffle is the white button in the middle. Look has the gradient, its color, effects and layers. Save makes images, videos and GIFs; while it records, it is the stop button. The <strong>wāv</strong> mark at the top has recent looks, Auto Shuffle, Fullscreen and Gestures.</p>
               : <p>Shuffle is over the picture. The camera button saves images and records video and GIFs; while it records, it is the stop button. Click the <strong>wāv</strong> mark for this About screen.</p>}
           </div>
 

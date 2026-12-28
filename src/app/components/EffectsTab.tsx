@@ -34,8 +34,6 @@ export interface EffectsTabProps {
   isPicking?: boolean;
   /** Phones: the pinned area under the panel title that the active effect's settings are shown in. */
   settingsSlot?: HTMLElement | null;
-  /** Phones: the left of the panel's title bar, for Multi. */
-  headerSlot?: HTMLElement | null;
   /** Phones: the panel is at full height, so the pictures are a grid; upright, that leaves no room for the settings. */
   isPickerFull?: boolean;
   isSettingsHidden?: boolean;
@@ -373,7 +371,7 @@ export interface EffectsTabProps {
 
 const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
   const {
-    isMobile, isPicking, settingsSlot, headerSlot, isPickerFull = false, isSettingsHidden = false, onAdjust,
+    isMobile, isPicking, settingsSlot, isPickerFull = false, isSettingsHidden = false, onAdjust,
     effectAreas, setEffectAreas, paintArea, showBreakdown, gradientColors,
     activeEffects, setActiveEffects, isMultiFxMode, setIsMultiFxMode, collapsedEffects, toggleEffectCollapsed,
     kaleidoscopeSegments, setKaleidoscopeSegments, kaleidoscopeRotateSpeed, setKaleidoscopeRotateSpeed,
@@ -468,6 +466,9 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
     if (!next && activeEffects.length > 1) setActiveEffects([activeEffects[0]]);
   };
 
+  const multiButton = (
+    <button type="button" onClick={toggleMulti} aria-pressed={isMultiFxMode} title="Stack more than one effect" className={`h-11 px-3 text-[12px] font-semibold ${isMultiFxMode ? 'wav-on' : 'text-white'}`}>Multi</button>
+  );
   const pictures = {
     groups: EFFECT_GROUPS, sheet: EFFECT_SHEET, labelOf: (id: string) => EFFECT_LABELS[id as EffectType], active: activeEffects, onPick: (id: string) => pickEffect(id as EffectType),
     blockedReason: (id: string) => (wouldExceedBudget(id as EffectType) ? 'Effect stack is at its performance budget: remove one to add another' : undefined),
@@ -478,13 +479,10 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
   return (
     <>
         {isMobile && (<>
-          {headerSlot && createPortal(<>
-            <button type="button" onClick={toggleMulti} aria-pressed={isMultiFxMode} title="Stack more than one effect" className={`h-11 px-3 text-[11px] font-semibold ${isMultiFxMode ? 'wav-on' : 'bg-wav-hover text-white'}`}>Multi</button>
-          </>, headerSlot)}
           <PicturePicker
-            groupsLabel="Effect groups" isFull={isPickerFull} onAdjust={isSettingsHidden ? onAdjust : undefined} {...pictures}
+            groupsLabel="Effect groups" isFull={isPickerFull} onAdjust={isSettingsHidden ? onAdjust : undefined} footer={multiButton} {...pictures}
           />
-          {!isSettingsHidden && settingsSlot && activeEffects.length === 0 && createPortal(<p className="px-3 py-3 text-[12px] text-wav-text-2">No effect is on. Tap a picture to add one.</p>, settingsSlot)}
+          {!isSettingsHidden && settingsSlot && activeEffects.length === 0 && createPortal(<div className="flex items-center justify-between gap-2 pl-3 pr-2 py-1 text-[12px] text-wav-text-2"><p>No effect is on. Tap a picture to add one.</p>{multiButton}</div>, settingsSlot)}
         </>)}
         {!isMobile && isPicking && (<>
           <div className="w-full px-1.5 pt-1.5 flex gap-1">
@@ -503,7 +501,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
             {isMobile && (
               <div className="flex items-center justify-between">
                 <span className="text-[10px] text-white font-bold">{isMulti ? `${activeEffects.length} effects` : EFFECT_LABELS[activeEffects[0]]}</span>
-                <button onClick={() => setActiveEffects([])} aria-label={isMulti ? 'Remove all effects' : `Remove ${EFFECT_LABELS[activeEffects[0]]}`} className="wav-choice text-[10px] text-wav-text-2 hover:text-white">{isMulti ? 'Remove all' : 'Remove'}</button>
+                <div className="flex items-center gap-3">{multiButton}<button onClick={() => setActiveEffects([])} aria-label={isMulti ? 'Remove all effects' : `Remove ${EFFECT_LABELS[activeEffects[0]]}`} className="wav-choice text-[10px] text-wav-text-2 hover:text-white">{isMulti ? 'Remove all' : 'Remove'}</button></div>
               </div>
             )}
             {isMulti && (

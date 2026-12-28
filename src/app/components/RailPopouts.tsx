@@ -1,5 +1,5 @@
 import type { ComponentProps, RefObject } from 'react';
-import { Camera, DotsThree, HandSwipeLeft, Infinity as InfinityIcon } from '@phosphor-icons/react';
+import { Camera, HandSwipeLeft, Infinity as InfinityIcon } from '@phosphor-icons/react';
 import { PopoverPortal, type PopoverAnchor } from './PopoverPortal';
 import { ExportPopout } from './ExportPopout';
 import { AutoShufflePopout } from './AutoShufflePopout';
@@ -35,8 +35,8 @@ export function RailPopouts({ mode, anchor, popoverRef, isMobile, setAnchor, exp
       body: <AutoShufflePopout {...autoShuffleProps} />,
     },
     more: {
-      title: 'More',
-      icon: <DotsThree weight="bold" className={iconCls} />,
+      title: 'wāv',
+      icon: null,
       body: <MorePopout {...moreProps} />,
     },
     gestures: {

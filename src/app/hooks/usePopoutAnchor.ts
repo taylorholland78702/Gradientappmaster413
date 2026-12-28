@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MutableRefObject, type SetStateAction } from 'react';
 import { POPOVER_SCALE } from '../constants/autoShuffle';
 
-/** 'more' and 'gestures' are the phone's: More holds what isn't on the bottom bar. */
+/** 'more' and 'gestures' are the phone's: the wāv mark opens 'more', which has what isn't on the bottom bar. */
 export type PopoverMode = 'autoShuffle' | 'export' | 'more' | 'gestures';
 
 type TabId = 'gradients' | 'effects' | 'layers' | 'audio' | 'color' | 'presets';

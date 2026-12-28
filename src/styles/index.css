@@ -523,8 +523,6 @@ input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 2px var(
   .wav-sheet:has(.wav-sheet-settings:not(:empty)) > :first-child { grid-column: 1 / -1; }
   .wav-sheet .wav-sheet-settings { max-height: calc(var(--sheet-h) - 44px) !important; border-bottom: 0; }
 }
-/* A full panel leaves too little artwork for the round camera button, unless it is the stop button. */
-.wav-sheet[data-sheet-size="full"] ~ .wav-capture-idle { display: none; }
 /* While a slider is moved, only its row stays, on the solid panel color so its name and number read over any pattern. */
 .wav-sheet[data-sliding], .wav-sheet[data-sliding] * { visibility: hidden; }
 .wav-sheet [data-sliding-row], .wav-sheet [data-sliding-row] * { visibility: visible; }
