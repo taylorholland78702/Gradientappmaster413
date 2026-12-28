@@ -117,6 +117,7 @@ void WavEditor::timerCallback()
     auto* frame = new juce::DynamicObject();
     frame->setProperty ("pcm", juce::Base64::toBase64 (samples.getData(), samples.getSize()));
     frame->setProperty ("rate", processor.feed.getRate());
+    frame->setProperty ("peaks", juce::Array<juce::var> { processor.feed.takePeak (0), processor.feed.takePeak (1) });
     frame->setProperty ("bpm", time.bpm);
     frame->setProperty ("playing", time.isPlaying);
     frame->setProperty ("ppq", time.ppq);

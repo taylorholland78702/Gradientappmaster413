@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appAddress, base64Pieces, decodeSamples, editedPart, IS_PLUGIN, tempoAt } from './pluginHost';
+import { appAddress, base64Pieces, decodeSamples, editedPart, IS_PLUGIN, splitSides, tempoAt } from './pluginHost';
 import { HostAnalyser } from './hostAnalyser';
 
 const tone = (hz: number, n: number, rate = 48000, amp = 0.5) => Float32Array.from({ length: n }, (_, i) => amp * Math.sin((2 * Math.PI * hz * i) / rate));
@@ -11,6 +11,9 @@ describe('pluginHost', () => {
   });
   it('reads 16-bit little-endian samples', () => {
     expect([...decodeSamples(btoa(String.fromCharCode(0, 0, 0, 0x40, 0, 0x80, 0xff, 0x7f)))]).toEqual([0, 0.5, -1, 32767 / 32768]);
+  });
+  it('takes the two sides apart', () => {
+    expect(splitSides(new Float32Array([1, 0, 0.5, -0.5])).map(s => [...s])).toEqual([[1, 0.5], [0, -0.5], [0.5, 0]]);
   });
   it('carries the song position forward, and gives none when it is stopped or no longer reported', () => {
     const t = { bpm: 120, playing: true, ppq: 9, bar: 8, perBar: 4, at: 1000 };

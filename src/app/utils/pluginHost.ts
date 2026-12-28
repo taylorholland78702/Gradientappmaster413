@@ -2,6 +2,7 @@
 // through window.__JUCE__. The track's sound, the song's tempo and the saved look arrive here; edits and exported files go back.
 // On the web none of this does anything.
 import { HostAnalyser } from './hostAnalyser';
+import { meter } from './loudness';
 import { onMacroMoved, setMacrosFromHost } from './macros';
 
 interface Backend {
@@ -49,10 +50,23 @@ export function decodeSamples(b64: string): Float32Array {
   return out;
 }
 
+/** Left and right taken in turns, and the two together. */
+export function splitSides(both: Float32Array): [Float32Array, Float32Array, Float32Array] {
+  const n = both.length >> 1, left = new Float32Array(n), right = new Float32Array(n), mono = new Float32Array(n);
+  for (let i = 0; i < n; i++) { left[i] = both[i * 2]; right[i] = both[i * 2 + 1]; mono[i] = (left[i] + right[i]) / 2; }
+  return [left, right, mono];
+}
+
+let heardAt = 0;
 const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 backend?.addEventListener('wavFrame', (payload) => {
   const p = payload as Record<string, unknown>, now = performance.now();
-  if (typeof p.pcm === 'string' && p.pcm) hostAnalyser.write(decodeSamples(p.pcm), num(p.rate) || 48000, now);
+  if (typeof p.pcm === 'string' && p.pcm) {
+    const [left, right, mono] = splitSides(decodeSamples(p.pcm)), rate = num(p.rate) || 48000;
+    hostAnalyser.write(mono, rate, now);
+    meter.push(left, right, rate, Array.isArray(p.peaks) ? p.peaks.map(num) : undefined);
+    heardAt = now;
+  } else if (now - heardAt > 200) meter.stop();
   time = { bpm: num(p.bpm), playing: !!p.playing, ppq: num(p.ppq), bar: num(p.bar), perBar: num(p.perBar), at: now };
   setMacrosFromHost(p.macros);
 });
