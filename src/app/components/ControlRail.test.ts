@@ -7,23 +7,21 @@ import { LOOK_PARTS, setHold } from '../utils/shuffleHolds';
 
 const labels = (html: string) => [...html.matchAll(/<button[^>]*aria-label="([^"]+)"/g)].map(m => m[1]);
 const rail = (over = {}) => renderToStaticMarkup(createElement(ControlRail, {
-  activeTab: null, liveSubBassLevel: 0, undoDepth: 0, autoShuffleIntervalSec: 7, formatAutoShuffleInterval: (s: number) => `${s}s`, ...over,
+  activeTab: null, liveSubBassLevel: 0, autoShuffleIntervalSec: 7, formatAutoShuffleInterval: (s: number) => `${s}s`, ...over,
 } as unknown as ControlRailProps));
 afterEach(() => LOOK_PARTS.forEach(p => setHold(p.id, false)));
 
 describe('Desktop has one Shuffle and one Save', () => {
   it('has everything in the rail, Shuffle first and Save after the panels', () => {
-    expect(labels(rail()).slice(1)).toEqual(['Shuffle to a new look', 'Auto Shuffle settings', 'Undo', 'Presets tab', 'Look tab', 'Audio tab', 'Save or record', 'Fullscreen']);
+    expect(labels(rail()).slice(1)).toEqual(['Shuffle to a new look', 'Auto Shuffle settings', 'Presets tab', 'Look tab', 'Audio tab', 'Save or record', 'Fullscreen']);
   });
   it('turns Save into Stop while recording, and shows encoding progress', () => {
     expect(labels(rail({ isRecording: true }))).toContain('Stop recording');
     expect(labels(rail({ isRecordingGif: true }))).toContain('Stop GIF recording');
     expect(rail({ isEncoding: true, encodingProgress: 42 })).toContain('42%');
   });
-  it('shows how often Auto Shuffle runs, and cannot undo with nothing to undo', () => {
+  it('shows how often Auto Shuffle runs', () => {
     expect(rail({ isAutoShuffleOn: true })).toContain('>7s</span>');
-    expect(rail({ undoDepth: -1 })).toMatch(/disabled=""[^>]*aria-label="Undo"/);
-    expect(rail({ undoDepth: 0 })).not.toContain('disabled=""');
   });
 });
 

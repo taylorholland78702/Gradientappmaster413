@@ -1,6 +1,6 @@
 import { IS_PLUGIN } from '../utils/pluginHost';
 import { forwardRef, useRef } from 'react';
-import { ArrowUUpLeft, Camera, Infinity as InfinityIcon, LockSimple, Shuffle, Stop, SpeakerHigh, StackSimple, FloppyDisk, ArrowsOut } from '@phosphor-icons/react';
+import { Camera, Infinity as InfinityIcon, LockSimple, Shuffle, Stop, SpeakerHigh, StackSimple, FloppyDisk, ArrowsOut } from '@phosphor-icons/react';
 import { isLookRow, type LookRow } from '../constants/lookRows';
 import { holdsLabel, useHolds } from '../utils/shuffleHolds';
 
@@ -32,7 +32,7 @@ export interface ControlRailProps {
   isFinalizingGif: boolean;
   isRecordingGif: boolean;
 
-  // Undo has a rail button; Redo is ⌘⇧Z only.
+  // Undo and Redo are ⌘Z and ⌘⇧Z, not rail buttons.
   undoLastChange: () => void;
   redoLastChange: () => void;
   /** The place of the last saved step: -1 when there is nothing to undo. */
@@ -68,12 +68,12 @@ const DESKTOP_RAIL_CONTENT_W = 56;
 const DESKTOP_RAIL_SCALED_W = Math.round(DESKTOP_RAIL_CONTENT_W * DESKTOP_RAIL_SCALE);
 
 /**
- * Desktop's rail, everything together from the top: a new look (Shuffle, Auto Shuffle, Undo), the places to go (Presets, Look,
+ * Desktop's rail, everything together from the top: a new look (Shuffle, Auto Shuffle), the places to go (Presets, Look,
  * Audio), then Save and Fullscreen. Phones have MobileBar.
  */
 export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function ControlRail(props, ref) {
   const {
-    onWordmarkClick, handleWavClick, undoLastChange, undoDepth, isAutoShuffleOn, isNewPresetPending, autoShuffleIntervalSec, formatAutoShuffleInterval,
+    onWordmarkClick, handleWavClick, isAutoShuffleOn, isNewPresetPending, autoShuffleIntervalSec, formatAutoShuffleInterval,
     openAutoShufflePopover, openExportPopover, isBrowseOpen, toggleGifRecording, toggleFullscreenMode, isFinalizingGif, isRecordingGif,
     activeTab, setActiveTab, isMicActive, liveSubBassLevel, liveBassLevel, liveMidsLevel, liveTrebleLevel, audioEnergy,
     isRecording, isEncoding, encodingProgress, recordVideo,
@@ -134,9 +134,6 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
         aria-label="Auto Shuffle settings"
       >
         <InfinityIcon className={iconCls} />{label(isAutoShuffleOn ? every : 'Auto')}
-      </button>
-      <button onClick={undoLastChange} disabled={undoDepth < 0} title="Undo (⌘Z)" aria-label="Undo" className={btn(false)}>
-        <ArrowUUpLeft className={iconCls} />{label('Undo')}
       </button>
       {divider}
 
