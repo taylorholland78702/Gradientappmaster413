@@ -20,6 +20,8 @@ export const MODE_PICTURE_ORDER: Record<string, string[]> = {
   lasers: ['laserfans', 'lasersheets'],
   smoke3d: ['smokecolumn', 'smokeburst'],
   crystals: ['crystalcluster', 'crystalcave'],
+  liquidmetal: ['metalblobs', 'metalsea'],
+  fractals: ['fractalbulb', 'fractalhalls'],
   clouds: ['cloudsunrise', 'cloudstorm'],
   glass: ['glass', 'mercury', 'discs', 'glassdrops', 'pearlblob', 'lenses', 'glassblob', 'bubblering', 'frost', 'glassbricks'],
 };
