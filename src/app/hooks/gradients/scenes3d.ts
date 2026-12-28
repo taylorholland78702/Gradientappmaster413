@@ -1,6 +1,7 @@
 // The 3D scenes: Lasers (Fans, Sheets) and Clouds (Sunrise, Storm). Each is a `shade()` body for drawStyleFieldGL.ts, so it gets the
 // same clock, palette, drag-to-move center, Scale and Swirl as every other styled gradient. y points up in here.
 
+import { FORM_BODIES } from './scenes3dForms';
 import { MATTER_BODIES } from './scenes3dMatter';
 import { VOLUME_NOISE } from './scenes3dNoise';
 
@@ -371,7 +372,7 @@ vec3 cloudColor(vec3 pos, vec3 rd, vec3 L, float thin, float high, float den, fl
         c += gFlash * s.w * fall * (0.55 + 0.9 * (1.0 - min(den, 1.0)));
       }`);
 
-export const SCENE_BODIES = { laserfans: FANS, lasersheets: SHEETS, cloudsunrise: SUNRISE, cloudstorm: STORM, ...MATTER_BODIES };
+export const SCENE_BODIES = { laserfans: FANS, lasersheets: SHEETS, cloudsunrise: SUNRISE, cloudstorm: STORM, ...MATTER_BODIES, ...FORM_BODIES };
 
 /** Scenes that read the noise block, and that are soft enough to be drawn at fewer pixels and enlarged. */
 export const VOLUME_SCENES = new Set<string>(['cloudsunrise', 'cloudstorm', 'smokecolumn', 'smokeburst']);
