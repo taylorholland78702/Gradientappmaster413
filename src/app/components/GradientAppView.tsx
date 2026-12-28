@@ -169,6 +169,7 @@ export function GradientAppView(p: GradientAppViewParams) {
         isMobile={isMobile}
         sheet={sheet}
         onClose={() => controlRailProps.setActiveTab(null)}
+        onOpenRow={controlRailProps.setActiveTab}
         tabProps={{
           ...controlDrawerTabProps, openFullSize: controlRailProps.toggleBrowse,
           combine: { blendProps, openRecord: () => { openOnVideo(); controlRailProps.openExportPopover(); }, makeVariations, pickVariation, isTaking: controlRailProps.isRecording || controlRailProps.isRecordingGif },
