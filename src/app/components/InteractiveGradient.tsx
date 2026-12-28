@@ -533,8 +533,6 @@ export function InteractiveGradient() {
     isAudioEnabled, setIsAudioEnabled,
     audioFile,
     audioFileName,
-    audioFileMetadata,
-    waveformData,
     isAudioReactive, setIsAudioReactive,
     isMicActive,
     micError, setMicError,
@@ -582,7 +580,7 @@ export function InteractiveGradient() {
     audioContextRef,
     streamRef,
     handleFileUpload,
-    loadAudioFile, listenToTrack,
+    loadAudioFile, listenToTrack, isTrackOn,
     startMicVisualization,
     stopMicVisualization,
   } = audio;
@@ -1395,6 +1393,12 @@ export function InteractiveGradient() {
     if (isMobile) { setActiveTab(null); setIsControlsVisible(!isOpening); } else setIsControlsVisible(true);
     setTimelineOpen(isOpening);
   };
+  // A song chosen from the Audio panel brings its timeline with it. On a phone that would cover the panel, so there it waits.
+  const isAudioTabOpen = useRef(false);
+  isAudioTabOpen.current = activeTab === 'audio' && !isMobile;
+  useEffect(() => { if (audioFile && isAudioTabOpen.current) setTimelineOpen(true); }, [audioFile]);
+  const playSong = () => { if (listenToTrack()) void audioRef.current?.play().catch(() => { /* asked again by the next press */ }); };
+  const turnSoundOff = () => { audioRef.current?.pause(); stopMicVisualization(); };
   const timeline = isTimelineOpen && (isMobile || isControlsVisible) ? {
     isMobile, audioRef, listenToTrack, isRecording, isEncoding, startTrackTake: () => { void startTrackTake(); }, stopRecording: toggleVCRRecording,
     gradientType, activeEffects, presets: savedPresets, getCurrentLook: () => buildSnapshot(), takePictureNow: () => takePicture(canvasRef.current) ?? undefined,
@@ -1502,7 +1506,7 @@ export function InteractiveGradient() {
     reactionSmoothing: bassSmoothing,
     bassBeatSync, midsBeatSync, trebleBeatSync,
     liveBassLevel, liveMidsLevel, liveTrebleLevel,
-    audioFileName, waveformData, audioFileMetadata,
+    audioFileName, isTrackOn, audioRef,
     subBassMultiplier, subBassBeatSync, liveSubBassLevel,
     zoomBeatEnabled, shakeBeatEnabled, contrastBeatEnabled, paletteBeatEnabled,
     audioBindings, gradientType, activeEffects,
@@ -1515,7 +1519,7 @@ export function InteractiveGradient() {
     setReactionSmoothing,
     setSubBassMultiplier, setSubBassBeatSync,
     setBassBeatSync, setMidsBeatSync, setTrebleBeatSync,
-    startMicVisualization, stopMicVisualization,
+    startMicVisualization, turnSoundOff, playSong,
     onAudioFileClick: handleAudioFileClick, toggleTimeline,
     setZoomBeatEnabled, setShakeBeatEnabled, setContrastBeatEnabled, setPaletteBeatEnabled,
   };
