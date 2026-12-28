@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { getHolds, holdsLabel, keepParts, LOOK_PARTS, partsOf, RECOLORING_EFFECTS, setHold, type LookPart } from './shuffleHolds';
+import { getHolds, holdsLabel, isSamePart, keepParts, LOOK_PARTS, onlyPart, partsOf, RECOLORING_EFFECTS, setHold, type LookPart } from './shuffleHolds';
 import { EFFECT_IDS } from '../constants/effectRegistry';
 import { SHARE_DEFAULTS_V1 } from '../constants/shareDefaults';
 
@@ -29,6 +29,22 @@ describe('keep while shuffling', () => {
   it('keeps a sound reaction with the setting it drives', () => {
     expect(keepParts(a, b, hold('effects')).audioBindings.map(x => x.param)).toEqual(['bloomRadius', 'fieldScale']);
     expect(keepParts(a, b, hold('gradient')).audioBindings.map(x => x.param)).toEqual(['smokeScale', 'mirrorTileCount']);
+  });
+  it('shuffles one part and leaves the rest, sound included', () => {
+    const sound = { bassMin: 1, audioBindings: a.audioBindings };
+    // gridRows is shared with the Grid effect, so it stays.
+    expect(onlyPart(a, b, 'gradient')).toEqual({ ...a, gradientType: 'angle', targetAngle: 90 });
+    expect(onlyPart(a, b, 'effects')).toEqual({ ...a, activeEffects: ['duotone', 'mirror'], bloomRadius: 30 });
+    expect(onlyPart(a, b, 'effects', hold('colors')).activeEffects).toEqual(['mirror']);
+    expect(onlyPart(a, b, 'effects')).toMatchObject(sound);
+    expect(onlyPart({ ...a, noiseAnimTime: 1 }, { ...b, noiseAnimTime: 2 }, 'gradient').noiseAnimTime).toBe(2);
+  });
+  it('sees a roll that changed nothing', () => {
+    expect(isSamePart(a, { ...a, gridRows: 2 }, 'gradient')).toBe(true);
+    expect(isSamePart(a, b, 'gradient')).toBe(false);
+    expect(isSamePart({ activeEffects: ['x', 'y'] }, { activeEffects: ['y', 'x'] }, 'effects')).toBe(true);
+    expect(isSamePart(a, { activeEffects: [] }, 'effects')).toBe(true);
+    expect(isSamePart(a, b, 'effects')).toBe(false);
   });
   it('knows whose each setting is', () => {
     expect(partsOf('gridRows')).toEqual(['gradient', 'effects']);

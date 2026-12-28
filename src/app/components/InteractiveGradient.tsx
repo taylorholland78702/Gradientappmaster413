@@ -953,7 +953,6 @@ export function InteractiveGradient() {
   // piece of gradient/effect state, since randomization touches everything
   // by design.
   const {
-    shuffleGradientType, randomizeEffects,
     evolveWithFactor: evolveRaw, shuffleAudiovisuals,
   } = useRandomization({
     colorFamilyRef, activeEffects, adjustColorArrayLength, gradientAngle, gradientColors, gradientType, isAudioEnabled, isAudioReactive, isMobile,
@@ -1037,6 +1036,14 @@ export function InteractiveGradient() {
   const { setBlendAmount, setBlendSide } = useLookBlend({ getSnapshot: () => buildSnapshot(), applyCandidate: applyShuffleCandidate, beforeFirst: () => { stopPlaylist(); forgetVariations(); rememberLook(); }, saveCurrentState, animValuesRef, gradientColorsRef, targetColorsRef, gradientAngleRef, targetAngleRef, drawParamsDirtyRef });
   const blendProps = { presets: [...savedPresets, ...presetsWithBuiltIns.filter(l => 'builtin' in l)], setBlendAmount, setBlendSide, savePresetWithName, takePictureNow: () => takePicture(canvasRef.current) ?? undefined };
   const evolveWithFactor = useShuffleQualityGate({ evolve: (factor) => { if (factor >= 1) { setBlendGradient(null); setBlendEffects(NO_WEIGHTS); setEffectAreas(NO_AREAS); } evolveRaw(factor); }, canvasRef, gradientTypeRef, targetColorsRef, getSnapshot: () => buildSnapshot(), applyCandidate: applyShuffleCandidate, undoStackRef, undoIndexRef, setUndoDepth, onLeave: () => rememberLook(), setSpeed: setVcrPlaybackSpeed, getSpeed: () => vcrPlaybackSpeedRef.current });
+
+  // The Shuffle inside each panel: only that part changes.
+  const shuffleOne = {
+    gradients: () => evolveWithFactor(1, 'gradient'),
+    color: shuffleColors,
+    effects: () => evolveWithFactor(1, 'effects'),
+    audio: () => { saveCurrentState(); shuffleAudiovisuals(); },
+  };
 
   // Shuffle click handler — single click = full remix, shared by both the
   // collapsed-cluster button and the expanded panel's tab-row shuffle
@@ -1330,7 +1337,7 @@ export function InteractiveGradient() {
   const showControls = useCallback(() => setIsControlsVisible(true), [setIsControlsVisible]);
   const toggleFullscreenMode = useFullscreenMode({ setIsControlsVisible, isControlsVisible });
 
-  useGlobalHotkeys({ toggleBrowse, toggleTimeline: () => toggleTimeline(), shuffleAudiovisuals, gradientTypeRef, undoLastChange, redoLastChange, shuffleGradientType, randomizeEffects, shuffleColors, setActiveTab, setIsControlsVisible, exportAsPNG: saveWallpaper, resetToDefaults, toggleVCRRecording: startVideoTake, toggleVCRPlayback, setVcrPlaybackSpeed, setRotationDirection, evolveWithFactor, setIsMultiFxMode, isAboutOpen, setIsAboutOpen, activeTab, isControlsVisible, toggleDisplayWindow, setIsAutoShuffleOn, toggleGifRecording, toggleFullscreenMode, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, applyGradientLook, goBack, goForward });
+  useGlobalHotkeys({ toggleBrowse, toggleTimeline: () => toggleTimeline(), shuffleAudiovisuals: shuffleOne.audio, gradientTypeRef, undoLastChange, redoLastChange, shuffleGradientType: shuffleOne.gradients, randomizeEffects: shuffleOne.effects, shuffleColors, setActiveTab, setIsControlsVisible, exportAsPNG: saveWallpaper, resetToDefaults, toggleVCRRecording: startVideoTake, toggleVCRPlayback, setVcrPlaybackSpeed, setRotationDirection, evolveWithFactor, setIsMultiFxMode, isAboutOpen, setIsAboutOpen, activeTab, isControlsVisible, toggleDisplayWindow, setIsAutoShuffleOn, toggleGifRecording, toggleFullscreenMode, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, applyGradientLook, goBack, goForward });
 
   useDrawerTouchScroll({ activeTab, drawerRef, isMobile });
 
@@ -1454,7 +1461,7 @@ export function InteractiveGradient() {
     helixTurns, setHelixTurns, helixTightness, setHelixTightness,
     // Effects (isMobile, gridRows/gridColumns, crtIntensity/crtScanlineSpacing
     // etc. overlap with names above — same variables, harmless to repeat)
-    activeEffects, setActiveEffects, isMultiFxMode, setIsMultiFxMode, collapsedEffects, toggleEffectCollapsed, randomizeEffects,
+    activeEffects, setActiveEffects, isMultiFxMode, setIsMultiFxMode, collapsedEffects, toggleEffectCollapsed,
     kaleidoscopeSegments, setKaleidoscopeSegments, kaleidoscopeRotateSpeed, setKaleidoscopeRotateSpeed,
     asciiSize, setAsciiSize, asciiChars, setAsciiChars, asciiColor, setAsciiColor,
     emojiChars, setEmojiChars, emojiSize, setEmojiSize, emojiRotateSpeed, setEmojiRotateSpeed,
@@ -1573,7 +1580,7 @@ export function InteractiveGradient() {
     aboutDialogRef={aboutDialogRef} activeTab={activeTab} audioFile={audioFile} audioPanelActions={audioPanelActions}
     audioPanelState={audioPanelState} audioRef={audioRef} autoShuffleIntervalSec={autoShuffleIntervalSec} autoShufflePopoverAnchor={autoShufflePopoverAnchor}
     autoShufflePopoverRef={autoShufflePopoverRef} canvasRef={canvasRef} containerRef={containerRef}
-    controlDrawerTabProps={controlDrawerTabProps} controlRailProps={controlRailProps} openMorePopover={openMorePopover} pickRecentLook={pickRecentLook} makeVariations={makeVariations} pickVariation={pickVariation} blendProps={blendProps} openGesturesPopover={openGesturesPopover} copiedKey={copiedKey} copyText={copyText}
+    controlDrawerTabProps={controlDrawerTabProps} shuffleOne={shuffleOne} controlRailProps={controlRailProps} openMorePopover={openMorePopover} pickRecentLook={pickRecentLook} makeVariations={makeVariations} pickVariation={pickVariation} blendProps={blendProps} openGesturesPopover={openGesturesPopover} copiedKey={copiedKey} copyText={copyText}
     currentPlayerUrl={currentPlayerUrl} getHandoffLook={() => ({ colors: gradientColors, stops: paletteStops, gradientType, angle: gradientAngle })} dismissWavHint={dismissWavHint} drawerRef={drawerRef} exportAsPNG={exportAsPNG} saveWallpaper={saveWallpaper}
     exportAspect={exportAspect} exportSize={exportSize} videoSize={videoSize} setVideoSize={setVideoSize} videoTarget={videoTarget} setVideoTarget={setVideoTarget} takeLength={takeLength} setTakeLength={setTakeLength} audioOffset={audioOffset} setAudioOffset={setAudioOffset} fadeIn={fadeIn} setFadeIn={setFadeIn} fadeOut={fadeOut} setFadeOut={setFadeOut} startTrackTake={startTrackTake} hasTrackFile={!!audioFile} audioHasSource={!!audioFile || isMicActive} getAudioAnalyser={() => analyserRef.current} fileInputRef={fileInputRef} handleFileUpload={handleFileUpload}
     handleMouseDown={handleMouseDown} handleMouseMove={handleMouseMove} handleMouseUp={handleMouseUp} handlePhotoFileChange={handlePhotoFileChange}

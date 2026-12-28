@@ -1,6 +1,6 @@
 import { IS_PLUGIN } from '../utils/pluginHost';
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { CaretDown, Equalizer, Plus, Shuffle, X } from '@phosphor-icons/react';
+import { CaretDown, Equalizer, Plus, X } from '@phosphor-icons/react';
 import { AudioSource } from './AudioSource';
 import { findSource, sourcesOf, paramGroups, bindingLabel } from '../constants/modulationTree';
 import { AudioParamPicker } from './AudioParamPicker';
@@ -14,7 +14,6 @@ import { Meters } from './Meters';
 import { setMetersOn, useMetersOn } from '../hooks/useMeters';
 import { MacroControls } from './MacroControls';
 import { useLearn, bindingColor, bindingLabel as sourceName } from './LearnContext';
-import { randomBindings } from '../utils/randomBindings';
 import { firstReaction } from '../utils/firstReaction';
 import { usePitchMode, PITCH_MODES, audioPitch, type PitchMode } from '../utils/audioPitch';
 import { isMoveBand } from '../utils/sliderMoves';
@@ -132,11 +131,6 @@ function Reacting({ gradientType, activeEffects }: { gradientType: string | null
       <div className="flex items-center justify-between gap-1 pb-1">
         <h3 className="text-[11px] text-white font-semibold">What moves</h3>
         <span className="flex">
-          <button
-            type="button" onClick={() => learn.setAll(() => randomBindings(gradientType, activeEffects))}
-            title="Shuffle what moves: starts again with a random set for the gradient and effects that are on" aria-label="Shuffle what moves"
-            className="wav-tap w-7 h-6 flex items-center justify-center text-wav-text-2 hover:text-white hover:bg-wav-hover"
-          ><Shuffle className="w-3.5 h-3.5" /></button>
           <button
             type="button" onClick={() => setAdding(a => !a)} aria-expanded={adding} title="Add a slider by name" aria-label="Add a slider that moves"
             className="wav-tap w-7 h-6 flex items-center justify-center text-wav-text-2 hover:text-white hover:bg-wav-hover"

@@ -7,6 +7,7 @@ import { ALL_PALETTES, closestPalette } from '../utils/closestPalette';
 import type { Layers } from '../utils/layers';
 import { EFFECT_SHEET, GRADIENT_SHEET } from '../constants/pictureSheets';
 import { HoldButton } from './HoldButton';
+import { canShuffleOne, ShuffleOneButton, type ShuffleOne } from './ShuffleOneButton';
 import { pictureStyle } from './PicturePicker';
 import { LOOK_ROWS, type LookRow } from '../constants/lookRows';
 
@@ -32,7 +33,7 @@ export function lookSummary(p: LookSummary): Record<LookRow, string> {
 }
 
 /** Desktop's Look panel: everything on the picture as four rows that stay in sight. The open one's settings are between it and the next. */
-export function LookRows({ open, onOpen, summary, children }: { open: LookRow; onOpen: (row: LookRow) => void; summary: LookSummary; children: React.ReactNode }) {
+export function LookRows({ open, onOpen, shuffleOne, summary, children }: { open: LookRow; onOpen: (row: LookRow) => void; shuffleOne: ShuffleOne; summary: LookSummary; children: React.ReactNode }) {
   const [isFolded, setIsFolded] = useState(false);
   useEffect(() => setIsFolded(false), [open]);
   const { gradientType, getGradientDisplayName, gradientColors, activeEffects, layers } = summary;
@@ -63,7 +64,8 @@ export function LookRows({ open, onOpen, summary, children }: { open: LookRow; o
               </span>
               <CaretDown aria-hidden="true" className={`w-3.5 h-3.5 mr-1 shrink-0 text-wav-text-2 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
             </button>
-            {part ? <HoldButton part={part} className="w-11 shrink-0" /> : <span className="w-11 shrink-0" />}
+            {canShuffleOne(id) && <ShuffleOneButton what={id} shuffleOne={shuffleOne} className="w-9 shrink-0" />}
+            {part ? <HoldButton part={part} className="w-9 shrink-0" /> : <span className="w-[72px] shrink-0" />}
           </div>
           {id === open && <section aria-label={label} hidden={isFolded} className={isFolded ? '' : 'min-h-0 flex flex-col border-b border-wav-line-strong'}>{children}</section>}
         </React.Fragment>

@@ -12,6 +12,7 @@ import { useIsSideways } from '../hooks/useIsSideways';
 import { PICKER_ROW_HEIGHT } from './PicturePicker';
 import { LearnProvider, useLearn, SOURCE_COLORS } from './LearnContext';
 import { HoldButton } from './HoldButton';
+import { canShuffleOne, ShuffleOneButton, type ShuffleOne } from './ShuffleOneButton';
 import { LookRows } from './LookRows';
 import { isLookRow, LOOK_ROWS } from '../constants/lookRows';
 import { choice } from './choice';
@@ -53,6 +54,7 @@ export interface ControlDrawerProps {
   onClose: () => void;
   /** Opens another row of Look. */
   onOpenRow: (tab: TabId) => void;
+  shuffleOne: ShuffleOne;
   // The union of every prop ColorTab/GradientsTab/EffectsTab/PresetsPanel need, passed through
   // unchanged from InteractiveGradient.tsx: each tab takes the names its own Props interface declares
   // and ignores the rest.
@@ -82,7 +84,7 @@ function RecordMoveButton({ isMobile }: { isMobile: boolean }) {
   return (
     <button
       onClick={() => { learn.setOpen(null); learn.setRecording(!on); }} aria-pressed={on} aria-label="Record a slider move" title="Record a slider move: it repeats what you do to it"
-      className={`absolute top-0 h-full flex items-center justify-center ${isMobile ? 'right-11 w-11' : 'right-0 w-10'} ${on ? 'wav-on' : 'text-white hover:bg-wav-hover'}`}
+      className={`absolute top-0 h-full flex items-center justify-center ${isMobile ? 'right-11 w-10' : 'right-0 w-10'} ${on ? 'wav-on' : 'text-white hover:bg-wav-hover'}`}
     ><Record weight={on ? 'fill' : 'regular'} className="w-4 h-4" /></button>
   );
 }
@@ -98,7 +100,7 @@ function RecordMoveButton({ isMobile }: { isMobile: boolean }) {
  * click dismiss and no close button.
  */
 export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(function ControlDrawer(
-  { activeTab, isMobile, sheet, onClose, onOpenRow, tabProps, audioState, audioActions },
+  { activeTab, isMobile, sheet, onClose, onOpenRow, shuffleOne, tabProps, audioState, audioActions },
   forwardedRef
 ) {
   const drawerRef = useRef<HTMLDivElement | null>(null);
@@ -201,21 +203,24 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
           <span className="absolute top-1.5 left-1/2 -translate-x-1/2 w-11 h-1 rounded-full bg-wav-line-strong" />
         </button>
         <div className="absolute left-0 top-0 h-full flex items-center">
-          {part && <HoldButton part={part} className="w-11" />}
+          {canShuffleOne(activeTab) && <ShuffleOneButton what={activeTab} shuffleOne={shuffleOne} className="w-10" />}
+          {/* On the narrowest phones there is only room for one: Auto Shuffle has the same locks. */}
+          {part && <HoldButton part={part} className="w-10 max-[359px]:hidden" />}
         </div>
         {/* Look's four parts are the title. Dragging one still drags the panel, and tapping the open one changes its height. */}
         {isLookRow(activeTab) && (
-          <div role="group" aria-label="Parts of the look" className="absolute left-11 right-[88px] top-0 h-full flex">
+          <div role="group" aria-label="Parts of the look" className="absolute left-10 min-[360px]:left-20 right-[84px] top-0 h-full flex">
             {LOOK_ROWS.map(r => (
               <button
                 key={r.id} type="button" aria-pressed={r.id === activeTab} {...tabHandle(() => { if (r.id === activeTab) handle.onClick(); else onOpenRow(r.id); })}
-                className={`flex-auto px-1 pt-2 text-[13px] touch-none border-b-2 ${r.id === activeTab ? 'text-white font-semibold border-white' : 'text-wav-text-2 border-transparent'}`}
+                className={`flex-auto px-0.5 pt-2 text-[13px] touch-none border-b-2 ${r.id === activeTab ? 'text-white font-semibold border-white' : 'text-wav-text-2 border-transparent'}`}
               >{r.label}</button>
             ))}
           </div>
         )}
         <button onClick={onClose} aria-label="Close panel" className="absolute right-0 top-0 w-11 h-full flex items-center justify-center text-white"><X weight="bold" className="w-4 h-4" /></button>
       </>)}
+      {!isMobile && activeTab === 'audio' && <div className="absolute right-0 top-0 h-full"><ShuffleOneButton what="audio" shuffleOne={shuffleOne} className="w-10" /></div>}
       {part && <RecordMoveButton isMobile={isMobile} />}
     </div>
     <div className="shrink-0 sticky z-10 bg-wav-surface" style={{ top: isMobile ? SHEET_HEADER : 30 * DESKTOP_DRAWER_SCALE }}><RecordBanner />
@@ -261,7 +266,7 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
     if (!isLook) return body;
     const all = activeTab === 'gradients' ? 'All gradients' : activeTab === 'effects' ? 'All effects' : null;
     return (
-      <LookRows open={activeTab} onOpen={onOpenRow} summary={tabProps}>
+      <LookRows open={activeTab} onOpen={onOpenRow} shuffleOne={shuffleOne} summary={tabProps}>
         {all && (
           <div role="group" aria-label={`Settings, or ${all.toLowerCase()}`} className="shrink-0 grid grid-cols-2 gap-1 p-2" style={{ zoom: DESKTOP_DRAWER_SCALE }}>
             <button type="button" aria-pressed={!isPicking} onClick={() => setIsPicking(false)} className={choice(!isPicking, 'font-semibold')}>Adjust</button>
