@@ -110,7 +110,7 @@ export function lookVariations<T extends object>(look: T, holds: Holds, rnd: Rnd
   });
 }
 
-// What the Refine panel shows. `trying` is true for the moment the six are being drawn behind a still copy of the picture: Shuffle,
+// What Presets > Combine shows. `trying` is true for the moment the six are being drawn behind a still copy of the picture: Shuffle,
 // Undo, loading a look and the Live output window wait for it.
 export interface Variation { url: string; data: object }
 interface State { list: Variation[]; picked: number | null; trying: boolean }

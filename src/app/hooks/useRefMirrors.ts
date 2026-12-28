@@ -1,4 +1,3 @@
-import { useCalm, calmMotion } from './useCalm';
 import { useEffect, type MutableRefObject, type SetStateAction } from 'react';
 import type { ColorRGB, GradientType } from '../constants/gradientEffects';
 
@@ -52,9 +51,7 @@ export function useRefMirrors(p: UseRefMirrorsParams) {
   useEffect(() => { animValuesRef.current.gridRotation = gridRotation; }, [gridRotation]);
   useEffect(() => { animValuesRef.current.voronoiAnimTime = voronoiAnimTime; }, [voronoiAnimTime]);
   useEffect(() => { animValuesRef.current.tilingAnimTime = tilingAnimTime; }, [tilingAnimTime]);
-  // Calm slows every clock that runs off the shared playback speed
-  const [calm] = useCalm();
-  useEffect(() => { vcrPlaybackSpeedRef.current = vcrPlaybackSpeed * calmMotion(calm.motion); }, [vcrPlaybackSpeed, calm.motion]);
+  useEffect(() => { vcrPlaybackSpeedRef.current = vcrPlaybackSpeed; }, [vcrPlaybackSpeed]);
   useEffect(() => { isAutoModeRef.current = isAutoMode; }, [isAutoMode]);
   useEffect(() => { rotationDirectionRef.current = rotationDirection; }, [rotationDirection]);
   useEffect(() => { isAutoColorRef.current = isAutoColor; }, [isAutoColor]);

@@ -182,7 +182,6 @@ import { useMasterClock } from '../hooks/useMasterClock';
 import { usePopoutAnchor } from '../hooks/usePopoutAnchor';
 import { useAutoColor } from '../hooks/useAutoColor';
 import { useReduceFlash } from '../hooks/useReduceFlash';
-import { useShuffleIntensity } from '../hooks/useShuffleIntensity';
 import { useBeatEffects } from '../hooks/useBeatEffects';
 import { usePhotoUpload } from '../hooks/usePhotoUpload';
 import { asClipRef } from '../utils/clipStore';
@@ -504,7 +503,6 @@ export function InteractiveGradient() {
 
   // Per-device accessibility setting: mutes the beat reactions that can strobe.
   const [reduceFlash, setReduceFlash] = useReduceFlash();
-  const [shuffleIntensity, setShuffleIntensity] = useShuffleIntensity();
 
   // useAudioReactivity — all audio state, refs, processing loops
   const audio = useAudioReactivity({
@@ -955,7 +953,7 @@ export function InteractiveGradient() {
     shuffleGradientType, randomizeEffects,
     evolveWithFactor: evolveRaw, shuffleAudiovisuals,
   } = useRandomization({
-    shuffleIntensity, colorFamilyRef, activeEffects, adjustColorArrayLength, gradientAngle, gradientColors, gradientType, isAudioEnabled, isAudioReactive, isMobile,
+    colorFamilyRef, activeEffects, adjustColorArrayLength, gradientAngle, gradientColors, gradientType, isAudioEnabled, isAudioReactive, isMobile,
     kaleidoscopeSegments, pixelSize, resolutionMultiplier, setResolutionMultiplier,
     randomColor, randomHexColor, ratedResults, saveCurrentState, setActiveEffects,
     setAngleCenterX, setAngleCenterY, setAngleStartOffset, setAsciiSize, setAsciiColor, setAuroraBandCount, setAuroraBandHeight,
@@ -1034,7 +1032,7 @@ export function InteractiveGradient() {
   };
   const { makeVariations, pickVariation } = useLookVariations({ canvasRef, getSnapshot: () => buildSnapshot(), applyCandidate: applyShuffleCandidate, beforeFirstPick: () => rememberLook(), saveCurrentState });
   const { setBlendAmount, setBlendSide } = useLookBlend({ getSnapshot: () => buildSnapshot(), applyCandidate: applyShuffleCandidate, beforeFirst: () => { stopPlaylist(); forgetVariations(); rememberLook(); }, saveCurrentState, animValuesRef, gradientColorsRef, targetColorsRef, gradientAngleRef, targetAngleRef, drawParamsDirtyRef });
-  const blendProps = { presets: savedPresets, setBlendAmount, setBlendSide, savePresetWithName, takePictureNow: () => takePicture(canvasRef.current) ?? undefined };
+  const blendProps = { presets: [...savedPresets, ...presetsWithBuiltIns.filter(l => 'builtin' in l)], setBlendAmount, setBlendSide, savePresetWithName, takePictureNow: () => takePicture(canvasRef.current) ?? undefined };
   const evolveWithFactor = useShuffleQualityGate({ evolve: (factor) => { if (factor >= 1) { setBlendGradient(null); setBlendEffects(NO_WEIGHTS); setEffectAreas(NO_AREAS); } evolveRaw(factor); }, canvasRef, gradientTypeRef, targetColorsRef, getSnapshot: () => buildSnapshot(), applyCandidate: applyShuffleCandidate, undoStackRef, undoIndexRef, setUndoDepth, onLeave: () => rememberLook(), setSpeed: setVcrPlaybackSpeed, getSpeed: () => vcrPlaybackSpeedRef.current });
 
   // Shuffle click handler — single click = full remix, shared by both the
@@ -1100,7 +1098,7 @@ export function InteractiveGradient() {
   // instead of the popover, confirming it wasn't clipping-adjacent content
   // but a real "present in the layout, absent from the painted/hit-tested
   // page" case — a portal sidesteps the whole ancestor-clipping chain.
-  const { popoverMode, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, autoShufflePopoverRef, openAutoShufflePopover, openExportPopover, openIntensityPopover, openRefinePopover, openMorePopover, openGesturesPopover, openAboutPanel } = usePopoutAnchor({ panelRef, isMobile, activeTab, setActiveTab, setIsAboutOpen });
+  const { popoverMode, autoShufflePopoverAnchor, setAutoShufflePopoverAnchor, autoShufflePopoverRef, openAutoShufflePopover, openExportPopover, openMorePopover, openGesturesPopover, openAboutPanel } = usePopoutAnchor({ panelRef, isMobile, activeTab, setActiveTab, setIsAboutOpen });
   // The scene browser covers the picture and the drawer beside the rail. Any other panel opening, or the controls being hidden, closes it.
   const [isBrowseOpen, setIsBrowseOpen] = useState(false);
   const toggleBrowse = () => {
@@ -1535,9 +1533,6 @@ export function InteractiveGradient() {
     setAutoShufflePopoverAnchor,
     openAutoShufflePopover,
     openExportPopover,
-    openIntensityPopover,
-    openRefinePopover,
-    shuffleIntensity,
     exportAsPNG,
     toggleGifRecording,
     toggleFullscreenMode,
@@ -1577,7 +1572,7 @@ export function InteractiveGradient() {
     handleWheel={handleWheel} hasRevealed={hasRevealed} isAboutOpen={isAboutOpen} isAutoShuffleOn={isAutoShuffleOn}
     isControlsVisible={isControlsVisible} isDisplayLinkCopied={isDisplayLinkCopied} isMobile={isMobile} isRecording={isRecording}
     sheet={sheet} motionDenied={motionDenied} panelRef={panelRef} photoInputRef={photoInputRef}
-    popoverMode={popoverMode} railRect={railRect} savePreview={savePreview} reduceFlash={reduceFlash} setReduceFlash={setReduceFlash} shuffleIntensity={shuffleIntensity} setShuffleIntensity={setShuffleIntensity} loadAudioFile={loadAudioFile} videoResult={videoResult ?? gifResult} clearVideoResult={() => { clearVideoResult(); clearGifResult(); }} setAutoShuffleIntervalSec={setAutoShuffleIntervalSec}
+    popoverMode={popoverMode} railRect={railRect} savePreview={savePreview} reduceFlash={reduceFlash} setReduceFlash={setReduceFlash} loadAudioFile={loadAudioFile} videoResult={videoResult ?? gifResult} clearVideoResult={() => { clearVideoResult(); clearGifResult(); }} setAutoShuffleIntervalSec={setAutoShuffleIntervalSec}
     setAutoShufflePopoverAnchor={setAutoShufflePopoverAnchor} setAutoShuffleScope={setAutoShuffleScope} setExportAspect={setExportAspect} setExportSize={setExportSize}
     setIsAboutOpen={setIsAboutOpen} setIsAutoShuffleOn={setIsAutoShuffleOn} setSavePreview={setSavePreview}
     shakeEnabled={shakeEnabled} shakeWrapperRef={shakeWrapperRef} showWavHint={showWavHint}

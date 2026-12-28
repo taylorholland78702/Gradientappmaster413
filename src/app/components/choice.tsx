@@ -59,8 +59,10 @@ export interface TabOption<T extends string | number> {
  * The one look for every row of tabs and one-click looks in the app: equal-width buttons in a grid, rows of three (a 2x2
  * for four), at the same height as a chip. `value` null means nothing is selected, which is how a row of one-click looks works.
  */
-export function TabGrid<T extends string | number>({ options, value, onChange, ariaLabel }: {
+export function TabGrid<T extends string | number>({ options, value, onChange, ariaLabel, oneRow }: {
   options: TabOption<T>[];
+  /** Short names that fit side by side even in the narrow panel. */
+  oneRow?: boolean;
   value: T | null;
   onChange: (id: T) => void;
   ariaLabel: string;
@@ -68,7 +70,7 @@ export function TabGrid<T extends string | number>({ options, value, onChange, a
   return (
     <div
       className="grid flex-1 min-w-0 gap-1"
-      style={{ gridTemplateColumns: `repeat(${tabColumns(options.length)}, minmax(0, 1fr))` }}
+      style={{ gridTemplateColumns: `repeat(${oneRow ? options.length : tabColumns(options.length)}, minmax(0, 1fr))` }}
       role="group"
       aria-label={ariaLabel}
     >
@@ -79,7 +81,7 @@ export function TabGrid<T extends string | number>({ options, value, onChange, a
           aria-pressed={value === null ? undefined : value === o.id}
           aria-label={o.aria}
           title={o.title}
-          className={choice(value !== null && value === o.id, 'min-w-0 truncate')}
+          className={choice(value !== null && value === o.id, `min-w-0 truncate ${oneRow ? '!px-0' : ''}`)}
         >{o.label}</button>
       ))}
     </div>

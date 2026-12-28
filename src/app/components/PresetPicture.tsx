@@ -1,7 +1,10 @@
 import type { CSSProperties } from 'react';
 import { colorsOf, usePictures } from '../utils/lookPictures';
-import { LOOKS_SHEET } from './LooksGrid';
-import { pictureStyle } from './PicturePicker';
+import lookPictures from '../../assets/look-pictures.webp';
+import { LOOK_PICTURE_COLUMNS, LOOK_PICTURE_ORDER } from '../constants/readyLooks';
+import { pictureStyle, type PictureSheet } from './PicturePicker';
+
+const LOOKS_SHEET: PictureSheet = { url: lookPictures, columns: LOOK_PICTURE_COLUMNS, order: LOOK_PICTURE_ORDER };
 
 /** The small picture in front of a preset's name: the one taken when it was saved, the ready-made look's own, or its colors. */
 export function PresetPicture({ id, data, className }: { id: string; data: unknown; className: string }) {

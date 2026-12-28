@@ -42,6 +42,7 @@ export function BlendPanel({ presets, setBlendSide, setBlendAmount, savePresetWi
   const loops = pace === 'seconds' && (VIDEO_LOOP_LENGTHS as readonly number[]).includes(seconds);
   return (
     <div className="flex flex-col gap-2">
+      <span className="text-[10px] text-wav-text-2">Blend two looks</span>
       <div className="grid grid-cols-2 gap-1" role="group" aria-label="The two looks">
         {(['from', 'to'] as const).map(which => {
           const side = which === 'from' ? from : to;
@@ -89,10 +90,10 @@ export function BlendPanel({ presets, setBlendSide, setBlendAmount, savePresetWi
       </div>
       {both && (
         <button type="button" disabled={saved} onClick={() => { setSaved(true); void savePresetWithName(`${from.name} + ${to.name}`.slice(0, 60)); }} className={`${choice(false, 'w-full font-semibold')} disabled:opacity-50`}>
-          {saved ? 'Saved in Presets' : 'Save this blend'}
+          {saved ? 'Saved' : 'Save this blend'}
         </button>
       )}
-      <p className="text-[10px] text-wav-text-3">{both ? 'Close this panel to see all of it; the slider stays where you left it.' : 'Pick from recent looks, then your presets.'}</p>
+      <p className="text-[10px] text-wav-text-3">{both ? 'The blend stays when you close this panel.' : 'Pick from recent looks and presets, or show any scene and press On screen now.'}</p>
     </div>
   );
 }

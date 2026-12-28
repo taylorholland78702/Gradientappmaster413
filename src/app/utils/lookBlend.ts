@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { BlendEffects, BlendGradient } from './blendLooks';
 
-// The two looks the Refine panel is blending, and how far along the slider is. It outlives the panel, so closing it to see the whole
+// The two looks Presets > Combine is blending, and how far along the slider is. It outlives the panel, so closing it to see the whole
 // picture and coming back carries on from the same place.
 export interface BlendSide { id: string; name: string; data: object; /** A small picture, when there is one. */ url?: string }
 /** How long there and back takes: a number of seconds, or of bars of the music. */

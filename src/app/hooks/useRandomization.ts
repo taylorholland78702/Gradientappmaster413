@@ -24,11 +24,13 @@ import { USE_LEARNED_TASTE, tuneMood } from '../constants/shuffleTaste';
 // What you have kept steers Shuffle only while USE_LEARNED_TASTE is on; otherwise every learned multiplier is 1.
 const learnedWeight = (kind: LearnedKind, id: string) => (USE_LEARNED_TASTE ? shuffleLearning.weight(kind, id) : 1);
 import { varyLook, nudgeHue, lookVariation } from '../utils/shuffleLook';
-import { effectiveShuffleIntensity } from './useShuffleIntensity';
 import { EFFECT_MOD_CATEGORY } from '../constants/effectRegistry';
 import { randomBindings } from '../utils/randomBindings';
 
 import { GRADIENT_MOD_CATEGORY, GLOBAL_CATEGORIES, modCategoriesFor } from '../constants/gradientModCategories';
+
+// How calm (0) or wild (1) every shuffle runs.
+const SHUFFLE_INTENSITY = 0.5;
 export { GRADIENT_MOD_CATEGORY };
 const ASCII_CHARSET_POOL = [' .:-=+*x#%@', ' .oO0@', ' ░▒▓█', ' -~=+^*#&', ' .,;!vlLFE$', ' 01', ' .·•●'];
 
@@ -82,7 +84,7 @@ export type { RandomizationParams };
 
 export function useRandomization(params: RandomizationParams) {
   const {
-    shuffleIntensity, colorFamilyRef, activeEffects, adjustColorArrayLength, gradientAngle, gradientColors, gradientType, isAudioEnabled, isAudioReactive, isMobile,
+    colorFamilyRef, activeEffects, adjustColorArrayLength, gradientAngle, gradientColors, gradientType, isAudioEnabled, isAudioReactive, isMobile,
     kaleidoscopeSegments, pixelSize, resolutionMultiplier, setResolutionMultiplier,
     setFireworksCount, setFireworksParticleCount, setFireworksTrailFade,
     setLightningBoltCount, setLightningJitter, setLightningBranchiness,
@@ -795,7 +797,7 @@ export function useRandomization(params: RandomizationParams) {
     const sparseGradient = isSparseContentGradient(gradientType);
     const pool = sparseGradient ? ALL_EFFECTS.filter(e => !CONTENT_ERASERS.includes(e)) : ALL_EFFECTS;
     // Intensity sets how many effects can stack: a calm shuffle keeps a few, a wild one can pile up to eight.
-    const intensity = effectiveShuffleIntensity(shuffleIntensity);
+    const intensity = SHUFFLE_INTENSITY;
     const maxEffects = sparseGradient ? 2 : Math.max(1, Math.round(1 + 7 * intensity));
     const numEffects = Math.floor(Math.random() * maxEffects) + 1;
     const shuffled = [...pool].sort(() => Math.random() - 0.5);
@@ -812,7 +814,7 @@ export function useRandomization(params: RandomizationParams) {
     // etc.) stayed wherever they last were, so repeated shuffles looked
     // identical apart from which effects were on.
     randomizeUncoveredParams();
-  }, [gradientType, saveCurrentState, randomizeUncoveredParams, setResolutionMultiplier, shuffleIntensity]);
+  }, [gradientType, saveCurrentState, randomizeUncoveredParams, setResolutionMultiplier]);
   // Optional overrides let feelingLucky pass the gradient/effects it JUST
   // picked in this same call — without them, this closes over gradientType/
   // activeEffects from the render that triggered it, which is the state
@@ -824,7 +826,7 @@ export function useRandomization(params: RandomizationParams) {
     const effectiveGradientType = overrideGradientType ?? gradientType;
     const effectiveActiveEffects = overrideEffects ?? activeEffects;
     // Intensity sets how likely the beat reactions (zoom, shake, contrast, palette snap) are to be switched on.
-    const beatChance = 0.1 + 0.8 * effectiveShuffleIntensity(shuffleIntensity);
+    const beatChance = 0.1 + 0.8 * SHUFFLE_INTENSITY;
     setMasterSensitivity(0.1 + Math.random() * 2.9); // 0.1-3
     setSubBassMultiplier(Math.random() * 5);
     setBassMultiplier(Math.random() * 5);
@@ -840,7 +842,7 @@ export function useRandomization(params: RandomizationParams) {
     setPaletteBeatEnabled(Math.random() < beatChance);
 
     setAudioBindings(randomBindings(effectiveGradientType, effectiveActiveEffects as string[]));
-  }, [gradientType, activeEffects, shuffleIntensity]);
+  }, [gradientType, activeEffects]);
   const feelingLucky = useCallback(() => {
     setShowRatingUI(false);
     setTimeout(() => {
@@ -868,7 +870,7 @@ export function useRandomization(params: RandomizationParams) {
     let finalEffects: EffectType[] = activeEffects;
     // The mood of this shuffle: it steers speed, how hard effects hit, how big the shape sliders run and which
     // effects are favoured (constants/shuffleTaste.ts), and it avoids the mood just used.
-    const intensity = effectiveShuffleIntensity(shuffleIntensity);
+    const intensity = SHUFFLE_INTENSITY;
     const picked = chooseMood(shuffleHistory, Math.random, id => learnedWeight('mood', id), intensity);
     shuffleHistory.record('mood', picked.id);
     // The Intensity setting stretches or relaxes the mood (speeds, strength, how many effects stack).
@@ -1153,7 +1155,7 @@ export function useRandomization(params: RandomizationParams) {
     if (audioActive && finalGradientType) shuffleAudiovisuals(finalGradientType, finalEffects);
 
     // (rating UI shown at top of feelingLucky)
-  }, [gradientType, gradientColors, randomColor, FEELING_LUCKY_GRADIENT_TYPES, ALL_EFFECTS, saveCurrentState, ratedResults, isAudioEnabled, isAudioReactive, AUDIO_GRADIENTS, AUDIO_EFFECTS, randomizeUncoveredParams, shuffleAudiovisuals, setResolutionMultiplier, applyLookValues, adjustColorArrayLength, gradientColors, setPaletteStops, setPaletteBias, setPaletteSharp, setStructuralSeed, setFieldShapes, setFieldSwirl, shuffleIntensity]);
+  }, [gradientType, gradientColors, randomColor, FEELING_LUCKY_GRADIENT_TYPES, ALL_EFFECTS, saveCurrentState, ratedResults, isAudioEnabled, isAudioReactive, AUDIO_GRADIENTS, AUDIO_EFFECTS, randomizeUncoveredParams, shuffleAudiovisuals, setResolutionMultiplier, applyLookValues, adjustColorArrayLength, gradientColors, setPaletteStops, setPaletteBias, setPaletteSharp, setStructuralSeed, setFieldShapes, setFieldSwirl]);
   const evolveWithFactor = useCallback((factor: number) => {
     // At full factor, hand off to feelingLucky for true randomness
     if (factor >= 1) { feelingLucky(); return; }

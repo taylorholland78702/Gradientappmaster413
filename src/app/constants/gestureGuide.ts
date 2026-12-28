@@ -15,7 +15,7 @@ export const KEY_GESTURES: [string, string][] = [
   ['→', 'Forward: redo, or a new Shuffle'],
   ['←', 'Back: undo'],
   ['Space', 'Pause / play'],
-  ['B', 'Browse every scene'],
+  ['B', 'Presets: every scene, full size'],
   ['T', 'Song timeline'],
   ['Y', 'Layers: second scene, text, logo'],
   ['H', 'Hide / show the controls'],

@@ -2,6 +2,7 @@ import { Fragment, type RefObject } from 'react';
 import { Eye, EyeSlash, ArrowUUpLeft, ArrowUUpRight, ArrowsClockwise, Shuffle, Gradient, MagicWand, SpeakerHigh, Palette, Camera, Gif, FloppyDisk, Circle, Play, Stop, Rewind, FastForward, ArrowClockwise, ArrowsOut, Infinity as InfinityIcon } from '@phosphor-icons/react';
 import { Kbd } from './Kbd';
 import { InstallRow } from './InstallRow';
+import { DeviceSettings } from './DeviceSettings';
 import { Switch, SwitchTrack } from './Switch';
 import { TOUCH_GESTURES, KEY_GESTURES } from '../constants/gestureGuide';
 import { AUTO_SHUFFLE_MIN_SEC, AUTO_SHUFFLE_MAX_SEC } from '../constants/autoShuffle';
@@ -11,7 +12,7 @@ import { motionSensorsSupported } from '../utils/motionPermission';
 export function AboutPanel({
   isMobile, railRect, dialogRef, onClose,
   isAutoShuffleOn, setIsAutoShuffleOn, autoShuffleIntervalSec, setAutoShuffleIntervalSec,
-  shakeEnabled, tiltEnabled, toggleMotion, motionDenied,
+  shakeEnabled, tiltEnabled, toggleMotion, motionDenied, reduceFlash, setReduceFlash,
 }: {
   isMobile: boolean;
   railRect: { top: number; left: number; right: number; bottom: number; width: number; height: number } | null;
@@ -19,6 +20,7 @@ export function AboutPanel({
   onClose: () => void;
   isAutoShuffleOn: boolean; setIsAutoShuffleOn: (updater: (prev: boolean) => boolean) => void;
   autoShuffleIntervalSec: number; setAutoShuffleIntervalSec: (sec: number) => void;
+  reduceFlash: boolean; setReduceFlash: (on: boolean) => void;
   shakeEnabled: boolean; tiltEnabled: boolean; toggleMotion: (kind: 'shake' | 'tilt') => void; motionDenied: boolean;
 }) {
   return (
@@ -63,10 +65,12 @@ export function AboutPanel({
         </div>
 
         <div className="flex flex-col gap-8 text-sm text-wav-text-2 leading-relaxed mt-8">
+          <DeviceSettings reduceFlash={reduceFlash} setReduceFlash={setReduceFlash} />
+
           <div className="flex flex-col gap-3">
             <p className="font-semibold text-white">{isMobile ? 'Bottom bar' : 'Rail'}</p>
             {isMobile
-              ? <p>Presets, Intensity, Auto Shuffle, Fullscreen and Gestures are under <strong>More</strong>. The round camera button over the picture saves images and records video and GIFs; while it records, it is the stop button.</p>
+              ? <p>Presets, Layers, Auto Shuffle, Fullscreen and Gestures are under <strong>More</strong>. The round camera button over the picture saves images and records video and GIFs; while it records, it is the stop button.</p>
               : <p>Click the <strong>wāv</strong> mark at the top of the rail for this About screen.</p>}
           </div>
 
@@ -131,7 +135,7 @@ export function AboutPanel({
             <p className="flex items-center justify-between gap-2"><span className="flex items-center gap-2"><MagicWand weight="regular" className="w-4 h-4 shrink-0" /> Effects — layer on effects; toggle Multi to stack several at once</span><Kbd label="F" /></p>
             <p className="flex items-center justify-between gap-2"><span className="flex items-center gap-2"><SpeakerHigh weight="regular" className="w-4 h-4 shrink-0" /> Audio — connect a microphone or audio file so the artwork reacts to sound</span><Kbd label="A" /></p>
             <p className="flex items-center justify-between gap-2"><span className="flex items-center gap-2"><Palette weight="regular" className="w-4 h-4 shrink-0" /> Color — pick, generate or extract a color palette</span><Kbd label="C" /></p>
-            <p className="flex items-center justify-between gap-2"><span className="flex items-center gap-2"><FloppyDisk weight="regular" className="w-4 h-4 shrink-0" /> Presets — save the current look by name and reload it anytime</span><Kbd label="P" /></p>
+            <p className="flex items-center justify-between gap-2"><span className="flex items-center gap-2"><FloppyDisk weight="regular" className="w-4 h-4 shrink-0" /> Presets — every scene, your saved looks, blends of two looks, and shows</span><Kbd label="P" /></p>
           </div>
 
           <div className="flex flex-col gap-3">

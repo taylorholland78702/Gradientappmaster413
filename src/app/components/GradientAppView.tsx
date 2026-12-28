@@ -2,7 +2,6 @@ import { openOnVideo } from './ExportPopout';
 import type { BlendPanelProps } from './BlendPanel';
 import type { RecentLook } from '../utils/recentLooks';
 import type { HandoffLook } from '../utils/handoff';
-import { useCalm, calmFilter } from '../hooks/useCalm';
 import { useFitBesidePanel } from '../hooks/useFitBesidePanel';
 import { useKeepAwakeLock } from '../hooks/useKeepAwake';
 import { FlashWarning } from './FlashWarning';
@@ -46,7 +45,7 @@ export interface GradientAppViewParams {
   timeline: Omit<SongTimelineProps, 'left'> | null;
   canvasRef: MutableRefObject<HTMLCanvasElement>;
   containerRef: MutableRefObject<HTMLDivElement>;
-  controlDrawerTabProps: ComponentProps<typeof ControlDrawer>['tabProps'];
+  controlDrawerTabProps: Omit<ComponentProps<typeof ControlDrawer>['tabProps'], 'combine' | 'openFullSize'>;
   controlRailProps: Omit<ComponentProps<typeof ControlRail>, 'ref'>;
   openMorePopover: (triggerEl?: HTMLElement | null) => void;
   pickRecentLook: (look: RecentLook) => void;
@@ -104,8 +103,6 @@ export interface GradientAppViewParams {
   videoResult: VideoResult | null;
   reduceFlash: boolean;
   setReduceFlash: (on: boolean) => void;
-  shuffleIntensity: number;
-  setShuffleIntensity: (v: number) => void;
   loadAudioFile: (file: File) => void;
   clearVideoResult: () => void;
   setAutoShuffleIntervalSec: (sec: number) => void;
@@ -125,9 +122,8 @@ export interface GradientAppViewParams {
 }
 
 export function GradientAppView(p: GradientAppViewParams) {
-  const [calm] = useCalm();
   useKeepAwakeLock();
-  const { saveWallpaper, aboutDialogRef, activeTab, audioFile, audioPanelActions, audioPanelState, audioRef, autoShuffleIntervalSec, autoShufflePopoverAnchor, autoShufflePopoverRef, autoShuffleScope, canvasRef, containerRef, controlDrawerTabProps, controlRailProps, openMorePopover, pickRecentLook, makeVariations, pickVariation, blendProps, openGesturesPopover, copiedKey, copyText, currentPlayerUrl, getHandoffLook, dismissWavHint, drawerRef, exportAsPNG, exportAspect, exportSize, videoSize, setVideoSize, videoTarget, setVideoTarget, takeLength, setTakeLength, audioOffset, setAudioOffset, fadeIn, setFadeIn, fadeOut, setFadeOut, startTrackTake, hasTrackFile, audioHasSource, getAudioAnalyser, fileInputRef, handleFileUpload, handleMouseDown, handleMouseMove, handleMouseUp, handlePhotoFileChange, handleTouchCancel, handleTouchEnd, handleTouchMove, handleTouchStart, handleWheel, hasRevealed, isAboutOpen, isAutoShuffleOn, isControlsVisible, isDisplayLinkCopied, isMobile, isRecording, sheet, motionDenied, panelRef, photoInputRef, popoverMode, railRect, savePreview, videoResult, clearVideoResult, reduceFlash, setReduceFlash, shuffleIntensity, setShuffleIntensity, loadAudioFile, setAutoShuffleIntervalSec, setAutoShufflePopoverAnchor, setAutoShuffleScope, setExportAspect, setExportSize, setIsAboutOpen, setIsAutoShuffleOn, setSavePreview, shakeEnabled, shakeWrapperRef, showWavHint, startVideoTake, tiltEnabled, toggleMotion } = p;
+  const { saveWallpaper, aboutDialogRef, activeTab, audioFile, audioPanelActions, audioPanelState, audioRef, autoShuffleIntervalSec, autoShufflePopoverAnchor, autoShufflePopoverRef, autoShuffleScope, canvasRef, containerRef, controlDrawerTabProps, controlRailProps, openMorePopover, pickRecentLook, makeVariations, pickVariation, blendProps, openGesturesPopover, copiedKey, copyText, currentPlayerUrl, getHandoffLook, dismissWavHint, drawerRef, exportAsPNG, exportAspect, exportSize, videoSize, setVideoSize, videoTarget, setVideoTarget, takeLength, setTakeLength, audioOffset, setAudioOffset, fadeIn, setFadeIn, fadeOut, setFadeOut, startTrackTake, hasTrackFile, audioHasSource, getAudioAnalyser, fileInputRef, handleFileUpload, handleMouseDown, handleMouseMove, handleMouseUp, handlePhotoFileChange, handleTouchCancel, handleTouchEnd, handleTouchMove, handleTouchStart, handleWheel, hasRevealed, isAboutOpen, isAutoShuffleOn, isControlsVisible, isDisplayLinkCopied, isMobile, isRecording, sheet, motionDenied, panelRef, photoInputRef, popoverMode, railRect, savePreview, videoResult, clearVideoResult, reduceFlash, setReduceFlash, loadAudioFile, setAutoShuffleIntervalSec, setAutoShufflePopoverAnchor, setAutoShuffleScope, setExportAspect, setExportSize, setIsAboutOpen, setIsAutoShuffleOn, setSavePreview, shakeEnabled, shakeWrapperRef, showWavHint, startVideoTake, tiltEnabled, toggleMotion } = p;
   // Dropping an audio file anywhere on the page loads it and starts the music.
   const [isDraggingAudio, setIsDraggingAudio] = React.useState(false);
   const dragDepth = React.useRef(0);
@@ -163,7 +159,10 @@ export function GradientAppView(p: GradientAppViewParams) {
         isMobile={isMobile}
         sheet={sheet}
         onClose={() => controlRailProps.setActiveTab(null)}
-        tabProps={controlDrawerTabProps}
+        tabProps={{
+          ...controlDrawerTabProps, openFullSize: controlRailProps.toggleBrowse,
+          combine: { blendProps, openRecord: () => { openOnVideo(); controlRailProps.openExportPopover(); }, makeVariations, pickVariation, isTaking: controlRailProps.isRecording || controlRailProps.isRecordingGif },
+        }}
         audioState={audioPanelState}
         audioActions={audioPanelActions}
       />
@@ -203,7 +202,7 @@ export function GradientAppView(p: GradientAppViewParams) {
           onTouchMove={handleTouchMove}
           onWheel={handleWheel}
           className="w-full h-full"
-          style={{ touchAction: IS_EMBED ? 'auto' : 'none', opacity: hasRevealed ? 1 : 0, transition: 'opacity 900ms ease-out', filter: calmFilter(calm.colour) }}
+          style={{ touchAction: IS_EMBED ? 'auto' : 'none', opacity: hasRevealed ? 1 : 0, transition: 'opacity 900ms ease-out' }}
         />
       </main>
       {!isMobile && isControlsVisible && <div className="relative z-10 flex-shrink-0">{dock}</div>}
@@ -314,18 +313,15 @@ export function GradientAppView(p: GradientAppViewParams) {
         setAnchor={setAutoShufflePopoverAnchor}
         exportProps={{ isRecording: controlRailProps.isRecording, isEncoding: controlRailProps.isEncoding, isRecordingGif: controlRailProps.isRecordingGif, isFinalizingGif: controlRailProps.isFinalizingGif, recordVideo: controlRailProps.recordVideo, toggleGifRecording: controlRailProps.toggleGifRecording, copiedKey, copyText, currentPlayerUrl, getHandoffLook, saveWallpaper, videoSize, setVideoSize, videoTarget, setVideoTarget, takeLength, setTakeLength, audioOffset, setAudioOffset, fadeIn, setFadeIn, fadeOut, setFadeOut, startTrackTake, hasTrackFile, audioHasSource, getAudioAnalyser }}
         autoShuffleProps={{ isAutoShuffleOn, setIsAutoShuffleOn, autoShuffleIntervalSec, setAutoShuffleIntervalSec, autoShuffleScope, setAutoShuffleScope }}
-        intensityProps={{ shuffleIntensity, setShuffleIntensity, reduceFlash, setReduceFlash }}
-        refineProps={{ blendProps, openRecord: () => { openOnVideo(); controlRailProps.openExportPopover(); }, makeVariations, pickVariation, isTaking: controlRailProps.isRecording || controlRailProps.isRecordingGif }}
         moreProps={{
-          openBrowse: controlRailProps.toggleBrowse, openTimeline: controlRailProps.toggleTimeline,
+          openTimeline: controlRailProps.toggleTimeline,
           pickRecentLook,
           openLayers: () => controlRailProps.setActiveTab('layers'),
           openPresets: () => controlRailProps.setActiveTab('presets'),
-          openRefine: () => controlRailProps.openRefinePopover(),
-          openIntensity: () => controlRailProps.openIntensityPopover(), openAutoShuffle: () => controlRailProps.openAutoShufflePopover(),
+          openAutoShuffle: () => controlRailProps.openAutoShufflePopover(),
           toggleFullscreen: () => { setAutoShufflePopoverAnchor(null); controlRailProps.toggleFullscreenMode(); },
           openGestures: openGesturesPopover, openAbout: () => controlRailProps.onWordmarkClick?.(),
-          shuffleIntensity, isAutoShuffleOn, autoShuffleIntervalSec,
+          isAutoShuffleOn, autoShuffleIntervalSec,
         }}
       />
 
@@ -337,7 +333,7 @@ export function GradientAppView(p: GradientAppViewParams) {
 
       {controlRailProps.isBrowseOpen && (
         <React.Suspense fallback={null}>
-          <SceneBrowser {...controlDrawerTabProps} isMobile={isMobile} left={railRect?.right ?? 0} onClose={controlRailProps.toggleBrowse} />
+          <SceneBrowser {...controlDrawerTabProps} inPanel={false} isMobile={isMobile} left={railRect?.right ?? 0} onClose={controlRailProps.toggleBrowse} />
         </React.Suspense>
       )}
 
@@ -365,6 +361,7 @@ export function GradientAppView(p: GradientAppViewParams) {
           isMobile={isMobile} railRect={railRect} dialogRef={aboutDialogRef} onClose={() => setIsAboutOpen(false)}
           isAutoShuffleOn={isAutoShuffleOn} setIsAutoShuffleOn={setIsAutoShuffleOn}
           autoShuffleIntervalSec={autoShuffleIntervalSec} setAutoShuffleIntervalSec={setAutoShuffleIntervalSec}
+          reduceFlash={reduceFlash} setReduceFlash={setReduceFlash}
           shakeEnabled={shakeEnabled} tiltEnabled={tiltEnabled} toggleMotion={toggleMotion} motionDenied={motionDenied}
         />
       )}
