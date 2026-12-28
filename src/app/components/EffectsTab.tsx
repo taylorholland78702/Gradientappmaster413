@@ -5,17 +5,18 @@ import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Image, Shuffle, TextT } from '@phosphor-icons/react';
 import { type EffectType } from '../constants/gradientEffects';
-import { EFFECTS_UI_LIST, EFFECT_LABELS } from '../constants/effectRegistry';
+import { EFFECT_LABELS } from '../constants/effectRegistry';
 import { EffectSection, EffectOrderCtx } from './EffectSection';
 import { EffectAreaCtx } from './EffectAreaRow';
 import type { EffectAreas } from '../utils/effectAreas';
 import { moveItem } from '../utils/moveItem';
 import { EMOJI_PICKER_CATEGORIES, isEmojiRenderable, pickRandomEmojiSet } from '../constants/emojiPicker';
 import { SliderRow } from './SliderRow';
-import { PicturePicker, type PictureSheet } from './PicturePicker';
+import { PicturePicker } from './PicturePicker';
+import { PictureGrid } from './PictureGrid';
+import { EFFECT_SHEET } from '../constants/pictureSheets';
 import { afterEffectPress, isOverBudget } from '../utils/pickScene';
-import effectPictures from '../../assets/effect-pictures.webp';
-import { EFFECT_GROUPS, PICTURE_COLUMNS, PICTURE_ORDER } from '../constants/effectGroups';
+import { EFFECT_GROUPS } from '../constants/effectGroups';
 import { AngleDial } from './AngleDial';
 import type { EffectSpeedKey, EffectSpeeds } from '../constants/effectSpeeds';
 import { decayToPosition, positionToDecay } from '../utils/trailScale';
@@ -26,10 +27,11 @@ import { Switch } from './Switch';
 import { choice, TabGrid } from './choice';
 import { PIXEL_SORT_LOOKS, RAIN_LOOKS, VHS_LOOKS, CRT_LOOKS, STREAK_LOOKS, STIPPLE_LOOKS, HUNT_LOOKS, SCREEN_LOOKS, SIGNAL_LOSS_LOOKS, PEDAL_LOOKS, FROST_LOOKS, BACKDROP_LOOKS, LAYER_SPLIT_LOOKS, LAYER_LOOKS, ROW_SLIDE_LOOKS, TILE_WALL_LOOKS, GLASS_LENS_LOOKS, TRACK_LOOKS, SHATTER_LOOKS, DROSTE_LOOKS, CHECKER_WARP_LOOKS, POINT_BLOOM_LOOKS, SLATS_LOOKS, VANISH_LOOKS, FLOOR_LOOKS, THIN_FILM_LOOKS, HEAT_HALO_LOOKS, ANNOTATE_LOOKS, BEADS_LOOKS, QUAD_MOSAIC_LOOKS, ENGRAVE_LOOKS, SMEAR_LOOKS, SCAN_TEAR_LOOKS, BEVEL_LOOKS } from '../constants/effectLooks';
 
-const EFFECT_SHEET: PictureSheet = { url: effectPictures, columns: PICTURE_COLUMNS, order: PICTURE_ORDER };
 
 export interface EffectsTabProps {
   isMobile: boolean;
+  /** Desktop: every effect as a picture instead of the settings of what is on. */
+  isPicking?: boolean;
   /** Phones: the pinned area under the panel title that the active effect's settings are shown in. */
   settingsSlot?: HTMLElement | null;
   /** Phones: the left of the panel's title bar, for Multi. */
@@ -371,7 +373,7 @@ export interface EffectsTabProps {
 
 const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
   const {
-    isMobile, settingsSlot, headerSlot, isPickerFull = false, isSettingsHidden = false, onAdjust,
+    isMobile, isPicking, settingsSlot, headerSlot, isPickerFull = false, isSettingsHidden = false, onAdjust,
     effectAreas, setEffectAreas, paintArea, showBreakdown, gradientColors,
     activeEffects, setActiveEffects, isMultiFxMode, setIsMultiFxMode, collapsedEffects, toggleEffectCollapsed,
     kaleidoscopeSegments, setKaleidoscopeSegments, kaleidoscopeRotateSpeed, setKaleidoscopeRotateSpeed,
@@ -466,6 +468,13 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
     if (!next && activeEffects.length > 1) setActiveEffects([activeEffects[0]]);
   };
 
+  const pictures = {
+    groups: EFFECT_GROUPS, sheet: EFFECT_SHEET, labelOf: (id: string) => EFFECT_LABELS[id as EffectType], active: activeEffects, onPick: (id: string) => pickEffect(id as EffectType),
+    blockedReason: (id: string) => (wouldExceedBudget(id as EffectType) ? 'Effect stack is at its performance budget: remove one to add another' : undefined),
+    badgeOf: (id: string) => (isMultiFxMode && activeEffects.includes(id as EffectType) ? { text: `${activeEffects.indexOf(id as EffectType) + 1}`, title: 'Place in the stack' } : undefined),
+    iconOf: (id: string) => (id === 'caption' ? <TextT className="w-6 h-6" /> : id === 'photo' ? <Image className="w-6 h-6" /> : null),
+  };
+
   return (
     <>
         {isMobile && (<>
@@ -473,79 +482,20 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
             <button type="button" onClick={toggleMulti} aria-pressed={isMultiFxMode} title="Stack more than one effect" className={`h-11 px-3 text-[11px] font-semibold ${isMultiFxMode ? 'wav-on' : 'bg-wav-hover text-white'}`}>Multi</button>
           </>, headerSlot)}
           <PicturePicker
-            groupsLabel="Effect groups" groups={EFFECT_GROUPS} sheet={EFFECT_SHEET} labelOf={id => EFFECT_LABELS[id]}
-            active={activeEffects} isFull={isPickerFull} onPick={id => pickEffect(id as EffectType)} onAdjust={isSettingsHidden ? onAdjust : undefined}
-            blockedReason={id => (wouldExceedBudget(id as EffectType) ? 'Effect stack is at its performance budget: remove one to add another' : undefined)}
-            badgeOf={id => (isMultiFxMode && activeEffects.includes(id as EffectType) ? { text: `${activeEffects.indexOf(id as EffectType) + 1}`, title: 'Place in the stack' } : undefined)}
-            iconOf={id => (id === 'caption' ? <TextT className="w-6 h-6" /> : id === 'photo' ? <Image className="w-6 h-6" /> : null)}
+            groupsLabel="Effect groups" isFull={isPickerFull} onAdjust={isSettingsHidden ? onAdjust : undefined} {...pictures}
           />
           {!isSettingsHidden && settingsSlot && activeEffects.length === 0 && createPortal(<p className="px-3 py-3 text-[12px] text-wav-text-2">No effect is on. Tap a picture to add one.</p>, settingsSlot)}
         </>)}
-        {/* No own card chrome (bg/border/rounded/overflow-hidden) here —
-            this renders inside ControlDrawer's own card now, which already
-            provides that surface. Used to double up into a visible
-            card-in-a-card when the drawer wrapped this component. */}
-        {!isMobile && <div className="w-full">
-          {/* Top row: MULTI + RESET — folded into the same rounded rectangle as the effects grid below */}
-          <div className="w-full flex gap-0 border-b border-wav-line-strong">
-            <button
-              onClick={toggleMulti}
-              aria-pressed={isMultiFxMode}
-              className={`wav-choice flex-1 px-0.5 py-1.5 text-[10px] font-semibold transition-all whitespace-nowrap border-r border-wav-line-strong ${isMultiFxMode ? 'wav-on' : 'text-white hover:bg-wav-hover'}`}
-              title="Toggle Multi-FX (M)"
-            >Multi</button>
-            <button
-              onClick={() => { setActiveEffects([]); setIsMultiFxMode(false); }}
-              aria-pressed={activeEffects.length === 0 && !isMultiFxMode}
-              className={`wav-choice flex-1 px-0.5 py-1.5 text-[10px] font-semibold transition-all whitespace-nowrap ${activeEffects.length === 0 && !isMultiFxMode ? 'wav-on' : 'text-white hover:bg-wav-hover'}`}
-            >Reset</button>
+        {!isMobile && isPicking && (<>
+          <div className="w-full px-1.5 pt-1.5 flex gap-1">
+            <button onClick={toggleMulti} aria-pressed={isMultiFxMode} title="Stack more than one effect (M)" className={choice(isMultiFxMode, 'flex-1 font-semibold')}>Multi</button>
+            <button onClick={() => { setActiveEffects([]); setIsMultiFxMode(false); }} disabled={!activeEffects.length} className={`${choice(false, 'flex-1 font-semibold')} disabled:text-wav-text-3`}>Remove all</button>
           </div>
-          {(() => {
-            // Derived from the single per-effect registry (constants/effectRegistry.ts)
-            // instead of a hand-maintained list — adding/removing an effect no longer
-            // requires touching this array too.
-            const effectsList: { value: EffectType; label: string }[] =
-              EFFECTS_UI_LIST.map((value) => ({ value, label: EFFECT_LABELS[value] })).sort((a, b) => a.label.localeCompare(b.label));
-            const rows = Math.ceil(effectsList.length / 2);
-            return (
-              <div className="grid grid-cols-2 gap-0" style={{ gridAutoFlow: 'column', gridTemplateRows: `repeat(${rows}, auto)` }}>
-                {effectsList.map((effect, i) => {
-                  const isLeftColumn = i < rows;
-                  const isActive = activeEffects.includes(effect.value);
-                  // Manually stacking effects in Multi-FX had no limit at all
-                  // — unlike feelingLucky's remix, which is cost-budgeted
-                  // (see constants/effectCost.ts). A handful of effects do
-                  // full-canvas per-pixel work every frame, and stacking
-                  // several of those manually was the direct cause of real,
-                  // reported playback slowdowns. Once the budget's spent,
-                  // remaining (not-yet-active) effects are disabled rather
-                  // than silently letting the stack keep growing.
-                  const isBlocked = wouldExceedBudget(effect.value);
-                  return (
-                    <button
-                      key={effect.value}
-                      disabled={isBlocked}
-                      title={isBlocked ? 'Effect stack is at its performance budget — remove one to add another' : undefined}
-                      aria-pressed={isActive}
-                      onClick={() => pickEffect(effect.value)}
-                      className={`wav-choice px-1 py-1.5 lg:py-1 text-[10px] transition-all whitespace-nowrap border-b border-wav-line-strong ${isLeftColumn ? 'border-r border-wav-line-strong' : ''} ${
-                        isActive
-                          ? 'wav-on'
-                          : isBlocked
-                            ? 'text-wav-text-3 wav-disabled-text cursor-not-allowed'
-                            : 'text-white hover:bg-wav-hover'
-                      }`}
-                    >
-                      {effect.label}
-                    </button>
-                  );
-                })}
-              </div>
-            );
-          })()}
-        </div>}
+          <PictureGrid label="All effects" {...pictures} />
+        </>)}
+        {!isMobile && !isPicking && activeEffects.length === 0 && <p className="px-1.5 py-2 text-[10px] text-wav-text-2">No effect is on. Pick one from All effects.</p>}
 
-        {activeEffects.length > 0 && !(isMobile && isSettingsHidden) && (() => {
+        {activeEffects.length > 0 && !(isMobile ? isSettingsHidden : isPicking) && (() => {
           const isMulti = activeEffects.length > 1;
 
           const settings = (

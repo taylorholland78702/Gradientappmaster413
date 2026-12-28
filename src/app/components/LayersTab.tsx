@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { UploadSimple } from '@phosphor-icons/react';
-import gradientPictures from '../../assets/gradient-pictures.webp';
 import { GRADIENT_FAMILIES, type ColorRGB, type GradientType } from '../constants/gradientEffects';
 import { GRADIENT_LOOKS } from '../constants/gradientLooks';
-import { GRADIENT_PICTURE_COLUMNS, GRADIENT_PICTURE_ORDER } from '../constants/gradientGroups';
+import { GRADIENT_PICTURE_ORDER } from '../constants/gradientGroups';
 import { STYLE_SHAPE_CONTROLS, SHAPE_MAX, SHAPE_MIN } from '../constants/styleShapeControls';
 import {
   LOGO_FILLS, LOGO_SIZE, MAX_LINES, MAX_WORDS, SCENE_MIXES, SCENE_SCALE, WORD_FILLS, WORD_FONTS, WORD_SIZE,
@@ -11,6 +10,7 @@ import {
 } from '../utils/layers';
 import { wordFamily } from '../utils/layerFonts';
 import { addLogo } from '../utils/logoFile';
+import { GRADIENT_SHEET } from '../constants/pictureSheets';
 import { notify } from '../utils/notify';
 import { ChoiceChips, choice } from './choice';
 import { LooksMenu } from './LooksMenu';
@@ -30,7 +30,6 @@ export interface LayersTabProps {
   getGradientDisplayName: (type: GradientType) => string;
 }
 
-const SHEET = { url: gradientPictures, columns: GRADIENT_PICTURE_COLUMNS, order: GRADIENT_PICTURE_ORDER };
 /** The gradients that can be a second scene, by the entry they have in the Gradients list, with the modes that can. */
 const SCENE_ENTRIES = GRADIENT_PICTURE_ORDER.map(id => ({
   id,
@@ -91,7 +90,7 @@ function SceneSettings({ scene, inside, change, p }: { scene: SceneLayer; inside
       <div ref={rowRef} data-drag-row role="group" aria-label="Second scene" className="flex gap-1.5 overflow-x-auto pb-1 -mx-0.5 px-0.5">
         {ENTRIES.map(e => (
           <PictureTile
-            key={e.id} id={e.id} sheet={SHEET} className="w-[76px] shrink-0" isOn={e === entry} onPick={() => { if (e !== entry) pick(e.modes[0].type); }}
+            key={e.id} id={e.id} sheet={GRADIENT_SHEET} className="w-[76px] shrink-0" isOn={e === entry} onPick={() => { if (e !== entry) pick(e.modes[0].type); }}
             label={GRADIENT_FAMILIES.find(f => f.id === e.id)?.label ?? p.getGradientDisplayName(e.id as GradientType)}
           />
         ))}

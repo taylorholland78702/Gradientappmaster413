@@ -12,7 +12,9 @@ import { useIsSideways } from '../hooks/useIsSideways';
 import { PICKER_ROW_HEIGHT } from './PicturePicker';
 import { LearnProvider, useLearn, SOURCE_COLORS } from './LearnContext';
 import { HoldButton } from './HoldButton';
-import type { LookPart } from '../utils/shuffleHolds';
+import { LookRows } from './LookRows';
+import { isLookRow, LOOK_ROWS } from '../constants/lookRows';
+import { choice } from './choice';
 import { ReactionPanel } from './ReactionPanel';
 
 const AudioPanel = lazy(() => import('./AudioPanel').then((m) => ({ default: m.AudioPanel })));
@@ -29,9 +31,6 @@ const TAB_LABELS: Record<TabId, string> = {
   color: 'Color',
   presets: 'Presets',
 };
-
-/** The part of a look a panel is about, which its title can lock. */
-const TAB_PART: Partial<Record<TabId, LookPart>> = { gradients: 'gradient', effects: 'effects', color: 'colors' };
 
 // Desktop drawer content is rendered at its normal (mobile-matching) size,
 // then scaled up 30% as a whole via CSS transform — same technique and
@@ -52,6 +51,8 @@ export interface ControlDrawerProps {
   // Phones: the panel's three heights (see utils/sheet.ts), and closing it from the panel itself.
   sheet: SheetHeights;
   onClose: () => void;
+  /** Opens another row of Look. */
+  onOpenRow: (tab: TabId) => void;
   // The union of every prop ColorTab/GradientsTab/EffectsTab/PresetsPanel need, passed through
   // unchanged from InteractiveGradient.tsx: each tab takes the names its own Props interface declares
   // and ignores the rest.
@@ -97,10 +98,20 @@ function RecordMoveButton({ isMobile }: { isMobile: boolean }) {
  * click dismiss and no close button.
  */
 export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(function ControlDrawer(
-  { activeTab, isMobile, sheet, onClose, tabProps, audioState, audioActions },
+  { activeTab, isMobile, sheet, onClose, onOpenRow, tabProps, audioState, audioActions },
   forwardedRef
 ) {
   const drawerRef = useRef<HTMLDivElement | null>(null);
+  // Desktop: Gradient, Color, Effects and Layers are the rows of one panel, Look.
+  const isLook = !isMobile && isLookRow(activeTab);
+  const part = LOOK_ROWS.find(r => r.id === activeTab)?.part;
+  const title = !activeTab ? '' : isLook ? 'Look' : TAB_LABELS[activeTab];
+  const bodyRef = useRef<HTMLDivElement>(null);
+  // Desktop's Gradient and Effects show either the settings of what is on, or everything there is to pick from.
+  const [isPicking, setIsPicking] = useState(false);
+  const hasEffects = tabProps.activeEffects.length > 0;
+  useEffect(() => { setIsPicking(activeTab === 'effects' && !hasEffects); }, [activeTab]);
+  useEffect(() => { bodyRef.current?.scrollTo({ top: 0 }); }, [activeTab, isPicking]);
   // The 1.3x scale below is a transform, which grows what you can scroll to but not
   // the wrapper's layout height — and the sticky title only stays pinned inside that
   // wrapper's layout box, so it let go partway down a long list. Adding the scaled
@@ -167,12 +178,12 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
       ref={setDrawer}
       data-sheet-size={isMobile ? size : undefined}
       role="dialog"
-      aria-label={`${TAB_LABELS[activeTab]} panel`}
+      aria-label={`${title} panel`}
       style={isMobile ? { '--sheet-h': `${sheet[size]}px`, height: 'var(--sheet-h)', overflowAnchor: 'none' } as React.CSSProperties : { width: DESKTOP_DRAWER_SCALED_W }}
       className={
         isMobile
           ? 'wav-mobile wav-sheet flex-shrink-0 w-full pointer-events-auto bg-wav-surface rounded-none overflow-y-auto overflow-x-hidden'
-          : 'flex-shrink-0 h-full pointer-events-auto bg-wav-surface rounded-none overflow-y-auto overflow-x-hidden'
+          : `flex-shrink-0 h-full pointer-events-auto bg-wav-surface rounded-none overflow-x-hidden ${isLook ? 'flex flex-col overflow-y-hidden' : 'overflow-y-auto'}`
       }
     >
     {/* The title lives OUTSIDE the scaled wrapper: a sticky element inside a
@@ -180,10 +191,10 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
         top by 30% of however far you'd scrolled. Sized by hand to match what the
         scale would have made it. */}
     <div
-      className={`flex items-center justify-center sticky top-0 border-b border-wav-line-strong z-10 bg-wav-surface`}
+      className={`shrink-0 flex items-center justify-center sticky top-0 border-b border-wav-line-strong z-10 bg-wav-surface`}
       style={isMobile ? { height: SHEET_HEADER, paddingTop: 8 } : { padding: `${6 * DESKTOP_DRAWER_SCALE}px ${12 * DESKTOP_DRAWER_SCALE}px` }}
     >
-      <span className="text-white font-semibold" style={{ fontSize: isMobile ? 15 : 15 * DESKTOP_DRAWER_SCALE }}>{TAB_LABELS[activeTab]}</span>
+      <span className="text-white font-semibold" style={{ fontSize: isMobile ? 15 : 15 * DESKTOP_DRAWER_SCALE }}>{title}</span>
       {isMobile && (<>
         {/* The whole title bar is the handle: drag it, tap it, or use the arrow keys. touch-none keeps the panel's own
             touch scrolling (useDrawerTouchScroll) out of it. */}
@@ -191,19 +202,19 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
           <span className="absolute top-1.5 left-1/2 -translate-x-1/2 w-11 h-1 rounded-full bg-wav-line-strong" />
         </button>
         <div className="absolute left-0 top-0 h-full flex items-center">
-          {TAB_PART[activeTab] && <HoldButton part={TAB_PART[activeTab]} className="w-11" />}
+          {part && <HoldButton part={part} className="w-11" />}
           <div ref={setHeaderSlot} className="h-full flex items-center" />
         </div>
         <button onClick={onClose} aria-label="Close panel" className="absolute right-0 top-0 w-11 h-full flex items-center justify-center text-white"><X weight="bold" className="w-4 h-4" /></button>
       </>)}
-      {!isMobile && TAB_PART[activeTab] && <div className="absolute left-0 top-0 h-full"><HoldButton part={TAB_PART[activeTab]} className="w-10" /></div>}
-      {TAB_PART[activeTab] && <RecordMoveButton isMobile={isMobile} />}
+      {part && <RecordMoveButton isMobile={isMobile} />}
     </div>
-    <div className="sticky z-10 bg-wav-surface" style={{ top: isMobile ? SHEET_HEADER : 30 * DESKTOP_DRAWER_SCALE }}><RecordBanner />
+    <div className="shrink-0 sticky z-10 bg-wav-surface" style={{ top: isMobile ? SHEET_HEADER : 30 * DESKTOP_DRAWER_SCALE }}><RecordBanner />
       {isMobile && (activeTab === 'effects' || activeTab === 'gradients') && (
         <div ref={setSettingsSlot} data-panel-scroll className="wav-sheet-settings wav-on-black overflow-y-auto overflow-x-hidden border-b border-wav-line-strong empty:border-0" style={pinnedStyle} />
       )}
     </div>
+    {(() => { const body = (<>
     {/* Desktop-only 1.3x scale wrapper — see DESKTOP_DRAWER_SCALE comment
         above. Mobile renders this content directly at natural size. */}
     <div
@@ -218,8 +229,8 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
           — traded away in favor of a drastically tighter header). */}
       <div className={isMobile && (activeTab === 'effects' || activeTab === 'gradients') ? '' : 'flex flex-col gap-[6px] px-1.5 pb-2'}>
         {activeTab === 'color' && <ColorTab {...tabProps} />}
-        {activeTab === 'gradients' && <GradientsTab {...tabProps} {...pickerProps} onExpand={expand} isMobile={isMobile} />}
-        {activeTab === 'effects' && <EffectsTab {...tabProps} {...pickerProps} />}
+        {activeTab === 'gradients' && <GradientsTab {...tabProps} {...pickerProps} onExpand={expand} isMobile={isMobile} isPicking={isPicking} />}
+        {activeTab === 'effects' && <EffectsTab {...tabProps} {...pickerProps} isPicking={isPicking} />}
         {activeTab === 'layers' && (
           <Suspense fallback={null}>
             <LayersTab {...tabProps} />
@@ -237,6 +248,20 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
         )}
       </div>
     </div>
+    </>);
+    if (!isLook) return body;
+    const all = activeTab === 'gradients' ? 'All gradients' : activeTab === 'effects' ? 'All effects' : null;
+    return (
+      <LookRows open={activeTab} onOpen={onOpenRow} summary={tabProps}>
+        {all && (
+          <div role="group" aria-label={`Settings, or ${all.toLowerCase()}`} className="shrink-0 grid grid-cols-2 gap-1 p-2" style={{ zoom: DESKTOP_DRAWER_SCALE }}>
+            <button type="button" aria-pressed={!isPicking} onClick={() => setIsPicking(false)} className={choice(!isPicking, 'font-semibold')}>Adjust</button>
+            <button type="button" aria-pressed={isPicking} onClick={() => setIsPicking(true)} className={choice(isPicking, 'font-semibold')}>{all}</button>
+          </div>
+        )}
+        <div ref={bodyRef} className="min-h-0 overflow-y-auto overflow-x-hidden">{body}</div>
+      </LookRows>
+    ); })()}
     </div>
     <ReactionPanel isMobile={isMobile} drawerRef={drawerRef} onListen={() => audioActions.startMicVisualization(audioState.selectedAudioDeviceId)} onFile={audioActions.onAudioFileClick} />
     </LearnProvider>

@@ -1,18 +1,18 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { PicturePicker, type PictureSheet } from './PicturePicker';
-import gradientPictures from '../../assets/gradient-pictures.webp';
-import { GRADIENT_GROUPS, GRADIENT_PICTURE_COLUMNS, GRADIENT_PICTURE_ORDER } from '../constants/gradientGroups';
+import { PictureGrid } from './PictureGrid';
+import { GRADIENT_SHEET } from '../constants/pictureSheets';
+import { GRADIENT_GROUPS } from '../constants/gradientGroups';
 import { chooseGradient } from '../utils/pickScene';
 import { MODE_PICTURE_COLUMNS, MODE_PICTURE_ORDER } from '../constants/modePictures';
 import { padY, useDrawnFlipped } from '../utils/drawnFlip';
 import { ArrowClockwise, ArrowCounterClockwise, CaretRight } from '@phosphor-icons/react';
-import { type ColorRGB, type GradientType, FULL_GRADIENT_TYPES, STYLE_FIELD_GRADIENT_TYPES, GRADIENT_FAMILIES, familyOf } from '../constants/gradientEffects';
+import { type ColorRGB, type GradientType, STYLE_FIELD_GRADIENT_TYPES, GRADIENT_FAMILIES, familyOf } from '../constants/gradientEffects';
 import { GRADIENT_LOOKS, type GradientLook } from '../constants/gradientLooks';
 import { LooksMenu } from './LooksMenu';
 import { ModelRows, type ModelRowsProps } from './ModelRows';
 import { MODEL_GRADIENTS } from '../utils/layers';
-import { type PalettePreset } from '../constants/palettePresets';
 import { STYLE_SHAPE_CONTROLS, SHAPE_MIN, SHAPE_MAX } from '../constants/styleShapeControls';
 import { SliderRow } from './SliderRow';
 import { PointPad } from './PointPad';
@@ -28,13 +28,14 @@ import { choice, TabGrid } from './choice';
 const ANIMATED_GRADIENTS: string[] = ['caustics', 'lava-lamp', 'marble', 'metaballs', 'truchet', 'attractor', 'particles', 'reaction-diffusion', 'julia', 'shapes', 'noise', 'radial', 'voronoi', 'angle', 'grid', 'windmill', 'radial-burst', 'tiling'];
 
 
-const GRADIENT_SHEET: PictureSheet = { url: gradientPictures, columns: GRADIENT_PICTURE_COLUMNS, order: GRADIENT_PICTURE_ORDER };
 
 const MODE_FILES = import.meta.glob('../../assets/mode-pictures/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const modeSheet = (family: string): PictureSheet => ({ url: MODE_FILES[`../../assets/mode-pictures/${family}.webp`], columns: MODE_PICTURE_COLUMNS, order: MODE_PICTURE_ORDER[family] ?? [] });
 
 export interface GradientsTabProps extends ModelRowsProps {
   isMobile?: boolean;
+  /** Desktop: every gradient as a picture instead of the settings of the one that is on. */
+  isPicking?: boolean;
   /** Phones: the pinned area above the list that the settings are drawn into (see ControlDrawer). */
   settingsSlot?: HTMLElement | null;
   isPickerFull?: boolean;
@@ -177,7 +178,6 @@ export interface GradientsTabProps extends ModelRowsProps {
   fieldShapeC: number; setFieldShapeC: (v: number) => void;
   // Applies a named Look (palette + Scale/Speed/...) for the styled-field gradients
   applyGradientLook: (look: GradientLook) => void;
-  applyPalette: (palette: PalettePreset) => void;
   gradientColors: ColorRGB[];
   structuralSeed: number;
   setStructuralSeed: (v: number) => void;
@@ -268,7 +268,7 @@ export interface GradientsTabProps extends ModelRowsProps {
 
 const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
   const {
-    isMobile, settingsSlot, isPickerFull = false, isSettingsHidden = false, onAdjust, onExpand,
+    isMobile, isPicking, settingsSlot, isPickerFull = false, isSettingsHidden = false, onAdjust, onExpand,
     gradientType, setGradientType, getGradientDisplayName,
     rotationDirection, setRotationDirection,
     gridRows, setGridRows, gridColumns, setGridColumns, gridCellAngleStep, setGridCellAngleStep, gridHardEdge, setGridHardEdge,
@@ -291,7 +291,7 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
     lightningBoltCount, setLightningBoltCount, lightningJitter, setLightningJitter, lightningBranchiness, setLightningBranchiness,
     reactionDiffusionFeed, setReactionDiffusionFeed, reactionDiffusionKill, setReactionDiffusionKill, reactionDiffusionSpeed, setReactionDiffusionSpeed,
     fieldContrast, setFieldContrast, paletteMode, setPaletteMode, paletteBands, setPaletteBands,
-    fieldScale, setFieldScale, fieldSpeed, setFieldSpeed, vcrPlaybackSpeed, setVcrPlaybackSpeed, fieldShapeA, setFieldShapeA, fieldShapeB, setFieldShapeB, fieldShapeC, setFieldShapeC, fieldSwirl, setFieldSwirl, applyGradientLook, applyPalette, gradientColors,
+    fieldScale, setFieldScale, fieldSpeed, setFieldSpeed, vcrPlaybackSpeed, setVcrPlaybackSpeed, fieldShapeA, setFieldShapeA, fieldShapeB, setFieldShapeB, fieldShapeC, setFieldShapeC, fieldSwirl, setFieldSwirl, applyGradientLook, gradientColors,
     topographicScale, setTopographicScale, topographicBands, setTopographicBands, topographicLineWidth, setTopographicLineWidth,
     waveInterferenceSourceCount, setWaveInterferenceSourceCount, waveInterferenceFrequency, setWaveInterferenceFrequency, waveInterferenceSpeed, setWaveInterferenceSpeed,
     meshWireframeGridSize, setMeshWireframeGridSize, meshWireframeJitter, setMeshWireframeJitter, meshWireframeLineWidth, setMeshWireframeLineWidth,
@@ -394,12 +394,10 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
           </div>
         </div>
   );
-  /* Looks and palettes, one dropdown: this gradient's own Looks (a palette plus a few
-            of its settings, constants/gradientLooks.ts) first, then a large library of
-            colors-only palettes (constants/palettePresets.ts) that works with every gradient. */
-  const looksRow = (
+  // This gradient's own Looks: a palette plus a few of its settings (constants/gradientLooks.ts). Palettes alone are in Color.
+  const looksRow = !!GRADIENT_LOOKS[gradientType]?.length && (
         <div className="w-full flex flex-col gap-1 px-1.5 py-1">
-          <label className="text-[10px] text-wav-text-2 font-medium">Looks &amp; palettes</label>
+          <label className="text-[10px] text-wav-text-2 font-medium">Looks</label>
           <div className="flex items-stretch gap-1">
             <div className="flex-1 min-w-0">
               <LooksMenu
@@ -407,7 +405,6 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
                 looks={GRADIENT_LOOKS[gradientType] ?? []}
                 gradientColors={gradientColors}
                 onLook={applyGradientLook}
-                onPalette={applyPalette}
               />
             </div>
           </div>
@@ -826,6 +823,7 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
     const fam = GRADIENT_FAMILIES.find(f => f.id === id);
     pickGradient(fam ? (lastFamilyMember.current[fam.id] ?? fam.members[0].type) : id as GradientType);
   };
+  const modesBadge = (id: string) => { const count = GRADIENT_FAMILIES.find(f => f.id === id)?.members.length; return count ? { text: `${count}`, title: `${count} modes` } : undefined; };
   const entryLabel = (id: string) => GRADIENT_FAMILIES.find(f => f.id === id)?.label ?? getGradientDisplayName(id as GradientType);
   // Phones: the settings sit above the list, sliders first. A family can have 20 modes, which as buttons would push the
   // sliders off the screen, so there the mode is a button on the name's row that opens them as pictures.
@@ -861,52 +859,19 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
           ) : <PicturePicker
             key="gradients" groupsLabel="Gradient groups" groups={GRADIENT_GROUPS} sheet={GRADIENT_SHEET} labelOf={entryLabel}
             active={[entryId]} isFull={isPickerFull} onPick={pickEntry} onAdjust={isSettingsHidden ? onAdjust : undefined}
-            badgeOf={id => { const count = GRADIENT_FAMILIES.find(f => f.id === id)?.members.length; return count ? { text: `${count}`, title: `${count} modes` } : undefined; }}
+            badgeOf={modesBadge}
           />}
         </>)}
 
-        {/* Gradient Type Buttons - one rounded rectangle, 2 columns, thin dividing lines */}
-        {!isMobile && <div className="w-full">
-          {(() => {
-            const COLS = 2;
-            // One entry per family (its Mode switch lives below), one per gradient otherwise,
-            // alphabetical by what's shown.
-            const entries = FULL_GRADIENT_TYPES.reduce<{ key: string; label: string; types: GradientType[] }[]>((acc, type) => {
-              const fam = familyOf(type);
-              if (!fam) { acc.push({ key: type, label: getGradientDisplayName(type), types: [type] }); return acc; }
-              if (!acc.some(e => e.key === fam.id)) acc.push({ key: fam.id, label: fam.label, types: fam.members.map(m => m.type) });
-              return acc;
-            }, []).sort((a, b) => a.label.localeCompare(b.label));
-            const rows = Math.ceil(entries.length / COLS);
-            return (
-              <div className="grid grid-cols-2 gap-0" style={{ gridAutoFlow: 'column', gridTemplateRows: `repeat(${rows}, auto)` }}>
-                {entries.map((entry, i) => {
-                  const columnIndex = Math.floor(i / rows);
-                  const isLastColumn = columnIndex === COLS - 1;
-                  const active = entry.types.includes(gradientType);
-                  return (
-                    <button
-                      key={entry.key}
-                      onClick={() => pickEntry(entry.key)}
-                      aria-pressed={active}
-                      className={`wav-choice px-1 py-1.5 lg:py-1 text-[10px] capitalize transition-all whitespace-nowrap border-b border-wav-line-strong ${!isLastColumn ? 'border-r border-wav-line-strong' : ''} ${
-                        active
-                          ? 'wav-on'
-                          : 'text-white hover:bg-wav-hover'
-                      }`}
-                    >
-                      {entry.label}
-                    </button>
-                  );
-                })}
-              </div>
-            );
-          })()}
-        </div>}
+        {!isMobile && isPicking && (
+          <PictureGrid
+            label="All gradients" groups={GRADIENT_GROUPS} sheet={GRADIENT_SHEET} labelOf={entryLabel} active={[entryId]} onPick={pickEntry}
+            badgeOf={modesBadge}
+          />
+        )}
 
-        {!isMobile && (
+        {!isMobile && !isPicking && (
           <>
-            {rotateRow}
             {currentFamily && (
           <div className="w-full flex items-center px-1.5 py-1">
             {/* The same grid every row of tabs in the app uses: rows of three, a 2x2 for four. */}
@@ -918,8 +883,9 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
             />
           </div>
         )}
-            {looksRow}
             {sliders}
+            {looksRow}
+            {rotateRow}
           </>
         )}
     </ModCategoryCtx.Provider>
