@@ -15,7 +15,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-latest, name: Mac }
+          # An Intel Mac: GitHub's Apple chip ones often have no room. The build has both kinds in it either way.
+          - { os: macos-15-intel, name: Mac }
           - { os: windows-2022, name: Windows }
     runs-on: ${{ matrix.os }}
     defaults:
@@ -41,6 +42,7 @@ jobs:
         run: |
           mkdir out
           for f in build-plugin/Wav_artefacts/Release/{VST3/*.vst3,AU/*.component,Standalone/*.app}; do
+            lipo "$f"/Contents/MacOS/* -verify_arch arm64 x86_64
             codesign --force --deep -s - "$f"
             ditto "$f" "out/$(basename "$f")"
           done
