@@ -1,6 +1,6 @@
 import { IS_PLUGIN } from '../utils/pluginHost';
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { CaretDown, Equalizer, Plus, Microphone, MicrophoneSlash, Shuffle, Waveform, X } from '@phosphor-icons/react';
+import { CaretDown, Equalizer, Plus, Microphone, MicrophoneSlash, Shuffle, Gauge, Waveform, X } from '@phosphor-icons/react';
 import { findSource, sourcesOf, paramGroups, bindingLabel } from '../constants/modulationTree';
 import { AudioParamPicker } from './AudioParamPicker';
 import type { AudioBinding } from '../hooks/state/useAudioBindingsState';
@@ -10,6 +10,8 @@ import { Switch } from './Switch';
 import { SliderRow } from './SliderRow';
 import { MOTION_LEVELS, motionSettings, setMotionSettings, audioMotion, type MotionLevel } from '../utils/audioMotion';
 import { TAB_AUDIO_ID } from '../constants/audioInput';
+import { Meters } from './Meters';
+import { setMetersOn, useMetersOn } from '../hooks/useMeters';
 import { MacroControls } from './MacroControls';
 import { useLearn, bindingColor, bindingLabel as sourceName } from './LearnContext';
 import { randomBindings } from '../utils/randomBindings';
@@ -177,6 +179,7 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
   } = state;
 
   // The finer controls stay folded away until they are wanted.
+  const isMetering = useMetersOn();
   const [showMore, setShowMore] = useState(false);
 
   const {
@@ -278,9 +281,12 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
         </div>
       </div>
 
-      <div className="px-3 pb-2">
-        <button onClick={toggleTimeline} className={choice(false, 'w-full flex items-center justify-center gap-1.5')} title="Looks and slider curves that follow a song (T)">
+      <div className="px-3 pb-2 flex gap-1">
+        <button onClick={toggleTimeline} className={choice(false, 'flex-1 flex items-center justify-center gap-1.5')} title="Looks and slider curves that follow a song (T)">
           <Waveform className="w-4 h-4" />Song timeline
+        </button>
+        <button onClick={() => setMetersOn(!isMetering)} aria-pressed={isMetering} className={choice(isMetering, 'flex-1 flex items-center justify-center gap-1.5')} title="Level, loudness and stereo of what is playing">
+          <Gauge className="w-4 h-4" />Meters
         </button>
       </div>
 
@@ -314,6 +320,7 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
 
             {/* Motion: the simple way. Whenever sound is arriving the picture moves with it, with no other switch to set. The faders and
                 FX below are the finer controls on top of this. */}
+            {isMetering && <Meters />}
             <BandLevels.Provider value={levels}><Reacting gradientType={gradientType} activeEffects={activeEffects} /></BandLevels.Provider>
             {IS_PLUGIN && <MacroControls />}
             <MotionControls />

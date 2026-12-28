@@ -224,6 +224,7 @@ import { useHolds } from '../utils/shuffleHolds';
 import { getPlaylist, stopPlaylist, usePlaylistPlayer } from '../hooks/usePlaylist';
 import { useSharedShowLink } from '../hooks/useSharedShowLink';
 import { useDisplayPhoto } from '../hooks/useDisplayPhoto';
+import { useMeterFeed } from '../hooks/useMeters';
 import { useAudioSpectrum } from '../hooks/useAudioSpectrum';
 import { useAudioMotion } from '../hooks/useAudioMotion';
 import { useAudioPitch } from '../hooks/useAudioPitch';
@@ -586,6 +587,7 @@ export function InteractiveGradient() {
     stopMicVisualization,
   } = audio;
   // The live spectrum and waveform for the Spectrum gradients (utils/audioSpectrum.ts).
+  useMeterFeed({ analyserRef, isAudioEnabled, analyserVersion: audio.analyserVersion });
   useAudioSpectrum({ analyserRef, isAudioEnabled, analyserVersion: audio.analyserVersion });
   // The simpler audio motion: whenever sound is arriving the picture moves with it (utils/audioEngine.ts, utils/audioMotion.ts).
   useAudioMotion({ analyserRef, isAudioEnabled, analyserVersion: audio.analyserVersion });

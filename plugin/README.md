@@ -7,6 +7,7 @@ A native window around the web app in this repository. One source gives a **VST3
 - Tempo and bar position come from the music program while the song plays.
 - Eight macros can be automated, or put on a controller, from the music program. In the plugin, a slider's reaction button has a
   Macro tab that says which one moves it. One macro can move many sliders.
+- Meters in the Audio panel show the track's level, loudness (LUFS) and stereo. They measure while the window is open.
 - The look on screen is saved with the song and comes back when it is opened.
 - Presets, shows and settings are shared by every music program on the computer and the desktop app. Two windows open at once do not
   see each other's new presets until one is reopened, and the last one to save a list wins.
