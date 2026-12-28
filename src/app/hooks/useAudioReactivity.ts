@@ -69,8 +69,6 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
   const [isAudioEnabled, setIsAudioEnabled] = useState(false);
   const [audioFile, setAudioFile] = useState<string | null>(null);
   const [audioFileName, setAudioFileName] = useState<string>('');
-  const [audioFileMetadata, setAudioFileMetadata] = useState<{ sampleRate: number; duration: number } | null>(null);
-  const [waveformData, setWaveformData] = useState<number[]>([]);
   const [isAudioReactive, setIsAudioReactive] = useState(false);
   const [isMicActive, setIsMicActive] = useState(false);
   // Surfaced as an inline banner in AudioPanel instead of a native alert(),
@@ -290,31 +288,10 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
           const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
           await audioContext.close();
 
-          setAudioFileMetadata({
-            sampleRate: audioBuffer.sampleRate,
-            duration: duration
-          });
-
           const channelData = audioBuffer.getChannelData(0);
-          const samples = 100;
-          const blockSize = Math.floor(channelData.length / samples);
-          const waveform: number[] = [];
-
-          for (let i = 0; i < samples; i++) {
-            let min = 1;
-            let max = -1;
-            for (let j = 0; j < blockSize; j++) {
-              const sample = channelData[i * blockSize + j];
-              if (sample < min) min = sample;
-              if (sample > max) max = sample;
-            }
-            waveform.push(max - min);
-          }
-
-          setWaveformData(waveform);
           setSong(file.name, duration, songShape(channelData, audioBuffer.sampleRate));
         } catch (error) {
-          console.error('Error generating waveform:', error);
+          console.error('Could not read the waveform:', error);
           // It may still play: the timeline works without a waveform.
           if (Number.isFinite(duration)) setSong(file.name, duration, { peaks: [], changes: [] });
         }
@@ -454,6 +431,7 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
 
     analyserRef.current = null;
     syncDelayRef.current = null;
+    setAnalyserVersion(v => v + 1);
     setIsMicActive(false);
     setIsAudioEnabled(false);
     setIsAudioReactive(false);
@@ -925,8 +903,6 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
     isAudioEnabled, setIsAudioEnabled,
     audioFile, setAudioFile,
     audioFileName, setAudioFileName,
-    audioFileMetadata, setAudioFileMetadata,
-    waveformData, setWaveformData,
     isAudioReactive, setIsAudioReactive,
     isMicActive, setIsMicActive,
     micError, setMicError,
@@ -1006,6 +982,8 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
     musicIntensityRef,
     // Functions
     listenToTrack,
+    // The picture is following the loaded song (playing or paused), not the microphone. Every change of it also sets some state.
+    isTrackOn: !!fileGraphRef.current && audioContextRef.current === fileGraphRef.current.context,
     handleFileUpload,
     loadAudioFile,
     startMicVisualization,
