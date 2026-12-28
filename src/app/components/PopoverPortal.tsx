@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { X } from '@phosphor-icons/react';
 import { createPortal } from 'react-dom';
 import type { ReactNode, RefObject } from 'react';
@@ -17,6 +17,17 @@ export function PopoverPortal({ anchor, popoverRef, isMobile, title, icon, onClo
     popoverRef.current?.focus({ preventScroll: true });
     return () => { if (opener && document.contains(opener)) opener.focus({ preventScroll: true }); };
   }, [popoverRef]);
+  // Hung from its top edge it can be taller than the room below, also later when a section in it opens: then it moves up.
+  useLayoutEffect(() => {
+    const el = popoverRef.current, { top } = anchor;
+    if (!el || top === undefined) return;
+    const place = () => { el.style.top = `${Math.max(8, Math.min(top, window.innerHeight - 8 - el.offsetHeight))}px`; };
+    place();
+    window.addEventListener('resize', place);
+    const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
+    watch?.observe(el);
+    return () => { window.removeEventListener('resize', place); watch?.disconnect(); };
+  }, [anchor, popoverRef]);
   // Styled to match the panel's other popouts (bg-wav-surface, white text,
   // same corner treatment as the drawer) — this popover is portaled to
   // document.body, outside the dock's own DOM subtree, so it doesn't get
