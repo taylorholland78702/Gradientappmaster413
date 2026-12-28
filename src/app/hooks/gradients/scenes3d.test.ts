@@ -9,21 +9,21 @@ afterEach(() => { shapeOwner.type = ''; });
 describe('the third slider of the 3D scenes', () => {
   it('has the range of the gradient on screen', () => {
     expect(thirdShapeRange('fieldShapeC', 'cloudstorm')).toEqual({ min: 0, max: 2 });
-    expect(thirdShapeRange('fieldShapeC', 'laserfans')).toEqual({ min: 1, max: 6 });
+    expect(thirdShapeRange('fieldShapeC', 'fractalbulb')).toEqual({ min: 0, max: 1 });
     expect(thirdShapeRange('fieldShapeC', 'smoke')).toBeNull();
     expect(thirdShapeRange('fieldShapeA', 'cloudstorm')).toBeNull();
   });
   it('follows a song curve from one end of that range to the other', () => {
     const at = (type: string, v: number) => { shapeOwner.type = type; return curveValues([{ id: 'a', param: 'fieldShapeC', points: [[0, v]] }], 1).fieldShapeC; };
     expect([at('cloudstorm', 0), at('cloudstorm', 1)]).toEqual([0, 2]);
-    expect([at('laserfans', 0), at('laserfans', 1)]).toEqual([1, 6]);
+    expect([at('fractalbulb', 0), at('fractalbulb', 1)]).toEqual([0, 1]);
   });
   it('moves with sound by a share of that range', () => {
     shapeOwner.type = 'cloudstorm';
     const half = percentToAmount('fieldShapeC', 50), whole = percentToAmount('fieldShapeC', 100);
     expect(amountToPercent('fieldShapeC', half)).toBe(50);
-    shapeOwner.type = 'laserfans';
-    expect(percentToAmount('fieldShapeC', 100) / whole).toBeCloseTo(2.5);
+    shapeOwner.type = 'fractalbulb';
+    expect(percentToAmount('fieldShapeC', 100) / whole).toBeCloseTo(0.5);
   });
 });
 

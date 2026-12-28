@@ -950,22 +950,6 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Citrine', colors: ['#140802', '#9a4a0a', '#ffb02a', '#fff6c0'] },
     { name: 'Opal', colors: ['#0a0a1a', '#3a6ad0', '#ff7ab8', '#8affd0', '#fff6e0'] },
   ],
-  laserfans: [
-    { name: 'Night Pond', colors: ['#02070f', '#134a8a', '#38b6e0', '#f0fbff'] },
-    { name: 'Hot Ember', colors: ['#120303', '#ff2a12', '#ff7a1f', '#ffd24a'] },
-    { name: 'Violet Hour', colors: ['#0b0418', '#5a2bff', '#e02fe0', '#ff8ad8'] },
-    { name: 'Moss Light', colors: ['#020f08', '#00d060', '#7aff3a', '#e8ff5a'] },
-    { name: 'Rainbow Rig', colors: ['#0a0414', '#ff2a4a', '#ffb31f', '#2aff7a', '#1fb4ff', '#a03aff'] },
-    { name: 'Mono Glass', colors: ['#05060a', '#5a78b0', '#9fc4f0', '#ffffff'] },
-  ],
-  lasersheets: [
-    { name: 'Night Pond', colors: ['#02070f', '#134a8a', '#38b6e0', '#f0fbff'] },
-    { name: 'Hot Ember', colors: ['#120303', '#ff2a12', '#ff7a1f', '#ffd24a'] },
-    { name: 'Violet Hour', colors: ['#0b0418', '#5a2bff', '#e02fe0', '#ff8ad8'] },
-    { name: 'Moss Light', colors: ['#020f08', '#00d060', '#7aff3a', '#e8ff5a'] },
-    { name: 'Rainbow Rig', colors: ['#0a0414', '#ff2a4a', '#ffb31f', '#2aff7a', '#1fb4ff', '#a03aff'] },
-    { name: 'Mono Glass', colors: ['#05060a', '#5a78b0', '#9fc4f0', '#ffffff'] },
-  ],
   cloudsunrise: [
     { name: 'First Light', colors: ['#1d2a5c', '#6b5a9e', '#f08a7a', '#ffd9a0'] },
     { name: 'High Noon', colors: ['#1a4fa0', '#4f94d8', '#a8d4f0', '#ffffff'] },

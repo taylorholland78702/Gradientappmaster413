@@ -56,6 +56,11 @@ describe('migrateIds (effect-only migrations)', () => {
     expect(migrateId('constellation')).toBe('constellation');
   });
 
+  it('sends the removed Lasers to Beams', () => {
+    expect(migrateId('laserfans')).toBe('beams');
+    expect(migrateId('lasersheets')).toBe('beams');
+  });
+
   it('sends removed Hatch and Light Beam to Angle and Rays', () => {
     expect(migrateId('hatch')).toBe('angle');
     expect(migrateId('stack')).toBe('angle');
