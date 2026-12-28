@@ -886,6 +886,22 @@ export const GRADIENT_LOOKS: Partial<Record<GradientType, GradientLook[]>> = {
     { name: 'Rose Gold', colors: ['#1a0a10', '#b03a60', '#ffa07a', '#fff2dc'] },
     { name: 'Mono Glass', colors: ['#05060a', '#3a4660', '#9fb4d0', '#ffffff'] },
   ],
+  model3d: [
+    { name: 'Raw Chrome', colors: ['#05070c', '#2a3850', '#8aa4c8', '#e6eefa', '#ffffff'] },
+    { name: 'Liquid Gold', colors: ['#120802', '#7a3a06', '#ffa01f', '#fff0b0'] },
+    { name: 'Neon Studio', colors: ['#0a0418', '#3a1aa0', '#ff3ab0', '#5ae0ff', '#ffffff'] },
+    { name: 'Rose Steel', colors: ['#12060c', '#7a2a4a', '#ff9ab0', '#fff0ee'] },
+    { name: 'Jade Vault', colors: ['#020f0c', '#0c5a48', '#5ad8a0', '#fff0b8'] },
+    { name: 'Copper Dusk', colors: ['#0a0614', '#5a2a5a', '#e0703a', '#ffd8a8'] },
+  ],
+  pointcloud: [
+    { name: 'Hologram', colors: ['#020814', '#0a4aa0', '#2ac8ff', '#d8fbff'] },
+    { name: 'Ember Dust', colors: ['#120303', '#8a1a08', '#ff6a1f', '#ffe08a'] },
+    { name: 'Ultraviolet', colors: ['#08031a', '#4a1ae0', '#d03aff', '#ffb0f0'] },
+    { name: 'Aurora Scan', colors: ['#020f10', '#0a7a6a', '#4af0a0', '#e8ffb0'] },
+    { name: 'Candy Core', colors: ['#10041a', '#7a2ae0', '#ff5ac0', '#5af0e0', '#fff6d0'] },
+    { name: 'White Noise', colors: ['#050608', '#4a5264', '#b4bfd0', '#ffffff'] },
+  ],
   metalblobs: [
     { name: 'Raw Chrome', colors: ['#05070c', '#2a3850', '#8aa4c8', '#e6eefa', '#ffffff'] },
     { name: 'Molten Gold', colors: ['#120802', '#7a3a06', '#ffa01f', '#fff0b0'] },

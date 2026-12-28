@@ -1,3 +1,6 @@
+import { loadModelFile } from './ModelRows';
+import { isModelName } from '../utils/meshFile';
+import { MODEL_GRADIENTS } from '../utils/layers';
 import { ShowControls } from './ShowControls';
 import { IS_PLUGIN } from '../utils/pluginHost';
 import { openOnVideo } from './ExportPopout';
@@ -127,16 +130,22 @@ export interface GradientAppViewParams {
 export function GradientAppView(p: GradientAppViewParams) {
   useKeepAwakeLock();
   const { saveWallpaper, aboutDialogRef, activeTab, audioFile, audioPanelActions, audioPanelState, audioRef, autoShuffleIntervalSec, autoShufflePopoverAnchor, autoShufflePopoverRef, autoShuffleScope, canvasRef, containerRef, controlDrawerTabProps, controlRailProps, openMorePopover, pickRecentLook, makeVariations, pickVariation, blendProps, openGesturesPopover, copiedKey, copyText, currentPlayerUrl, getHandoffLook, dismissWavHint, drawerRef, exportAsPNG, exportAspect, exportSize, videoSize, setVideoSize, videoTarget, setVideoTarget, takeLength, setTakeLength, audioOffset, setAudioOffset, fadeIn, setFadeIn, fadeOut, setFadeOut, startTrackTake, hasTrackFile, audioHasSource, getAudioAnalyser, fileInputRef, handleFileUpload, handleMouseDown, handleMouseMove, handleMouseUp, handlePhotoFileChange, handleTouchCancel, handleTouchEnd, handleTouchMove, handleTouchStart, handleWheel, hasRevealed, isAboutOpen, isAutoShuffleOn, showControls, isControlsVisible, isDisplayLinkCopied, isMobile, isRecording, sheet, motionDenied, panelRef, photoInputRef, popoverMode, railRect, savePreview, videoResult, clearVideoResult, reduceFlash, setReduceFlash, loadAudioFile, setAutoShuffleIntervalSec, setAutoShufflePopoverAnchor, setAutoShuffleScope, setExportAspect, setExportSize, setIsAboutOpen, setIsAutoShuffleOn, setSavePreview, shakeEnabled, shakeWrapperRef, showWavHint, startVideoTake, tiltEnabled, toggleMotion } = p;
-  // Dropping an audio file anywhere on the page loads it and starts the music.
+  // Dropping an audio file anywhere on the page loads it and starts the music. A 3D model becomes the picture.
   const [isDraggingAudio, setIsDraggingAudio] = React.useState(false);
   const dragDepth = React.useRef(0);
-  const hasAudioFile = (e: React.DragEvent) => [...e.dataTransfer.items].some(i => i.kind === 'file' && (i.type === '' || i.type.startsWith('audio/')));
+  const hasAudioFile = (e: React.DragEvent) => [...e.dataTransfer.items].some(i => i.kind === 'file' && (i.type === '' || i.type.startsWith('audio/') || i.type.startsWith('model/')));
   const dropHandlers = {
     onDragEnter: (e: React.DragEvent) => { if (!hasAudioFile(e)) return; e.preventDefault(); dragDepth.current += 1; setIsDraggingAudio(true); },
     onDragOver: (e: React.DragEvent) => { if (hasAudioFile(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } },
     onDragLeave: () => { dragDepth.current = Math.max(0, dragDepth.current - 1); if (dragDepth.current === 0) setIsDraggingAudio(false); },
     onDrop: (e: React.DragEvent) => {
       dragDepth.current = 0; setIsDraggingAudio(false);
+      const model = [...e.dataTransfer.files].find(f => isModelName(f.name)), tabs = controlDrawerTabProps;
+      if (model) {
+        e.preventDefault();
+        void loadModelFile(model, tabs).then(worked => { if (worked && !MODEL_GRADIENTS.includes(tabs.gradientType)) tabs.setGradientType('model3d'); });
+        return;
+      }
       const file = [...e.dataTransfer.files].find(f => f.type.startsWith('audio/') || /\.(mp3|wav|m4a|aac|ogg|oga|flac|opus|aif|aiff)$/i.test(f.name));
       if (!file) return;
       e.preventDefault();
@@ -246,7 +255,7 @@ export function GradientAppView(p: GradientAppViewParams) {
       {!IS_EMBED && <FlashWarning reduceFlash={reduceFlash} setReduceFlash={setReduceFlash} />}
       {isDraggingAudio && (
         <div className="fixed inset-0 z-[65] flex items-center justify-center pointer-events-none" style={{ backgroundColor: 'rgba(0, 0, 0, 0.55)' }} aria-hidden="true">
-          <div className="px-5 py-3 text-[15px] font-semibold text-white border border-wav-line-strong bg-wav-surface">Drop to play</div>
+          <div className="px-5 py-3 text-[15px] font-semibold text-white border border-wav-line-strong bg-wav-surface">Drop to use it</div>
         </div>
       )}
       {videoResult && <VideoResultDialog result={videoResult} onClose={clearVideoResult} />}

@@ -102,6 +102,8 @@
   "mesh": "Mesh",
   "meshweave": "Weave",
   "metaballs": "Metaballs",
+  "model3d": "3D Model",
+  "pointcloud": "Point Cloud",
   "metalblobs": "Metal Blobs",
   "metalsea": "Metal Sea",
   "metasplit": "Metaballs Split",

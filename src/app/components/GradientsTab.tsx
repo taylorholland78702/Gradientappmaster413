@@ -10,6 +10,8 @@ import { ArrowClockwise, ArrowCounterClockwise, CaretRight, Shuffle } from '@pho
 import { type ColorRGB, type GradientType, FULL_GRADIENT_TYPES, STYLE_FIELD_GRADIENT_TYPES, GRADIENT_FAMILIES, familyOf } from '../constants/gradientEffects';
 import { GRADIENT_LOOKS, type GradientLook } from '../constants/gradientLooks';
 import { LooksMenu } from './LooksMenu';
+import { ModelRows, type ModelRowsProps } from './ModelRows';
+import { MODEL_GRADIENTS } from '../utils/layers';
 import { type PalettePreset } from '../constants/palettePresets';
 import { STYLE_SHAPE_CONTROLS, SHAPE_MIN, SHAPE_MAX } from '../constants/styleShapeControls';
 import { SliderRow } from './SliderRow';
@@ -31,7 +33,7 @@ const GRADIENT_SHEET: PictureSheet = { url: gradientPictures, columns: GRADIENT_
 const MODE_FILES = import.meta.glob('../../assets/mode-pictures/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const modeSheet = (family: string): PictureSheet => ({ url: MODE_FILES[`../../assets/mode-pictures/${family}.webp`], columns: MODE_PICTURE_COLUMNS, order: MODE_PICTURE_ORDER[family] ?? [] });
 
-export interface GradientsTabProps {
+export interface GradientsTabProps extends ModelRowsProps {
   isMobile?: boolean;
   /** Phones: the pinned area above the list that the settings are drawn into (see ControlDrawer). */
   settingsSlot?: HTMLElement | null;
@@ -423,6 +425,7 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
   );
   const sliders = (
       <>
+        {MODEL_GRADIENTS.includes(gradientType) && <div className="w-full px-1.5 py-1"><ModelRows layers={props.layers} setLayers={props.setLayers} saveCurrentState={props.saveCurrentState} /></div>}
         {/* One Speed for every animated gradient. */}
         {(STYLE_FIELD_GRADIENT_TYPES.includes(gradientType) || ANIMATED_GRADIENTS.includes(gradientType)) && (
           <div className="w-full flex flex-col gap-2 px-1.5 py-1">
