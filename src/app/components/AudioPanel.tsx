@@ -10,6 +10,7 @@ import { Switch } from './Switch';
 import { SliderRow } from './SliderRow';
 import { MOTION_LEVELS, motionSettings, setMotionSettings, audioMotion, type MotionLevel } from '../utils/audioMotion';
 import { TAB_AUDIO_ID } from '../constants/audioInput';
+import { MacroControls } from './MacroControls';
 import { useLearn, bindingColor, bindingLabel as sourceName } from './LearnContext';
 import { randomBindings } from '../utils/randomBindings';
 import { firstReaction } from '../utils/firstReaction';
@@ -314,6 +315,7 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
             {/* Motion: the simple way. Whenever sound is arriving the picture moves with it, with no other switch to set. The faders and
                 FX below are the finer controls on top of this. */}
             <BandLevels.Provider value={levels}><Reacting gradientType={gradientType} activeEffects={activeEffects} /></BandLevels.Provider>
+            {IS_PLUGIN && <MacroControls />}
             <MotionControls />
 
             {/* Four bands. The bar is both the live level and the gain: drag it to set how hard the band reacts. */}

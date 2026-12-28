@@ -6,6 +6,7 @@ import { useLearn, ModCategoryCtx, bindingColor, bindingLabel } from './LearnCon
 import { firstReaction } from '../utils/firstReaction';
 import { boundNow } from '../utils/modSources';
 import { createDoubleTap, restingValue } from '../utils/restingValues';
+import { IS_PLUGIN } from '../utils/pluginHost';
 import { resolveParam } from '../utils/modResolve';
 import { percentRange, toPercent, fromPercent } from '../utils/sliderScale';
 
@@ -138,7 +139,7 @@ export function SliderRow({ label, title, param: paramProp, value, onChange, onN
         <button
           onClick={openReaction} aria-pressed={bound.length > 0} aria-expanded={learn!.open?.param === param}
           aria-label={bound.length ? `${name} follows ${bound.map(b => bindingLabel(b.band)).join(' and ')}. Change it` : `Make ${name} react`}
-          title={bound.length ? `Follows ${bound.map(b => bindingLabel(b.band)).join(' and ')}` : `Make ${name} react to sound, an LFO, MIDI or the camera`}
+          title={bound.length ? `Follows ${bound.map(b => bindingLabel(b.band)).join(' and ')}` : `Make ${name} react to sound, an LFO, ${IS_PLUGIN ? 'a macro' : 'MIDI'} or the camera`}
           className={`relative wav-hit h-5 flex items-center justify-center ${learn!.open?.param === param ? 'bg-wav-active' : 'hover:bg-wav-hover'} ${bound.length ? '' : 'text-wav-text-3'}`}
           style={bound.length ? { color: bindingColor(bound[0].band) } : undefined}
         ><Equalizer weight={bound.length ? 'fill' : 'regular'} className="w-4 h-4" /></button>

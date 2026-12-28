@@ -30,11 +30,13 @@ private:
     void changeListenerCallback (juce::ChangeBroadcaster*) override;
     void fileStep (const juce::var&);
     void askWhereToSave();
+    void turnMacro (const juce::var&);
 
     WavProcessor& processor;
     juce::MemoryInputStream packed;
     juce::ZipFile web { packed };
     bool isReady = false;
+    std::array<bool, WavProcessor::numMacros> turning {};
     juce::MemoryBlock samples;
 
     std::unique_ptr<juce::TemporaryFile> incoming;

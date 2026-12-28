@@ -38,11 +38,16 @@ public:
     struct SongTime { double bpm = 0.0, ppq = 0.0, bar = 0.0, quartersPerBar = 4.0; bool isPlaying = false; };
     SongTime getSongTime() const noexcept;
 
+    /** The knobs a music program can automate. Their ids and order are saved in songs: never change them after release. */
+    static constexpr int numMacros = 8;
+    juce::AudioParameterFloat& getMacro (int index) const noexcept   { return *macros[(size_t) index]; }
+
     SoundFeed feed;
     /** The window's size, kept while it is closed and with the song. */
     std::atomic<int> width { 1180 }, height { 760 };
 
 private:
+    std::array<juce::AudioParameterFloat*, numMacros> macros {};
     static BusesProperties makeBuses();
 
     juce::String look;

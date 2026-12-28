@@ -5,6 +5,8 @@ A native window around the web app in this repository. One source gives a **VST3
 
 - The plugin goes on a track as an effect. The sound passes through unchanged; a copy moves the picture.
 - Tempo and bar position come from the music program while the song plays.
+- Eight macros can be automated, or put on a controller, from the music program. In the plugin, a slider's reaction button has a
+  Macro tab that says which one moves it. One macro can move many sliders.
 - The look on screen is saved with the song and comes back when it is opened.
 - Presets, shows and settings are shared by every music program on the computer and the desktop app. Two windows open at once do not
   see each other's new presets until one is reopened, and the last one to save a list wins.
@@ -59,7 +61,7 @@ covers the rest.
 
 - A video recorded in the plugin has no sound. Add it from the song.
 - Finishing a video as MP4 and signing in to sync presets need a connection.
-- No parameters to automate from the music program yet.
+- Macros move only in the plugin. On the web a slider that follows one stays where it was set.
 - The live output window is only on the web.
 
 ## Before it is sold
@@ -67,4 +69,4 @@ covers the rest.
 - **JUCE licence.** JUCE is free under the AGPL, which would require publishing the plugin's source under the same terms, or under a
   JUCE licence. Read the current terms at juce.com.
 - **Signing.** An Apple Developer account (signing and notarizing) and a Windows code-signing certificate.
-- **The four-letter codes** in `CMakeLists.txt` (`Wavv`, `Wvis`) identify the plugin in saved songs. They must never change after release.
+- **The four-letter codes** in `CMakeLists.txt` (`Wavv`, `Wvis`) and the macro ids identify the plugin and its curves in saved songs. They must never change after release.

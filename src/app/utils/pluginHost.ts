@@ -2,6 +2,7 @@
 // through window.__JUCE__. The track's sound, the song's tempo and the saved look arrive here; edits and exported files go back.
 // On the web none of this does anything.
 import { HostAnalyser } from './hostAnalyser';
+import { onMacroMoved, setMacrosFromHost } from './macros';
 
 interface Backend {
   addEventListener: (id: string, fn: (payload: unknown) => void) => unknown;
@@ -53,7 +54,10 @@ backend?.addEventListener('wavFrame', (payload) => {
   const p = payload as Record<string, unknown>, now = performance.now();
   if (typeof p.pcm === 'string' && p.pcm) hostAnalyser.write(decodeSamples(p.pcm), num(p.rate) || 48000, now);
   time = { bpm: num(p.bpm), playing: !!p.playing, ppq: num(p.ppq), bar: num(p.bar), perBar: num(p.perBar), at: now };
+  setMacrosFromHost(p.macros);
 });
+
+if (backend) onMacroMoved((index, step, value) => backend.emitEvent('wavMacro', { index, step, value }));
 
 const parseLook = (json: unknown): Record<string, unknown> | null => {
   if (typeof json !== 'string' || !json) return null;

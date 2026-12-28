@@ -46,6 +46,9 @@ WavEditor::~WavEditor()
     stopTimer();
     processor.removeChangeListener (this);
     processor.feed.setRead (false);
+    for (int i = 0; i < WavProcessor::numMacros; ++i)
+        if (turning[(size_t) i]) // the window was closed with a macro still held
+            processor.getMacro (i).endChangeGesture();
 }
 
 juce::WebBrowserComponent::Options WavEditor::makeOptions()
@@ -75,6 +78,7 @@ juce::WebBrowserComponent::Options WavEditor::makeOptions()
         .withResourceProvider ([this] (const auto& path) { return getFile (path); })
         .withEventListener ("wavReady", [this] (const auto&) { isReady = true; })
         .withEventListener ("wavLook",  [this] (const auto& v) { processor.setLookFromWindow (v["json"].toString(), (bool) v["isEdit"]); })
+        .withEventListener ("wavMacro", [this] (const auto& v) { turnMacro (v); })
         .withEventListener ("wavFile",  [this] (const auto& v) { fileStep (v); })
         .withEventListener ("wavCopy",  [] (const auto& v) { juce::SystemClipboard::copyTextToClipboard (v.toString()); })
         .withEventListener ("wavOpen",  [] (const auto& v) { if (isWebLink (v.toString())) juce::URL (v.toString()).launchInDefaultBrowser(); });
@@ -118,7 +122,31 @@ void WavEditor::timerCallback()
     frame->setProperty ("ppq", time.ppq);
     frame->setProperty ("bar", time.bar);
     frame->setProperty ("perBar", time.quartersPerBar);
+    juce::Array<juce::var> macros;
+    for (int i = 0; i < WavProcessor::numMacros; ++i)
+        macros.add ((double) processor.getMacro (i).get());
+    frame->setProperty ("macros", macros);
     page->emitEventIfBrowserIsVisible ("wavFrame", juce::var (frame));
+}
+
+void WavEditor::turnMacro (const juce::var& v)
+{
+    const int index = v["index"];
+    if (! juce::isPositiveAndBelow (index, WavProcessor::numMacros))
+        return;
+
+    auto& macro = processor.getMacro (index);
+    const auto step = v["step"].toString();
+    if (step == "begin" && ! turning[(size_t) index])
+        macro.beginChangeGesture();
+    else if (step == "move" && turning[(size_t) index])
+        macro.setValueNotifyingHost (juce::jlimit (0.0f, 1.0f, (float) v["value"]));
+    else if (step == "end" && turning[(size_t) index])
+        macro.endChangeGesture();
+    else
+        return;
+    if (step != "move")
+        turning[(size_t) index] = step == "begin";
 }
 
 void WavEditor::changeListenerCallback (juce::ChangeBroadcaster*)
