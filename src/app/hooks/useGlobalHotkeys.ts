@@ -4,7 +4,7 @@ import { GRADIENT_LOOKS, type GradientLook } from '../constants/gradientLooks';
 import type { GradientType } from '../constants/gradientEffects';
 
 type Action = () => void;
-type TabId = 'gradients' | 'effects' | 'audio' | 'color' | 'presets';
+type TabId = 'gradients' | 'effects' | 'layers' | 'audio' | 'color' | 'presets';
 type Anchor = { top?: number; bottom?: number; left: number; width: number; height?: number } | null;
 
 export interface GlobalHotkeyParams {
@@ -73,6 +73,10 @@ export function useGlobalHotkeys(p: GlobalHotkeyParams) {
           e.preventDefault();
           if (e.shiftKey) randomizeEffects();
           else setActiveTab(prev => prev === 'effects' ? null : 'effects');
+          break;
+        case 'y': case 'Y':
+          e.preventDefault();
+          setActiveTab(prev => prev === 'layers' ? null : 'layers');
           break;
         case 'a': case 'A':
           e.preventDefault();

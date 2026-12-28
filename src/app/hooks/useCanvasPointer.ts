@@ -5,7 +5,7 @@ import type { ColorRGB, GradientType } from '../constants/gradientEffects';
 
 // Mouse, touch and wheel handling on the canvas: dragging rotates the gradient, wheel zooms, touches feed the gesture engine. Moved out of InteractiveGradient unchanged.
 export interface UseCanvasPointerParams {
-  activeTab: "color" | "gradients" | "effects" | "audio" | "presets";
+  activeTab: "color" | "gradients" | "effects" | "layers" | "audio" | "presets";
   baseAIColors: ColorRGB[];
   canvasRef: MutableRefObject<HTMLCanvasElement>;
   exportAsPNG: (mode?: "download" | "preview") => Promise<void>;
@@ -19,7 +19,7 @@ export interface UseCanvasPointerParams {
   particlesMode: "drift" | "flow-field" | "marks";
   previousPosition: MutableRefObject<{ x: number; y: number; }>;
   randomColor: () => ColorRGB;
-  setActiveTab: (value: SetStateAction<"color" | "gradients" | "effects" | "audio" | "presets">) => void;
+  setActiveTab: (value: SetStateAction<"color" | "gradients" | "effects" | "layers" | "audio" | "presets">) => void;
   setIsDragging: (value: SetStateAction<boolean>) => void;
   setTargetAngle: (value: SetStateAction<number>) => void;
   setTargetColors: (value: SetStateAction<ColorRGB[]>) => void;

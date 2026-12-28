@@ -8,6 +8,8 @@ import type { CanvasDrawParams, DrawCtx, EffectCtx } from './canvasDrawTypes';
 import { useEffect, useRef } from 'react';
 import { cutArea } from './effects/areaMask';
 import { breakdownLive, breakdownWeight, drawBreakdownLabel } from '../utils/lookBreakdown';
+import { MIX_OPERATION, canBeScene, hasLayersUnderEffects, isSceneInside } from '../utils/layers';
+import { drawTitles, type TitleFrame } from './layers/drawTitles';
 import { shapeOwner } from '../constants/styleShapeControls';
 import { applySongCurves, songLive } from '../utils/songTimeline';
 import { liveAmount, liveWeight } from '../utils/lookBlend';
@@ -17,7 +19,7 @@ import { setActivePaletteMap, shiftHueByTreble } from '../utils/color';
 import { fillRadialGL } from './gradients/drawCanvasGradientGL';
 import { exportSizing as exportRender } from '../utils/exportSizing';
 import { smoothScale } from '../utils/smoothMode';
-import { beginGLFrame, setGLExportMode } from './gradients/glShared';
+import { beginGLFrame, isHeavyGradient, setGLExportMode } from './gradients/glShared';
 import { resolveModulationKey } from '../constants/modulatableParams';
 import { publishLiveSpeeds } from '../constants/liveSpeeds';
 import { canvasSizeScale, PIXEL_SIZED_SETTINGS } from '../utils/canvasScale';
@@ -217,7 +219,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
   const lastSecondRef = useRef<string | null>(null);
   const {
     isMobile,
-    blendGradient, blendEffects, effectAreas,
+    blendGradient, blendEffects, effectAreas, layers,
     activeEffects, addGradientStops, angleCenterX, angleCenterY, angleStartOffset, asciiChars,
     asciiColor, asciiSize, attractorBufferRef, attractorPointCount, attractorPointsRef,
     attractorScale, audioBindings, musicIntensityRef, depthLayerEnabled, depthLayerStrength, masterSensitivity, animValuesRef,
@@ -403,7 +405,10 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     // down only if the budget or adaptive quality says so) before anything draws
     // — every GL gradient/effect stage reads it, so they all agree and nothing
     // resizes the shared GL canvas mid-frame. See beginGLFrame in glShared.ts.
-    beginGLFrame({ canvasWidth: canvas.width, canvasHeight: canvas.height, displayWidth, displayHeight, gradientType });
+    // With a heavy second scene over a light background both are drawn at the heavy one's size, so the shared canvas isn't resized twice a frame.
+    const layerScene = layers.scene && canBeScene(layers.scene.type) ? layers.scene : null;
+    const heaviest = layerScene && isHeavyGradient(layerScene.type) && !isHeavyGradient(gradientType) ? layerScene.type : gradientType;
+    beginGLFrame({ canvasWidth: canvas.width, canvasHeight: canvas.height, displayWidth, displayHeight, gradientType: heaviest });
 
     // putImageData ignores ctx transforms, so route through drawImage to respect DPR scale
     const putScaledImageData = (imgData: ImageData, dx = 0, dy = 0) => {
@@ -730,10 +735,33 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     // generate their own content rather than sampling anything. Falls
     // through to the normal gradient draw + shimmer + depth-layer +
     // per-effect path unchanged if ineligible or if the pipeline throws.
+    // The second scene is drawn first, on the same canvas, and put aside until the background is there (utils/layers.ts).
+    const titles: TitleFrame = { ctx, canvas, W: displayWidth, H: displayHeight, colors: renderColors, bass: isAudioEnabled && isAudioReactive ? boundLevels.sub : 0, scene: null };
+    const layerDrawFn = layerScene ? GRADIENT_DRAW_FNS[layerScene.type as GradientType] : undefined;
+    if (layerScene && layerDrawFn) {
+      const own = layerScene.colors;
+      const [fieldShapeA, fieldShapeB, fieldShapeC] = layerScene.shapes;
+      ctx.save();
+      try {
+        if (own) setActivePaletteMap([], 0.5, params.paletteSharp);
+        layerDrawFn({
+          ...drawCtx, gradientType: layerScene.type as GradientType, fieldScale: layerScene.scale, fieldShapeA, fieldShapeB, fieldShapeC, fieldSwirl: 0,
+          ...(own ? { gradientColors: audioActiveForDrift ? rotateHue(own, hueDriftRef.current) : own } : {}),
+        } as DrawCtx);
+        titles.scene = copyOfCanvas('layer-scene');
+      } catch (err) {
+        console.error(`Second scene "${layerScene.type}" failed:`, err);
+      }
+      ctx.restore();
+      if (own) setActivePaletteMap(params.paletteStops, params.paletteBias, params.paletteSharp);
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, displayWidth, displayHeight);
+    }
+
     let effectStartIndex = 0;
     let gradientHandledByPipeline = false;
     let drawnFlipped = false;
-    const gradientStage = gradientType && !second && !isPartial ? getGradientGLStage(gradientType, drawCtx) : null;
+    const gradientStage = gradientType && !second && !isPartial && !hasLayersUnderEffects(layers) ? getGradientGLStage(gradientType, drawCtx) : null;
     if (gradientStage) {
       const shimmerActive = isAudioEnabled && isAudioReactive && audioTrebleLevel > 12;
       const shimmerLevel = shimmerActive ? Math.min(1, audioTrebleLevel / 90) : 0;
@@ -898,6 +926,15 @@ export function useCanvasDraw(params: CanvasDrawParams) {
       }
     }
 
+    if (titles.scene && layerScene && !isSceneInside(layers)) {
+      ctx.save();
+      ctx.globalCompositeOperation = MIX_OPERATION[layerScene.mix];
+      ctx.globalAlpha = layerScene.amount;
+      ctx.drawImage(titles.scene, 0, 0, titles.scene.width, titles.scene.height, 0, 0, displayWidth, displayHeight);
+      ctx.restore();
+    }
+    drawTitles(titles, layers, true);
+
     // Apply visual effects after gradient is rendered
     // Apply each active effect in sequence
     // Guard against invalid canvas dimensions
@@ -1026,6 +1063,8 @@ export function useCanvasDraw(params: CanvasDrawParams) {
         switchSnapshotRef.current = null;
       }
     }
+
+    drawTitles(titles, layers, false);
 
     drawBreakdownLabel(ctx, displayWidth, displayHeight);
     }; // end drawRef.current assignment

@@ -102,16 +102,27 @@ export async function keepCurrentClip(previous?: ClipRef): Promise<ClipRef | und
   }
 }
 
+// Keeps a file the look points at by itself, such as a logo.
+export async function keepFile(ref: ClipRef, file: File): Promise<void> {
+  try {
+    await backend.put(ref.id, { name: file.name, type: file.type, blob: file });
+    void navigator.storage?.persist?.().catch(() => { /* not offered here */ });
+  } catch (err) {
+    console.error('Failed to store the file:', err);
+    notify(`This browser had no room to keep "${ref.name}", so it will be gone after a reload.`);
+  }
+}
+
 const toldMissing = new Set<string>();
 // The stored file, or null when this device does not have it (said once per clip, so a looping show does not nag).
-export async function loadClip(ref: ClipRef): Promise<File | null> {
+export async function loadClip(ref: ClipRef, where = 'Photo'): Promise<File | null> {
   try {
     const rec = await backend.get(ref.id);
     if (rec) return new File([rec.blob], rec.name, { type: rec.type });
   } catch (err) { console.error('Failed to read the clip:', err); }
   if (!toldMissing.has(ref.id)) {
     toldMissing.add(ref.id);
-    notify(`"${ref.name}" isn't on this device. Load the ${word(ref.kind)} again in Photo.`);
+    notify(`"${ref.name}" isn't on this device. Load the ${word(ref.kind)} again in ${where}.`);
   }
   return null;
 }

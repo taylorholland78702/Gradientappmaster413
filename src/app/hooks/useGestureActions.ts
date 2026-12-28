@@ -13,7 +13,7 @@ export interface UseGestureActionsParams {
   redoLastChange: () => void;
   redoStackRef: MutableRefObject<Partial<SnapshotValues>[]>;
   setAIPrompt: (value: SetStateAction<string>) => void;
-  setActiveTab: (value: SetStateAction<"color" | "gradients" | "effects" | "audio" | "presets">) => void;
+  setActiveTab: (value: SetStateAction<"color" | "gradients" | "effects" | "layers" | "audio" | "presets">) => void;
   setIsAutoColor: (value: SetStateAction<boolean>) => void;
   setIsControlsVisible: (value: SetStateAction<boolean>) => void;
   setIsMultiFxMode: (value: SetStateAction<boolean>) => void;

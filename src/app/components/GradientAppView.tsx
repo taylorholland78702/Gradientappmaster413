@@ -3,6 +3,7 @@ import type { BlendPanelProps } from './BlendPanel';
 import type { RecentLook } from '../utils/recentLooks';
 import type { HandoffLook } from '../utils/handoff';
 import { useCalm, calmFilter } from '../hooks/useCalm';
+import { useFitBesidePanel } from '../hooks/useFitBesidePanel';
 import { useKeepAwakeLock } from '../hooks/useKeepAwake';
 import { FlashWarning } from './FlashWarning';
 import { IS_EMBED } from '../constants/displayMode';
@@ -31,7 +32,7 @@ import type { ExportAspect, ExportSize } from '../constants/exportOptions';
 // The app's markup: the full-bleed canvas, the dock (control rail and drawer), hidden file inputs, hint, popouts and About. All state and handlers come in as props. Moved out of InteractiveGradient unchanged.
 export interface GradientAppViewParams {
   aboutDialogRef: MutableRefObject<HTMLDivElement>;
-  activeTab: "effects" | "color" | "gradients" | "audio" | "presets";
+  activeTab: "effects" | "layers" | "color" | "gradients" | "audio" | "presets";
   audioFile: string;
   audioPanelActions: ComponentProps<typeof ControlDrawer>['audioActions'];
   audioPanelState: ComponentProps<typeof ControlDrawer>['audioState'];
@@ -143,6 +144,9 @@ export function GradientAppView(p: GradientAppViewParams) {
       loadAudioFile(file);
     },
   };
+
+  // Titles are placed on the whole picture, so Layers shows all of it.
+  useFitBesidePanel(activeTab === 'layers' && isControlsVisible, isMobile, shakeWrapperRef, containerRef);
 
   const dock = (
     <div
@@ -315,6 +319,7 @@ export function GradientAppView(p: GradientAppViewParams) {
         moreProps={{
           openBrowse: controlRailProps.toggleBrowse, openTimeline: controlRailProps.toggleTimeline,
           pickRecentLook,
+          openLayers: () => controlRailProps.setActiveTab('layers'),
           openPresets: () => controlRailProps.setActiveTab('presets'),
           openRefine: () => controlRailProps.openRefinePopover(),
           openIntensity: () => controlRailProps.openIntensityPopover(), openAutoShuffle: () => controlRailProps.openAutoShufflePopover(),

@@ -1,3 +1,4 @@
+import { mixLayers, type Layers } from './layers';
 import { NO_AREAS, mixAreas } from './effectAreas';
 import { activeCategories, isRelevant, isClock, SHARE_AUDIO_ONLY, SHARE_NEVER } from '../constants/shareRelevance';
 import { SHARE_DEFAULTS_V1 } from '../constants/shareDefaults';
@@ -74,6 +75,7 @@ export function blendLooks(from: object, to: object, t: number, live: object): L
     out[key] = vNear;
     if (inA && !same(va, vb) && typeof vFar !== 'object' && steersGradient(key)) params[key] = vFar as string | number | boolean;
   }
+  out.layers = mixLayers(a.layers as Layers | undefined, b.layers as Layers | undefined, t);
   if (ends) {
     out.blendGradient = near.blendGradient ?? null;
     out.blendEffects = near.blendEffects ?? NO_WEIGHTS;

@@ -17,6 +17,7 @@ export const KEY_GESTURES: [string, string][] = [
   ['Space', 'Pause / play'],
   ['B', 'Browse every scene'],
   ['T', 'Song timeline'],
+  ['Y', 'Layers: second scene, text, logo'],
   ['H', 'Hide / show the controls'],
   ['Scroll', 'Zoom'],
 ];

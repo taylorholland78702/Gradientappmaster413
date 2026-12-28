@@ -2,6 +2,7 @@ import React, { useCallback, forwardRef, lazy, Suspense, useEffect, useImperativ
 import { ColorTab, type ColorTabProps } from './ColorTab';
 import { GradientsTab, type GradientsTabProps } from './GradientsTab';
 import { EffectsTab, type EffectsTabProps } from './EffectsTab';
+import type { LayersTabProps } from './LayersTab';
 import type { PresetsPanelProps } from './PresetsPanel';
 import type { AudioPanelState, AudioPanelActions } from './AudioPanel';
 import { Record, X } from '@phosphor-icons/react';
@@ -13,13 +14,15 @@ import { LearnProvider, useLearn, SOURCE_COLORS } from './LearnContext';
 import { ReactionPanel } from './ReactionPanel';
 
 const AudioPanel = lazy(() => import('./AudioPanel').then((m) => ({ default: m.AudioPanel })));
+const LayersTab = lazy(() => import('./LayersTab').then((m) => ({ default: m.LayersTab })));
 const PresetsPanel = lazy(() => import('./PresetsPanel').then((m) => ({ default: m.PresetsPanel })));
 
-type TabId = 'gradients' | 'effects' | 'audio' | 'color' | 'presets';
+type TabId = 'gradients' | 'effects' | 'layers' | 'audio' | 'color' | 'presets';
 
 const TAB_LABELS: Record<TabId, string> = {
   gradients: 'Gradients',
   effects: 'Effects',
+  layers: 'Layers',
   audio: 'Audio',
   color: 'Color',
   presets: 'Presets',
@@ -47,7 +50,7 @@ export interface ControlDrawerProps {
   // The union of every prop ColorTab/GradientsTab/EffectsTab/PresetsPanel need, passed through
   // unchanged from InteractiveGradient.tsx: each tab takes the names its own Props interface declares
   // and ignores the rest.
-  tabProps: ColorTabProps & GradientsTabProps & EffectsTabProps & PresetsPanelProps;
+  tabProps: ColorTabProps & GradientsTabProps & EffectsTabProps & LayersTabProps & PresetsPanelProps;
   // AudioPanel takes pre-grouped state/actions objects rather than flat props.
   audioState: AudioPanelState;
   audioActions: AudioPanelActions;
@@ -208,6 +211,11 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
         {activeTab === 'color' && <ColorTab {...tabProps} />}
         {activeTab === 'gradients' && <GradientsTab {...tabProps} {...pickerProps} onExpand={expand} isMobile={isMobile} />}
         {activeTab === 'effects' && <EffectsTab {...tabProps} {...pickerProps} />}
+        {activeTab === 'layers' && (
+          <Suspense fallback={null}>
+            <LayersTab {...tabProps} />
+          </Suspense>
+        )}
         {activeTab === 'audio' && (
           <Suspense fallback={null}>
             <AudioPanel state={audioState} actions={audioActions} />

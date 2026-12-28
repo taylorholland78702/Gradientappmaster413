@@ -15,7 +15,7 @@ const APPLY_SHARE = 5;
 const EASE_IN_MS = 800;
 
 // What a moving blend, or the picture's own motion, changes by itself. Anything else that changes was changed by hand.
-const MOVES = new Set(['gradientColors', 'targetColors', 'gradientAngle', 'targetAngle', 'zoom', 'targetZoom', 'resolutionMultiplier', 'blendGradient', 'blendEffects', 'structuralSeed']);
+const MOVES = new Set(['gradientColors', 'targetColors', 'gradientAngle', 'targetAngle', 'zoom', 'targetZoom', 'resolutionMultiplier', 'blendGradient', 'blendEffects', 'layers', 'structuralSeed']);
 const byHand = (look: object): string => JSON.stringify(Object.entries(look).filter(([k]) => !MOVES.has(k) && !isClock(k) && !SHARE_NEVER.has(k) && !SHARE_AUDIO_ONLY.has(k)));
 
 /** "Blend two looks": puts the mix at the slider's place on screen, or moves it there and back by itself. */
