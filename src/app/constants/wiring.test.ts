@@ -16,7 +16,6 @@ const NEW_EFFECT_PARAMS: Record<string, string[]> = {
   'focushunt': ['huntBlur', 'huntPace'],
   'screenshot': ['screenBar', 'screenPump', 'screenVignette'],
   'pixelsort': ['pixelSortReach', 'pixelSortLength', 'pixelSortDrift'],
-  'rainwindow': ['rainAmount', 'rainFog', 'rainSpeed'],
   'signalloss': ['lossSlip', 'lossStatic'],
   'pedal': ['pedalBias', 'pedalGain', 'pedalFeedback'],
   'frostglass': ['frostBlur', 'frostAmount'],

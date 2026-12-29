@@ -211,7 +211,7 @@ export function useMasterClock(p: UseMasterClockParams) {
       if (activeEffectsRef.current.includes('slit-scan')) {
         drawParamsDirtyRef.current = true;
       }
-      if (activeEffectsRef.current.includes('pixelsort') || activeEffectsRef.current.includes('rainwindow')) {
+      if (activeEffectsRef.current.includes('pixelsort')) {
         drawParamsDirtyRef.current = true;
       }
       if (activeEffectsRef.current.includes('focushunt')) {

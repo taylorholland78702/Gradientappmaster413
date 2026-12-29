@@ -1,4 +1,3 @@
-import { EffectAreaRow } from './EffectAreaRow';
 import { createContext, useContext, useRef, useState } from 'react';
 import { CaretDown, DotsSixVertical } from '@phosphor-icons/react';
 import { ModCategoryCtx } from './LearnContext';
@@ -17,7 +16,7 @@ export function EffectSection({ id, label, isMulti, expanded, onToggle, children
   const orderCtx = useContext(EffectOrderCtx);
   const rootRef = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
-  if (!isMulti) return <ModCategoryCtx.Provider value={categories}>{children}<EffectAreaRow id={id} label={label} /></ModCategoryCtx.Provider>;
+  if (!isMulti) return <ModCategoryCtx.Provider value={categories}>{children}</ModCategoryCtx.Provider>;
   const position = orderCtx ? orderCtx.order.indexOf(id) : -1;
 
   // While the handle is held, the panel follows the pointer: it swaps places with each neighbour whose middle the
@@ -66,7 +65,7 @@ export function EffectSection({ id, label, isMulti, expanded, onToggle, children
           <CaretDown weight="regular" className={`w-4 h-4 text-wav-text-3 transition-transform shrink-0 ${expanded ? 'rotate-180' : ''}`} />
         </button>
       </div>
-      {expanded && <div className="flex flex-col gap-2 pb-3">{children}<EffectAreaRow id={id} label={label} /></div>}
+      {expanded && <div className="flex flex-col gap-2 pb-3">{children}</div>}
     </div>
     </ModCategoryCtx.Provider>
   );

@@ -25,7 +25,7 @@ export const isClock = (key: string) => key.endsWith('AnimTime');
 
 // Settings every look needs (they have no default worth leaving out).
 export const SHARE_ALWAYS: ReadonlySet<string> = new Set([
-  'activeEffects', 'baseAIColors', 'blendEffects', 'blendGradient', 'depthLayerEnabled', 'effectAreas', 'fieldShapes', 'paletteStops', 'gradientAngle',
+  'activeEffects', 'baseAIColors', 'blendEffects', 'blendGradient', 'depthLayerEnabled', 'fieldShapes', 'paletteStops', 'gradientAngle',
   'gradientColors', 'gradientType', 'rotationDirection', 'layers', 'resolutionMultiplier', 'submittedAIPrompt', 'targetAngle', 'targetColors', 'targetZoom', 'zoom',
 ]);
 
@@ -62,7 +62,6 @@ export const SHARE_OWNED_BY: Readonly<Record<string, { gradients?: string[]; eff
   slitScanDirection: { effects: ['slit-scan'] },
   pixelSortAxis: { effects: ['pixelsort'] },
   pixelSortTones: { effects: ['pixelsort'] },
-  rainMode: { effects: ['rainwindow'] },
   huntMode: { effects: ['focushunt'] },
   screenMode: { effects: ['screenshot'] },
   lossMode: { effects: ['signalloss'] },

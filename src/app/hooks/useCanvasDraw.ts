@@ -5,8 +5,6 @@ import { getSwitchTransition, pushOffsets, PUSH_MS, growRadius, GROW_MS } from '
 import { isFlashReduced } from './useReduceFlash';
 import type { CanvasDrawParams, DrawCtx, EffectCtx } from './canvasDrawTypes';
 import { useEffect, useRef } from 'react';
-import { cutArea } from './effects/areaMask';
-import { breakdownLive, breakdownWeight, drawBreakdownLabel } from '../utils/lookBreakdown';
 import { MIX_OPERATION, canBeScene, hasLayersUnderEffects, isSceneInside } from '../utils/layers';
 import { drawTitles, type TitleFrame } from './layers/drawTitles';
 import { shapeOwner } from '../constants/styleShapeControls';
@@ -217,7 +215,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
   const lastSecondRef = useRef<string | null>(null);
   const {
     isMobile,
-    blendGradient, blendEffects, effectAreas, layers,
+    blendGradient, blendEffects, layers,
     activeEffects, addGradientStops, angleCenterX, angleCenterY, angleStartOffset, asciiChars,
     asciiColor, asciiSize, attractorBufferRef, attractorPointCount, attractorPointsRef,
     attractorScale, audioBindings, musicIntensityRef, depthLayerEnabled, depthLayerStrength, masterSensitivity, animValuesRef,
@@ -467,9 +465,8 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     // of the new type below.
     // The second gradient of a blend (utils/blendLooks.ts), and the effects that are only partly on.
     const second = blendGradient && blendGradient.over === gradientType && liveAmount(blendGradient) > 0.001 ? blendGradient : null;
-    const weightOf = (effect: string) => liveWeight(blendEffects, effect) * breakdownWeight(effect);
-    // A look shown step by step draws every effect on its own throughout, so nothing shifts when one reaches full strength.
-    const isPartial = breakdownLive.on || activeEffects.some(e => weightOf(e) < 1 || effectAreas[e]);
+    const weightOf = (effect: string) => liveWeight(blendEffects, effect);
+    const isPartial = activeEffects.some(e => weightOf(e) < 1);
     // Passing the middle of a blend swaps which gradient is the main one; the picture is the same on both sides, so nothing plays.
     const wasSecond = lastSecondRef.current === gradientType || second?.type === prevGradientTypeRef.current;
     lastSecondRef.current = second?.type ?? null;
@@ -819,7 +816,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
       let gradientDrawFn = gradientType ? GRADIENT_DRAW_FNS[gradientType] : undefined;
       // Tile Wall redraws the gradient once per tile and paints over everything, so drawing it full-size first is wasted work, and
       // it makes the shared GL canvas resize twice a frame (full size, then tile size). Skip it for the shader gradients Tile Wall tiles.
-      if (activeEffects.includes('tile-wall') && weightOf('tile-wall') >= 1 && !effectAreas['tile-wall'] && (STYLE_FIELD_GRADIENT_TYPES as string[]).includes(gradientType)) gradientDrawFn = undefined;
+      if (activeEffects.includes('tile-wall') && weightOf('tile-wall') >= 1 && (STYLE_FIELD_GRADIENT_TYPES as string[]).includes(gradientType)) gradientDrawFn = undefined;
       // A blend's second gradient is drawn first, on the same canvas (some gradients write to it directly), and put aside.
       let behind: HTMLCanvasElement | null = null;
       const secondDrawFn = second && gradientDrawFn ? GRADIENT_DRAW_FNS[second.type as GradientType] : undefined;
@@ -951,18 +948,16 @@ export function useCanvasDraw(params: CanvasDrawParams) {
       if (canvas.width === 0 || canvas.height === 0) break;
 
       const effectType = activeEffects[effectIndex];
-      // An effect that is partly on, or lands on part of the picture: draw it, then lay the picture from just before it back over at what is missing.
+      // An effect that is partly on: draw it, then lay the picture from just before it back over at what is missing.
       const weight = weightOf(effectType);
-      const area = effectAreas[effectType];
-      if (weight < 1 || area || breakdownLive.on) {
+      if (weight < 1) {
         if (weight > 0.005) {
           effectCtxCache.clear();
           const partialCtx = buildEffectCtx(effectType, effectIndex);
           if (partialCtx) {
             const before = copyOfCanvas('blend-before');
             runSingleEffect(effectType, partialCtx);
-            if (area) { cutArea(effectType, area, before, renderColors, weight); layOver(before, 1); }
-            else if (weight < 1) layOver(before, 1 - weight);
+            layOver(before, 1 - weight);
           }
         }
         effectCtxCache.clear();
@@ -978,7 +973,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
         let lookahead = effectIndex + 1;
         while (lookahead < activeEffects.length) {
           const nextType = activeEffects[lookahead];
-          if (weightOf(nextType) < 1 || effectAreas[nextType]) break;
+          if (weightOf(nextType) < 1) break;
           const nextCtx = buildEffectCtx(nextType, lookahead);
           if (!nextCtx) break;
           const nextStage = getGLStageForEffect(nextType, nextCtx);
@@ -1062,7 +1057,6 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     // Moving text needs a new frame even when the background is still.
     if (layers.words && layers.words.reveal !== 'none') drawParamsDirtyRef.current = true;
 
-    drawBreakdownLabel(ctx, displayWidth, displayHeight);
     }; // end drawRef.current assignment
   // isMobile isn't part of drawParams (InteractiveGradient.tsx's big memo) —
   // it's passed as a separate field on this hook's own params object, which

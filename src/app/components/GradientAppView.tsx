@@ -14,8 +14,6 @@ import { IS_EMBED } from '../constants/displayMode';
 import React from 'react';
 import { VideoResultDialog, type VideoResult } from './VideoResultDialog';
 import type { ChangeEvent, ComponentProps, MouseEvent as ReactMouseEvent, MutableRefObject, SetStateAction, TouchEvent, WheelEvent } from 'react';
-import { BreakdownBar, type BreakdownBarProps } from './BreakdownBar';
-import { AreaPainter } from './AreaPainter';
 import { ControlDrawer, DESKTOP_DRAWER_SCALED_W } from './ControlDrawer';
 import type { SongTimelineProps } from './SongTimeline';
 import type { PopoverMode } from '../hooks/usePopoutAnchor';
@@ -43,8 +41,6 @@ export interface GradientAppViewParams {
   autoShuffleIntervalSec: number;
   autoShufflePopoverAnchor: { top?: number; bottom?: number; left: number; width: number; height?: number; };
   autoShufflePopoverRef: MutableRefObject<HTMLDivElement>;
-  areaPainter: ComponentProps<typeof AreaPainter> | null;
-  breakdown: BreakdownBarProps | null;
   timeline: Omit<SongTimelineProps, 'left'> | null;
   canvasRef: MutableRefObject<HTMLCanvasElement>;
   containerRef: MutableRefObject<HTMLDivElement>;
@@ -224,7 +220,7 @@ export function GradientAppView(p: GradientAppViewParams) {
           click/drag meant for it in desktop layout. */}
       <div className="relative flex-1 min-w-0 min-h-0 pointer-events-none" />
       {isMobile && isControlsVisible && <div className="relative z-10 flex-shrink-0">{dock}</div>}
-      {isMobile && isControlsVisible && !IS_EMBED && !autoShufflePopoverAnchor && !isAboutOpen && !p.areaPainter && !p.breakdown && <WavButton onOpen={openMorePopover} />}
+      {isMobile && isControlsVisible && !IS_EMBED && !autoShufflePopoverAnchor && !isAboutOpen && <WavButton onOpen={openMorePopover} />}
 
       {/* Upper Right Controls */}
       <div className={`absolute top-4 right-4 flex flex-col gap-2 pointer-events-auto transition-opacity duration-300 ${isControlsVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
@@ -250,8 +246,6 @@ export function GradientAppView(p: GradientAppViewParams) {
           repositioned now that it can't sit inline under the wordmark
           inside a card anymore (the rail is a slim strip with no room for
           it). Hidden while a drawer is open so it can't overlap one. */}
-      {p.areaPainter && <AreaPainter key={p.areaPainter.effect} {...p.areaPainter} />}
-      {p.breakdown && <BreakdownBar {...p.breakdown} />}
       {!IS_EMBED && <FlashWarning reduceFlash={reduceFlash} setReduceFlash={setReduceFlash} />}
       {isDraggingAudio && (
         <div className="fixed inset-0 z-[65] flex items-center justify-center pointer-events-none" style={{ backgroundColor: 'rgba(0, 0, 0, 0.55)' }} aria-hidden="true">
@@ -347,7 +341,7 @@ export function GradientAppView(p: GradientAppViewParams) {
       )}
 
       <NoticeToast />
-      {IS_PLUGIN && !isControlsVisible && !p.areaPainter && !p.breakdown && <ShowControls onShow={showControls} />}
+      {IS_PLUGIN && !isControlsVisible && <ShowControls onShow={showControls} />}
 
       {/* Display-link-copied toast — brief confirmation for Shift+P */}
       {isDisplayLinkCopied && (

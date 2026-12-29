@@ -141,7 +141,7 @@ const EFFECT_ONLY_MIGRATIONS: Record<string, string> = {
   'zoom-blur': 'blur',
 };
 // Effects that were deleted outright; presets that still list them just lose them.
-const REMOVED_EFFECTS = new Set(['fisheye', 'brush-strokes', 'watercolor', 'lens', 'annotate', 'track']);
+const REMOVED_EFFECTS = new Set(['fisheye', 'brush-strokes', 'watercolor', 'lens', 'annotate', 'track', 'rainwindow']);
 // Old effects that became a mode of another one. The id itself is renamed by EFFECT_ONLY_MIGRATIONS; this says which
 // mode setting keeps the look the same, for a saved look that does not carry the setting yet.
 export const EFFECT_MODE_MIGRATIONS: Record<string, Record<string, string>> = {
