@@ -32,8 +32,12 @@ describe('keep while shuffling', () => {
   });
   it('shuffles one part and leaves the rest, sound included', () => {
     const sound = { bassMin: 1, audioBindings: a.audioBindings };
-    // gridRows is shared with the Grid effect, so it stays.
-    expect(onlyPart(a, b, 'gradient')).toEqual({ ...a, gradientType: 'angle', targetAngle: 90 });
+    // Palette mapping's controls are in the Gradient panel, but locked colors keep it.
+    expect(onlyPart(a, b, 'gradient')).toEqual({ ...a, gradientType: 'angle', targetAngle: 90, gridRows: 9, paletteMode: 'b' });
+    expect(onlyPart(a, b, 'gradient', hold('colors')).paletteMode).toBe('a');
+    // gridRows is shared: it stays while the other part is using it.
+    expect(onlyPart({ ...a, activeEffects: ['grid-effect'] }, b, 'gradient').gridRows).toBe(5);
+    expect(onlyPart({ ...a, gradientType: 'angle' }, b, 'effects').gridRows).toBe(9);
     expect(onlyPart(a, b, 'effects')).toEqual({ ...a, activeEffects: ['duotone', 'mirror'], bloomRadius: 30 });
     expect(onlyPart(a, b, 'effects', hold('colors')).activeEffects).toEqual(['mirror']);
     expect(onlyPart(a, b, 'effects')).toMatchObject(sound);
@@ -49,6 +53,7 @@ describe('keep while shuffling', () => {
   it('knows whose each setting is', () => {
     expect(partsOf('gridRows')).toEqual(['gradient', 'effects']);
     expect(partsOf('vignetteMode')).toEqual(['effects']);
+    expect(partsOf('invertAmount')).toEqual(['effects']);
     expect(partsOf('fieldShapes')).toEqual(['gradient']);
     expect(partsOf('noiseAnimTime')).toEqual([]);
     // Nothing that belongs to an effect by name falls through to the gradient.

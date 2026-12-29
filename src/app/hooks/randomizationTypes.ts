@@ -443,6 +443,7 @@ export interface RandomizationParams {
   setTargetZoom: (value: SetStateAction<number>) => void;
   setTriangleSize: (value: SetStateAction<number>) => void;
   setAudioBindings: (value: SetStateAction<AudioBinding[]>) => void;
+  setAudioHueDrift: (value: SetStateAction<number>) => void;
   setTrebleBeatSync: (value: SetStateAction<boolean>) => void;
   setTrebleMultiplier: (value: SetStateAction<number>) => void;
   setTruchetSize: (value: SetStateAction<number>) => void;

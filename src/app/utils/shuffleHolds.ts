@@ -31,8 +31,8 @@ export const useHolds = (): Holds => useSyncExternalStore(subscribe, getHolds, g
 /** "Colors and Effects", or '' when nothing is kept. */
 export const holdsLabel = (h: Holds): string => LOOK_PARTS.filter(p => h.has(p.id)).map(p => p.label).join(', ').replace(/, ([^,]*)$/, ' and $1');
 
-const COLOR_KEYS = new Set(['gradientColors', 'targetColors', 'baseAIColors', 'submittedAIPrompt', 'paletteMode', 'paletteStops', 'paletteBias', 'paletteSharp', 'invertAmount']);
-const EFFECT_KEYS = new Set(['activeEffects', 'blendEffects', 'effectAreas', 'resolutionMultiplier']);
+const COLOR_KEYS = new Set(['gradientColors', 'targetColors', 'baseAIColors', 'submittedAIPrompt', 'paletteMode', 'paletteStops', 'paletteBias', 'paletteSharp']);
+const EFFECT_KEYS = new Set(['activeEffects', 'invertAmount', 'blendEffects', 'effectAreas', 'resolutionMultiplier']);
 const EFFECT_CATEGORIES = new Set(Object.values(EFFECT_MOD_CATEGORY).flat());
 const CATEGORY = new Map(MODULATABLE_PARAMS.map(p => [p.key, p.category]));
 // The Grid effect draws with the Grid gradient's rows and columns, so those belong to both.
@@ -70,13 +70,21 @@ export function keepParts<T extends object>(before: T, rolled: T, h: Holds): T {
   if ('audioBindings' in out) out.audioBindings = [...bindings(from.audioBindings).filter(kept), ...bindings(out.audioBindings).filter(b => !kept(b))];
   return out as T;
 }
-/** A shuffle of one part: the look you had, with that part alone from the roll. Sound, layers and speed are left as they were. */
+// How the palette is laid over a gradient. It is kept with the colors, but its controls are in the Gradient panel.
+const PALETTE_MAPPING = new Set(['paletteMode', 'fieldContrast', 'paletteBands']);
+/** Whether shuffling `part` on its own changes this setting. */
+function isShuffledWith(part: LookPart, key: string, before: Look, h: Holds): boolean {
+  if (part === 'gradient' && PALETTE_MAPPING.has(key)) return !h.has('colors');
+  const parts = partsOf(key);
+  if (!parts.includes(part)) return false;
+  // A setting two parts share stays put while the other part is using it.
+  return parts.length === 1 || (part === 'gradient' ? !(before.activeEffects as string[] | undefined)?.includes('grid-effect') : before.gradientType !== 'grid');
+}
+/** A shuffle of one part: the look you had, with that part alone from the roll. Sound and layers are left as they were. */
 export function onlyPart<T extends object>(before: T, rolled: T, part: LookPart, h: Holds = new Set()): T {
   const from = rolled as Look, out: Look = { ...(before as Look) };
   for (const key of Object.keys(from)) {
-    const parts = partsOf(key);
-    // Clocks run on. A setting two parts share stays put: the other part is still using it.
-    if (isClock(key) || (parts.length === 1 && parts[0] === part)) out[key] = from[key];
+    if (isClock(key) || isShuffledWith(part, key, before as Look, h)) out[key] = from[key]; // clocks run on
   }
   if (part === 'effects' && h.has('colors') && Array.isArray(out.activeEffects)) out.activeEffects = out.activeEffects.filter(e => !RECOLORING_EFFECTS.includes(e as string));
   return out as T;

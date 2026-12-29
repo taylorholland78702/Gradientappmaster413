@@ -26,6 +26,8 @@ const learnedWeight = (kind: LearnedKind, id: string) => (USE_LEARNED_TASTE ? sh
 import { varyLook, nudgeHue, lookVariation } from '../utils/shuffleLook';
 import { EFFECT_MOD_CATEGORY } from '../constants/effectRegistry';
 import { randomBindings } from '../utils/randomBindings';
+import { MOTION_LEVELS, motionSettings, setMotionSettings } from '../utils/audioMotion';
+import { getHolds } from '../utils/shuffleHolds';
 
 import { GRADIENT_MOD_CATEGORY, GLOBAL_CATEGORIES, modCategoriesFor } from '../constants/gradientModCategories';
 
@@ -129,7 +131,7 @@ export function useRandomization(params: RandomizationParams) {
     setHatchLayers, setHatchSpacing, setHatchResponse, setHatchSpeed,
     setShapesSides, setShowRatingUI, setSolarizeThreshold, setWindmillRotations, setWindmillThickness, setWindmillTightness,
     setWindmillZoom, setSubBassBeatSync, setSubBassMultiplier, setSubmittedAIPrompt, setTargetAngle, setTargetColors, setTargetZoom, setTriangleSize,
-    setAudioBindings,
+    setAudioBindings, setAudioHueDrift,
     setTrebleBeatSync, setTrebleMultiplier,
     setTruchetSize, setTruchetThickness, setTruchetSpeed, setTruchetVariation, setTwistAmount, setVcrPlaybackSpeed, setVhsGlitchIntensity, setVhsJitterAmount, setVignetteStrength,
     setVoronoiCellCount, setVoronoiDistortion, setVoronoiSpeed, setWaveDistortionStrength,
@@ -197,7 +199,7 @@ export function useRandomization(params: RandomizationParams) {
     setTilingSymmetry(Math.floor(Math.random() * 11) + 2);             // 2–12
     setTilingComplexity(Math.floor(Math.random() * 20) * 0.5 + 0.5);   // 0.5–10
     setTilingRotation(Math.floor(Math.random() * 360));                // 0–359
-    setTilingRowOffset(Math.floor(Math.random() * 301) - 150);         // -150–150
+    setTilingRowOffset(Math.floor(Math.random() * 201) - 100);         // -100–100
 
     // Caustics
     setCausticsBrightness(Math.random() * 4.5 + 0.5);                  // 0.5–5
@@ -326,7 +328,7 @@ export function useRandomization(params: RandomizationParams) {
     setInvertAmount(Math.random());                                     // 0–1
 
     // Slit-Scan effect
-    setSlitScanIntensity(Math.random());                                 // 0–1
+    setSlitScanIntensity(Math.round((1.5 + Math.random() * 6.5) * 10) / 10);  // 1.5–8: under 1 it barely shows
     setSlitScanDirection((['horizontal', 'vertical', 'radial', 'circular'] as const)[Math.floor(Math.random() * 4)]);
     setSlitScanHistory(Math.floor(Math.random() * 109) + 12);            // 12–120
     setSlitScanSpeed(0.5 + Math.random() * 1.5);                                  // 0.5–2
@@ -482,7 +484,8 @@ export function useRandomization(params: RandomizationParams) {
     setStippleMode(Math.random() < 0.3 ? 'sparks' : 'dust');
 
     // Caption effect
-    setCaptionReveal('static');
+    // How it looks; the words are yours.
+    setCaptionReveal((['static', 'static', 'type', 'fade', 'scroll'] as const)[Math.floor(Math.random() * 5)]);
 
     // Impasto effect
     setImpastoMode(Math.random() < 0.3 ? 'bevel' : 'paint');
@@ -492,10 +495,10 @@ export function useRandomization(params: RandomizationParams) {
     setBloomMode(Math.random() < 0.25 ? 'streak' : 'glow');
 
     // Caption effect
-    setCaptionSize(16);
-    setCaptionPosition('bottom');
-    setCaptionSpacing(0.5);
-    setCaptionOpacity(0.85);
+    setCaptionSize(Math.round(12 + Math.random() * 24));
+    setCaptionPosition((['top', 'center', 'bottom', 'corner'] as const)[Math.floor(Math.random() * 4)]);
+    setCaptionSpacing(Math.round((0.1 + Math.random() * 0.8) * 20) / 20);
+    setCaptionOpacity(Math.round((0.7 + Math.random() * 0.3) * 20) / 20);
 
     // Scan Tear effect
     setScanTearPeriod(Math.round(4 + Math.random() * 14));
@@ -661,7 +664,7 @@ export function useRandomization(params: RandomizationParams) {
     setLiquidScale(Math.random() * 9.5 + 0.5);                           // 0.5–10
     setLiquidStrength(Math.floor(Math.random() * 101));                  // 0–100
     setLiquidSpeed(0.5 + Math.random() * 1.5);                                    // 0.5–2
-    setBlurType((['gaussian', 'motion', 'radial'] as const)[Math.floor(Math.random() * 3)]);
+    setBlurType((['gaussian', 'motion', 'radial', 'zoom'] as const)[Math.floor(Math.random() * 4)]);
     setGrainType((['fine', 'medium', 'coarse', 'film'] as const)[Math.floor(Math.random() * 4)]);
     setNoiseType((['smooth', 'ridged'] as const)[Math.floor(Math.random() * 2)]);
     setNoiseWarp(Math.random());                                          // 0–1
@@ -674,7 +677,7 @@ export function useRandomization(params: RandomizationParams) {
     setWaveDistortionRotation(Math.floor(Math.random() * 361));          // 0–360
     setAsciiChars(ASCII_CHARSET_POOL[Math.floor(Math.random() * ASCII_CHARSET_POOL.length)]);
 
-    setBlurMotionAmount(Math.floor(Math.random() * 50) + 10);        // 10–59
+    setBlurMotionAmount(Math.floor(Math.random() * 41) + 10);        // 10–50
     setBlurMotionDirection(Math.floor(Math.random() * 360));           // 0–360
     setBlurGaussianAmount(randIntInRange(RANGES.blurGaussianAmount));
     setBlurRadialAmount(Math.floor(Math.random() * 15) + 3);          // 3–17
@@ -717,7 +720,7 @@ export function useRandomization(params: RandomizationParams) {
     // its default) — Polar Grid was unreachable except by a manual visit to
     // the Gradients tab.
     setShapesMode(Math.random() < 0.5 ? 'polygon' : 'polar-grid');
-    setShapesSides(Math.floor(Math.random() * 10) + 3);               // 3–12
+    setShapesSides(Math.floor(Math.random() * 8) + 3);                // 3–10
     setShapesCount(Math.floor(Math.random() * 30) + 3);               // 3–32
     setShapesSpeed(Math.random() * 1.4 + 0.4);                       // 0.4–1.8
     setConcentricRingWidth(Math.floor(Math.random() * 150) + 30);     // 30–179
@@ -725,9 +728,9 @@ export function useRandomization(params: RandomizationParams) {
     setNoiseScale(Math.floor(Math.random() * 60) + 10);               // 10–69
     setNoiseOctaves(Math.floor(Math.random() * 5) + 2);               // 2–6
     setNoiseDirection(Math.floor(Math.random() * 360));
-    setRadialBurstCount(Math.floor(Math.random() * 14) + 4);          // 4–17
+    setRadialBurstCount(Math.floor(Math.random() * 13) + 4);          // 4–16
     setRadialBurstSpread(Math.floor(Math.random() * 70) + 20);        // 20–89
-    setVoronoiCellCount(Math.floor(Math.random() * 30) + 8);          // 8–37
+    setVoronoiCellCount(Math.floor(Math.random() * 23) + 8);          // 8–30
     setVoronoiDistortion(Math.floor(Math.random() * 35) + 5);         // 5–39
     setVoronoiSpeed(Math.random() * 1.4 + 0.4);                       // 0.4–1.8
     setHelixTurns(Math.floor(Math.random() * 10) + 2);        // 2–11
@@ -778,10 +781,20 @@ export function useRandomization(params: RandomizationParams) {
     setBassMultiplier(Math.random() * 5);
     setMidsMultiplier(Math.random() * 5);
     setTrebleMultiplier(Math.random() * 5);
-    setSubBassBeatSync(Math.random() < 0.5);
-    setBassBeatSync(Math.random() < 0.5);
-    setMidsBeatSync(Math.random() < 0.5);
-    setTrebleBeatSync(Math.random() < 0.5);
+    // Always at least one, or nothing below would ever happen.
+    const beats = [0, 1, 2, 3].map(() => Math.random() < 0.5);
+    beats[Math.floor(Math.random() * 4)] = true;
+    setSubBassBeatSync(beats[0]);
+    setBassBeatSync(beats[1]);
+    setMidsBeatSync(beats[2]);
+    setTrebleBeatSync(beats[3]);
+    // How much it moves: another strength each time. Shuffling a whole look leaves it off if it was turned off.
+    if (!overrideGradientType || motionSettings.level !== 'off') {
+      const levels = MOTION_LEVELS.filter(l => l.id !== 'off' && l.id !== motionSettings.level);
+      setMotionSettings({ level: levels[Math.floor(Math.random() * levels.length)].id });
+    }
+    // It turns the palette, so kept colors keep it as it is.
+    if (!getHolds().has('colors')) setAudioHueDrift(Math.round(Math.random() * 20) / 20);
     setZoomBeatEnabled(Math.random() < beatChance);
     setShakeBeatEnabled(Math.random() < beatChance);
     setContrastBeatEnabled(Math.random() < beatChance);
@@ -1223,7 +1236,7 @@ export function useRandomization(params: RandomizationParams) {
       else if (eff === 'pixelsort') { setPixelSortAxis(Math.random() < 0.5 ? 'down' : 'across'); setPixelSortTones(Math.random() < 0.3 ? 'darks' : 'lights'); setPixelSortReach(Math.round((0.4 + Math.random() * 0.55) * 20) / 20); setPixelSortLength(Math.round((0.2 + Math.random() * 0.7) * 20) / 20); setPixelSortDrift(Math.round((0 + Math.random() * 0.6) * 20) / 20); }
       else if (eff === 'rainwindow') { setRainMode(Math.random() < 0.5 ? 'running' : 'beads'); setRainAmount(Math.round((0.35 + Math.random() * 0.55) * 20) / 20); setRainFog(Math.round((0.2 + Math.random() * 0.6) * 20) / 20); setRainSpeed(Math.round((0.2 + Math.random() * 0.5) * 20) / 20); }
       else if (eff === 'focushunt') { setHuntMode(Math.random() < 0.3 ? 'snappy' : 'smooth'); setHuntBlur(Math.round((0.2 + Math.random() * 0.7) * 20) / 20); setHuntPace(Math.round((0.1 + Math.random() * 0.8) * 20) / 20); }
-      else if (eff === 'slit-scan') { setSlitScanIntensity(rng(0, 1)); setSlitScanHistory(Math.round(rng(12, 120))); setSlitScanSpeed(rng(0.5, 2)); }
+      else if (eff === 'slit-scan') { setSlitScanIntensity(rng(1.5, 8)); setSlitScanHistory(Math.round(rng(12, 120))); setSlitScanSpeed(rng(0.5, 2)); }
     }
 
     // Gradient-specific params — scale range with factor. Was always the

@@ -6,7 +6,7 @@ import type { Snapshot } from './snapshotTypes';
 
 // A live "document" the hook snapshots and restores, standing in for the whole app state.
 function setup() {
-  const live = { value: 0 };
+  const live = { value: 0, speed: 1 };
   const applied: Snapshot[] = [];
   const hook = renderHook(() => {
     const undoStackRef = useRef<Snapshot[]>([]);
@@ -17,6 +17,7 @@ function setup() {
     return useUndoRedo({
       buildSnapshot: () => ({ zoom: live.value }),
       applySnapshot: (s) => { applied.push(s); live.value = s.zoom ?? 0; },
+      speed: live.speed, setSpeed: (v: number) => { live.speed = v; },
       undoStackRef, undoIndexRef, setUndoDepth, redoStackRef, setRedoDepth,
     } as never);
   }, undefined);
@@ -32,6 +33,15 @@ describe('useUndoRedo', () => {
     expect(live.value).toBe(1);
     hook.act(() => hook.current.redoLastChange());
     expect(live.value).toBe(2);
+    hook.unmount();
+  });
+
+  it('brings the speed back too', () => {
+    const { live, hook } = setup();
+    hook.current.saveCurrentState();
+    live.speed = 3;
+    hook.act(() => hook.current.undoLastChange());
+    expect(live.speed).toBe(1);
     hook.unmount();
   });
 

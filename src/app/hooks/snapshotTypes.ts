@@ -1,3 +1,4 @@
+import type { MotionLevel } from '../utils/audioMotion';
 import type { Layers } from '../utils/layers';
 import type { EffectAreas } from '../utils/effectAreas';
 import type { BlendEffects, BlendGradient } from '../utils/blendLooks';
@@ -232,6 +233,8 @@ export interface SnapshotValues {
   marbleTurbulence: number;
   marbleVeinFreq: number;
   masterSensitivity: number;
+  rotationDirection: 'clockwise' | 'counter';
+  gridRotationDirection: 'none' | 'clockwise' | 'counterclockwise' | 'sway';
   metaballCount: number;
   metaballSize: number;
   metaballSpeed: number;
@@ -331,7 +334,7 @@ export type SnapshotParams = SnapshotValues & SnapshotSetters & {
 
 // What buildSnapshot returns and applySnapshot accepts: any subset of the saved values (older presets lack newer fields).
 // canvasAspect is the screen shape (width / height) a look was saved on; see utils/canvasScale.ts.
-export type Snapshot = Partial<SnapshotValues> & { canvasAspect?: number };
+export type Snapshot = Partial<SnapshotValues> & { canvasAspect?: number; motionLevel?: MotionLevel };
 
 // A snapshot saved with a rating, plus whether audio was driving it.
 export type RatedSnapshot = Snapshot & { audioWasActive?: boolean };

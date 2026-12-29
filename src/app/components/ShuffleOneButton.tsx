@@ -3,8 +3,8 @@ import { Shuffle } from '@phosphor-icons/react';
 /** The panels that can be shuffled by themselves. */
 export type ShuffleOne = Record<'gradients' | 'color' | 'effects' | 'audio', () => void>;
 const WHAT: Record<keyof ShuffleOne, { label: string; title: string }> = {
-  gradients: { label: 'Shuffle Gradient', title: 'A new gradient. Colors, effects and sound stay (Shift+G)' },
-  color: { label: 'Shuffle Colors', title: 'New colors. Everything else stays (Shift+C)' },
+  gradients: { label: 'Shuffle Gradient', title: 'A new gradient, its settings and its speed. Colors, effects and sound stay (Shift+G)' },
+  color: { label: 'Shuffle Colors', title: 'New colors, how many and how they are spaced. Everything else stays (Shift+C)' },
   effects: { label: 'Shuffle Effects', title: 'New effects. The gradient, colors and sound stay (Shift+F)' },
   audio: { label: 'Shuffle Audio', title: 'What moves, how strongly, and what happens on the beat. The picture stays (Shift+A)' },
 };

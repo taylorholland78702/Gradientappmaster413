@@ -93,7 +93,8 @@ export function useShuffleQualityGate({ evolve, canvasRef, gradientTypeRef, targ
     const putBack = () => {
       const rolled = getSnapshotRef.current();
       applyCandidateRef.current(only ? onlyPart(before.look, rolled, only, holds) : keepParts(before.look, rolled, holds));
-      if ((only || holds.has('speed')) && before.speed !== undefined) setSpeedRef.current?.(before.speed);
+      // Speed is one of the Gradient panel's sliders.
+      if (((only && only !== 'gradient') || holds.has('speed')) && before.speed !== undefined) setSpeedRef.current?.(before.speed);
     };
     // Small nudges, the standalone player, a hidden tab, or a shuffle already being judged: just run it.
     if (factor < 1 || IS_DISPLAY_MODE || document.hidden || busyRef.current || !canvas) {
