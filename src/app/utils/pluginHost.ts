@@ -2,6 +2,7 @@
 // through window.__JUCE__. The track's sound, the song's tempo and the saved look arrive here; edits and exported files go back.
 // On the web none of this does anything.
 import { HostAnalyser } from './hostAnalyser';
+import { HostTape } from './hostTape';
 import { meter } from './loudness';
 import { onMacroMoved, setMacrosFromHost } from './macros';
 
@@ -25,6 +26,8 @@ export const appAddress = (): string => (IS_PLUGIN ? SITE : `${window.location.o
 
 /** The sound on the track the plugin sits on. Read like a Web Audio analyser. */
 export const hostAnalyser = new HostAnalyser();
+/** The same sound in stereo, kept for a video. */
+export const hostTape = new HostTape();
 
 export interface HostTempo { bpm: number; beatPhase: number; barPhase: number }
 interface HostTime { bpm: number; playing: boolean; ppq: number; bar: number; perBar: number; at: number }
@@ -61,8 +64,10 @@ let heardAt = 0;
 const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 backend?.addEventListener('wavFrame', (payload) => {
   const p = payload as Record<string, unknown>, now = performance.now();
-  if (typeof p.pcm === 'string' && p.pcm) {
-    const [left, right, mono] = splitSides(decodeSamples(p.pcm)), rate = num(p.rate) || 48000;
+  const both = decodeSamples(typeof p.pcm === 'string' ? p.pcm : ''), rate = num(p.rate) || 48000;
+  hostTape.push(both, rate, num(p.sent) || now);
+  if (both.length) {
+    const [left, right, mono] = splitSides(both);
     hostAnalyser.write(mono, rate, now);
     meter.push(left, right, rate, Array.isArray(p.peaks) ? p.peaks.map(num) : undefined);
     heardAt = now;
