@@ -820,7 +820,7 @@ export function InteractiveGradient() {
   // step 3). The single source of truth for undo/redo AND presets, so it
   // touches nearly every piece of state (~380 values/setters).
   const { buildSnapshot, applySnapshot } = useSnapshot({
-    layers, setLayers, blendGradient, setBlendGradient, blendEffects, setBlendEffects, effectAreas, setEffectAreas,
+    rotationDirection, setRotationDirection, gridRotationDirection, setGridRotationDirection, layers, setLayers, blendGradient, setBlendGradient, blendEffects, setBlendEffects, effectAreas, setEffectAreas,
     crtSpeed, ditherSpeed, dadaSpeed, asciiSpeed, impastoSpeed, gridEffectSpeed, liquidSpeed, setCrtSpeed, setDitherSpeed, setDadaSpeed, setAsciiSpeed, setImpastoSpeed, setGridEffectSpeed, setLiquidSpeed,
     activeEffects, angleCenterX, angleCenterY, angleStartOffset, angleHardEdge, setAngleHardEdge, asciiChars, asciiColor,
     gridHardEdge, setGridHardEdge, radialHardEdge, setRadialHardEdge,
@@ -933,7 +933,7 @@ export function InteractiveGradient() {
 
   // Save current state for undo (defined early for use in other functions)
   const { saveCurrentState, undoLastChange, redoLastChange } = useUndoRedo({
-    buildSnapshot, applySnapshot, undoStackRef, undoIndexRef, setUndoDepth, redoStackRef, setRedoDepth,
+    speed: vcrPlaybackSpeed, setSpeed: setVcrPlaybackSpeed, buildSnapshot, applySnapshot, undoStackRef, undoIndexRef, setUndoDepth, redoStackRef, setRedoDepth,
   });
 
   // Randomize all colors
@@ -958,7 +958,7 @@ export function InteractiveGradient() {
     colorFamilyRef, activeEffects, adjustColorArrayLength, gradientAngle, gradientColors, gradientType, isAudioEnabled, isAudioReactive, isMobile,
     kaleidoscopeSegments, pixelSize, resolutionMultiplier, setResolutionMultiplier,
     randomColor, randomHexColor, ratedResults, saveCurrentState, setActiveEffects,
-    setAngleCenterX, setAngleCenterY, setAngleStartOffset, setAsciiSize, setAsciiColor, setAuroraBandCount, setAuroraBandHeight,
+    setAudioHueDrift, setAngleCenterX, setAngleCenterY, setAngleStartOffset, setAsciiSize, setAsciiColor, setAuroraBandCount, setAuroraBandHeight,
     setAuroraWaveSpeed, setBaseAIColors, setBassBeatSync, setBassMultiplier, setBloomIntensity, setBloomRadius, setBlurGaussianAmount, setBlurMotionAmount,
     setBlurMotionDirection, setBlurRadialAmount, setBlurType, setCausticsBrightness, setCausticsScale, setCausticsSpeed, setChromaticAngle, setChromaticOffset,
     setChromaticTrailsDecay, setChromaticTrailsOffset, setColorShiftHue, setConcentricRingCount, setConcentricRingWidth,

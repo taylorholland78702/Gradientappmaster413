@@ -1,5 +1,5 @@
 import { IS_PLUGIN } from '../utils/pluginHost';
-import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { CaretDown, Equalizer, Plus, X } from '@phosphor-icons/react';
 import { AudioSource } from './AudioSource';
 import { findSource, sourcesOf, paramGroups, bindingLabel } from '../constants/modulationTree';
@@ -9,7 +9,7 @@ import { BandMeter } from './BandMeter';
 import { choice, ChoiceChips } from './choice';
 import { Switch } from './Switch';
 import { SliderRow } from './SliderRow';
-import { MOTION_LEVELS, motionSettings, setMotionSettings, audioMotion, type MotionLevel } from '../utils/audioMotion';
+import { MOTION_LEVELS, motionSettings, setMotionSettings, subscribeMotion, audioMotion, type MotionLevel } from '../utils/audioMotion';
 import { Meters } from './Meters';
 import { setMetersOn, useMetersOn } from '../hooks/useMeters';
 import { MacroControls } from './MacroControls';
@@ -295,7 +295,7 @@ export const AudioPanel = React.memo(AudioPanelInner);
 
 // How much the picture moves with whatever sound arrives, and what the engine hears.
 function MotionControls() {
-  const [level, setLevel] = useState<MotionLevel>(motionSettings.level);
+  const level = useSyncExternalStore(subscribeMotion, () => motionSettings.level);
   const [, tick] = useState(0);
   useEffect(() => { const id = window.setInterval(() => tick(n => n + 1), 250); return () => window.clearInterval(id); }, []);
   const m = audioMotion, lock = motionSettings.tempoLock;
@@ -313,7 +313,7 @@ function MotionControls() {
         ariaLabel="How much it moves"
         options={MOTION_LEVELS.map(l => ({ id: l.id, label: l.label, title: l.id === 'off' ? 'No audio motion' : `${l.label} motion` }))}
         value={level}
-        onChange={(v: MotionLevel) => { setLevel(v); setMotionSettings({ level: v }); }}
+        onChange={(v: MotionLevel) => setMotionSettings({ level: v })}
       />
     </div>
   );

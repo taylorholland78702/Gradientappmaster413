@@ -26,14 +26,14 @@ export const isClock = (key: string) => key.endsWith('AnimTime');
 // Settings every look needs (they have no default worth leaving out).
 export const SHARE_ALWAYS: ReadonlySet<string> = new Set([
   'activeEffects', 'baseAIColors', 'blendEffects', 'blendGradient', 'depthLayerEnabled', 'effectAreas', 'fieldShapes', 'paletteStops', 'gradientAngle',
-  'gradientColors', 'gradientType', 'layers', 'resolutionMultiplier', 'submittedAIPrompt', 'targetAngle', 'targetColors', 'targetZoom', 'zoom',
+  'gradientColors', 'gradientType', 'rotationDirection', 'layers', 'resolutionMultiplier', 'submittedAIPrompt', 'targetAngle', 'targetColors', 'targetZoom', 'zoom',
 ]);
 
 // Audio tuning only matters when audio is on.
 export const SHARE_AUDIO_ONLY: ReadonlySet<string> = new Set([
   ...['bass', 'mids', 'treble', 'subBass'].flatMap(b => ['Multiplier', 'Smoothing', 'Threshold', 'Min', 'Max', 'BeatSync'].map(s => b + s)),
   'masterSensitivity', 'autoGainEnabled', 'zoomBeatEnabled', 'shakeBeatEnabled', 'contrastBeatEnabled', 'paletteBeatEnabled',
-  'isAudioReactive', 'audioHueDrift',
+  'isAudioReactive', 'audioHueDrift', 'motionLevel',
 ]);
 
 // Settings that belong to one gradient or effect (not in MODULATABLE_PARAMS).
@@ -49,7 +49,7 @@ export const SHARE_OWNED_BY: Readonly<Record<string, { gradients?: string[]; eff
   gridCellAngleStep: { gradients: ['grid'] }, gridHardEdge: { gradients: ['grid'] },
   gridRotation: { gradients: ['grid'], effects: ['grid-effect'] },
   crtSpeed: { effects: ['crt'] }, ditherSpeed: { effects: ['dither'] }, dadaSpeed: { effects: ['dada'] }, asciiSpeed: { effects: ['ascii'] },
-  gridEffectSpeed: { effects: ['grid-effect'] }, liquidSpeed: { effects: ['liquid'] },
+  gridRotationDirection: { effects: ['grid-effect'] }, gridEffectSpeed: { effects: ['grid-effect'] }, liquidSpeed: { effects: ['liquid'] },
   halftoneCMYK: { effects: ['halftone'] }, halftoneMove: { effects: ['halftone'] }, halftoneMoveSpeed: { effects: ['halftone'] },
   juliaReal: { gradients: ['julia'] }, juliaImaginary: { gradients: ['julia'] },
   lavaSpeed: { gradients: ['lava-lamp'] },

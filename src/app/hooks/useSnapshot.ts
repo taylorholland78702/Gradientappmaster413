@@ -1,3 +1,4 @@
+import { MOTION_LEVELS, motionSettings, setMotionSettings } from '../utils/audioMotion';
 import { orientedGrid } from '../utils/canvasScale';
 import { blendLive } from '../utils/lookBlend';
 import { NO_LAYERS } from '../utils/layers';
@@ -12,6 +13,7 @@ export type { SnapshotParams };
 
 export function useSnapshot(params: SnapshotParams) {
   const {
+    rotationDirection, setRotationDirection, gridRotationDirection, setGridRotationDirection,
     activeEffects, angleCenterX, angleCenterY, angleStartOffset, angleHardEdge, setAngleHardEdge, asciiChars, asciiColor,
     asciiSize, auroraBandCount, auroraBandHeight, auroraWaveSpeed, autoGainEnabled, depthLayerEnabled, depthLayerStrength, layers, setLayers, blendGradient, setBlendGradient, blendEffects, effectAreas, setBlendEffects, setEffectAreas, baseAIColors,
     bassBeatSync, bassMax, bassMin, bassMultiplier, bassSmoothing, bassThreshold,
@@ -274,6 +276,8 @@ export function useSnapshot(params: SnapshotParams) {
       halftoneCMYK,
       isAudioEnabled, isAudioReactive,
       bassMultiplier, midsMultiplier, trebleMultiplier, subBassMultiplier,
+      motionLevel: motionSettings.level,
+      rotationDirection, gridRotationDirection,
       masterSensitivity, autoGainEnabled, depthLayerEnabled, depthLayerStrength, blendGradient, blendEffects, effectAreas, layers,
       bassBeatSync, midsBeatSync, trebleBeatSync, subBassBeatSync,
       bassSmoothing, midsSmoothing, trebleSmoothing,
@@ -349,6 +353,7 @@ export function useSnapshot(params: SnapshotParams) {
       halftoneCMYK,
       isAudioEnabled, isAudioReactive,
       bassMultiplier, midsMultiplier, trebleMultiplier, subBassMultiplier,
+      rotationDirection, gridRotationDirection,
       masterSensitivity, autoGainEnabled, depthLayerEnabled, depthLayerStrength, blendGradient, blendEffects, effectAreas, layers,
       bassBeatSync, midsBeatSync, trebleBeatSync, subBassBeatSync,
       bassSmoothing, midsSmoothing, trebleSmoothing,
@@ -619,6 +624,11 @@ export function useSnapshot(params: SnapshotParams) {
     setTrebleMultiplier(snapshot.trebleMultiplier ?? 2);
     setSubBassMultiplier(snapshot.subBassMultiplier ?? 3.0);
     setMasterSensitivity(snapshot.masterSensitivity ?? 0.4);
+    // Which way things turn. Looks saved before it was kept leave it as it is.
+    if (snapshot.rotationDirection) setRotationDirection(snapshot.rotationDirection);
+    if (snapshot.gridRotationDirection) setGridRotationDirection(snapshot.gridRotationDirection);
+    // Looks saved before this was part of them leave it alone.
+    if (MOTION_LEVELS.some(l => l.id === snapshot.motionLevel)) setMotionSettings({ level: snapshot.motionLevel });
     // Always on — no UI toggle for either anymore (AudioPanel.tsx), so a
     // saved snapshot/preset from before that removal can't silently turn
     // them back off.

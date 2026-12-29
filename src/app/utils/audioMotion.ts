@@ -19,8 +19,11 @@ try {
   const t = localStorage.getItem('audioMotionTempo');
   if (t === '0' || t === '1') motionSettings.tempoLock = t === '1';
 } catch { /* not saved */ }
+const listeners = new Set<() => void>();
+export const subscribeMotion = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 export function setMotionSettings(next: Partial<MotionSettings>) {
   Object.assign(motionSettings, next);
+  listeners.forEach(l => l());
   try { localStorage.setItem('audioMotionLevel', motionSettings.level); localStorage.setItem('audioMotionTempo', motionSettings.tempoLock ? '1' : '0'); } catch { /* not saved */ }
 }
 

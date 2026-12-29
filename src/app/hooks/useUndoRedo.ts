@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import type { useRedoState } from './state/useRedoState';
 import type { useUndoState } from './state/useUndoState';
 import type { Snapshot } from './snapshotTypes';
@@ -9,16 +9,33 @@ import { shuffleLearning } from '../utils/shuffleLearning';
 
 // Undo / redo history: a 10-deep stack of snapshots with saveCurrentState pushing a new entry.
 export function useUndoRedo({
-  buildSnapshot, applySnapshot, undoStackRef, undoIndexRef, setUndoDepth, redoStackRef, setRedoDepth,
+  buildSnapshot: buildLook, applySnapshot: applyLook, speed, setSpeed, undoStackRef, undoIndexRef, setUndoDepth, redoStackRef, setRedoDepth,
 }: {
   buildSnapshot: () => Snapshot;
   applySnapshot: (snapshot: Snapshot) => void;
+  speed: number;
+  setSpeed: (speed: number) => void;
   undoStackRef: ReturnType<typeof useUndoState>['undoStackRef'];
   undoIndexRef: ReturnType<typeof useUndoState>['undoIndexRef'];
   setUndoDepth: ReturnType<typeof useUndoState>['setUndoDepth'];
   redoStackRef: ReturnType<typeof useRedoState>['redoStackRef'];
   setRedoDepth: ReturnType<typeof useRedoState>['setRedoDepth'];
 }) {
+  // Speed is not part of a saved look, but a shuffle changes it, so each step in the history remembers its own.
+  const speedRef = useRef(speed);
+  speedRef.current = speed;
+  const speedsRef = useRef(new WeakMap<Snapshot, number>());
+  const buildSnapshot = useCallback(() => {
+    const snapshot = buildLook();
+    speedsRef.current.set(snapshot, speedRef.current);
+    return snapshot;
+  }, [buildLook]);
+  const applySnapshot = useCallback((snapshot: Snapshot) => {
+    applyLook(snapshot);
+    const was = speedsRef.current.get(snapshot);
+    if (was !== undefined) setSpeed(was);
+  }, [applyLook, setSpeed]);
+
   const saveCurrentState = useCallback(() => {
     const snapshot = buildSnapshot();
     // Push snapshot onto a 10-item stack, discarding any forward history

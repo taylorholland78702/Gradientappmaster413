@@ -6,6 +6,7 @@ import { generateFamilyPalette } from '../utils/colorFamily';
 import { hexToRgb } from '../utils/color';
 import { inFamily } from '../utils/colorFamily';
 import { paletteFamily } from '../utils/colorFamily';
+import { rollColorCount, rollStops } from '../utils/rollPalette';
 import { samplePalette } from '../utils/color';
 import { startsDark } from '../constants/palettePresets';
 import type { ColorRGB, GradientType } from '../constants/gradientEffects';
@@ -178,24 +179,25 @@ export function useLooks(p: UseLooksParams) {
 
   // A colors-only palette from the library: eases in when it has as many colors as now, else
   // is re-cut to the current count (same rule as the Color tab's Palettes list).
-  const applyPalette = useCallback((palette: { colors: string[] }, opts?: { fromShuffle?: boolean }) => {
+  const applyPalette = useCallback((palette: { colors: string[] }, opts?: { fromShuffle?: boolean; count?: number; stops?: number[] | null }) => {
     if (!opts?.fromShuffle) colorFamilyRef.current.anchor = null; // your own pick re-anchors the family
     saveCurrentState();
     const colors = palette.colors.map(hexToRgb);
-    const n = gradientColorsRef.current.length;
-    if (colors.length === n) setTargetColors(colors);
-    else setColorsInstant(samplePalette(colors, null, 0.5, 0, n));
-    setPaletteStops(null);
+    const now = gradientColorsRef.current.length, n = opts?.count ?? now;
+    const cut = colors.length === n ? colors : samplePalette(colors, null, 0.5, 0, n);
+    if (colors.length === n && n === now) setTargetColors(colors);
+    else setColorsInstant(cut);
+    setPaletteStops(opts?.stops ?? null);
   }, [saveCurrentState, setTargetColors, setColorsInstant, setPaletteStops]);
 
-  // The shuffle button beside the Looks & palettes menu: a random palette from the library
+  // Shuffle Colors: a random palette from the library, cut to a new number of colors and sometimes unevenly spaced
   // (one that starts dark when the gradient needs a dark backdrop), never the one already showing.
   const lastShuffledPaletteRef = useRef<string | null>(null);
   const shuffleColors = useCallback(() => {
     const dark = DARK_GROUND_GRADIENTS.includes(gradientTypeRef.current);
     const fam = colorFamilyRef.current;
     const anchor = fam.enabled ? (fam.anchor ?? (fam.anchor = paletteFamily(gradientColorsRef.current))) : null;
-    const n = gradientColorsRef.current.length;
+    const count = rollColorCount(), stops = rollStops(count);
     const pale = PALE_GROUND_GRADIENTS.includes(gradientTypeRef.current);
     let pool = (pale ? PASTEL_PALETTES : dark ? PALETTE_PRESETS.filter(startsDark) : PALETTE_PRESETS);
     if (anchor) pool = pool.filter(p => inFamily(p.colors.map(hexToRgb), anchor));
@@ -206,13 +208,14 @@ export function useLooks(p: UseLooksParams) {
     if (anchor && (choices.length < 2 || Math.random() < 0.35)) {
       // Too few library palettes in this family (or just for variety): make one.
       saveCurrentState();
-      setTargetColors(generateFamilyPalette(anchor, n, dark));
-      setPaletteStops(null);
+      const made = generateFamilyPalette(anchor, count, dark);
+      if (count === gradientColorsRef.current.length) setTargetColors(made); else setColorsInstant(made);
+      setPaletteStops(stops);
       lastShuffledPaletteRef.current = null;
       return;
     }
     const pick = (choices.length ? choices : pool)[Math.floor(Math.random() * (choices.length ? choices.length : pool.length))];
-    if (pick) { lastShuffledPaletteRef.current = pick.name; applyPalette(pick, { fromShuffle: true }); }
-  }, [applyPalette, saveCurrentState, setTargetColors, setPaletteStops]);
+    if (pick) { lastShuffledPaletteRef.current = pick.name; applyPalette(pick, { fromShuffle: true, count, stops }); }
+  }, [applyPalette, saveCurrentState, setTargetColors, setColorsInstant, setPaletteStops]);
   return { applyGradientLook, applyLookValues, applyPalette, colorFamilyRef, keepFamily, setKeepFamily, shuffleColors };
 }
