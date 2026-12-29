@@ -4,6 +4,9 @@ import { recordLoop, loopStep, nearestHeld, loopFilter, LOOP_SETTLE_SEC } from '
 import { centerCrop } from '../constants/exportOptions';
 import { isTouchPlatform } from '../utils/touchPlatform';
 import { Muxer, ArrayBufferTarget } from 'mp4-muxer';
+import { canLoadAacEncoder, encodeAac } from '../utils/aacEncoder';
+import { hostAnalyser, hostTape } from '../utils/pluginHost';
+import { getAudioSyncMs } from './useAudioSync';
 import { renderStats, assessPictureRate, choppyAdvice } from '../utils/pictureRate';
 
 export interface ColorRGB {
@@ -42,6 +45,7 @@ export interface UseVCRPlaybackParams {
 const CAPTURE_FPS = VIDEO_FPS;
 const AUDIO_SAMPLE_RATE = 48_000;
 const AUDIO_CHANNELS = 2;
+const AUDIO_BITRATE = 192_000;
 const FRAME_INTERVAL_MS = 1000 / CAPTURE_FPS;
 // Recording had no duration cap at all — vcrRecordedFrames (metadata,
 // growing 20x/sec), ffmpeg's frameDataRef (raw JPEGs, one per captured
@@ -49,6 +53,7 @@ const FRAME_INTERVAL_MS = 1000 / CAPTURE_FPS;
 // as long as Record stays on, risking OOM/a crashed tab on a long session.
 // 10 minutes is generous for what this feature is actually for (a
 // shareable clip), while bounding the worst case.
+const NO_SOUND = 'Saved without sound: this device could not add the audio.';
 const LOOP_CUT_SHORT = 'Stopped early, so this clip does not loop.';
 const MAX_RECORDING_MS = 10 * 60 * 1000;
 
@@ -88,8 +93,11 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
   >(null);
   const encoderErrorRef = useRef<string | null>(null);
   const hasAudioTrackRef = useRef(false);
-  // Whether this device can encode AAC, probed before the take starts: only then does the file get an audio track.
-  const aacOkRef = useRef(false);
+  // What encodes AAC, probed before the take starts: the browser, the encoder that ships with the app, or nothing (then the file
+  // gets no audio track).
+  const aacRef = useRef<'browser' | 'ours' | null>(null);
+  // The take's sound is the track the plugin sits on.
+  const isHostTakeRef = useRef(false);
   // What the video encoder actually produced, so a failed export can say why instead of guessing.
   const encoderStatsRef = useRef({ framesIn: 0, chunksOut: 0, sawDecoderConfig: false });
 
@@ -224,6 +232,8 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
   }, []);
 
   const startAudioCapture = useCallback((): boolean => {
+    isHostTakeRef.current = (analyserRef.current as unknown) === hostAnalyser;
+    if (isHostTakeRef.current) { hostTape.start(getAudioSyncMs()); return true; }
     try {
       let audioStream: MediaStream | null = null;
       if (audioFile && audioContextRef.current && analyserRef.current) {
@@ -259,12 +269,19 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
     return false;
   }, [audioFile, audioContextRef, analyserRef, streamRef]);
 
-  // Re-encodes a recorded webm/opus audio blob into AAC AudioChunks and feeds
+  // The sound counts from the first picture, not from the button.
+  const lineUpHostSound = () => { if (isHostTakeRef.current) hostTape.start(getAudioSyncMs()); };
+  const endHostTake = (): Blob | null => {
+    if (!isHostTakeRef.current) return null;
+    isHostTakeRef.current = false;
+    return hostTape.stop();
+  };
+
+  // Re-encodes a recorded webm/opus (or, in the plugin, WAV) audio blob into AAC AudioChunks and feeds
   // them into the given mp4 muxer. Runs after stop, but decoding+encoding audio
   // is cheap relative to video, so this doesn't meaningfully slow the export.
   const muxAudioBlob = useCallback(async (audioBlob: Blob, muxer: Muxer<ArrayBufferTarget>) => {
     const arrayBuf = await audioBlob.arrayBuffer();
-    if (typeof AudioEncoder === 'undefined') throw new Error('No audio encoder on this device');
     const audioCtx = new AudioContext({ sampleRate: AUDIO_SAMPLE_RATE });
     const audioBuffer = await audioCtx.decodeAudioData(arrayBuf);
     await audioCtx.close();
@@ -272,6 +289,26 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
     // The muxer's audio track was declared as 48 kHz stereo before the take began; match it (mono is doubled).
     const numberOfChannels = AUDIO_CHANNELS;
     const sampleRate = AUDIO_SAMPLE_RATE;
+
+    // Audio sync: shift the soundtrack against the picture by adding leading silence or dropping leading frames.
+    const plan = audioShiftPlan(audioBuffer.length, sampleRate, recordAudioOffset.ms);
+    const pieces = function* () {
+      const CHUNK_FRAMES = 4096;
+      for (let at = 0; at < plan.outFrames; at += CHUNK_FRAMES) {
+        const frames = Math.min(CHUNK_FRAMES, plan.outFrames - at);
+        const planar = new Float32Array(frames * numberOfChannels);
+        for (let ch = 0; ch < numberOfChannels; ch++) {
+          const src = audioBuffer.getChannelData(Math.min(ch, audioBuffer.numberOfChannels - 1));
+          const plane = planar.subarray(ch * frames, (ch + 1) * frames);
+          // output frame i reads source frame i - pad + skip; before the start of the source it is silence
+          const from = at - plan.pad + plan.skip;
+          if (from >= 0) plane.set(src.subarray(from, from + frames));
+          else { const lead = Math.min(frames, -from); if (lead < frames) plane.set(src.subarray(0, frames - lead), lead); }
+        }
+        yield { planar, frames, at };
+      }
+    };
+    if (aacRef.current === 'ours') return encodeAac(pieces(), sampleRate, numberOfChannels, AUDIO_BITRATE, muxer);
 
     await new Promise<void>((resolve, reject) => {
       const encoder = new AudioEncoder({
@@ -282,35 +319,19 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
         codec: 'mp4a.40.2',
         sampleRate,
         numberOfChannels,
-        bitrate: 192_000,
+        bitrate: AUDIO_BITRATE,
       });
-
-      const CHUNK_FRAMES = 4096;
-      // Audio sync: shift the soundtrack against the picture by adding leading silence or dropping leading frames.
-      const plan = audioShiftPlan(audioBuffer.length, sampleRate, recordAudioOffset.ms);
-      let frameOffset = 0;
-      while (frameOffset < plan.outFrames) {
-        const frames = Math.min(CHUNK_FRAMES, plan.outFrames - frameOffset);
-        const planar = new Float32Array(frames * numberOfChannels);
-        for (let ch = 0; ch < numberOfChannels; ch++) {
-          const src = audioBuffer.getChannelData(Math.min(ch, audioBuffer.numberOfChannels - 1));
-          const plane = planar.subarray(ch * frames, (ch + 1) * frames);
-          // output frame i reads source frame i - pad + skip; before the start of the source it is silence
-          const from = frameOffset - plan.pad + plan.skip;
-          if (from >= 0) plane.set(src.subarray(from, from + frames));
-          else { const lead = Math.min(frames, -from); if (lead < frames) plane.set(src.subarray(0, frames - lead), lead); }
-        }
+      for (const { planar, frames, at } of pieces()) {
         const audioData = new AudioData({
           format: 'f32-planar',
           sampleRate,
           numberOfFrames: frames,
           numberOfChannels,
-          timestamp: (frameOffset / sampleRate) * 1e6,
-          data: planar,
+          timestamp: (at / sampleRate) * 1e6,
+          data: planar as BufferSource,
         });
         encoder.encode(audioData);
         audioData.close();
-        frameOffset += frames;
       }
 
       encoder.flush().then(() => { encoder.close(); resolve(); }).catch(reject);
@@ -328,7 +349,7 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
     loopRef.current = loop;
     const held: { t: number; image: HTMLCanvasElement }[] = [];
     let loopBase: number | null = null;
-    const hasAudioTrack = !loop && startAudioCapture() && aacOkRef.current;
+    const hasAudioTrack = !loop && startAudioCapture() && !!aacRef.current;
     encoderErrorRef.current = null;
     encoderStatsRef.current = { framesIn: 0, chunksOut: 0, sawDecoderConfig: false };
     hasAudioTrackRef.current = hasAudioTrack;
@@ -386,7 +407,7 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
       if (!isCapturingRef.current) return;
       if (timestamp - lastFrameTimeRef.current >= FRAME_INTERVAL_MS) {
         lastFrameTimeRef.current = timestamp;
-        if (recordingStartTimestampRef.current === 0) recordingStartTimestampRef.current = timestamp;
+        if (recordingStartTimestampRef.current === 0) { recordingStartTimestampRef.current = timestamp; lineUpHostSound(); }
         // PTS is measured from real elapsed wall-clock time, not from
         // videoFrameIndexRef * (1/CAPTURE_FPS). That assumed every capture
         // landed exactly one frame-interval apart — under heavy draw load
@@ -472,6 +493,7 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
     if (!encoder || !muxer) return;
     if (videoFrameIndexRef.current === 0) {
       try { encoder.close(); } catch { /* already closed */ }
+      endHostTake();
       setVideoResult({ kind: 'error', message: 'Nothing was recorded. Try again, and let it run for a few seconds.' });
       return;
     }
@@ -512,9 +534,9 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
             await muxAudioBlob(audioBlob, muxer);
           } catch (err) {
             console.warn('Audio could not be added, exporting video only:', err);
-            audioNote = 'Saved without sound: this device could not add the audio.';
+            audioNote = NO_SOUND;
           }
-        }
+        } else if (audioBlob && audioBlob.size > 1000) audioNote = NO_SOUND;
 
         muxer.finalize();
         const { buffer } = muxer.target as ArrayBufferTarget;
@@ -538,7 +560,7 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
       };
       audioRecorder.stop();
     } else {
-      finalize(null);
+      finalize(endHostTake());
     }
   }, [setIsRecording, muxAudioBlob]);
 
@@ -572,7 +594,7 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
     // of one giant burst).
     const captureFrame = (timestamp: number) => {
       if (!isCapturingRef.current) return;
-      if (startedAt === 0) startedAt = timestamp;
+      if (startedAt === 0) { startedAt = timestamp; lineUpHostSound(); }
       // A looping take lets the picture settle first, and waits at the end until every frame has been read back.
       if (loop) {
         const t = (timestamp - startedAt) / 1000 - LOOP_SETTLE_SEC;
@@ -619,7 +641,7 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
     const frames = frameDataRef.current.filter(Boolean);
     frameDataRef.current = [];
 
-    if (frames.length === 0) return;
+    if (frames.length === 0) { endHostTake(); return; }
 
     const encodeVideo = async (audioBlob: Blob | null) => {
       setIsEncoding(true);
@@ -699,7 +721,7 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
       };
       audioRecorder.stop();
     } else {
-      encodeVideo(null);
+      encodeVideo(endHostTake());
     }
   }, [setIsRecording, loadFFmpeg]);
 
@@ -736,11 +758,14 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
       }
     }
 
-    aacOkRef.current = false;
-    if (selectedConfig && typeof AudioEncoder !== 'undefined') {
+    aacRef.current = null;
+    if (selectedConfig) {
       try {
-        aacOkRef.current = !!(await AudioEncoder.isConfigSupported({ codec: 'mp4a.40.2', sampleRate: AUDIO_SAMPLE_RATE, numberOfChannels: AUDIO_CHANNELS, bitrate: 192_000 })).supported;
-      } catch { aacOkRef.current = false; }
+        const support = typeof AudioEncoder === 'undefined' ? null : await AudioEncoder.isConfigSupported({ codec: 'mp4a.40.2', sampleRate: AUDIO_SAMPLE_RATE, numberOfChannels: AUDIO_CHANNELS, bitrate: AUDIO_BITRATE });
+        if (support?.supported) aacRef.current = 'browser';
+      } catch { /* ours, then */ }
+      // Only when there is sound to add.
+      if (!aacRef.current && analyserRef.current && recordLoop.sec <= 0 && await canLoadAacEncoder()) aacRef.current = 'ours';
     }
 
     usingWebCodecsRef.current = !!selectedConfig;
@@ -873,6 +898,7 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
         try { audioRecorderRef.current.stop(); } catch { /* already stopped */ }
         audioRecorderRef.current = null;
       }
+      endHostTake();
     };
   }, []);
 
