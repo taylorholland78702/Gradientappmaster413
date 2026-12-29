@@ -48,7 +48,6 @@ import { applyQuadMosaic } from '../hooks/effects/applyQuadMosaic';
 import { applyEngrave } from '../hooks/effects/applyEngrave';
 import { applySmear } from '../hooks/effects/applySmear';
 import { applyCaption } from '../hooks/effects/applyCaption';
-import { applyAnnotate } from '../hooks/effects/applyAnnotate';
 import { applyHeatHalo } from '../hooks/effects/applyHeatHalo';
 import { applyThinFilm } from '../hooks/effects/applyThinFilm';
 import { applyFloor } from '../hooks/effects/applyFloor';
@@ -58,7 +57,6 @@ import { applyPointBloom } from '../hooks/effects/applyPointBloom';
 import { applyCheckerWarp } from '../hooks/effects/applyCheckerWarp';
 import { applyDroste } from '../hooks/effects/applyDroste';
 import { applyShatter } from '../hooks/effects/applyShatter';
-import { applyTrack } from '../hooks/effects/applyTrack';
 import { applyGlassLens } from '../hooks/effects/applyGlassLens';
 import { applyTileWall } from '../hooks/effects/applyTileWall';
 import { applyRowSlide } from '../hooks/effects/applyRowSlide';
@@ -170,7 +168,6 @@ function applyMirrorAuto(P: EffectCtx): void {
 // Alphabetical by id — this order is what both the Effects-tab button grid
 // and ALL_EFFECTS iterate in, so keep new entries sorted in.
 const EFFECT_REGISTRY = {
-  'annotate': { drawFn: applyAnnotate, label: 'Annotate', cost: 2, category: ['Annotate'], audio: false },
   ascii: { drawFn: applyAscii, label: 'ASCII', cost: 2, category: ['ASCII'], audio: false },
   // Generative overlay (a few drifting native-radial-gradient light
   // sources, doesn't sample the frame beneath it) — no per-pixel loop at
@@ -236,7 +233,6 @@ const EFFECT_REGISTRY = {
   'checker-warp': { drawFn: applyCheckerWarp, label: 'Checker Warp', cost: 2, category: ['Checker Warp'], audio: false },
   'droste': { drawFn: applyDroste, label: 'Droste', cost: 3, category: ['Droste'], audio: false },
   'shatter': { drawFn: applyShatter, label: 'Shatter', cost: 3, category: ['Shatter'], audio: false },
-  'track': { drawFn: applyTrack, label: 'Track', cost: 2, category: ['Track'], audio: false },
   'glass-lens': { drawFn: applyGlassLens, label: 'Glass Lens', cost: 3, category: ['Glass Lens'], audio: false },
   'tile-wall': { drawFn: applyTileWall, label: 'Tile Wall', cost: 4, category: ['Tile Wall'], audio: false },
   'row-slide': { drawFn: applyRowSlide, label: 'Row Slide', cost: 2, category: ['Row Slide'], audio: false },

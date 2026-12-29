@@ -212,10 +212,6 @@ export interface RandomizationParams {
   setGlassLensSize: (value: SetStateAction<number>) => void;
   setGlassLensPower: (value: SetStateAction<number>) => void;
   setGlassLensDrift: (value: SetStateAction<number>) => void;
-  setTrackMode: (value: SetStateAction<"brackets" | "rings">) => void;
-  setTrackThreshold: (value: SetStateAction<number>) => void;
-  setTrackCount: (value: SetStateAction<number>) => void;
-  setTrackSize: (value: SetStateAction<number>) => void;
   setShatterMode: (value: SetStateAction<"cells" | "shards">) => void;
   setShatterCells: (value: SetStateAction<number>) => void;
   setShatterScatter: (value: SetStateAction<number>) => void;
@@ -245,9 +241,6 @@ export interface RandomizationParams {
   setHeatHaloMode: (value: SetStateAction<"glow" | "mirror">) => void;
   setHeatHaloSize: (value: SetStateAction<number>) => void;
   setHeatHaloGlow: (value: SetStateAction<number>) => void;
-  setAnnotateMode: (value: SetStateAction<"boxes" | "path" | "guides" | "marks">) => void;
-  setAnnotateCount: (value: SetStateAction<number>) => void;
-  setAnnotateSize: (value: SetStateAction<number>) => void;
   setStippleMode: (value: SetStateAction<"dust" | "sparks">) => void;
   setCaptionReveal: (value: SetStateAction<"static" | "type" | "fade" | "scroll">) => void;
   setImpastoMode: (value: SetStateAction<"paint" | "bevel">) => void;
