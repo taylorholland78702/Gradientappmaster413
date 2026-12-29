@@ -179,7 +179,6 @@
   "wormhole": "Wormhole"
  },
  "effects": {
-  "annotate": "Annotate",
   "ascii": "ASCII",
   "aura-glow": "Aura Glow",
   "backdrop": "Backdrop",
@@ -241,7 +240,6 @@
   "thin-film": "Thin Film",
   "tile-puzzle": "Tile Puzzle",
   "tile-wall": "Tile Wall",
-  "track": "Track",
   "triangulate": "Triangulate",
   "vanish": "Vanish",
   "vhs": "VHS",

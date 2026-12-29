@@ -247,9 +247,6 @@ export function useMasterClock(p: UseMasterClockParams) {
       if (activeEffectsRef.current.includes('glass-lens')) {
         drawParamsDirtyRef.current = true;
       }
-      if (activeEffectsRef.current.includes('track')) {
-        drawParamsDirtyRef.current = true;
-      }
       if (activeEffectsRef.current.includes('shatter')) {
         drawParamsDirtyRef.current = true;
       }
@@ -275,9 +272,6 @@ export function useMasterClock(p: UseMasterClockParams) {
         drawParamsDirtyRef.current = true;
       }
       if (activeEffectsRef.current.includes('heat-halo')) {
-        drawParamsDirtyRef.current = true;
-      }
-      if (activeEffectsRef.current.includes('annotate')) {
         drawParamsDirtyRef.current = true;
       }
       if (activeEffectsRef.current.includes('caption')) {

@@ -81,12 +81,6 @@ export const BEVEL_LOOKS: EffectLook[] = [
   { name: 'Prism Edge', values: { impastoStrength: 4, impastoLightAngle: 45, impastoFringe: 1 } },
 ]
 
-export const ANNOTATE_LOOKS: EffectLook[] = [
-  { name: 'Sparse', values: { annotateCount: 3, annotateSize: 1.3 } },
-  { name: 'Dense', values: { annotateCount: 10, annotateSize: 0.7 } },
-  { name: 'Large', values: { annotateCount: 4, annotateSize: 1.8 } },
-  { name: 'Fine', values: { annotateCount: 12, annotateSize: 0.5 } },
-];
 
 export const HEAT_HALO_LOOKS: EffectLook[] = [
   { name: 'Thermal', values: { heatHaloSize: 30, heatHaloGlow: 0.8 } },
@@ -153,12 +147,6 @@ export const SHATTER_LOOKS: EffectLook[] = [
   { name: 'Hard Hit', values: { shatterCells: 10, shatterScatter: 1, shatterPace: 4 } },
 ];
 
-export const TRACK_LOOKS: EffectLook[] = [
-  { name: 'Sparse', values: { trackThreshold: 0.8, trackCount: 3, trackSize: 1.4 } },
-  { name: 'Crowd', values: { trackThreshold: 0.4, trackCount: 12, trackSize: 0.7 } },
-  { name: 'Close Up', values: { trackThreshold: 0.65, trackCount: 2, trackSize: 2 } },
-  { name: 'Everything', values: { trackThreshold: 0.3, trackCount: 10, trackSize: 1 } },
-];
 
 export const GLASS_LENS_LOOKS: EffectLook[] = [
   { name: 'Marbles', values: { glassLensSize: 16, glassLensPower: 0.5, glassLensDrift: 0.4 } },

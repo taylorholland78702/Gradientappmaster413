@@ -23,7 +23,7 @@ export const EFFECT_GROUPS: { id: string; label: string; items: EffectType[] }[]
     'polar-warp', 'slit-scan', 'vanish', 'wave',
   ] },
   { id: 'collage', label: 'Collage', items: [
-    'annotate', 'backdrop', 'dada', 'layersplit', 'photo', 'shatter', 'tile-puzzle', 'track',
+    'backdrop', 'dada', 'layersplit', 'photo', 'shatter', 'tile-puzzle',
   ] },
 ];
 
@@ -32,13 +32,12 @@ export const EFFECT_GROUPS: { id: string; label: string; items: EffectType[] }[]
  *  shows at this size. Photo has none: it needs the person's own image. Layer keeps its place in the sheet though it is retired. A new picture goes at the end. */
 export const PICTURE_COLUMNS = 8;
 export const PICTURE_ORDER: EffectType[] = [
-  'annotate', 'ascii', 'aura-glow', 'backdrop', 'beads', 'bloom', 'blur', 'checker-warp',
-  'chromatic', 'chromatic-trails', 'crt', 'dada', 'datamosh', 'dither', 'droste', 'duotone',
-  'emoji', 'engrave', 'feedback', 'film', 'floor', 'focushunt', 'frostglass', 'gesso',
-  'glass-lens', 'glitch', 'grain', 'grid-effect', 'halftone', 'heat-halo', 'impasto', 'invert',
-  'kaleidoscope', 'layer', 'layersplit', 'liquid', 'mirror', 'neon-edges', 'nested-frames', 'oil-paint',
-  'pedal', 'pixelate', 'point-bloom', 'polar-warp', 'posterize', 'quad-mosaic', 'row-slide', 'screenshot',
-  'shatter', 'shift', 'signalloss', 'slats', 'slit-scan', 'smear', 'stipple', 'thin-film',
-  'tile-puzzle', 'tile-wall', 'track', 'triangulate', 'vanish', 'vhs', 'vignette', 'wave',
-  'pixelsort', 'rainwindow',
+  'ascii', 'aura-glow', 'backdrop', 'beads', 'bloom', 'blur', 'checker-warp', 'chromatic',
+  'chromatic-trails', 'crt', 'dada', 'datamosh', 'dither', 'droste', 'duotone', 'emoji',
+  'engrave', 'feedback', 'film', 'floor', 'focushunt', 'frostglass', 'gesso', 'glass-lens',
+  'glitch', 'grain', 'grid-effect', 'halftone', 'heat-halo', 'impasto', 'invert', 'kaleidoscope',
+  'layer', 'layersplit', 'liquid', 'mirror', 'neon-edges', 'nested-frames', 'oil-paint', 'pedal',
+  'pixelate', 'point-bloom', 'polar-warp', 'posterize', 'quad-mosaic', 'row-slide', 'screenshot', 'shatter',
+  'shift', 'signalloss', 'slats', 'slit-scan', 'smear', 'stipple', 'thin-film', 'tile-puzzle',
+  'tile-wall', 'triangulate', 'vanish', 'vhs', 'vignette', 'wave', 'pixelsort', 'rainwindow',
 ];
