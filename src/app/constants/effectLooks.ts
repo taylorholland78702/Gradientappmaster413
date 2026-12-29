@@ -234,9 +234,3 @@ export const PIXEL_SORT_LOOKS: EffectLook[] = [
   { name: 'Full Melt', values: { pixelSortReach: 1, pixelSortLength: 1, pixelSortDrift: 0.4 } },
 ];
 
-export const RAIN_LOOKS: EffectLook[] = [
-  { name: 'After the Rain', values: { rainAmount: 0.5, rainFog: 0.3, rainSpeed: 0.15 } },
-  { name: 'Night Drive', values: { rainAmount: 0.7, rainFog: 0.6, rainSpeed: 0.6 } },
-  { name: 'Steamed Up', values: { rainAmount: 0.45, rainFog: 0.95, rainSpeed: 0.2 } },
-  { name: 'Cloudburst', values: { rainAmount: 1, rainFog: 0.45, rainSpeed: 1 } },
-];

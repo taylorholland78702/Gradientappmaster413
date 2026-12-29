@@ -32,7 +32,7 @@ export const useHolds = (): Holds => useSyncExternalStore(subscribe, getHolds, g
 export const holdsLabel = (h: Holds): string => LOOK_PARTS.filter(p => h.has(p.id)).map(p => p.label).join(', ').replace(/, ([^,]*)$/, ' and $1');
 
 const COLOR_KEYS = new Set(['gradientColors', 'targetColors', 'baseAIColors', 'submittedAIPrompt', 'paletteMode', 'paletteStops', 'paletteBias', 'paletteSharp']);
-const EFFECT_KEYS = new Set(['activeEffects', 'invertAmount', 'blendEffects', 'effectAreas', 'resolutionMultiplier']);
+const EFFECT_KEYS = new Set(['activeEffects', 'invertAmount', 'blendEffects', 'resolutionMultiplier']);
 const EFFECT_CATEGORIES = new Set(Object.values(EFFECT_MOD_CATEGORY).flat());
 const CATEGORY = new Map(MODULATABLE_PARAMS.map(p => [p.key, p.category]));
 // The Grid effect draws with the Grid gradient's rows and columns, so those belong to both.

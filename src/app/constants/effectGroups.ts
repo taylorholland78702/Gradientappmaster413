@@ -16,7 +16,7 @@ export const EFFECT_GROUPS: { id: string; label: string; items: EffectType[] }[]
   ] },
   { id: 'texture', label: 'Texture', items: [
     'blur', 'frostglass', 'gesso', 'glass-lens', 'impasto', 'oil-paint', 'slats', 'smear',
-    'pixelsort', 'rainwindow',
+    'pixelsort',
   ] },
   { id: 'warp', label: 'Warp', items: [
     'checker-warp', 'droste', 'feedback', 'floor', 'kaleidoscope', 'liquid', 'mirror', 'nested-frames',
@@ -39,5 +39,5 @@ export const PICTURE_ORDER: EffectType[] = [
   'layer', 'layersplit', 'liquid', 'mirror', 'neon-edges', 'nested-frames', 'oil-paint', 'pedal',
   'pixelate', 'point-bloom', 'polar-warp', 'posterize', 'quad-mosaic', 'row-slide', 'screenshot', 'shatter',
   'shift', 'signalloss', 'slats', 'slit-scan', 'smear', 'stipple', 'thin-film', 'tile-puzzle',
-  'tile-wall', 'triangulate', 'vanish', 'vhs', 'vignette', 'wave', 'pixelsort', 'rainwindow',
+  'tile-wall', 'triangulate', 'vanish', 'vhs', 'vignette', 'wave', 'pixelsort',
 ];
