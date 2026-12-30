@@ -19,9 +19,9 @@ describe('Look', () => {
   });
   it('keeps all four rows in sight, with a lock on the three that Shuffle changes', () => {
     const html = renderToStaticMarkup(createElement(LookRows, { open: 'color', onOpen: vi.fn(), shuffleOne: { gradients: vi.fn(), color: vi.fn(), effects: vi.fn(), audio: vi.fn() }, summary: look(), children: 'SETTINGS' }));
-    expect(html.match(/aria-expanded="(true|false)"/g)).toEqual(['aria-expanded="false"', 'aria-expanded="true"', 'aria-expanded="false"', 'aria-expanded="false"']);
+    expect(html.match(/aria-expanded="(true|false)"/g)).toEqual(['aria-expanded="false"', 'aria-expanded="false"', 'aria-expanded="true"', 'aria-expanded="false"']);
     expect(html.match(/while shuffling/g)).toHaveLength(3);
-    expect([...html.matchAll(/aria-label="(Shuffle [^"]+)"/g)].map(m => m[1])).toEqual(['Shuffle Gradient', 'Shuffle Colors', 'Shuffle Effects']);
+    expect([...html.matchAll(/aria-label="(Shuffle [^"]+)"/g)].map(m => m[1])).toEqual(['Shuffle Gradient', 'Shuffle Effects', 'Shuffle Colors']);
     expect(html.match(/SETTINGS/g)).toHaveLength(1);
   });
   it('is one button in the rail, on for every one of its rows', () => {

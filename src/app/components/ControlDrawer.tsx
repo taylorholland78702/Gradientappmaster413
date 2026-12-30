@@ -104,7 +104,7 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
   forwardedRef
 ) {
   const drawerRef = useRef<HTMLDivElement | null>(null);
-  // Desktop: Gradient, Color, Effects and Layers are the rows of one panel, Look.
+  // Desktop: Gradient, Effects, Color and Layers are the rows of one panel, Look.
   const isLook = !isMobile && isLookRow(activeTab);
   const part = LOOK_ROWS.find(r => r.id === activeTab)?.part;
   const title = !activeTab ? '' : isLookRow(activeTab) ? 'Look' : TAB_LABELS[activeTab];
