@@ -1,6 +1,7 @@
 import { EFFECT_LABELS, EFFECT_MOD_CATEGORY } from '../constants/effectRegistry';
 import { GRADIENT_DISPLAY_NAMES, STYLE_FIELD_GRADIENT_TYPES, type GradientType } from '../constants/gradientEffects';
 import { GRADIENT_MOD_CATEGORY, STYLED_GRADIENTS_CATEGORY } from '../constants/gradientModCategories';
+import { FINISH_REVERSED, FINISH_STILL, finishPart, gradientPlace } from '../constants/dialTuning';
 import { LOOK_SLIDERS } from '../constants/lookSliders';
 import { MODULATABLE_PARAMS, resolveModulationKey } from '../constants/modulatableParams';
 import { SHAPE_MAX, SHAPE_MIN, STYLE_SHAPE_CONTROLS } from '../constants/styleShapeControls';
@@ -20,7 +21,11 @@ export const DIALS: { id: DialId; label: string; title: string }[] = [
   { id: 'music', label: 'Music', title: 'How much sound moves the picture' },
 ];
 
-export interface DialControl { key: string; label: string; min: number; max: number; step: number; category: string; owner: string }
+export interface DialControl { key: string; label: string; min: number; max: number; step: number; category: string; owner: string;
+  /** -1 when the real slider goes down as the simple one goes up, 0 when the simple one shows it but never moves it. */
+  turn?: -1 | 0;
+  /** Goes only this much of the usual way. */
+  part?: number }
 export type DialControls = Record<DialId, DialControl[]>;
 
 const MOTION = /speed|drift|flow|spin|rotat|turn|pace|sway|scroll|swing|wobble|roam|roll|flicker|refresh|strobe|breath|change/i;
@@ -46,13 +51,14 @@ export interface DialModes { particlesMode?: string; shapesMode?: string; windmi
 /** Categories of a gradient that has modes: only the one that is on. */
 function gradientCategories(g: string, m: DialModes): string[] {
   if (g === 'particles') return [m.particlesMode === 'flow-field' ? 'Flow Field' : m.particlesMode === 'marks' ? 'Marks' : 'Particles'];
-  if (g === 'shapes') return [m.shapesMode === 'polar-grid' ? 'Polar Grid' : 'Shapes'];
+  if (g === 'shapes') return [...(m.shapesMode === 'polar-grid' ? ['Polar Grid'] : []), 'Shapes'];
   if (g === 'windmill') return [m.windmillMode === 'helix' ? 'Helix' : 'Windmill'];
   const own = GRADIENT_MOD_CATEGORY[g] ?? [];
   return (STYLE_FIELD_GRADIENT_TYPES as readonly string[]).includes(g) ? [...own, STYLED_GRADIENTS_CATEGORY] : own;
 }
 const isHiddenByMode = (key: string, m: DialModes) =>
-  (key === 'paletteBands' && (m.paletteMode ?? 'linear') === 'linear')
+  (!!m.shapesMode && (m.shapesMode === 'polar-grid' ? ['concentricRingWidth', 'shapesSides', 'shapesCount'].includes(key) : key === 'concentricRingCount'))
+  || (key === 'paletteBands' && (m.paletteMode ?? 'linear') === 'linear')
   || (key.startsWith('blur') && !!m.blurType && !key.startsWith({ gaussian: 'blurGaussian', motion: 'blurMotion' }[m.blurType] ?? 'blurRadial'));
 
 /** Every real slider behind the seven, for what is on now. */
@@ -71,7 +77,12 @@ export function dialControls(gradient: string, effects: readonly string[], modes
         : speed ? { label: 'Speed', min: 0, max: 4, step: 0.1 } : LOOK_SLIDERS[key];
       if (!spec) continue;
       seen.add(key);
-      out[dialOf(spec.label, isEffect)].push({ key, ...spec, category, owner });
+      const place = isEffect ? undefined : gradientPlace(gradient, key, spec.label);
+      if (place === 'none') continue;
+      const isStill = isEffect ? FINISH_STILL.has(key) : place === 'still';
+      const isReversed = isEffect ? FINISH_REVERSED.has(key) : !!place?.startsWith('-');
+      const id = place && !isStill ? place.replace('-', '') as DialId : dialOf(spec.label, isEffect);
+      out[id].push({ key, ...spec, category, owner, ...(isStill ? { turn: 0 as const } : isReversed ? { turn: -1 as const } : {}), ...(isEffect && finishPart(key) ? { part: finishPart(key) } : {}) });
     }
   };
   const name = GRADIENT_DISPLAY_NAMES[gradient as GradientType] ?? gradient;
@@ -84,13 +95,18 @@ export function dialControls(gradient: string, effects: readonly string[], modes
 
 export const MIDDLE = 50;
 /** How much of the way to a slider's own end the far end of a simple one goes: enough to see, short of the settings that break a look. */
-const REACH: Partial<Record<DialId, number>> = { motion: 1, finish: 0.9 };
+const REACH: Partial<Record<DialId, number>> = { motion: 0.9, finish: 0.85 };
+/** The real sliders a simple one moves; the rest of its list is only shown. */
+export const moved = (controls: readonly DialControl[]): DialControl[] => controls.filter(c => c.turn !== 0);
 
-/** Where one real slider goes when its simple one is at `at` (0-100, 50 is where it started). */
-export function dialValue(id: DialId, at: number, start: number, c: Pick<DialControl, 'min' | 'max' | 'step'>): number {
-  if (at === MIDDLE) return start;
-  const by = ((at - MIDDLE) / MIDDLE) * (REACH[id] ?? 0.75);
-  const v = by > 0 ? start + (Math.max(c.max, start) - start) * by : start + (start - Math.min(c.min, start)) * by;
+/** Where one real slider goes when its simple one is at `at` (0-100, 50 is where it started). `share` is how many it moves with: sliders
+ *  that all make things bigger add up, so each goes less far. */
+export function dialValue(id: DialId, at: number, start: number, c: Pick<DialControl, 'min' | 'max' | 'step' | 'turn' | 'part'>, share = 1): number {
+  if (at === MIDDLE || c.turn === 0) return start;
+  const by = ((at - MIDDLE) / MIDDLE) * (REACH[id] ?? 0.75) * (c.turn ?? 1) * (c.part ?? 1) / (id === 'scale' ? Math.sqrt(share) : 1);
+  const end = by > 0 ? Math.max(c.max, start) : Math.min(c.min, start);
+  // A slider that runs from 2 to 200 is felt in doublings, so it moves in them; otherwise the first nudge would be most of the change.
+  const v = c.min > 0 && c.max / c.min >= 6 ? start * (end / start) ** Math.abs(by) : start + (end - start) * Math.abs(by);
   return Number((c.min + Math.round((v - c.min) / c.step) * c.step).toFixed(4));
 }
 
@@ -108,15 +124,21 @@ export function createDialMemory() {
     /** Where the slider should be drawn. */
     at(id: DialId, now: Values): number {
       const k = kept.get(id);
-      return k && isOurs(id, now) && !Object.keys(now).every(key => near(now[key], k.start[key])) ? k.at : MIDDLE;
+      if (!k || !isOurs(id, now)) return MIDDLE;
+      const isAt = (v: (key: string) => number | undefined) => Object.keys(now).every(key => near(now[key], v(key) ?? NaN));
+      // A nudge too small to change anything yet still counts; back at the start any other way (undo) is the middle.
+      return isAt(key => k.put.get(key)?.at(-1)) || !isAt(key => k.start[key]) ? k.at : MIDDLE;
     },
     /** Moves it, and says what each real slider should now be. */
     move(id: DialId, at: number, controls: DialControl[], now: Values): Values {
       if (!isOurs(id, now)) kept.set(id, { at: MIDDLE, start: { ...now }, put: new Map() });
       const k = kept.get(id)!, out: Values = {};
       k.at = at;
-      for (const c of controls) {
-        out[c.key] = dialValue(id, at, k.start[c.key], c);
+      // Turning Finish up makes what is there stronger. A part that is off (dust, a tint) stays off, unless its effect has nothing on.
+      const isOff = (c: DialControl) => c.min === 0 && k.start[c.key] === 0;
+      const isLeftOff = (c: DialControl) => id === 'finish' && isOff(c) && controls.some(o => o.owner === c.owner && o.turn !== 0 && !isOff(o));
+      for (const c of moved(controls)) {
+        out[c.key] = isLeftOff(c) ? 0 : dialValue(id, at, k.start[c.key], c, moved(controls).length);
         k.put.set(c.key, [...(k.put.get(c.key) ?? []), out[c.key]].slice(-40));
       }
       return out;

@@ -5,7 +5,7 @@ import { EFFECT_SPEED_KEYS, type EffectSpeedKey, type EffectSpeeds } from '../co
 import type { TabId } from '../constants/lookRows';
 import { rotateHue } from '../hooks/useCanvasDraw';
 import { MOTION_LEVELS, motionSettings, setMotionSettings, type MotionLevel } from '../utils/audioMotion';
-import { createDialMemory, DIALS, dialControls, MIDDLE, type DialControl, type DialId, type DialModes } from '../utils/dials';
+import { createDialMemory, DIALS, dialControls, MIDDLE, moved, type DialControl, type DialId, type DialModes } from '../utils/dials';
 import { ChoiceChips, choice } from './choice';
 import { ModCategoryCtx } from './LearnContext';
 import { SliderRow } from './SliderRow';
@@ -57,7 +57,7 @@ export function SimpleSliders({ settings: p, onOpen }: { settings: LookSettings;
 
   const move = (id: DialId, at: number) => {
     hold();
-    const values = dialMemory.move(id, at, controls[id], valuesOf(p, controls[id]));
+    const values = dialMemory.move(id, at, controls[id], valuesOf(p, moved(controls[id])));
     for (const key in values) writeSetting(p, key, values[key]);
   };
   // Colors can also change by themselves, on the beat. While the slider is held it then turns whatever they have become; once let go it is
@@ -77,20 +77,20 @@ export function SimpleSliders({ settings: p, onOpen }: { settings: LookSettings;
   return (
     <div className="flex flex-col gap-1" onPointerDownCapture={down}>
       {DIALS.map(({ id, label, title }) => {
-        const own = controls[id], isOpen = open === id;
+        const isOpen = open === id, turned = moved(controls[id]), own = [...turned, ...controls[id].filter(c => c.turn === 0)];
         const name = (
           <button type="button" onClick={() => setOpen(isOpen ? null : id)} aria-expanded={isOpen} title={`${title}. Press for the controls behind it`} className="wav-hit relative flex items-center gap-1 text-left text-[11px] text-white font-medium">
             <CaretRight aria-hidden="true" weight="bold" className={`w-2.5 h-2.5 shrink-0 text-wav-text-2 transition-transform ${isOpen ? 'rotate-90' : ''}`} />{label}
           </button>
         );
-        const empty = id === 'finish' ? 'Pick a finish first' : 'Nothing here to change';
+        const empty = id === 'finish' ? (controls.finish.length ? 'Open it for its controls' : activeEffects.length ? 'Nothing here to change' : 'Pick a finish first') : own.length ? 'Open it for its controls' : 'Nothing here to change';
         const levels = MOTION_LEVELS.map(l => l.id);
         return (
           <div key={id} data-dial={id} className={isOpen ? 'border-b border-wav-line pb-2.5' : ''}>
             <div className="min-h-7 flex items-center [&>*]:flex-1 [&>*]:min-w-0">
               {id === 'music' ? <SliderRow label={name} name={label} rest={levels.indexOf('strong')} value={levels.indexOf(level)} onChange={v => setMusic(levels[v])} min={0} max={levels.length - 1} step={1} />
                 : id === 'color' ? <SliderRow label={name} name={label} rest={MIDDLE} value={isTurned ? colorTurn!.at : MIDDLE} onChange={turn} min={0} max={100} step={1} />
-                : own.length ? <SliderRow label={name} name={label} rest={MIDDLE} value={dialMemory.at(id, valuesOf(p, own))} onChange={v => move(id, v)} min={0} max={100} step={1} />
+                : turned.length ? <SliderRow label={name} name={label} rest={MIDDLE} value={dialMemory.at(id, valuesOf(p, turned))} onChange={v => move(id, v)} min={0} max={100} step={1} />
                 : <div className="grid items-center gap-1" style={{ gridTemplateColumns: '4.75rem minmax(0,1fr)' }}>{name}<span className="text-[10px] text-wav-text-3">{empty}</span></div>}
             </div>
             {isOpen && (
@@ -98,7 +98,8 @@ export function SimpleSliders({ settings: p, onOpen }: { settings: LookSettings;
                 {id === 'music' && <ChoiceChips ariaLabel="How much it moves" options={MOTION_LEVELS.map(l => ({ id: l.id, label: l.label }))} value={level} onChange={setMusic} />}
                 {own.map((c, i) => (
                   <ModCategoryCtx.Provider key={c.key} value={c.category ? [c.category] : []}>
-                    {(i === 0 || own[i - 1].owner !== c.owner) && <p className="text-[10px] text-wav-text-2">{c.owner}</p>}
+                    {i === turned.length && id !== 'color' && <p className="text-[10px] text-wav-text-2">{turned.length ? `Not moved by ${label}` : c.owner}</p>}
+                    {i < turned.length && (i === 0 || own[i - 1].owner !== c.owner) && <p className="text-[10px] text-wav-text-2">{c.owner}</p>}
                     <SliderRow label={`${c.label}:`} value={readSetting(p, c.key)} onChange={v => writeSetting(p, c.key, v)} min={c.min} max={c.max} step={c.step} />
                   </ModCategoryCtx.Provider>
                 ))}
