@@ -39,8 +39,6 @@ export interface EffectsTabProps {
   activeEffects: EffectType[];
   setActiveEffects: (v: EffectType[]) => void;
   isMultiFxMode: boolean; setIsMultiFxMode: (v: boolean) => void;
-  collapsedEffects: Set<string>;
-  toggleEffectCollapsed: (id: string) => void;
 
   // Kaleidoscope
   kaleidoscopeSegments: number; setKaleidoscopeSegments: (v: number) => void;
@@ -358,7 +356,7 @@ export interface EffectsTabProps {
 const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
   const {
     isMobile, isPicking, settingsSlot, isPickerFull = false, isSettingsHidden = false, onAdjust,
-    activeEffects, setActiveEffects, isMultiFxMode, setIsMultiFxMode, collapsedEffects, toggleEffectCollapsed,
+    activeEffects, setActiveEffects, isMultiFxMode, setIsMultiFxMode,
     kaleidoscopeSegments, setKaleidoscopeSegments, kaleidoscopeRotateSpeed, setKaleidoscopeRotateSpeed,
     asciiSize, setAsciiSize, asciiChars, setAsciiChars, asciiColor, setAsciiColor,
     emojiChars, setEmojiChars, emojiSize, setEmojiSize, emojiRotateSpeed, setEmojiRotateSpeed,
@@ -427,12 +425,16 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
   };
 
   const wouldExceedBudget = (id: EffectType) => isOverBudget(id, activeEffects, isMultiFxMode);
-  // Phones: the tapped effect's own settings come into view in the pinned area.
+  // Which effects' settings are open when several are on. This is gone once the tab closes, so they all start closed each time.
+  const [openEffects, setOpenEffects] = useState<ReadonlySet<string>>(new Set());
+  const toggleOpen = (id: string) => setOpenEffects(prev => { const next = new Set(prev); if (!next.delete(id)) next.add(id); return next; });
+  // Phones: the tapped effect's own settings open and come into view in the pinned area.
   const tappedRef = useRef<EffectType | null>(null);
   const pickEffect = (id: EffectType) => {
     const isActive = activeEffects.includes(id);
     if (wouldExceedBudget(id)) return;
     tappedRef.current = id;
+    if (isMobile && !isActive) setOpenEffects(prev => new Set(prev).add(id));
     // Turning Emoji on draws a fresh random set each time.
     if (id === 'emoji' && !isActive) setEmojiChars(pickRandomEmojiSet(5));
     setActiveEffects(afterEffectPress(id, activeEffects, isMultiFxMode));
@@ -492,7 +494,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
             <EffectOrderCtx.Provider value={isMulti ? { order: activeEffects, move: (id, to) => setActiveEffects(moveItem(activeEffects, activeEffects.indexOf(id as EffectType), to)) } : null}>
             <div className={`flex flex-col ${isMulti ? 'gap-0' : 'gap-2'}`}>
               {activeEffects.includes('ascii') && (
-                <EffectSection id="ascii" label="ASCII" isMulti={isMulti} expanded={!collapsedEffects.has('ascii')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="ascii" label="ASCII" isMulti={isMulti} expanded={openEffects.has('ascii')} onToggle={toggleOpen}>
                   <SliderRow label="Cell Size:" value={asciiSize} onChange={setAsciiSize} min="6" max="40" />
                   <SliderRow label="Speed:" title="How fast the characters flicker. Zero holds them still." value={effectSpeeds.ascii} onChange={(v) => setEffectSpeed('ascii', v)} min="0" max="4" step="0.1" />
                   <div className="flex items-center gap-1">
@@ -511,20 +513,20 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('aura-glow') && (
-                <EffectSection id="aura-glow" label="Aura Glow" isMulti={isMulti} expanded={!collapsedEffects.has('aura-glow')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="aura-glow" label="Aura Glow" isMulti={isMulti} expanded={openEffects.has('aura-glow')} onToggle={toggleOpen}>
                   <SliderRow label="Lights:" value={auraGlowCount} onChange={setAuraGlowCount} min="1" max="6" step="1" />
                   <SliderRow label="Intensity:" value={auraGlowOpacity} onChange={setAuraGlowOpacity} min="0.1" max="1" step="0.05" />
                 </EffectSection>
               )}
               {activeEffects.includes('beads') && (
-                <EffectSection id="beads" label="Beads" isMulti={isMulti} expanded={!collapsedEffects.has('beads')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="beads" label="Beads" isMulti={isMulti} expanded={openEffects.has('beads')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Beads looks" value={null} onChange={(name) => applyLook(BEADS_LOOKS.find(l => l.name === name)!.values)} options={BEADS_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <SliderRow label="Size:" title="How wide each bead is, in pixels." value={beadsSize} onChange={setBeadsSize} min="6" max="48" step="1" />
                   <SliderRow label="Gloss:" title="How strong the highlight and the dark edge are. Low is flat, high is shiny." value={beadsGloss} onChange={setBeadsGloss} min="0" max="1" step="0.05" />
                 </EffectSection>
               )}
               {activeEffects.includes('bloom') && (
-                <EffectSection id="bloom" label="Bloom" isMulti={isMulti} expanded={!collapsedEffects.has('bloom')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="bloom" label="Bloom" isMulti={isMulti} expanded={openEffects.has('bloom')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="bloomMode" value={bloomMode} onChange={setBloomMode} options={[{ id: 'glow', label: 'Glow' }, { id: 'streak', label: 'Streak' }]} />
                   {bloomMode === 'glow' && (
                     <>
@@ -545,7 +547,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('blur') && (
-                <EffectSection id="blur" label="Blur" isMulti={isMulti} expanded={!collapsedEffects.has('blur')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="blur" label="Blur" isMulti={isMulti} expanded={openEffects.has('blur')} onToggle={toggleOpen}>
                   <div className="flex items-center gap-1">
                     <label className="text-[10px] text-white whitespace-nowrap">Type:</label>
                     <TabGrid ariaLabel="blurType" value={blurType} onChange={setBlurType} options={[{ id: 'gaussian', label: 'Gaussian' }, { id: 'motion', label: 'Motion' }, { id: 'radial', label: 'Radial' }, { id: 'zoom', label: 'Zoom' }]} />
@@ -565,7 +567,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('crt') && (
-                <EffectSection id="crt" label="Cathode" isMulti={isMulti} expanded={!collapsedEffects.has('crt')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="crt" label="Cathode" isMulti={isMulti} expanded={openEffects.has('crt')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Crt looks" value={null} onChange={(name) => applyLook(CRT_LOOKS.find(l => l.name === name)!.values)} options={CRT_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <SliderRow label="Intensity:" value={crtIntensity} onChange={setCrtIntensity} min="0" max="1" step="0.05" />
                   <SliderRow label="Speed:" title="How fast the rolling bar moves. Zero holds it still." value={effectSpeeds.crt} onChange={(v) => setEffectSpeed('crt', v)} min="0" max="4" step="0.1" />
@@ -580,12 +582,12 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('chromatic-trails') && (
-                <EffectSection id="chromatic-trails" label="Chroma Trails" isMulti={isMulti} expanded={!collapsedEffects.has('chromatic-trails')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="chromatic-trails" label="Chroma Trails" isMulti={isMulti} expanded={openEffects.has('chromatic-trails')} onToggle={toggleOpen}>
                   <SliderRow label="Decay:" title="How long the trails linger. Each step lengthens them by the same amount, so the subtle end gets as much room as the long end." value={decayToPosition(chromaticTrailsDecay)} convert={{ toReal: positionToDecay, fromReal: decayToPosition }} onChange={(t) => setChromaticTrailsDecay(positionToDecay(t))} min="0" max="1" step="0.01" />
                 </EffectSection>
               )}
               {activeEffects.includes('caption') && (
-                <EffectSection id="caption" label="Caption" isMulti={isMulti} expanded={!collapsedEffects.has('caption')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="caption" label="Caption" isMulti={isMulti} expanded={openEffects.has('caption')} onToggle={toggleOpen}>
                   <div className="flex items-center gap-1">
                     <label className="text-[10px] text-white whitespace-nowrap" title="The words to print over the picture. Letters are shown in capitals.">Text:</label>
                     <input
@@ -605,21 +607,21 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('chromatic') && (
-                <EffectSection id="chromatic" label="Chromatic" isMulti={isMulti} expanded={!collapsedEffects.has('chromatic')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="chromatic" label="Chromatic" isMulti={isMulti} expanded={openEffects.has('chromatic')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="chromaticMode" value={chromaticMode} onChange={setChromaticMode} options={[{ id: 'shift', label: 'Shift' }, { id: 'radial', label: 'Radial' }]} />
                   <SliderRow label="Offset:" value={chromaticOffset} onChange={setChromaticOffset} min="1" max="200" />
                   {chromaticMode === 'shift' && <AngleDial label="Angle" value={chromaticAngle} onChange={setChromaticAngle} />}
                 </EffectSection>
               )}
               {activeEffects.includes('dada') && (
-                <EffectSection id="dada" label="Dada" isMulti={isMulti} expanded={!collapsedEffects.has('dada')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="dada" label="Dada" isMulti={isMulti} expanded={openEffects.has('dada')} onToggle={toggleOpen}>
                   <SliderRow label="Panels:" value={dadaPanels} onChange={setDadaPanels} min="2" max="8" step="1" />
                   <SliderRow label="Chaos:" value={dadaChaos} onChange={setDadaChaos} min="0" max="1" step="0.05" />
                   <SliderRow label="Speed:" title="How fast the panels drift. Zero holds them still." value={effectSpeeds.dada} onChange={(v) => setEffectSpeed('dada', v)} min="0" max="4" step="0.1" />
                 </EffectSection>
               )}
               {activeEffects.includes('datamosh') && (
-                <EffectSection id="datamosh" label="Datamosh" isMulti={isMulti} expanded={!collapsedEffects.has('datamosh')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="datamosh" label="Datamosh" isMulti={isMulti} expanded={openEffects.has('datamosh')} onToggle={toggleOpen}>
                   <SliderRow label="Block:" title="Size of the blocks that smear." value={moshBlock} onChange={setMoshBlock} min="8" max="64" step="1" />
                   <SliderRow label="Smear:" title="How many blocks keep their old picture instead of updating." value={moshSmear} onChange={setMoshSmear} min="0.1" max="1" step="0.05" />
                   <SliderRow label="Drift:" title="How far the kept blocks slide." value={moshDrift} onChange={setMoshDrift} min="0" max="1" step="0.05" />
@@ -627,7 +629,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('dither') && (
-                <EffectSection id="dither" label="Dither" isMulti={isMulti} expanded={!collapsedEffects.has('dither')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="dither" label="Dither" isMulti={isMulti} expanded={openEffects.has('dither')} onToggle={toggleOpen}>
                   <div className="flex items-center gap-1">
                     <label className="text-[10px] text-white whitespace-nowrap">Type:</label>
                     <TabGrid ariaLabel="ditherType" value={ditherType} onChange={setDitherType} options={[{ id: 'bayer', label: 'Bayer' }, { id: 'floyd-steinberg', label: 'Floyd-Steinberg' }, { id: 'star', label: 'Star' }, { id: 'flower', label: 'Flower' }, { id: 'hex', label: 'Hex' }, { id: 'symbol', label: 'Symbol' }]} />
@@ -640,7 +642,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('duotone') && (
-                <EffectSection id="duotone" label="Duotone" isMulti={isMulti} expanded={!collapsedEffects.has('duotone')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="duotone" label="Duotone" isMulti={isMulti} expanded={openEffects.has('duotone')} onToggle={toggleOpen}>
                   <SliderRow label="Intensity:" value={duotoneIntensity} onChange={setDuotoneIntensity} min="0" max="1" step="0.05">
                     <button
                       onClick={() => {
@@ -697,7 +699,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('emoji') && (
-                <EffectSection id="emoji" label="Emoji" isMulti={isMulti} expanded={!collapsedEffects.has('emoji')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="emoji" label="Emoji" isMulti={isMulti} expanded={openEffects.has('emoji')} onToggle={toggleOpen}>
                   <SliderRow label="Cell Size:" value={emojiSize} onChange={setEmojiSize} min="10" max="60" />
                   <div className="flex items-center gap-1">
                     <label className="text-[10px] text-white whitespace-nowrap" title="Darkest to brightest, left to right">Emojis:</label>
@@ -755,14 +757,14 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('feedback') && (
-                <EffectSection id="feedback" label="Feedback" isMulti={isMulti} expanded={!collapsedEffects.has('feedback')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="feedback" label="Feedback" isMulti={isMulti} expanded={openEffects.has('feedback')} onToggle={toggleOpen}>
                   <SliderRow label="Decay:" value={feedbackDecay} onChange={setFeedbackDecay} min="0.5" max="0.97" step="0.01" />
                   <span className="text-[10px] text-white">Spin (across) and zoom (down):</span>
                   <PointPad label="Zoom and spin" x={((feedbackRotation + 10) / 20) * 100} y={(feedbackZoom / 5) * 100} onChange={(x, y) => { setFeedbackRotation(Math.round(((x / 100) * 20 - 10) * 2) / 2); setFeedbackZoom(Math.round((y / 100) * 50) / 10); }} />
                 </EffectSection>
               )}
               {activeEffects.includes('film') && (
-                <EffectSection id="film" label="Film" isMulti={isMulti} expanded={!collapsedEffects.has('film')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="film" label="Film" isMulti={isMulti} expanded={openEffects.has('film')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="filmMode" value={filmMode} onChange={setFilmMode} options={[{ id: 'stock', label: 'Stock' }, { id: 'burn', label: 'Burn' }]} />
                   {filmMode === 'stock' && (
                     <>
@@ -785,12 +787,12 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('gesso') && (
-                <EffectSection id="gesso" label="Gesso" isMulti={isMulti} expanded={!collapsedEffects.has('gesso')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="gesso" label="Gesso" isMulti={isMulti} expanded={openEffects.has('gesso')} onToggle={toggleOpen}>
                   <SliderRow label="Whiteness:" value={gessoWhiteness} onChange={setGessoWhiteness} min="0" max="0.94" step="0.01" />
                 </EffectSection>
               )}
               {activeEffects.includes('glitch') && (
-                <EffectSection id="glitch" label="Glitch" isMulti={isMulti} expanded={!collapsedEffects.has('glitch')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="glitch" label="Glitch" isMulti={isMulti} expanded={openEffects.has('glitch')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="glitchMode" value={glitchMode} onChange={setGlitchMode} options={[{ id: 'blocks', label: 'Blocks' }, { id: 'rows', label: 'Rows' }, { id: 'tear', label: 'Tear' }, { id: 'slice', label: 'Slice' }]} />
                   {glitchMode === 'blocks' && (
                     <>
@@ -819,7 +821,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('grain') && (
-                <EffectSection id="grain" label="Grain" isMulti={isMulti} expanded={!collapsedEffects.has('grain')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="grain" label="Grain" isMulti={isMulti} expanded={openEffects.has('grain')} onToggle={toggleOpen}>
                   <div className="flex items-center gap-1">
                     <label className="text-[10px] text-white whitespace-nowrap">Type:</label>
                     <TabGrid ariaLabel="grainType" value={grainType} onChange={setGrainType} options={[{ id: 'fine', label: 'Fine' }, { id: 'medium', label: 'Med' }, { id: 'coarse', label: 'Coarse' }, { id: 'film', label: 'Film' }]} />
@@ -843,7 +845,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('grid-effect') && (
-                <EffectSection id="grid-effect" label="Grid" isMulti={isMulti} expanded={!collapsedEffects.has('grid-effect')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="grid-effect" label="Grid" isMulti={isMulti} expanded={openEffects.has('grid-effect')} onToggle={toggleOpen}>
                   <div className="flex items-center gap-1">
                     <label className="text-[10px] text-white whitespace-nowrap">Rotate:</label>
                     <TabGrid ariaLabel="gridRotationDirection" value={gridRotationDirection} onChange={setGridRotationDirection} options={[{ id: 'none', label: 'OFF' }, { id: 'clockwise', label: '⟳', title: 'Clockwise', aria: 'Clockwise' }, { id: 'counterclockwise', label: '⟲', title: 'Counterclockwise', aria: 'Counterclockwise' }, { id: 'sway', label: '⇄', title: 'Sway back and forth', aria: 'Sway' }]} />
@@ -859,7 +861,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('halftone') && (
-                <EffectSection id="halftone" label="Halftone" isMulti={isMulti} expanded={!collapsedEffects.has('halftone')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="halftone" label="Halftone" isMulti={isMulti} expanded={openEffects.has('halftone')} onToggle={toggleOpen}>
                   <SliderRow label="Dot Size:" value={halftoneSize} onChange={setHalftoneSize} min="2" max="200" />
                   {halftoneMove && (
                     <SliderRow label="Move Speed:" title="How fast the dots drift while Move is on" value={halftoneMoveSpeed} onChange={setHalftoneMoveSpeed} min="0.1" max="4" step="0.1" />
@@ -877,7 +879,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('engrave') && (
-                <EffectSection id="engrave" label="Engrave" isMulti={isMulti} expanded={!collapsedEffects.has('engrave')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="engrave" label="Engrave" isMulti={isMulti} expanded={openEffects.has('engrave')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Engrave looks" value={null} onChange={(name) => applyLook(ENGRAVE_LOOKS.find(l => l.name === name)!.values)} options={ENGRAVE_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <SliderRow label="Spacing:" title="The gap between lines, in pixels. Wider lines are drawn thicker." value={engraveSpacing} onChange={setEngraveSpacing} min="3" max="24" step="1" />
                   <SliderRow label="Angle:" title="Which way the lines run, in degrees." value={engraveAngle} onChange={setEngraveAngle} min="0" max="180" step="5" />
@@ -885,7 +887,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('heat-halo') && (
-                <EffectSection id="heat-halo" label="Heat Halo" isMulti={isMulti} expanded={!collapsedEffects.has('heat-halo')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="heat-halo" label="Heat Halo" isMulti={isMulti} expanded={openEffects.has('heat-halo')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Heat Halo looks" value={null} onChange={(name) => applyLook(HEAT_HALO_LOOKS.find(l => l.name === name)!.values)} options={HEAT_HALO_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <TabGrid ariaLabel="heatHaloMode" value={heatHaloMode} onChange={setHeatHaloMode} options={[{ id: 'glow', label: 'Glow' }, { id: 'mirror', label: 'Mirror' }]} />
                   <SliderRow label="Size:" title="How far the colored halo spreads around each bright shape." value={heatHaloSize} onChange={setHeatHaloSize} min="6" max="80" step="1" />
@@ -893,7 +895,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('thin-film') && (
-                <EffectSection id="thin-film" label="Thin Film" isMulti={isMulti} expanded={!collapsedEffects.has('thin-film')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="thin-film" label="Thin Film" isMulti={isMulti} expanded={openEffects.has('thin-film')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Thin Film looks" value={null} onChange={(name) => applyLook(THIN_FILM_LOOKS.find(l => l.name === name)!.values)} options={THIN_FILM_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <TabGrid ariaLabel="thinFilmMode" value={thinFilmMode} onChange={setThinFilmMode} options={[{ id: 'edges', label: 'Edges' }, { id: 'full', label: 'Full' }]} />
                   <SliderRow label="Strength:" title="How strongly the rainbow film shows." value={thinFilmStrength} onChange={setThinFilmStrength} min="0.1" max="1" step="0.05" />
@@ -901,7 +903,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('floor') && (
-                <EffectSection id="floor" label="Floor" isMulti={isMulti} expanded={!collapsedEffects.has('floor')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="floor" label="Floor" isMulti={isMulti} expanded={openEffects.has('floor')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Floor looks" value={null} onChange={(name) => applyLook(FLOOR_LOOKS.find(l => l.name === name)!.values)} options={FLOOR_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <TabGrid ariaLabel="floorMode" value={floorMode} onChange={setFloorMode} options={[{ id: 'sharp', label: 'Sharp' }, { id: 'soft', label: 'Soft' }]} />
                   <SliderRow label="Horizon:" title="Where the floor starts, from the top of the picture." value={floorHorizon} onChange={setFloorHorizon} min="0.35" max="0.9" step="0.01" />
@@ -909,7 +911,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('vanish') && (
-                <EffectSection id="vanish" label="Vanish" isMulti={isMulti} expanded={!collapsedEffects.has('vanish')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="vanish" label="Vanish" isMulti={isMulti} expanded={openEffects.has('vanish')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Vanish looks" value={null} onChange={(name) => applyLook(VANISH_LOOKS.find(l => l.name === name)!.values)} options={VANISH_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <TabGrid ariaLabel="vanishMode" value={vanishMode} onChange={setVanishMode} options={[{ id: 'floor', label: 'Floor' }, { id: 'tunnel', label: 'Tunnel' }]} />
                   <SliderRow label="Depth:" title="How steeply the picture runs away to the horizon. High stretches it further." value={vanishDepth} onChange={setVanishDepth} min="0.3" max="2" step="0.1" />
@@ -917,7 +919,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('slats') && (
-                <EffectSection id="slats" label="Slats" isMulti={isMulti} expanded={!collapsedEffects.has('slats')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="slats" label="Slats" isMulti={isMulti} expanded={openEffects.has('slats')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Slats looks" value={null} onChange={(name) => applyLook(SLATS_LOOKS.find(l => l.name === name)!.values)} options={SLATS_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <TabGrid ariaLabel="slatsMode" value={slatsMode} onChange={setSlatsMode} options={[{ id: 'slide', label: 'Slide' }, { id: 'tilt', label: 'Tilt' }]} />
                   <SliderRow label="Count:" title="How many slats the picture is cut into." value={slatsCount} onChange={setSlatsCount} min="6" max="64" step="1" />
@@ -925,7 +927,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('point-bloom') && (
-                <EffectSection id="point-bloom" label="Point Bloom" isMulti={isMulti} expanded={!collapsedEffects.has('point-bloom')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="point-bloom" label="Point Bloom" isMulti={isMulti} expanded={openEffects.has('point-bloom')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Point Bloom looks" value={null} onChange={(name) => applyLook(POINT_BLOOM_LOOKS.find(l => l.name === name)!.values)} options={POINT_BLOOM_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <TabGrid ariaLabel="pointBloomMode" value={pointBloomMode} onChange={setPointBloomMode} options={[{ id: 'glow', label: 'Glow' }, { id: 'rings', label: 'Rings' }]} />
                   <SliderRow label="Size:" title="How far apart the points sit, in pixels. Small makes a fine dust of light; large makes big beads." value={pointBloomSize} onChange={setPointBloomSize} min="4" max="28" step="1" />
@@ -933,7 +935,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('checker-warp') && (
-                <EffectSection id="checker-warp" label="Checker Warp" isMulti={isMulti} expanded={!collapsedEffects.has('checker-warp')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="checker-warp" label="Checker Warp" isMulti={isMulti} expanded={openEffects.has('checker-warp')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Checker Warp looks" value={null} onChange={(name) => applyLook(CHECKER_WARP_LOOKS.find(l => l.name === name)!.values)} options={CHECKER_WARP_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <TabGrid ariaLabel="checkerMode" value={checkerMode} onChange={setCheckerMode} options={[{ id: 'cut', label: 'Cut' }, { id: 'invert', label: 'Invert' }]} />
                   <SliderRow label="Size:" title="How big each square of the checkerboard is, in pixels." value={checkerSize} onChange={setCheckerSize} min="24" max="160" step="2" />
@@ -941,7 +943,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('droste') && (
-                <EffectSection id="droste" label="Droste" isMulti={isMulti} expanded={!collapsedEffects.has('droste')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="droste" label="Droste" isMulti={isMulti} expanded={openEffects.has('droste')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Droste looks" value={null} onChange={(name) => applyLook(DROSTE_LOOKS.find(l => l.name === name)!.values)} options={DROSTE_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <TabGrid ariaLabel="drosteMode" value={drosteMode} onChange={setDrosteMode} options={[{ id: 'spiral', label: 'Spiral' }, { id: 'flat', label: 'Flat' }]} />
                   <SliderRow label="Shrink:" title="How much smaller each nested copy is. Low drops away fast; high makes a long hall of copies." value={drosteShrink} onChange={setDrosteShrink} min="0.3" max="0.85" step="0.05" />
@@ -950,7 +952,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('shatter') && (
-                <EffectSection id="shatter" label="Shatter" isMulti={isMulti} expanded={!collapsedEffects.has('shatter')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="shatter" label="Shatter" isMulti={isMulti} expanded={openEffects.has('shatter')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Shatter looks" value={null} onChange={(name) => applyLook(SHATTER_LOOKS.find(l => l.name === name)!.values)} options={SHATTER_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <TabGrid ariaLabel="shatterMode" value={shatterMode} onChange={setShatterMode} options={[{ id: 'cells', label: 'Cells' }, { id: 'shards', label: 'Shards' }]} />
                   <SliderRow label="Cells:" title="How many pieces across the picture breaks into." value={shatterCells} onChange={setShatterCells} min="3" max="20" step="1" />
@@ -959,7 +961,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('glass-lens') && (
-                <EffectSection id="glass-lens" label="Glass Lens" isMulti={isMulti} expanded={!collapsedEffects.has('glass-lens')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="glass-lens" label="Glass Lens" isMulti={isMulti} expanded={openEffects.has('glass-lens')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Glass Lens looks" value={null} onChange={(name) => applyLook(GLASS_LENS_LOOKS.find(l => l.name === name)!.values)} options={GLASS_LENS_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <TabGrid ariaLabel="glassLensMode" value={glassLensMode} onChange={setGlassLensMode} options={[{ id: 'ball', label: 'Ball' }, { id: 'flower', label: 'Flower' }]} />
                   <SliderRow label="Size:" title="How big each lens is, as a share of the screen." value={glassLensSize} onChange={setGlassLensSize} min="12" max="60" step="1" />
@@ -968,7 +970,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('tile-wall') && (
-                <EffectSection id="tile-wall" label="Tile Wall" isMulti={isMulti} expanded={!collapsedEffects.has('tile-wall')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="tile-wall" label="Tile Wall" isMulti={isMulti} expanded={openEffects.has('tile-wall')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Tile Wall looks" value={null} onChange={(name) => applyLook(TILE_WALL_LOOKS.find(l => l.name === name)!.values)} options={TILE_WALL_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <TabGrid ariaLabel="tileWallMode" value={tileWallMode} onChange={setTileWallMode} options={[{ id: 'same', label: 'Same' }, { id: 'mix', label: 'Mix' }]} />
                   <SliderRow label="Grid:" title="Tiles across and down." value={tileWallGrid} onChange={setTileWallGrid} min="2" max="6" step="1" />
@@ -977,7 +979,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('row-slide') && (
-                <EffectSection id="row-slide" label="Row Slide" isMulti={isMulti} expanded={!collapsedEffects.has('row-slide')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="row-slide" label="Row Slide" isMulti={isMulti} expanded={openEffects.has('row-slide')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Row Slide looks" value={null} onChange={(name) => applyLook(ROW_SLIDE_LOOKS.find(l => l.name === name)!.values)} options={ROW_SLIDE_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <TabGrid ariaLabel="rowSlideMode" value={rowSlideMode} onChange={setRowSlideMode} options={[{ id: 'rows', label: 'Rows' }, { id: 'columns', label: 'Columns' }]} />
                   <SliderRow label="Strips:" title="How many strips the picture is cut into." value={rowSlideCount} onChange={setRowSlideCount} min="3" max="24" step="1" />
@@ -986,7 +988,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('layer') && (
-                <EffectSection id="layer" label="Overlay" isMulti={isMulti} expanded={!collapsedEffects.has('layer')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="layer" label="Overlay" isMulti={isMulti} expanded={openEffects.has('layer')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Overlay looks" value={null} onChange={(name) => applyLook(LAYER_LOOKS.find(l => l.name === name)!.values)} options={LAYER_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <TabGrid ariaLabel="layerMode" value={layerMode} onChange={setLayerMode} options={[{ id: 'screen', label: 'Screen' }, { id: 'multiply', label: 'Multiply' }]} />
                   <SliderRow label="Style:" title="Which gradient is laid over: 1 Light Rails, 2 Prism Spokes, 3 Starfield, 4 Beams, 5 Phyllotaxis, 6 Facet Drift, 7 Epicycle, 8 Wire Reveal. It uses your palette read backwards." value={layerStyle} onChange={setLayerStyle} min="1" max="8" step="1" />
@@ -994,7 +996,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('layersplit') && (
-                <EffectSection id="layersplit" label="Split" isMulti={isMulti} expanded={!collapsedEffects.has('layersplit')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="layersplit" label="Split" isMulti={isMulti} expanded={openEffects.has('layersplit')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Split looks" value={null} onChange={(name) => applyLook(LAYER_SPLIT_LOOKS.find(l => l.name === name)!.values)} options={LAYER_SPLIT_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <TabGrid ariaLabel="splitMode" value={splitMode} onChange={setSplitMode} options={[{ id: 'bars', label: 'Bars' }, { id: 'diagonal', label: 'Diagonal' }]} />
                   <SliderRow label="Style:" title="Which gradient shows through: 1 Light Rails, 2 Prism Spokes, 3 Starfield, 4 Beams, 5 Phyllotaxis, 6 Facet Drift, 7 Epicycle, 8 Wire Reveal. It uses your palette read backwards." value={splitStyle} onChange={setSplitStyle} min="1" max="8" step="1" />
@@ -1003,7 +1005,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('backdrop') && (
-                <EffectSection id="backdrop" label="Backdrop" isMulti={isMulti} expanded={!collapsedEffects.has('backdrop')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="backdrop" label="Backdrop" isMulti={isMulti} expanded={openEffects.has('backdrop')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Backdrop looks" value={null} onChange={(name) => applyLook(BACKDROP_LOOKS.find(l => l.name === name)!.values)} options={BACKDROP_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <TabGrid ariaLabel="backdropMode" value={backdropMode} onChange={setBackdropMode} options={[{ id: 'glow', label: 'Glow' }, { id: 'tint', label: 'Tint' }]} />
                   <SliderRow label="Theme:" title="Which backdrop: 1 Glass, 2 Dawn, 3 Dusk, 4 Aurora, 5 Grove, 6 Ember. It is separate from your palette, so you can swap moods without changing colors." value={backdropTheme} onChange={setBackdropTheme} min="1" max="6" step="1" />
@@ -1011,7 +1013,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('frostglass') && (
-                <EffectSection id="frostglass" label="Frosted Glass" isMulti={isMulti} expanded={!collapsedEffects.has('frostglass')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="frostglass" label="Frosted Glass" isMulti={isMulti} expanded={openEffects.has('frostglass')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Frosted Glass looks" value={null} onChange={(name) => applyLook(FROST_LOOKS.find(l => l.name === name)!.values)} options={FROST_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <TabGrid ariaLabel="frostMode" value={frostMode} onChange={setFrostMode} options={[{ id: 'frosted', label: 'Frosted' }, { id: 'milky', label: 'Milky' }]} />
                   <SliderRow label="Blur:" title="How soft the glass is." value={frostBlur} onChange={setFrostBlur} min="0" max="1" step="0.05" />
@@ -1019,7 +1021,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('pedal') && (
-                <EffectSection id="pedal" label="Pedal" isMulti={isMulti} expanded={!collapsedEffects.has('pedal')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="pedal" label="Pedal" isMulti={isMulti} expanded={openEffects.has('pedal')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Pedal looks" value={null} onChange={(name) => applyLook(PEDAL_LOOKS.find(l => l.name === name)!.values)} options={PEDAL_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <TabGrid ariaLabel="pedalMode" value={pedalMode} onChange={setPedalMode} options={[{ id: 'warm', label: 'Warm' }, { id: 'cold', label: 'Cold' }]} />
                   <SliderRow label="Bias:" title="Lifts the blacks and tints them, warm or cold. Up high the whole picture goes milky." value={pedalBias} onChange={setPedalBias} min="0" max="1" step="0.05" />
@@ -1029,7 +1031,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('pixelsort') && (
-                <EffectSection id="pixelsort" label="Pixel Sort" isMulti={isMulti} expanded={!collapsedEffects.has('pixelsort')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="pixelsort" label="Pixel Sort" isMulti={isMulti} expanded={openEffects.has('pixelsort')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Pixel Sort looks" value={null} onChange={(name) => applyLook(PIXEL_SORT_LOOKS.find(l => l.name === name)!.values)} options={PIXEL_SORT_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <TabGrid ariaLabel="Direction" value={pixelSortAxis} onChange={setPixelSortAxis} options={[{ id: 'across', label: 'Across' }, { id: 'down', label: 'Down' }]} />
                   <TabGrid ariaLabel="Tones" value={pixelSortTones} onChange={setPixelSortTones} options={[{ id: 'lights', label: 'Lights' }, { id: 'darks', label: 'Darks' }]} />
@@ -1039,7 +1041,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('signalloss') && (
-                <EffectSection id="signalloss" label="Signal Loss" isMulti={isMulti} expanded={!collapsedEffects.has('signalloss')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="signalloss" label="Signal Loss" isMulti={isMulti} expanded={openEffects.has('signalloss')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Signal Loss looks" value={null} onChange={(name) => applyLook(SIGNAL_LOSS_LOOKS.find(l => l.name === name)!.values)} options={SIGNAL_LOSS_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <TabGrid ariaLabel="lossMode" value={lossMode} onChange={setLossMode} options={[{ id: 'tape', label: 'Tape' }, { id: 'broadcast', label: 'Broadcast' }]} />
                   <SliderRow label="Slip:" title="How many bands tear loose and how far they slip sideways." value={lossSlip} onChange={setLossSlip} min="0" max="1" step="0.05" />
@@ -1047,7 +1049,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('screenshot') && (
-                <EffectSection id="screenshot" label="Filmed Screen" isMulti={isMulti} expanded={!collapsedEffects.has('screenshot')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="screenshot" label="Filmed Screen" isMulti={isMulti} expanded={openEffects.has('screenshot')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Filmed Screen looks" value={null} onChange={(name) => applyLook(SCREEN_LOOKS.find(l => l.name === name)!.values)} options={SCREEN_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <TabGrid ariaLabel="screenMode" value={screenMode} onChange={setScreenMode} options={[{ id: 'slow', label: 'Slow' }, { id: 'fast', label: 'Fast' }]} />
                   <SliderRow label="Roll Bar:" title="How dark the refresh bar rolling up the picture is." value={screenBar} onChange={setScreenBar} min="0" max="1" step="0.05" />
@@ -1056,7 +1058,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('focushunt') && (
-                <EffectSection id="focushunt" label="Focus Hunt" isMulti={isMulti} expanded={!collapsedEffects.has('focushunt')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="focushunt" label="Focus Hunt" isMulti={isMulti} expanded={openEffects.has('focushunt')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Focus Hunt looks" value={null} onChange={(name) => applyLook(HUNT_LOOKS.find(l => l.name === name)!.values)} options={HUNT_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <TabGrid ariaLabel="huntMode" value={huntMode} onChange={setHuntMode} options={[{ id: 'smooth', label: 'Smooth' }, { id: 'snappy', label: 'Snappy' }]} />
                   <SliderRow label="Blur:" title="How far out of focus it drifts." value={huntBlur} onChange={setHuntBlur} min="0" max="1" step="0.05" />
@@ -1064,7 +1066,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('impasto') && (
-                <EffectSection id="impasto" label="Impasto" isMulti={isMulti} expanded={!collapsedEffects.has('impasto')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="impasto" label="Impasto" isMulti={isMulti} expanded={openEffects.has('impasto')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="impastoMode" value={impastoMode} onChange={setImpastoMode} options={[{ id: 'paint', label: 'Paint' }, { id: 'bevel', label: 'Bevel' }]} />
                   {impastoMode === 'bevel' && (
                     <>
@@ -1078,25 +1080,25 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('invert') && (
-                <EffectSection id="invert" label="Invert" isMulti={isMulti} expanded={!collapsedEffects.has('invert')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="invert" label="Invert" isMulti={isMulti} expanded={openEffects.has('invert')} onToggle={toggleOpen}>
                   <SliderRow label="Amount:" title="How far toward a full invert." value={invertAmount} onChange={setInvertAmount} min="0" max="1" step="0.05" />
                   <SliderRow label="Strobe:" title="Flips the whole frame between normal and inverted, from slow to about three times a second. Off when Reduce flashing is on. Shuffle never turns it on." value={invertStrobe} onChange={setInvertStrobe} min="0" max="1" step="0.05" />
                 </EffectSection>
               )}
               {activeEffects.includes('kaleidoscope') && (
-                <EffectSection id="kaleidoscope" label="Kaleido" isMulti={isMulti} expanded={!collapsedEffects.has('kaleidoscope')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="kaleidoscope" label="Kaleido" isMulti={isMulti} expanded={openEffects.has('kaleidoscope')} onToggle={toggleOpen}>
                   <SliderRow label="Segments:" value={kaleidoscopeSegments} onChange={setKaleidoscopeSegments} min="2" max="50" />
                 </EffectSection>
               )}
               {activeEffects.includes('liquid') && (
-                <EffectSection id="liquid" label="Liquid" isMulti={isMulti} expanded={!collapsedEffects.has('liquid')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="liquid" label="Liquid" isMulti={isMulti} expanded={openEffects.has('liquid')} onToggle={toggleOpen}>
                   <SliderRow label="Strength:" value={liquidStrength} onChange={setLiquidStrength} min="0" max="100" />
                   <SliderRow label="Scale:" value={liquidScale} onChange={setLiquidScale} min="0.5" max="10" step="0.5" />
                   <SliderRow label="Speed:" title="How fast the liquid flows" value={liquidSpeed} onChange={setLiquidSpeed} min="0.1" max="4" step="0.1" />
                 </EffectSection>
               )}
               {activeEffects.includes('mirror') && (
-                <EffectSection id="mirror" label="Mirror" isMulti={isMulti} expanded={!collapsedEffects.has('mirror')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="mirror" label="Mirror" isMulti={isMulti} expanded={openEffects.has('mirror')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="mirrorMode" value={mirrorMode} onChange={setMirrorMode} options={[{ id: 'horizontal', label: 'Horizontal' }, { id: 'vertical', label: 'Vertical' }, { id: 'grid', label: 'Grid' }, { id: 'quad', label: 'Quad' }]} />
                   {mirrorMode === 'grid' && (
                     <StepperRow label="Tiles" value={mirrorTileCount} onChange={setMirrorTileCount} min={2} max={16} />
@@ -1104,14 +1106,14 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('neon-edges') && (
-                <EffectSection id="neon-edges" label="Neon Edges" isMulti={isMulti} expanded={!collapsedEffects.has('neon-edges')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="neon-edges" label="Neon Edges" isMulti={isMulti} expanded={openEffects.has('neon-edges')} onToggle={toggleOpen}>
                   <SliderRow label="Strength:" title="How easily an edge lights up." value={neonStrength} onChange={setNeonStrength} min="0.5" max="4" step="0.1" />
                   <SliderRow label="Glow:" title="How far the lines glow." value={neonGlow} onChange={setNeonGlow} min="0" max="20" step="1" />
                   <SliderRow label="Dim:" title="How dark the rest of the frame goes." value={neonDim} onChange={setNeonDim} min="0" max="1" step="0.05" />
                 </EffectSection>
               )}
               {activeEffects.includes('nested-frames') && (
-                <EffectSection id="nested-frames" label="Nested Frames" isMulti={isMulti} expanded={!collapsedEffects.has('nested-frames')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="nested-frames" label="Nested Frames" isMulti={isMulti} expanded={openEffects.has('nested-frames')} onToggle={toggleOpen}>
                   <SliderRow label="Frames:" title="How many inset copies are stacked." value={nestedFramesCount} onChange={setNestedFramesCount} min="1" max="14" step="1" />
                   <SliderRow label="Shrink:" title="How much smaller each copy is than the one around it." value={nestedFramesShrink} onChange={setNestedFramesShrink} min="0.5" max="0.95" step="0.01" />
                   <SliderRow label="Point X:" title="Where the copies converge, left to right." value={nestedFramesX} onChange={setNestedFramesX} min="0" max="100" step="1" />
@@ -1121,13 +1123,13 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('oil-paint') && (
-                <EffectSection id="oil-paint" label="Oil Paint" isMulti={isMulti} expanded={!collapsedEffects.has('oil-paint')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="oil-paint" label="Oil Paint" isMulti={isMulti} expanded={openEffects.has('oil-paint')} onToggle={toggleOpen}>
                   <SliderRow label="Brush Size:" value={oilPaintRadius} onChange={setOilPaintRadius} min="1" max="6" step="1" />
                   <SliderRow label="Detail:" value={oilPaintLevels} onChange={setOilPaintLevels} min="8" max="40" step="1" />
                 </EffectSection>
               )}
               {activeEffects.includes('photo') && (
-                <EffectSection id="photo" label="Photo" isMulti={isMulti} expanded={!collapsedEffects.has('photo')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="photo" label="Photo" isMulti={isMulti} expanded={openEffects.has('photo')} onToggle={toggleOpen}>
                   <div className="flex items-center gap-1">
                     <button
                       onClick={handlePhotoFileClick}
@@ -1163,13 +1165,13 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('pixelate') && (
-                <EffectSection id="pixelate" label="Pixelate" isMulti={isMulti} expanded={!collapsedEffects.has('pixelate')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="pixelate" label="Pixelate" isMulti={isMulti} expanded={openEffects.has('pixelate')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="pixelShape" value={pixelShape} onChange={setPixelShape} options={[{ id: 'square', label: 'Square' }, { id: 'diamond', label: 'Diamond' }, { id: 'hex', label: 'Hex' }, { id: 'dot', label: 'Dot' }]} />
                   <SliderRow label="Size:" value={pixelSize} onChange={setPixelSize} min="5" max="200" />
                 </EffectSection>
               )}
               {activeEffects.includes('polar-warp') && (
-                <EffectSection id="polar-warp" label="Polar Warp" isMulti={isMulti} expanded={!collapsedEffects.has('polar-warp')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="polar-warp" label="Polar Warp" isMulti={isMulti} expanded={openEffects.has('polar-warp')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="polarMode" value={polarMode} onChange={setPolarMode} options={[{ id: 'tunnel', label: 'Tunnel' }, { id: 'unwrap', label: 'Unwrap' }]} />
                   <SliderRow label="Repeat:" title="How many times the picture is tiled around the point." value={polarRepeat} onChange={setPolarRepeat} min="1" max="6" step="1" />
                   <SliderRow label="Twist:" title="How much the tiling spirals." value={polarTwist} onChange={setPolarTwist} min="0" max="1" step="0.05" />
@@ -1179,7 +1181,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('posterize') && (
-                <EffectSection id="posterize" label="Posterize" isMulti={isMulti} expanded={!collapsedEffects.has('posterize')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="posterize" label="Posterize" isMulti={isMulti} expanded={openEffects.has('posterize')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="posterizeMode" value={posterizeMode} onChange={setPosterizeMode} options={[{ id: 'levels', label: 'Levels' }, { id: 'palette', label: 'Palette' }]} />
                   {posterizeMode === 'levels' && (
                     <>
@@ -1195,26 +1197,26 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('quad-mosaic') && (
-                <EffectSection id="quad-mosaic" label="Quad Mosaic" isMulti={isMulti} expanded={!collapsedEffects.has('quad-mosaic')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="quad-mosaic" label="Quad Mosaic" isMulti={isMulti} expanded={openEffects.has('quad-mosaic')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Quad_Mosaic looks" value={null} onChange={(name) => applyLook(QUAD_MOSAIC_LOOKS.find(l => l.name === name)!.values)} options={QUAD_MOSAIC_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <SliderRow label="Size:" title="The smallest block, in pixels. Busy areas split down to this size." value={quadSize} onChange={setQuadSize} min="4" max="24" step="1" />
                   <SliderRow label="Detail:" title="How readily blocks split. Low gives a few big flat blocks, high gives many small ones." value={quadDetail} onChange={setQuadDetail} min="0.05" max="1" step="0.05" />
                 </EffectSection>
               )}
               {activeEffects.includes('shift') && (
-                <EffectSection id="shift" label="Shift" isMulti={isMulti} expanded={!collapsedEffects.has('shift')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="shift" label="Shift" isMulti={isMulti} expanded={openEffects.has('shift')} onToggle={toggleOpen}>
                   <HueStrip label="Hue" value={colorShiftHue} onChange={setColorShiftHue} />
                 </EffectSection>
               )}
               {activeEffects.includes('slit-scan') && (
-                <EffectSection id="slit-scan" label="Slit-Scan" isMulti={isMulti} expanded={!collapsedEffects.has('slit-scan')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="slit-scan" label="Slit-Scan" isMulti={isMulti} expanded={openEffects.has('slit-scan')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="slitScanDirection" value={slitScanDirection} onChange={setSlitScanDirection} options={[{ id: 'horizontal', label: 'Horz' }, { id: 'vertical', label: 'Vert' }, { id: 'radial', label: 'Radial' }, { id: 'circular', label: 'Circle' }]} />
                   <SliderRow label="Strength:" value={slitScanIntensity} onChange={setSlitScanIntensity} min="0.1" max="10" step="0.1" />
                   <SliderRow label="Speed:" title="How fast the scan evolves. Zero freezes it." value={slitScanSpeed} onChange={setSlitScanSpeed} min="0" max="4" step="0.1" />
                 </EffectSection>
               )}
               {activeEffects.includes('smear') && (
-                <EffectSection id="smear" label="Smear" isMulti={isMulti} expanded={!collapsedEffects.has('smear')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="smear" label="Smear" isMulti={isMulti} expanded={openEffects.has('smear')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Smear looks" value={null} onChange={(name) => applyLook(SMEAR_LOOKS.find(l => l.name === name)!.values)} options={SMEAR_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <SliderRow label="Length:" title="How long the trails last before they fade." value={smearLength} onChange={setSmearLength} min="0.1" max="0.98" step="0.02" />
                   <SliderRow label="Distance:" title="How far the trail moves each frame, in pixels." value={smearDistance} onChange={setSmearDistance} min="1" max="24" step="1" />
@@ -1222,7 +1224,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('stipple') && (
-                <EffectSection id="stipple" label="Stipple" isMulti={isMulti} expanded={!collapsedEffects.has('stipple')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="stipple" label="Stipple" isMulti={isMulti} expanded={openEffects.has('stipple')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Stipple looks" value={null} onChange={(name) => applyLook(STIPPLE_LOOKS.find(l => l.name === name)!.values)} options={STIPPLE_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <TabGrid ariaLabel="stippleMode" value={stippleMode} onChange={setStippleMode} options={[{ id: 'dust', label: 'Dust' }, { id: 'sparks', label: 'Sparks' }]} />
                   <SliderRow label="Size:" title="How big each dot of dust is, in pixels." value={stippleSize} onChange={setStippleSize} min="2" max="16" step="1" />
@@ -1230,7 +1232,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('tile-puzzle') && (
-                <EffectSection id="tile-puzzle" label="Tile Puzzle" isMulti={isMulti} expanded={!collapsedEffects.has('tile-puzzle')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="tile-puzzle" label="Tile Puzzle" isMulti={isMulti} expanded={openEffects.has('tile-puzzle')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="tilePuzzleEmpty" value={tilePuzzleEmpty} onChange={setTilePuzzleEmpty} options={[{ id: 'off', label: 'Full' }, { id: 'on', label: 'Empty slot' }]} />
                   <SliderRow label="Tiles:" title="How many tiles across and down." value={tilePuzzleCount} onChange={setTilePuzzleCount} min="2" max="10" step="1" />
                   <SliderRow label="Shuffle:" title="How many tiles move each time." value={tilePuzzleShuffle} onChange={setTilePuzzleShuffle} min="0.1" max="1" step="0.05" />
@@ -1240,12 +1242,12 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('triangulate') && (
-                <EffectSection id="triangulate" label="Triangulate" isMulti={isMulti} expanded={!collapsedEffects.has('triangulate')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="triangulate" label="Triangulate" isMulti={isMulti} expanded={openEffects.has('triangulate')} onToggle={toggleOpen}>
                   <SliderRow label="Size:" value={triangleSize} onChange={setTriangleSize} min="10" max="200" />
                 </EffectSection>
               )}
               {activeEffects.includes('vhs') && (
-                <EffectSection id="vhs" label="VHS" isMulti={isMulti} expanded={!collapsedEffects.has('vhs')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="vhs" label="VHS" isMulti={isMulti} expanded={openEffects.has('vhs')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="Vhs looks" value={null} onChange={(name) => applyLook(VHS_LOOKS.find(l => l.name === name)!.values)} options={VHS_LOOKS.map(l => ({ id: l.name, label: l.name }))} />
                   <SliderRow label="Intensity:" value={vhsGlitchIntensity} onChange={setVhsGlitchIntensity} min="0" max="1" step="0.05" />
                   <SliderRow label="Bleed:" title="How far color smears sideways off its edges." value={vhsBleed} onChange={setVhsBleed} min="0" max="1" step="0.05" />
@@ -1255,7 +1257,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('vignette') && (
-                <EffectSection id="vignette" label="Vignette" isMulti={isMulti} expanded={!collapsedEffects.has('vignette')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="vignette" label="Vignette" isMulti={isMulti} expanded={openEffects.has('vignette')} onToggle={toggleOpen}>
                   <TabGrid ariaLabel="vignetteMode" value={vignetteMode} onChange={setVignetteMode} options={[{ id: 'edge', label: 'Edge' }, { id: 'spotlight', label: 'Spotlight' }]} />
                   <SliderRow label="Spot size:" title="How wide the pool of light is. Spotlight mode only." value={vignetteSpotSize} onChange={setVignetteSpotSize} min="0.15" max="1" step="0.05" />
                   <SliderRow label="Roam speed:" title="How fast the light wanders over the picture. 0 holds it in the middle. Spotlight mode only." value={vignetteSpotSpeed} onChange={setVignetteSpotSpeed} min="0" max="2" step="0.1" />
@@ -1263,7 +1265,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
                 </EffectSection>
               )}
               {activeEffects.includes('wave') && (
-                <EffectSection id="wave" label="Wave" isMulti={isMulti} expanded={!collapsedEffects.has('wave')} onToggle={toggleEffectCollapsed}>
+                <EffectSection id="wave" label="Wave" isMulti={isMulti} expanded={openEffects.has('wave')} onToggle={toggleOpen}>
                   <SliderRow label="Strength:" value={waveDistortionStrength} onChange={setWaveDistortionStrength} min="5" max="100" />
                   <AngleDial label="Rotation" value={waveDistortionRotation} onChange={setWaveDistortionRotation} />
                 </EffectSection>
