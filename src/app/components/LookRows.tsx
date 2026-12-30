@@ -2,7 +2,6 @@ import React, { useMemo } from 'react';
 import { CaretRight, Plus, StackSimple } from '@phosphor-icons/react';
 import type { ColorRGB, EffectType, GradientType } from '../constants/gradientEffects';
 import { EFFECT_LABELS } from '../constants/effectRegistry';
-import { familyOf, GRADIENT_FAMILIES } from '../constants/gradientEffects';
 import { ALL_PALETTES, closestPalette } from '../utils/closestPalette';
 import type { Layers } from '../utils/layers';
 import { EFFECT_SHEET, gradientPicture } from '../constants/pictureSheets';
@@ -21,11 +20,9 @@ export interface LookSummary {
 
 /** What each row says is on. */
 export function lookSummary(p: LookSummary): Record<LookRow, string> {
-  const family = familyOf(p.gradientType);
-  const mode = family?.members.find(m => m.type === p.gradientType)?.label;
   const on = [p.layers.scene && 'Second scene', p.layers.words && 'Text', p.layers.logo && 'Logo'].filter(Boolean);
   return {
-    gradients: family ? `${GRADIENT_FAMILIES.find(f => f.id === family.id)!.label}: ${mode}` : p.getGradientDisplayName(p.gradientType),
+    gradients: p.getGradientDisplayName(p.gradientType),
     color: closestPalette(p.gradientColors, ALL_PALETTES)?.name ?? 'Custom colors',
     effects: p.activeEffects.map(e => EFFECT_LABELS[e]).join(', ') || 'None',
     layers: on.join(', ') || 'None',

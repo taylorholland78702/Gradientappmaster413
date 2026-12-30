@@ -44,19 +44,30 @@ export function SimpleSliders({ settings: p, onOpen }: { settings: LookSettings;
   const [level, setLevel] = useState<MotionLevel>(motionSettings.level);
   const { gradientType, activeEffects, particlesMode, shapesMode, windmillMode, blurType, paletteMode } = p;
   const controls = useMemo(() => dialControls(gradientType, activeEffects, { particlesMode, shapesMode, windmillMode, blurType, paletteMode }), [gradientType, activeEffects, particlesMode, shapesMode, windmillMode, blurType, paletteMode]);
-  // One undo step for each time a slider is taken hold of, not one for every place it passes.
-  const isHeld = useRef(false);
-  const hold = () => { if (isHeld.current) return; isHeld.current = true; p.saveCurrentState(); window.addEventListener('pointerup', () => { isHeld.current = false; }, { once: true }); };
+  // One undo step for each time a slider is taken hold of, not one for every place it passes. Arrow keys let go when they stop.
+  const isHeld = useRef(false), isDown = useRef(false), letGo = useRef(0);
+  const release = () => { isHeld.current = false; isDown.current = false; };
+  const down = () => { isDown.current = true; window.addEventListener('pointerup', release, { once: true }); window.addEventListener('pointercancel', release, { once: true }); };
+  const hold = () => {
+    if (!isHeld.current) p.saveCurrentState();
+    isHeld.current = true;
+    window.clearTimeout(letGo.current);
+    if (!isDown.current) letGo.current = window.setTimeout(release, 700);
+  };
 
   const move = (id: DialId, at: number) => {
     hold();
     const values = dialMemory.move(id, at, controls[id], valuesOf(p, controls[id]));
     for (const key in values) writeSetting(p, key, values[key]);
   };
-  const isTurned = !!colorTurn && isSame(colorTurn.put, p.gradientColors);
+  // Colors can also change by themselves, on the beat. While the slider is held it then turns whatever they have become; once let go it is
+  // back in the middle, which is always the look as it is.
+  const isTurned = !!colorTurn && (isHeld.current || isSame(colorTurn.put, p.gradientColors));
   const turn = (at: number) => {
+    const isFirst = !isHeld.current;
     hold();
-    if (!colorTurn || !isTurned) colorTurn = { at, start: p.gradientColors, put: p.gradientColors };
+    if (!colorTurn || (isFirst && !isSame(colorTurn.put, p.gradientColors))) colorTurn = { at: MIDDLE, start: p.gradientColors, put: p.gradientColors };
+    else if (!isSame(colorTurn.put, p.gradientColors)) colorTurn.start = rotateHue(p.gradientColors, -degrees(colorTurn.at));
     colorTurn.at = at;
     colorTurn.put = rotateHue(colorTurn.start, degrees(at));
     p.setColorsInstant(colorTurn.put);
@@ -64,7 +75,7 @@ export function SimpleSliders({ settings: p, onOpen }: { settings: LookSettings;
   const setMusic = (l: MotionLevel) => { setLevel(l); setMotionSettings({ level: l }); };
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1" onPointerDownCapture={down}>
       {DIALS.map(({ id, label, title }) => {
         const own = controls[id], isOpen = open === id;
         const name = (
@@ -75,7 +86,7 @@ export function SimpleSliders({ settings: p, onOpen }: { settings: LookSettings;
         const empty = id === 'finish' ? 'Pick a finish first' : 'Nothing here to change';
         const levels = MOTION_LEVELS.map(l => l.id);
         return (
-          <div key={id} data-dial={id} className={isOpen ? 'border-y border-wav-line pt-1 pb-2.5' : ''}>
+          <div key={id} data-dial={id} className={isOpen ? 'border-b border-wav-line pb-2.5' : ''}>
             <div className="min-h-7 flex items-center [&>*]:flex-1 [&>*]:min-w-0">
               {id === 'music' ? <SliderRow label={name} name={label} rest={levels.indexOf('strong')} value={levels.indexOf(level)} onChange={v => setMusic(levels[v])} min={0} max={levels.length - 1} step={1} />
                 : id === 'color' ? <SliderRow label={name} name={label} rest={MIDDLE} value={isTurned ? colorTurn!.at : MIDDLE} onChange={turn} min={0} max={100} step={1} />

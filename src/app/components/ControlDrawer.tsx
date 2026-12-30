@@ -129,7 +129,11 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
   // "See all" asks for the pictures; anything else opens a page on its settings, or on the pictures when it has none.
   const wantsAll = useRef(false);
   useEffect(() => { setIsPicking(wantsAll.current || (activeTab === 'effects' && !hasEffects)); wantsAll.current = false; }, [activeTab]);
-  useEffect(() => { bodyRef.current?.scrollTo({ top: 0 }); }, [activeTab, isPicking]);
+  // The pictures open on the group of the one that is on.
+  useEffect(() => {
+    const body = bodyRef.current, on = isPicking ? body?.querySelector('[data-picture-group]:has([aria-pressed="true"])') : null;
+    body?.scrollTo({ top: on ? body.scrollTop + on.getBoundingClientRect().top - body.getBoundingClientRect().top : 0 });
+  }, [activeTab, isPicking]);
   // The 1.3x scale below is a transform, which grows what you can scroll to but not
   // the wrapper's layout height — and the sticky title only stays pinned inside that
   // wrapper's layout box, so it let go partway down a long list. Adding the scaled
@@ -152,15 +156,18 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
   // that tab content lives here instead of inside the old shared panel.
   useImperativeHandle(forwardedRef, () => drawerRef.current as HTMLDivElement);
 
+  const { size, setSize, handle } = useSheetDrag({ drawerRef, heights: sheet, tab: activeTab, onClose });
+  const sizeRef = useRef(size);
+  sizeRef.current = size;
   // Reset scroll position on every tab switch — closing/switching a tab
   // shrinks the content height, but the browser doesn't reset scroll on its
   // own, which could otherwise leave a shorter tab's content scrolled past
   // its own end. Same fix the old single shared panel scroll container had.
   useEffect(() => {
-    drawerRef.current?.scrollTo({ top: 0 });
+    // At full height on a phone the pictures place themselves (see PicturePicker).
+    if (!(isMobile && sizeRef.current === 'full' && (activeTab === 'gradients' || activeTab === 'effects'))) drawerRef.current?.scrollTo({ top: 0 });
   }, [activeTab]);
 
-  const { size, setSize, handle } = useSheetDrag({ drawerRef, heights: sheet, tab: activeTab, onClose });
   const [phonePanel, setPhonePanel] = useState<HTMLDivElement | null>(null);
   useSlideAside(phonePanel);
   // The smallest size is for the sliders. Where a row of looks comes first (VHS) none would be showing, so bring them up.
@@ -182,8 +189,17 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
   const expand = useCallback(() => setSize('full'), [setSize]);
   const setDrawer = useCallback((el: HTMLDivElement | null) => { drawerRef.current = el; setPhonePanel(isMobile ? el : null); }, [isMobile]);
 
-  const openAll = (row: 'gradients' | 'effects') => { wantsAll.current = true; if (isMobile) setSize('full'); onOpenRow(row); };
-  const effectTiles = { activeEffects: tabProps.activeEffects, setActiveEffects: tabProps.setActiveEffects, isMultiFxMode: tabProps.isMultiFxMode, onAdjust: () => onOpenRow('effects') };
+  // At full height a phone's Gradient and Effects are all pictures, so a row of Look opens them at half, on the settings. Going back puts
+  // Look at the height it was.
+  const lookSize = useRef(size);
+  const openRow = (tab: TabId) => {
+    if (activeTab === 'look') lookSize.current = size;
+    if (isMobile && size === 'full' && (tab === 'gradients' || tab === 'effects')) setSize('half');
+    onOpenRow(tab);
+  };
+  const back = () => { if (isMobile) setSize(lookSize.current); onOpenRow('look'); };
+  const openAll = (row: 'gradients' | 'effects') => { wantsAll.current = true; lookSize.current = size; if (isMobile) setSize('full'); onOpenRow(row); };
+  const effectTiles = { activeEffects: tabProps.activeEffects, setActiveEffects: tabProps.setActiveEffects, isMultiFxMode: tabProps.isMultiFxMode, onAdjust: () => openRow('effects') };
   // Where each feature is, and which control to point at once there.
   const go = ({ place, find }: Feature) => {
     if (place === 'allGradients') openAll('gradients');
@@ -192,7 +208,7 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
       openPresetsOn(place.slice('presets'.length).toLowerCase() as Parameters<typeof openPresetsOn>[0]);
       onOpenRow('presets');
     } else if (place === 'audioMore') { openAudioMore(); onOpenRow('audio'); }
-    else if (place in TAB_LABELS) onOpenRow(place as TabId);
+    else if (place in TAB_LABELS) openRow(place as TabId);
     else onLeave(place);
     if (find) pointTo(find);
   };
@@ -234,7 +250,7 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
           <span className="absolute top-1.5 left-1/2 -translate-x-1/2 w-11 h-1 rounded-full bg-wav-line-strong" />
         </button>
         <div className="absolute left-0 top-0 h-full flex items-center">
-          {isPage && <BackButton onBack={() => onOpenRow('look')} />}
+          {isPage && <BackButton onBack={back} />}
           {canShuffleOne(activeTab) && <ShuffleOneButton what={activeTab} shuffleOne={shuffleOne} className="w-10" />}
           {/* On the narrowest phones there is only room for one: Auto Shuffle has the same locks. */}
           {part && <HoldButton part={part} className="w-10 max-[359px]:hidden" />}
@@ -243,7 +259,7 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
       </>)}
       {!isMobile && (<>
         <div className="absolute left-0 top-0 h-full flex">
-          {isPage && <BackButton onBack={() => onOpenRow('look')} />}
+          {isPage && <BackButton onBack={back} />}
           {isLookRow(activeTab) && canShuffleOne(activeTab) && <ShuffleOneButton what={activeTab} shuffleOne={shuffleOne} className="w-9" />}
           {part && <HoldButton part={part} className="w-9" />}
         </div>
@@ -270,7 +286,7 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
           the wordmark's 3-line stack height for vertical-center alignment
           — traded away in favor of a drastically tighter header). */}
       <div className={isMobile && (activeTab === 'effects' || activeTab === 'gradients') ? '' : 'flex flex-col gap-[6px] px-1.5 pb-2'}>
-        {activeTab === 'look' && <LookHome look={tabProps} shuffleOne={shuffleOne} isMobile={isMobile} onOpenRow={onOpenRow} onOpenAll={openAll} onGo={go} />}
+        {activeTab === 'look' && <LookHome look={tabProps} shuffleOne={shuffleOne} isMobile={isMobile} onOpenRow={openRow} onOpenAll={openAll} onGo={go} />}
         {activeTab === 'features' && <FeaturesPanel onGo={go} />}
         {activeTab === 'color' && <EffectTiles finish="color" title="Color effects" {...effectTiles} />}
         {activeTab === 'color' && <ColorTab {...tabProps} />}

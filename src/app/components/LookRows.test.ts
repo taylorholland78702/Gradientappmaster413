@@ -15,7 +15,7 @@ const look = (over: Partial<LookSummary> = {}): LookSummary => ({
 describe('Look', () => {
   it('says what is on in each row', () => {
     expect(lookSummary(look())).toMatchObject({ color: PALETTE_PRESETS[0].name, effects: 'None', layers: 'None' });
-    expect(lookSummary(look({ activeEffects: ['grain', 'bloom'], layers: { words: {} as never } }))).toMatchObject({ gradients: 'Ramps: Angle', effects: 'Grain, Bloom', layers: 'Text' });
+    expect(lookSummary(look({ activeEffects: ['grain', 'bloom'], layers: { words: {} as never } }))).toMatchObject({ gradients: 'angle', effects: 'Grain, Bloom', layers: 'Text' });
   });
   it('has a row for each part, with a shuffle and a lock on the three that Shuffle changes', () => {
     const html = renderToStaticMarkup(createElement(LookRows, { onOpen: vi.fn(), shuffleOne: { gradients: vi.fn(), color: vi.fn(), effects: vi.fn(), audio: vi.fn() }, summary: look() }));

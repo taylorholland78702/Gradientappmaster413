@@ -508,7 +508,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = (props) => {
       ) : (
         <div className="flex items-stretch border-b border-wav-line-strong">
           <button
-            onClick={() => setIsAddingPreset(true)}
+            onClick={() => setIsAddingPreset(true)} aria-label="New Preset"
             className="wav-choice flex items-center justify-center gap-1 flex-1 px-3 py-1.5 text-[10px] text-white hover:bg-wav-hover transition-colors font-semibold"
           >
             <Plus weight="regular" className="w-3.5 h-3.5" />
@@ -516,7 +516,7 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = (props) => {
           </button>
           <div className="w-px bg-wav-line-strong" />
           <button
-            onClick={() => setIsAddingFolder(true)}
+            onClick={() => setIsAddingFolder(true)} aria-label="New Folder"
             className="wav-choice flex items-center justify-center gap-1 flex-1 px-3 py-1.5 text-[10px] text-white hover:bg-wav-hover transition-colors font-semibold"
           >
             <FolderPlus weight="regular" className="w-3.5 h-3.5" />
