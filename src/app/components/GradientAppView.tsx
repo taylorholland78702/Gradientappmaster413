@@ -21,7 +21,7 @@ import { ControlDrawer, DESKTOP_DRAWER_SCALED_W } from './ControlDrawer';
 import type { SongTimelineProps } from './SongTimeline';
 import type { PopoverMode } from '../hooks/usePopoutAnchor';
 import type { SheetHeights } from '../utils/sheet';
-import { MobileBar, WavButton } from './MobileBar';
+import { MobileBar, WavButton, WAV_STRIP_H } from './MobileBar';
 import { ControlRail } from './ControlRail';
 import { NoticeToast } from './NoticeToast';
 import { RailPopouts } from './RailPopouts';
@@ -191,6 +191,9 @@ export function GradientAppView(p: GradientAppViewParams) {
         audioActions={audioPanelActions}
       />
 
+      {/* An open sheet sits right on the bar, so the strip steps aside for it. */}
+      {isMobile && !activeTab && !IS_EMBED && !autoShufflePopoverAnchor && !isAboutOpen && <WavButton onOpen={openMorePopover} />}
+
       {isMobile && (
         <MobileBar
           ref={panelRef} {...controlRailProps}
@@ -236,7 +239,6 @@ export function GradientAppView(p: GradientAppViewParams) {
           click/drag meant for it in desktop layout. */}
       <div className="relative flex-1 min-w-0 min-h-0 pointer-events-none" />
       {isMobile && isControlsVisible && <div className="relative z-10 flex-shrink-0">{dock}</div>}
-      {isMobile && isControlsVisible && !IS_EMBED && !autoShufflePopoverAnchor && !isAboutOpen && <WavButton onOpen={openMorePopover} />}
 
       {/* Upper Right Controls */}
       <div className={`absolute top-4 right-4 flex flex-col gap-2 pointer-events-auto transition-opacity duration-300 ${isControlsVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
@@ -314,7 +316,7 @@ export function GradientAppView(p: GradientAppViewParams) {
       )}
 
       {!IS_EMBED && isControlsVisible && !autoShufflePopoverAnchor && !(isMobile && activeTab) && (
-        <ListenChip onOpen={() => controlRailProps.openAutoShufflePopover()} left={isMobile ? 8 : (railRect?.right ?? 73) + (activeTab ? DESKTOP_DRAWER_SCALED_W : 0) + 16} bottom={isMobile ? 62 : 16} />
+        <ListenChip onOpen={() => controlRailProps.openAutoShufflePopover()} left={isMobile ? 8 : (railRect?.right ?? 73) + (activeTab ? DESKTOP_DRAWER_SCALED_W : 0) + 16} bottom={isMobile ? 62 + WAV_STRIP_H : 16} />
       )}
 
       {/* First-run pointer to the wāv button, where the full gesture guide lives. */}

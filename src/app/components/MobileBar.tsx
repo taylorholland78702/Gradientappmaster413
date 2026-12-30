@@ -11,7 +11,7 @@ export type MobileBarProps = ControlRailProps & {
   openPopout: PopoverMode | null;
 };
 
-/** The phone's bottom bar: the same places as desktop's rail, with Shuffle in the middle. The rest is behind the wāv mark (WavButton). */
+/** The phone's bottom bar: the same places as desktop's rail, with Shuffle in the middle. The rest is behind the wāv mark on the strip above it (WavButton). */
 export const MobileBar = forwardRef<HTMLElement, MobileBarProps>(function MobileBar(p, ref) {
   const { activeTab, setActiveTab } = p;
   const isHearing = Math.max(p.liveSubBassLevel, p.liveBassLevel, p.liveMidsLevel, p.liveTrebleLevel, p.audioEnergy) > 0.04;
@@ -57,13 +57,23 @@ export const MobileBar = forwardRef<HTMLElement, MobileBarProps>(function Mobile
   );
 });
 
-/** The mark at the top left of a phone's picture: recent looks, Auto Shuffle, fullscreen and help. */
+/** How far the wāv strip stands above the phone's bar. Things that float over the bar start above it. */
+export const WAV_STRIP_H = 30;
+
+/**
+ * A black strip on top of the phone's bar with the wāv mark in the middle: recent looks, Auto Shuffle, fullscreen and help.
+ * It hangs over the picture from a box with no height, so the bar, its sheets and its popouts stay where they are.
+ * The button is taller than the strip, so there is a full 44px to press.
+ */
 export function WavButton({ onOpen }: { onOpen: (el: HTMLElement) => void }) {
   return (
-    <button
-      type="button" onClick={e => onOpen(e.currentTarget)} aria-label="wāv menu: recent looks, Auto Shuffle, fullscreen and help"
-      className="wav-mobile absolute z-10 h-11 px-3 flex items-center bg-wav-surface text-white font-black leading-none pointer-events-auto active:bg-wav-hover"
-      style={{ top: 'calc(env(safe-area-inset-top, 0px) + 8px)', left: 'calc(env(safe-area-inset-left, 0px) + 8px)', fontFamily: "'Space Grotesk', sans-serif", fontSize: 20 }}
-    >wāv</button>
+    <div className="wav-mobile relative h-0 w-full">
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 pointer-events-auto bg-wav-surface border-b border-wav-line-strong" style={{ height: WAV_STRIP_H, touchAction: 'none' }} />
+      <button
+        type="button" onClick={e => onOpen(e.currentTarget)} aria-label="wāv menu: recent looks, Auto Shuffle, fullscreen and help"
+        className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[88px] h-11 pb-1.5 flex items-end justify-center text-white font-black leading-none pointer-events-auto active:opacity-70"
+        style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 19 }}
+      >wāv</button>
+    </div>
   );
 }

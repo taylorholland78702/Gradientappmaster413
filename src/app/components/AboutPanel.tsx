@@ -71,7 +71,7 @@ export function AboutPanel({
           <div className="flex flex-col gap-3">
             <p className="font-semibold text-white">{isMobile ? 'Bottom bar' : 'Rail'}</p>
             {isMobile
-              ? <p>Shuffle is the white button in the middle. Look finds anything you type, and has the gradient, effects, color and layers behind one press each. Save makes images, videos and GIFs; while it records, it is the stop button. The <strong>wāv</strong> mark at the top has recent looks, Auto Shuffle, Fullscreen and Gestures.</p>
+              ? <p>Shuffle is the white button in the middle. Look finds anything you type, and has the gradient, effects, color and layers behind one press each. Save makes images, videos and GIFs; while it records, it is the stop button. The <strong>wāv</strong> mark just above the bar has recent looks, Auto Shuffle, Fullscreen and Gestures.</p>
               : <p>Shuffle and Auto Shuffle are at the top. The camera button saves images and records video and GIFs; while it records, it is the stop button. Click the <strong>wāv</strong> mark for this About screen.</p>}
           </div>
 
