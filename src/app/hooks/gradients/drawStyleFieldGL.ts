@@ -1008,6 +1008,7 @@ vec3 shade(vec2 p, vec2 uv, float t) {
 // opposite ways, and the colour steps outward from ring to ring.
 const ORBITS = `
 vec3 shade(vec2 p, vec2 uv, float t) {
+  uv = fit(uv);
   vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
   float r = length(q);
   float a = atan(q.y, q.x);
@@ -1037,8 +1038,9 @@ vec3 shade(vec2 p, vec2 uv, float t) {
 // a warm core glows at the centre.
 const URCHIN = `
 vec3 shade(vec2 p, vec2 uv, float t) {
+  uv = fit(uv);
   vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
-  float px = 2.0 / uSize.y;
+  float px = 2.0 * max(uFit, 1.0) / uSize.y;
   float r = length(q);
   float a = atan(q.y, q.x);
   float n = max(floor(36.0 * uA + 0.5), 8.0);
@@ -1464,6 +1466,7 @@ vec3 shade(vec2 p, vec2 uv, float t) {
 // against a dark ground.
 const METASPLIT = `
 vec3 shade(vec2 p, vec2 uv, float t) {
+  uv = fit(uv);
   vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
   float f = 0.0;
   for (int i = 0; i < 3; i++) {
@@ -1489,13 +1492,13 @@ vec3 shade(vec2 p, vec2 uv, float t) {
 const STRATA = `
 vec3 shade(vec2 p, vec2 uv, float t) {
   vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
-  float L = clamp(floor(5.0 * uA + 0.5), 3.0, 9.0);
+  float L = max(floor(clamp(floor(5.0 * uA + 0.5), 3.0, 9.0) * uFit + 0.5), 2.0); // thinner layers, so more of them fill the frame
   vec3 col = getMappedColor(0.96) * 0.95;
-  for (int k = 0; k < 9; k++) {
-    float fk = float(k);
+  for (int k = 0; k < 27; k++) {
+    float fk = float(k), fw = fk / uFit;
     if (fk >= L) break;
-    float yk = -0.6 + fk * (1.5 / L) + 0.1 * uB * sin(q.x * (1.6 + fk * 0.5) + fk * 1.7 + t * 0.15 * (1.0 + fk * 0.2));
-    float sh = (1.0 - smoothstep(0.0, 0.07, yk - q.y)) * step(q.y, yk);
+    float yk = -0.6 + fk * (1.5 / L) + 0.1 / uFit * uB * sin(q.x * uFit * (1.6 + fw * 0.5) + fk * 1.7 + t * 0.15 * (1.0 + fw * 0.2));
+    float sh = (1.0 - smoothstep(0.0, 0.07 / uFit, yk - q.y)) * step(q.y, yk);
     col *= 1.0 - 0.38 * sh;
     if (q.y >= yk) col = getMappedColor(clamp(0.1 + 0.8 * fk / L, 0.0, 0.97)) * (0.9 + 0.15 * fk / L);
   }
@@ -1515,6 +1518,7 @@ float hf(vec2 q, float t, float k) {
   return h * 0.05;
 }
 vec3 shade(vec2 p, vec2 uv, float t) {
+  uv = fit(uv);
   vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
   float k = 10.0 + 14.0 * uA;
   vec2 e = vec2(0.005, 0.0);
@@ -1720,7 +1724,7 @@ float waveAt(float x, float t) {
 }
 
 vec3 shade(vec2 p, vec2 uv, float t) {
-  float n = clamp(floor(24.0 * uA + 0.5), 6.0, 32.0);
+  float n = max(floor(clamp(floor(24.0 * uA + 0.5), 6.0, 32.0) * uFit + 0.5), 4.0); // the whole sound always fits, in wider or narrower bars
   float idx = floor(uv.x * n);
   float fx = fract(uv.x * n);
   float v = 0.0;
@@ -1895,6 +1899,7 @@ vec3 shade(vec2 p, vec2 uv, float t) {
 // turning slowly, on a near-black ground. Each point is moved back by its own shard's offset and kept only if it lands in that shard.
 const SLICE = `
 vec3 shade(vec2 p, vec2 uv, float t) {
+  uv = fit(uv);
   vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
   float cuts = 2.0 + floor(uA * 2.0 + 0.5);
   float gap = (0.03 + 0.2 * uB) * (0.55 + 0.45 * sin(t * 0.7)) * (1.0 + uBass * 0.3);
@@ -1933,6 +1938,7 @@ vec3 shade(vec2 p, vec2 uv, float t) {
 // The light fades with distance from its source, and every source has a small bright core.
 const BEAMS = `
 vec3 shade(vec2 p, vec2 uv, float t) {
+  uv = fit(uv);
   vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
   float n = clamp(floor(1.5 + 2.0 * uA), 2.0, 6.0);
   float spread = 0.07 + 0.22 * uB;
@@ -1961,6 +1967,7 @@ vec3 shade(vec2 p, vec2 uv, float t) {
 // particle that travels away and fades, plus a scatter of grains thickest near the ring.
 const PARTICLERING = `
 vec3 shade(vec2 p, vec2 uv, float t) {
+  uv = fit(uv);
   vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
   float r = length(q);
   float a = atan(q.y, q.x);
@@ -1989,7 +1996,7 @@ vec3 shade(vec2 p, vec2 uv, float t) {
       col += getMappedColor(clamp(0.45 + 0.5 * h2, 0.0, 0.97)) * (trail * 0.7 + head * 0.6) * side * (1.0 - life * 0.8);
     }
   }
-  float grain = step(0.985, hash21(floor(q * 220.0 + floor(t * 2.0))));
+  float grain = step(0.985, hash21(floor(q / uFit * 220.0 + floor(t * 2.0))));
   col += getMappedColor(0.9) * grain * exp(-abs(d) * 3.0) * 0.6;
   return col;
 }`;
@@ -2001,7 +2008,7 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
   vec3 paper = getMappedColor(0.0);
   vec3 ink = getMappedColor(0.97);
-  float sc = 1.0 + 1.4 * uA;
+  float sc = (1.0 + 1.4 * uA) * uFit;
   vec2 w = vec2(fbm(q * sc + vec2(0.0, -t * 0.12)), fbm(q * sc + vec2(5.2, 1.3 - t * 0.1)));
   vec2 z = q * sc + (w - 0.5) * (1.6 + 1.2 * uB);
   float n = fbm(z + vec2(0.0, -t * 0.08));
@@ -2016,6 +2023,7 @@ vec3 shade(vec2 p, vec2 uv, float t) {
 // split and merge as the noise they are cut from drifts.
 const INKBLOTS = `
 vec3 shade(vec2 p, vec2 uv, float t) {
+  uv = fit(uv);
   vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
   vec3 paper = getMappedColor(0.0);
   vec3 ink = getMappedColor(0.97);
@@ -2025,7 +2033,7 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   float f2 = f + (edge - 0.5) * (0.12 + 0.12 * uB);
   float th = 0.56;
   float blot = smoothstep(th, th + 0.03, f2);
-  float speck = step(0.94, hash21(floor(q * 170.0))) * smoothstep(th - 0.14, th - 0.02, f) * (1.0 - blot);
+  float speck = step(0.94, hash21(floor(q / uFit * 170.0))) * smoothstep(th - 0.14, th - 0.02, f) * (1.0 - blot);
   float fringe = smoothstep(th - 0.06, th, f2) * 0.25 * (1.0 - blot);
   return mix(paper, ink, clamp(blot + speck * 0.9 + fringe, 0.0, 1.0));
 }`;
@@ -2044,6 +2052,7 @@ float hS(vec2 q, float t) {
 }
 
 vec3 shade(vec2 p, vec2 uv, float t) {
+  uv = fit(uv);
   vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
   vec2 z = q * (0.6 + 0.7 * uA);
   float e = 0.012;
@@ -2069,6 +2078,7 @@ float hC(vec2 q, float t) {
   return 1.0 - abs(2.0 * f - 1.0);
 }
 vec3 shade(vec2 p, vec2 uv, float t) {
+  uv = fit(uv);
   vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
   vec2 z = q * (0.9 + 0.9 * uA);
   float e = 0.012;
@@ -2168,7 +2178,7 @@ vec3 nrmR(vec3 p, float t) {
 }
 vec3 shade(vec2 p, vec2 uv, float t) {
   vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0; q.y = -q.y;
-  vec3 ro = vec3(0.0, 0.0, -3.0), rd = normalize(vec3(q, 2.4));
+  vec3 ro = vec3(0.0, 0.0, -3.0), rd = normalize(vec3(q * uFit, 2.4));
   vec3 bg = mix(getMappedColor(0.0) * 0.5, getMappedColor(0.2) * 0.4, clamp(1.0 - length(q) * 0.5, 0.0, 1.0));
   float tt = 0.0; bool hit = false;
   for (int i = 0; i < 56; i++) {
@@ -2227,7 +2237,7 @@ vec3 nrmC(vec3 p, float t) {
 }
 vec3 shade(vec2 p, vec2 uv, float t) {
   vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0; q.y = -q.y;
-  vec3 ro = vec3(0.0, 0.0, -3.0), rd = normalize(vec3(q, 2.4));
+  vec3 ro = vec3(0.0, 0.0, -3.0), rd = normalize(vec3(q * uFit, 2.4));
   vec3 bg = mix(getMappedColor(0.0) * 0.55, getMappedColor(0.25) * 0.45, clamp(1.0 - length(q) * 0.55, 0.0, 1.0));
   float tt = 0.0; bool hit = false;
   for (int i = 0; i < 56; i++) {
@@ -2271,7 +2281,7 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   if (ay > 0.004) {
     float z = 0.35 / ay;
     float xw = q.x * z * (0.6 + 0.5 * uB);
-    float cell = 0.34 / (0.5 + uA * 0.8);
+    float cell = 0.34 / (0.5 + uA * 0.8) / uFit;
     vec2 g = vec2(xw, z + t * 0.9) / cell;
     vec2 id = floor(g);
     vec2 l = (fract(g) - 0.5) * cell;
@@ -2291,13 +2301,13 @@ vec3 shade(vec2 p, vec2 uv, float t) {
 const SKYLINE = `
 vec3 shade(vec2 p, vec2 uv, float t) {
   float n = floor(10.0 + 18.0 * uA);
-  float x = uv.x * n;
+  float x = (uv.x - 0.5) * n * uFit + 0.5 * n; // the columns get narrower and their steps shorter, still standing on the bottom edge
   float c = floor(x), fx = fract(x);
   float h = 0.3 + 0.5 * (0.5 + 0.5 * sin(t * 0.9 + c * 0.85) * cos(t * 0.37 + c * 0.31)) + uBass * 0.1;
   float y = 1.0 - uv.y;
   vec3 col = getMappedColor(0.0) * 0.2;
   if (y < h && fx > 0.06 && fx < 0.94) {
-    float steps = floor(6.0 + 10.0 * uB);
+    float steps = max(floor(floor(6.0 + 10.0 * uB) * uFit + 0.5), 2.0);
     float k = y / h * steps + (mod(c, 2.0) < 0.5 ? 0.0 : 0.5);
     float yq = floor(k) / steps;
     float fy = fract(k);
@@ -2311,6 +2321,7 @@ vec3 shade(vec2 p, vec2 uv, float t) {
 // drifting field, with the occasional slat glitching to a bright block and a glint running across them.
 const BLINDS = `
 vec3 shade(vec2 p, vec2 uv, float t) {
+  uv = fit(uv);
   float n = 16.0 + 24.0 * uA;
   float y = uv.y * n;
   float i = floor(y), f = fract(y);
@@ -2330,6 +2341,7 @@ vec3 shade(vec2 p, vec2 uv, float t) {
 // the bands run through the palette like terraces on a hillside.
 const TERRACE = `
 vec3 shade(vec2 p, vec2 uv, float t) {
+  uv = fit(uv);
   vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
   float w = q.y + 0.25 * sin(q.x * 2.2 + t * 0.4) + 0.12 * sin(q.x * 4.7 - t * 0.3) + 0.06 * sin(q.x * 9.0 + t * 0.7);
   float bands = 6.0 + 8.0 * uA;
@@ -2387,6 +2399,7 @@ vec3 behind(vec2 z, float t, float sharp) {
 }
 
 vec3 shade(vec2 p, vec2 uv, float t) {
+  uv = fit(uv);
   vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
   float size = 0.28 / (0.5 + 0.6 * uA);
   vec2 g = q / size;
@@ -2417,6 +2430,7 @@ mat3 gRX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0
 mat3 gRY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0.0, s, 0.0, 1.0, 0.0, -s, 0.0, c); }
 mat3 gRZ(float a) { float c = cos(a), s = sin(a); return mat3(c, -s, 0.0, s, c, 0.0, 0.0, 0.0, 1.0); }
 vec3 shade(vec2 p, vec2 uv, float t) {
+  uv = fit(uv);
   vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0; q.y = -q.y;
   float R = 0.64 * (0.8 + 0.25 * uB);
   vec3 col = getMappedColor(0.0) * 0.1;
@@ -2448,7 +2462,7 @@ vec3 shade(vec2 p, vec2 uv, float t) {
   vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0; q.y = -q.y;
   float hx = max(abs(q.y), abs(q.x) * 0.866 + abs(q.y) * 0.5) + 1e-4;
   float depth = 0.4 / hx;
-  float k = 2.0 + 3.0 * uA;
+  float k = (2.0 + 3.0 * uA) * uFit; // rings nearer together, as a tunnel zoomed out only gets emptier
   float f = fract(depth * k - t * 0.7);
   float edge = smoothstep(0.1, 0.0, abs(f - 0.5) - 0.38 * (1.0 - uB * 0.2));
   float sector = floor((atan(q.y, q.x) + 3.14159265) / 1.0471976);

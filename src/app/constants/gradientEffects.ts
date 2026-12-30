@@ -414,4 +414,5 @@ export const familyOf = (type: string): GradientFamily | undefined =>
   GRADIENT_FAMILIES.find(f => f.members.some(m => m.type === type));
 
 /** Where Scale did nothing until every gradient was given one: looks saved before then are looked after by utils/oldScale.ts. */
-export const FULL_SCALE_GRADIENTS = ['angle', 'reaction-diffusion', 'specscope', 'paperwires', 'rosecurves', 'epicycle', 'dotmandala', 'glassblob', 'frost', 'colorblocks'] as const satisfies readonly GradientType[];
+export const FULL_SCALE_GRADIENTS = ['angle', 'reaction-diffusion', 'specscope', 'paperwires', 'rosecurves', 'epicycle', 'dotmandala', 'glassblob', 'frost', 'colorblocks',
+  'beadcorridor', 'beams', 'blinds', 'bubblering', 'cloth', 'crumple', 'glassbricks', 'gyro', 'hextunnel', 'inkblots', 'inkplume', 'metasplit', 'orbits', 'particlering', 'ripples', 'satin', 'skyline', 'slice', 'specbars', 'strata', 'terrace', 'urchin'] as const satisfies readonly GradientType[];

@@ -11,7 +11,6 @@ const FIELD_SCALE: Record<string, DialPlace> = {
   ...each('mesh flow-mesh horizon breathingorb', 'scale'),
   // Balls and other single things, where it is how many lines or dots cover them and they have a Size of their own.
   ...each('globe globecheck globecontour globedots globemirror globewire globecraters fibsphere ptsphere pttorus ptvase planet growth growthink armillary', 'detail'),
-  ...each('beadcorridor beams blinds bubblering cloth crumple glassbricks gyro hextunnel inkblots inkplume metasplit orbits particlering ripples satin skyline slice specbars strata terrace urchin', 'none'),
   // They fill or leave the picture, or go dark; their Radius or Reach does the same job.
   specring: 'still', vortex: 'still', rays: 'still',
 };
@@ -21,10 +20,8 @@ const OWN: Record<string, Record<string, DialPlace>> = {
   mesh: { Softness: '-detail' }, washes: { Softness: '-detail' }, bands: { Softness: '-detail' }, brushbloom: { Softness: '-detail' },
   glassbricks: { Size: '-scale' }, iridescent: { 'Swirl size': '-scale' }, isogrid: { Size: '-scale' }, pastelmaze: { Scale: '-scale' }, scales: { Scales: '-scale' },
   caustics: { Scale: '-scale' }, noise: { Scale: '-scale' }, topographic: { Scale: '-scale' },
-  // These have no working Scale, and this is what sets how big things look.
-  blinds: { Slats: '-scale' }, cloth: { Folds: '-scale' }, satin: { Folds: '-scale' }, crumple: { Creases: '-scale' }, ripples: { Waves: '-scale' }, skyline: { Columns: '-scale' }, hextunnel: { Rings: '-scale' },
-  grid: { Columns: '-scale', Rows: '-scale', 'Cell Angle Step': 'still' }, voronoi: { 'Cell Count': '-scale' }, marble: { 'Vein Freq': '-scale' }, terrace: { Blocks: '-scale' }, strata: { Layers: '-scale' }, colorblocks: { Cuts: 'still' }, shearquad: { Cuts: 'still' }, warpgrid: { Warp: 'still' }, rosecurves: { Glow: 'still' },
-  inkblots: { Blots: 'scale' }, inkplume: { Cloud: 'scale' }, dotmandala: { Rings: 'still' }, // blank not far above where it starts
+  grid: { Columns: '-scale', Rows: '-scale', 'Cell Angle Step': 'still' }, voronoi: { 'Cell Count': '-scale' }, marble: { 'Vein Freq': '-scale' }, colorblocks: { Cuts: 'still' }, shearquad: { Cuts: 'still' }, warpgrid: { Warp: 'still' }, rosecurves: { Glow: 'still' },
+  inkblots: { Blots: 'detail' }, inkplume: { Cloud: 'detail' }, dotmandala: { Rings: 'still' }, // blank not far above where it starts
   colony: { Growth: 'scale' }, dandelion: { Bloom: 'scale' }, phyllo: { Swell: 'scale' }, beadspokes: { Beads: 'scale' }, contentcorridor: { Section: 'scale' },
   contour: { Levels: 'detail' }, contentdrum: { Repeats: 'detail' },
   sprouts: { Growth: 'motion' }, automata: { Growth: 'motion' }, curtainrain: { Fall: 'motion' }, prismfold: { Shift: 'motion' }, halfmoons: { Phase: 'motion' },

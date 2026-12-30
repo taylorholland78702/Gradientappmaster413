@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FORMS } from '../constants/forms';
-import { FULL_SCALE_GRADIENTS } from '../constants/gradientEffects';
+import { FULL_SCALE_GRADIENTS, STYLE_FIELD_GRADIENT_TYPES } from '../constants/gradientEffects';
 import { dialControls, moved } from './dials';
 import { keepOldScale } from './oldScale';
 import { sanitizeSnapshot } from './sanitizeSnapshot';
@@ -9,6 +9,10 @@ import { compactLook, expandLook } from './shareLink';
 describe('Scale on every gradient', () => {
   it('has something to move', () => {
     expect(FORMS.flatMap(f => f.items).filter(g => !moved(dialControls(g, []).scale).length)).toEqual([]);
+  });
+  it('is always the shared Scale, wherever a gradient has one', () => {
+    const dead = STYLE_FIELD_GRADIENT_TYPES.filter(g => { const c = dialControls(g, []); return !Object.values(c).flat().some(x => x.key === 'fieldScale'); });
+    expect(dead).toEqual([]);
   });
   it('leaves looks saved before it worked as they were', () => {
     expect(sanitizeSnapshot({ gradientType: 'frost', fieldScale: 1.7 }).fieldScale).toBe(1);
