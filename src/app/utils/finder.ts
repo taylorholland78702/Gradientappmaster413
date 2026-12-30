@@ -56,12 +56,13 @@ export function find(text: string, onScreen: readonly string[] = [], limit = 9):
 /** What a few plain words ask for: a form, finishes, colors, and nudges of the simple sliders. It is word matching on this device, not an
  *  AI model, and it changes the look you have. Words it does not know are left for Find or for a whole new look (promptLook.ts). */
 export interface Asked { form?: GradientType; finishes: EffectType[]; colors?: string[]; dials: Partial<Record<DialId, number>>; clear: boolean; says: string[] }
-const form = (id: string) => FORMS.find(f => f.id === id)!;
-const FORM_WORDS: [RegExp, string][] = [
-  [/\b(blends?|smooth|mesh)\b/, 'blend'], [/\b(waves?|wavy|oceans?|seas?|ribbons?)\b/, 'waves'], [/\b(liquids?|lava|blobs?|melt(ing|ed)?|mercury|oil)\b/, 'liquid'],
-  [/\b(clouds?|cloudy|smoky?e?|fog(gy)?|mist(y)?|ink)\b/, 'cloud'], [/\b(lights|bokeh|rays|beams)\b/, 'light'], [/\b(rings?|halos?|circles?|spirals?)\b/, 'rings'],
-  [/\b(spheres?|balls?|globes?|planets?)\b/, 'sphere'], [/\b(tunnels?|portals?|corridors?|wormhole)\b/, 'tunnel'], [/\b(crystals?|gems?)\b/, 'glass'],
-  [/\b(patterns?|grids?|tiles?|geometric)\b/, 'pattern'], [/\b(flowers?|plants?|organic|grow(th|ing)?|coral)\b/, 'growth'], [/\b(stars?|starry|dust|space|galaxy|particles)\b/, 'points'],
+/** A word goes to the gradient that shows it best, which need not be the one on the front of its form. */
+export const FORM_WORDS: [RegExp, GradientType][] = [
+  [/\b(blends?|smooth|mesh)\b/, 'flow-mesh'], [/\b(waves?|wavy|ribbons?)\b/, 'waves'], [/\b(oceans?|seas?)\b/, 'metalsea'], [/\b(liquids?|blobs?|melt(ing|ed)?|mercury)\b/, 'metalblobs'], [/\blava\b/, 'lava-lamp'], [/\boil\b/, 'oilcells'],
+  [/\b(clouds?|cloudy|sky)\b/, 'cloudsunrise'], [/\bink\b/, 'inkplume'], [/\b(smoky?e?|fog(gy)?|mist(y)?)\b/, 'smoke'], [/\b(lights|bokeh)\b/, 'bokeh'], [/\b(rays|bursts?|sunburst)\b/, 'rays'], [/\bbeams\b/, 'beams'],
+  [/\b(rings?|halos?|circles?)\b/, 'vortex'], [/\bspirals?\b/, 'wormhole'], [/\bplanets?\b/, 'planet'], [/\b(spheres?|balls?|globes?)\b/, 'globe'], [/\b(tunnels?|portals?|wormhole)\b/, 'tunnel'], [/\bcorridors?\b/, 'corridor'],
+  [/\b(crystals?|gems?)\b/, 'crystalcluster'], [/\b(patterns?|grids?|tiles?|geometric)\b/, 'warpgrid'], [/\b(flowers?|dandelions?)\b/, 'dandelion'], [/\b(plants?|organic|grow(th|ing)?|coral)\b/, 'growth'],
+  [/\b(stars?|starry|space|galaxy)\b/, 'starfield'], [/\b(dust|particles)\b/, 'particles'],
 ];
 const FINISH_WORDS: [RegExp, string][] = [
   [/\b(glow(ing)?|dreamy?|haz[ey]|bloom)\b/, 'glow'], [/\b(frost(ed|y)?|blur(ry|red)?|glass)\b/, 'glass'], [/\b(films?|grainy?|vintage|cinematic)\b/, 'film'], [/\b(tapes?|vhs|tv|retro|80s)\b/, 'tape'],
@@ -85,7 +86,7 @@ export function understand(text: string, seed = 0): Asked | null {
   const out: Asked = { finishes: [], dials: {}, clear: /\b(no|without|remove( all)?) (effects?|finish(es)?)\b/.test(t), says: [] };
   const words = t.replace(/\b(no|without) \w+/g, ' ');
   const f = FORM_WORDS.find(([re]) => re.test(words));
-  if (f) { out.form = form(f[1]).front; out.says.push(form(f[1]).label); }
+  if (f) { out.form = f[1]; out.says.push(nameOf(f[1])); }
   for (const [re, id] of FINISH_WORDS) if (re.test(words)) { const x = FINISHES.find(y => y.id === id)!; out.finishes.push(x.front!); out.says.push(x.label); }
   for (const [re, id, at, says] of DIAL_WORDS) if (re.test(words) && out.dials[id] === undefined) { out.dials[id] = at; out.says.push(says); }
   const c = COLOR_WORDS.find(([re]) => re.test(words)), g = c && PALETTE_GROUPS.find(x => x.group === c[1]);

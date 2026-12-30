@@ -28,6 +28,9 @@ describe('Say it', () => {
     const a = understand('slow warm waves with film grain')!;
     expect(a.form).toBe('waves'); expect(a.finishes).toEqual(['film']); expect(a.dials.motion).toBeLessThan(50); expect(a.colors?.length).toBeGreaterThan(1);
   });
+  it('goes to the gradient a word shows best, not only the front of a form', () => {
+    for (const [said, id] of [['stars', 'starfield'], ['ink', 'inkplume'], ['flowers', 'dandelion'], ['bokeh', 'bokeh'], ['corridor', 'corridor']]) expect(understand(said)!.form, said).toBe(id);
+  });
   it('leaves out what it is told to', () => {
     expect(understand('tunnel without glitch')!.finishes).toEqual([]);
     expect(understand('no effects')).toMatchObject({ clear: true });
