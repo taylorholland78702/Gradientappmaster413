@@ -53,7 +53,9 @@ export function useGlobalHotkeys(p: GlobalHotkeyParams) {
 
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || target?.isContentEditable) return;
+      // Space means nothing to a slider, so it still pauses right after one was moved.
+      const isSpaceOnSlider = e.key === ' ' && tag === 'INPUT' && (target as HTMLInputElement).type === 'range';
+      if ((tag === 'INPUT' && !isSpaceOnSlider) || tag === 'TEXTAREA' || target?.isContentEditable) return;
 
       switch (e.key) {
         case 'ArrowLeft':
@@ -135,7 +137,7 @@ export function useGlobalHotkeys(p: GlobalHotkeyParams) {
           break;
         case ' ':
           e.preventDefault();
-          toggleVCRPlayback();
+          if (!e.repeat) toggleVCRPlayback();
           break;
         case '[':
           e.preventDefault();

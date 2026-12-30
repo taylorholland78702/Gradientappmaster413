@@ -1,3 +1,4 @@
+import { pictureNow } from '../../utils/pictureClock';
 import { getScratchCanvas } from '../../utils/scratchCanvas';
 import type { EffectCtx } from '../canvasDrawTypes';
 
@@ -14,7 +15,7 @@ export function applySlats(P: EffectCtx): void {
   if (!sCtx) return;
   sCtx.clearRect(0, 0, canvas.width, canvas.height);
   sCtx.drawImage(canvas, 0, 0);
-  const k = canvas.width / W, t = performance.now() / 1000, h = H / n;
+  const k = canvas.width / W, t = pictureNow() / 1000, h = H / n;
   ctx.save();
   for (let i = 0; i < n; i++) {
     const y0 = i * h;

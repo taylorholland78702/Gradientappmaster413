@@ -1,3 +1,4 @@
+import { isPicturePaused } from '../../utils/pictureClock';
 import { effectSpeedsLive } from '../../constants/effectSpeeds';
 import { impastoPixels } from './impastoPixels';
 import { bevelPixels } from './bevelPixels';
@@ -23,7 +24,7 @@ export function applyImpasto(P: EffectCtx): void {
   // Slow orbit of the light source around the base angle — a fixed
   // painting can still read as lit by a moving light, rather than the
   // brushwork itself changing shape.
-  impastoTime += 0.15 * effectSpeedsLive.impasto;
+  if (!isPicturePaused()) impastoTime += 0.15 * effectSpeedsLive.impasto;
   const litAngle = impastoLightAngle + impastoTime;
   if (P.impastoMode === 'bevel') bevelPixels(src.data, w, h, impastoStrength, litAngle, P.impastoFringe ?? 0.5);
   else impastoPixels(src.data, w, h, impastoStrength, litAngle);

@@ -1,3 +1,4 @@
+import { isPicturePaused } from '../utils/pictureClock';
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { getShow } from './useShows';
 import { barPosition } from '../utils/modSources';
@@ -93,6 +94,8 @@ export function usePlaylistPlayer<T extends PlaylistItem>(presets: T[], load: (p
     if (!showId) return;
     let cur = -1;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    // A paused picture stays on its step until it moves again.
+    const next = () => { if (isPicturePaused()) timer = setTimeout(next, BAR_POLL_MS); else run(); };
     const run = () => {
       const show = getShow(showId);
       if (!show || show.steps.length === 0) { stopPlaylist(); return; }
@@ -103,8 +106,8 @@ export function usePlaylistPlayer<T extends PlaylistItem>(presets: T[], load: (p
       if (show.timing === 'bars') {
         // Held for a number of bars: watch the music's bar count and move on when it has come round.
         const start = barPosition(performance.now() / 1000);
-        timer = setInterval(() => { if (barsDue(start, barPosition(performance.now() / 1000), step.bars)) { clearInterval(timer); run(); } }, BAR_POLL_MS);
-      } else timer = setTimeout(run, step.hold * 1000);
+        timer = setInterval(() => { if (!isPicturePaused() && barsDue(start, barPosition(performance.now() / 1000), step.bars)) { clearInterval(timer); run(); } }, BAR_POLL_MS);
+      } else timer = setTimeout(next, step.hold * 1000);
     };
     run();
     return () => { if (timer) { clearTimeout(timer); clearInterval(timer); } };
@@ -113,7 +116,7 @@ export function usePlaylistPlayer<T extends PlaylistItem>(presets: T[], load: (p
     if (!folder) return;
     const cur = { i: -1 };
     step(cur);
-    const id = setInterval(() => step(cur), hold * 1000);
+    const id = setInterval(() => { if (!isPicturePaused()) step(cur); }, hold * 1000);
     return () => clearInterval(id);
   }, [folder, hold, order, step]);
 }

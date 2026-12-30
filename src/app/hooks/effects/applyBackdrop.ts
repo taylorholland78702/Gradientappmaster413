@@ -1,3 +1,4 @@
+import { pictureNow } from '../../utils/pictureClock';
 import type { EffectCtx } from '../canvasDrawTypes';
 
 // Backdrop: a themed atmosphere over the picture, separate from your palette, so one look can be swapped between moods without
@@ -65,6 +66,6 @@ export function applyBackdrop(P: EffectCtx): void {
   ctx.save();
   ctx.globalAlpha = Math.max(0, Math.min(1, P.backdropAmount ?? 0.6));
   ctx.globalCompositeOperation = P.backdropMode === 'tint' ? 'soft-light' : 'screen';
-  wash(ctx, W, H, theme, performance.now() / 1000);
+  wash(ctx, W, H, theme, pictureNow() / 1000);
   ctx.restore();
 }

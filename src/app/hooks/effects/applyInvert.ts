@@ -1,3 +1,4 @@
+import { pictureNow } from '../../utils/pictureClock';
 import type { EffectCtx } from '../canvasDrawTypes';
 import { isFlashReduced } from '../useReduceFlash';
 export function applyInvert(P: EffectCtx): void {
@@ -193,7 +194,7 @@ export function applyInvert(P: EffectCtx): void {
             const strobe = Math.max(0, Math.min(1, P.invertStrobe ?? 0));
             if (strobe > 0 && !isFlashReduced()) {
               const rate = 0.5 + 2.5 * strobe;
-              if (Math.floor(performance.now() / 1000 * rate * 2) % 2 === 0) amt = 0;
+              if (Math.floor(pictureNow() / 1000 * rate * 2) % 2 === 0) amt = 0;
             }
             for (let i = 0; i < data.length; i += 4) {
               data[i] = data[i] + (255 - 2 * data[i]) * amt;         // Red

@@ -1,3 +1,4 @@
+import { isPicturePaused } from '../../utils/pictureClock';
 import { effectSpeedsLive } from '../../constants/effectSpeeds';
 import { getScratchCanvas, getScratchImageData, getScratchPixelBuffer } from '../../utils/scratchCanvas';
 import { smearChroma } from './analogSignal';
@@ -38,7 +39,7 @@ export function applyCrt(P: EffectCtx): void {
   const spacing = Math.max(1, Math.round(crtScanlineSpacing ?? 2));
   // Slow downward roll, like a real tube's scan drifting out of vertical
   // sync — a fixed, non-reactive creep rather than anything audio-driven.
-  crtTime += 0.05 * effectSpeedsLive.crt;
+  if (!isPicturePaused()) crtTime += 0.05 * effectSpeedsLive.crt;
   const rollOffset = Math.floor(crtTime);
   const src = getDisplayImageData();
   const dst = getScratchImageData('crt', ctx, displayWidth, displayHeight);

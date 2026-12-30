@@ -1,3 +1,4 @@
+import { pictureNow } from '../../utils/pictureClock';
 import { getScratchCanvas } from '../../utils/scratchCanvas';
 import type { EffectCtx } from '../canvasDrawTypes';
 
@@ -7,7 +8,7 @@ export function applyHunt(P: EffectCtx): void {
   const { ctx, canvas, displayWidth: W, displayHeight: H } = P;
   const amount = Math.max(0, Math.min(1, P.huntBlur ?? 0.5));
   const pace = Math.max(0, Math.min(1, P.huntPace ?? 0.4));
-  const t = performance.now() / 1000 * (0.25 + 1.5 * pace);
+  const t = pictureNow() / 1000 * (0.25 + 1.5 * pace);
   let phase: number;
   if (P.huntMode === 'snappy') {
     const c = t % 4; // sit sharp, lurch out, hold, snap back

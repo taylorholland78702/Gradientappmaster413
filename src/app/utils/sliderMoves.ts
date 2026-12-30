@@ -1,3 +1,4 @@
+import { pictureNow } from './pictureClock';
 /**
  * A slider's movement, recorded and played over and over. It is one more thing a binding can listen to, written whole into the binding's
  * band (like an LFO's shape and rate), so presets, share links, undo and the output window carry it without knowing about it:
@@ -98,7 +99,7 @@ export function moveValue(m: SliderMove, clock: number): number {
   return m.whole ? Math.round(v) : v;
 }
 /** One clock for every window of the app, so the output window is at the same place. */
-export const moveClock = (): number => take.clock ? take.from + take.clock() : (performance.timeOrigin + performance.now()) / 1000;
+export const moveClock = (): number => take.clock ? take.from + take.clock() : (performance.timeOrigin + pictureNow()) / 1000;
 
 /**
  * Turns what the slider did into a movement. `samples` are its values over time, the first one at the moment it was grabbed; it stays

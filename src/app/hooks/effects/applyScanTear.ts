@@ -1,3 +1,4 @@
+import { pictureNow } from '../../utils/pictureClock';
 import { getScratchCanvas } from '../../utils/scratchCanvas';
 import type { EffectCtx } from '../canvasDrawTypes';
 
@@ -15,7 +16,7 @@ export function applyScanTear(P: EffectCtx): void {
   const period = Math.max(2, Math.min(30, P.scanTearPeriod ?? 8));
   const amount = Math.max(0.05, Math.min(1, P.scanTearAmount ?? 0.5));
   const band = Math.max(1, Math.min(16, Math.round(P.scanTearBand ?? 3)));
-  const phase = ((performance.now() / 1000) % period) / period;
+  const phase = ((pictureNow() / 1000) % period) / period;
   const build = phase * phase; // slow at first, then faster
   if (build < 0.01) return;
   const copy = getScratchCanvas('scan-tear', Math.max(1, Math.round(W)), Math.max(1, Math.round(H)));
@@ -24,7 +25,7 @@ export function applyScanTear(P: EffectCtx): void {
   cCtx.clearRect(0, 0, copy.width, copy.height);
   cCtx.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, copy.width, copy.height);
   // the tear pattern changes about 12 times a second so it jitters rather than holds
-  const tick = Math.floor(performance.now() / 80);
+  const tick = Math.floor(pictureNow() / 80);
   const reach = W * 0.5 * amount * build;
   ctx.save();
   ctx.clearRect(0, 0, W, H);
@@ -45,7 +46,7 @@ export function applySliceTear(P: EffectCtx): void {
   const period = Math.max(2, Math.min(30, P.scanTearPeriod ?? 8));
   const amount = Math.max(0.05, Math.min(1, P.scanTearAmount ?? 0.5));
   const band = Math.max(1, Math.min(16, Math.round(P.scanTearBand ?? 3)));
-  const phase = ((performance.now() / 1000) % period) / period;
+  const phase = ((pictureNow() / 1000) % period) / period;
   const build = phase * phase;
   if (build < 0.01) return;
   const copy = getScratchCanvas('slice-tear', Math.max(1, Math.round(W)), Math.max(1, Math.round(H)));
@@ -53,7 +54,7 @@ export function applySliceTear(P: EffectCtx): void {
   if (!cCtx) return;
   cCtx.clearRect(0, 0, copy.width, copy.height);
   cCtx.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, copy.width, copy.height);
-  const tick = Math.floor(performance.now() / 80);
+  const tick = Math.floor(pictureNow() / 80);
   const reach = H * 0.5 * amount * build;
   ctx.save();
   ctx.clearRect(0, 0, W, H);

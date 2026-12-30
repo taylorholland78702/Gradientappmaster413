@@ -1,3 +1,4 @@
+import { isPicturePaused } from '../utils/pictureClock';
 import { useCallback, useEffect, useRef, type MutableRefObject } from 'react';
 import { curveValues, getTimeline, lookIndexAt, songLive, type SongLook } from '../utils/songTimeline';
 
@@ -21,6 +22,7 @@ export function useSongTimeline({ audioRef, applyLook, drawParamsDirtyRef, isRec
     let raf = 0, wasOn = false, wasOpen = false, shown = '';
     const tick = () => {
       raf = requestAnimationFrame(tick);
+      if (isPicturePaused()) return;
       const { song, line, isOpen } = getTimeline(), audio = audioRef.current;
       const isOn = !!song && !!audio && (isOpen || !audio.paused || now.current.isRecording || isPreparing.current);
       const t = audio?.currentTime ?? 0;

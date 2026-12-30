@@ -1,3 +1,4 @@
+import { pictureNow } from '../../utils/pictureClock';
 import type { EffectCtx } from '../canvasDrawTypes';
 
 // Where the smear pattern is. Advanced by real time so the Speed slider holds steady at any frame rate.
@@ -18,7 +19,7 @@ export function applyRowSmear(P: EffectCtx): void {
   const w = img.width, h = img.height;
   if (w < 2 || h < 2) return;
 
-  const now = performance.now();
+  const now = pictureNow();
   const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0;
   lastTime = now;
   phase += dt * Math.max(0, rowSmearSpeed ?? 1);

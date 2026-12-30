@@ -31,8 +31,6 @@ export interface UseAnimClocksParams {
   hatchSpeed: number;
   isAutoMode: boolean;
   isAutoModeRef: MutableRefObject<boolean>;
-  isMicActive: boolean;
-  isMicActiveRef: MutableRefObject<boolean>;
   isVCRPlaying: boolean;
   isVCRPlayingRef: MutableRefObject<boolean>;
   lavaAnimTime: number;
@@ -65,7 +63,7 @@ export interface UseAnimClocksParams {
 }
 
 export function useAnimClocks(p: UseAnimClocksParams) {
-  const { secondGradient, secondGradientRef, activeEffects, animValuesRef, causticsSpeed, marbleSpeed, attractorAnimTime, attractorSpeed, audioEnergy, audioMidsLevel, audioSubBassLevel, audioTrebleLevel, auroraAnimTime, causticsAnimTime, emojiAnimTime, emojiRotateSpeed, flowAnimTime, flowSpeed, gradientType, gradientTypeRef, hatchAnimTime, hatchSpeed, isAutoMode, isAutoModeRef, isMicActive, isMicActiveRef, isVCRPlaying, isVCRPlayingRef, lavaAnimTime, liquidAnimTime, marbleAnimTime, metaballAnimTime, metaballSpeed, noiseAnimTime, noiseSpeed, particlesMode, radialAnimTime, radialSpeed, setAttractorAnimTime, setCausticsAnimTime, setEmojiAnimTime, setFlowAnimTime, setHatchAnimTime, setLavaAnimTime, setLiquidAnimTime, setMarbleAnimTime, setMetaballAnimTime, setNoiseAnimTime, setRadialAnimTime, turrellAnimTime, vcrPlaybackSpeed, vcrPlaybackSpeedRef, rotationDirectionRef } = p;
+  const { secondGradient, secondGradientRef, activeEffects, animValuesRef, causticsSpeed, marbleSpeed, attractorAnimTime, attractorSpeed, audioEnergy, audioMidsLevel, audioSubBassLevel, audioTrebleLevel, auroraAnimTime, causticsAnimTime, emojiAnimTime, emojiRotateSpeed, flowAnimTime, flowSpeed, gradientType, gradientTypeRef, hatchAnimTime, hatchSpeed, isAutoMode, isAutoModeRef, isVCRPlaying, isVCRPlayingRef, lavaAnimTime, liquidAnimTime, marbleAnimTime, metaballAnimTime, metaballSpeed, noiseAnimTime, noiseSpeed, particlesMode, radialAnimTime, radialSpeed, setAttractorAnimTime, setCausticsAnimTime, setEmojiAnimTime, setFlowAnimTime, setHatchAnimTime, setLavaAnimTime, setLiquidAnimTime, setMarbleAnimTime, setMetaballAnimTime, setNoiseAnimTime, setRadialAnimTime, turrellAnimTime, vcrPlaybackSpeed, vcrPlaybackSpeedRef, rotationDirectionRef } = p;
   const isShown = (type: string) => gradientType === type || secondGradient === type;
   // Effects that animate inside the draw call (Aura Glow, Kaleido) have no clock of their own; publish the shared Speed for them.
   useEffect(() => { animValuesRef.current.liveSpeeds.playbackSpeed = vcrPlaybackSpeed; }, [animValuesRef, vcrPlaybackSpeed]);
@@ -77,35 +75,35 @@ export function useAnimClocks(p: UseAnimClocksParams) {
 
   useEffect(() => {
     if (IS_DISPLAY_MODE && !IS_STANDALONE_DISPLAY) return;
-    if (!isShown('noise') || (!isAutoMode && !isVCRPlaying && !isMicActive)) return;
+    if (!isShown('noise') || (!isAutoMode && !isVCRPlaying)) return;
     const id = setInterval(() => setNoiseAnimTime(t => t + 0.01 * vcrPlaybackSpeed * liveSpeed(animValuesRef.current.liveSpeeds, 'noiseSpeed', noiseSpeed)), 16);
     return () => clearInterval(id);
-  }, [gradientType, secondGradient, vcrPlaybackSpeed, isAutoMode, isVCRPlaying, isMicActive, noiseSpeed]);
+  }, [gradientType, secondGradient, vcrPlaybackSpeed, isAutoMode, isVCRPlaying, noiseSpeed]);
 
   useEffect(() => {
     if (IS_DISPLAY_MODE && !IS_STANDALONE_DISPLAY) return;
-    if (!isShown('radial') || (!isAutoMode && !isVCRPlaying && !isMicActive)) return;
+    if (!isShown('radial') || (!isAutoMode && !isVCRPlaying)) return;
     const id = setInterval(() => setRadialAnimTime(t => t + 0.006 * (rotationDirectionRef.current === 'clockwise' ? 1 : -1) * vcrPlaybackSpeed * liveSpeed(animValuesRef.current.liveSpeeds, 'radialSpeed', radialSpeed)), 16);
     return () => clearInterval(id);
-  }, [gradientType, secondGradient, vcrPlaybackSpeed, isAutoMode, isVCRPlaying, isMicActive, radialSpeed]);
+  }, [gradientType, secondGradient, vcrPlaybackSpeed, isAutoMode, isVCRPlaying, radialSpeed]);
 
   useEffect(() => {
     if (IS_DISPLAY_MODE && !IS_STANDALONE_DISPLAY) return;
-    if (!isShown('caustics') || (!isAutoMode && !isVCRPlaying && !isMicActive)) return;
+    if (!isShown('caustics') || (!isAutoMode && !isVCRPlaying)) return;
     const id = setInterval(() => setCausticsAnimTime(t => t + 0.02 * vcrPlaybackSpeed * liveSpeed(animValuesRef.current.liveSpeeds, 'causticsSpeed', causticsSpeed)), 16);
     return () => clearInterval(id);
-  }, [gradientType, secondGradient, vcrPlaybackSpeed, isAutoMode, isVCRPlaying, isMicActive, causticsSpeed]);
+  }, [gradientType, secondGradient, vcrPlaybackSpeed, isAutoMode, isVCRPlaying, causticsSpeed]);
 
   useEffect(() => {
     if (IS_DISPLAY_MODE && !IS_STANDALONE_DISPLAY) return;
-    if (!isShown('lava-lamp') || (!isAutoMode && !isVCRPlaying && !isMicActive)) return;
+    if (!isShown('lava-lamp') || (!isAutoMode && !isVCRPlaying)) return;
     const id = setInterval(() => setLavaAnimTime(t => t + 0.008 * vcrPlaybackSpeed), 16);
     return () => clearInterval(id);
-  }, [gradientType, secondGradient, vcrPlaybackSpeed, isAutoMode, isVCRPlaying, isMicActive]);
+  }, [gradientType, secondGradient, vcrPlaybackSpeed, isAutoMode, isVCRPlaying]);
 
   // Shared clock for the styled-field gradients (drawStyleFieldGL.ts). Gated exactly
-  // like the older gradients' clocks above — it only advances while auto mode, VCR
-  // playback or the mic is on, so pausing freezes these too (and editing a slider
+  // like the older gradients' clocks above — it only advances while auto mode or VCR
+  // playback is on, so pausing freezes these too (and editing a slider
   // while paused no longer makes the pattern jump) — and scaled by the playback speed
   // and the Speed the last frame drew with. Lives in the anim-values ref rather than
   // state, like gridRotation: advancing it must not re-render the panel tree 60x/sec.
@@ -118,7 +116,7 @@ export function useAnimClocks(p: UseAnimClocksParams) {
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       if (![gradientTypeRef.current, secondGradientRef.current].some(t => STYLE_FIELD_GRADIENT_TYPES.includes(t as GradientType))) return;
-      if (!isAutoModeRef.current && !isVCRPlayingRef.current && !isMicActiveRef.current) return;
+      if (!isAutoModeRef.current && !isVCRPlayingRef.current) return;
       const av = animValuesRef.current;
       av.fieldAnimTime += dt * (rotationDirectionRef.current === 'clockwise' ? 1 : -1) * vcrPlaybackSpeedRef.current * av.fieldSpeedLive * audioMotion.speed;
     }, 16);
@@ -127,41 +125,41 @@ export function useAnimClocks(p: UseAnimClocksParams) {
 
   useEffect(() => {
     if (IS_DISPLAY_MODE && !IS_STANDALONE_DISPLAY) return;
-    if (!isShown('marble') || (!isAutoMode && !isVCRPlaying && !isMicActive)) return;
+    if (!isShown('marble') || (!isAutoMode && !isVCRPlaying)) return;
     const id = setInterval(() => setMarbleAnimTime(t => t + 0.02 * vcrPlaybackSpeed * liveSpeed(animValuesRef.current.liveSpeeds, 'marbleSpeed', marbleSpeed)), 16);
     return () => clearInterval(id);
-  }, [gradientType, secondGradient, vcrPlaybackSpeed, isAutoMode, isVCRPlaying, isMicActive, marbleSpeed]);
+  }, [gradientType, secondGradient, vcrPlaybackSpeed, isAutoMode, isVCRPlaying, marbleSpeed]);
 
   // (The Drift gradient's own clock used to run here; Drift was removed from the picker, so nothing ticks it any more.)
 
   useEffect(() => {
     if (IS_DISPLAY_MODE && !IS_STANDALONE_DISPLAY) return;
-    if (!isShown('particles') || particlesMode !== 'flow-field' || (!isAutoMode && !isVCRPlaying && !isMicActive)) return;
+    if (!isShown('particles') || particlesMode !== 'flow-field' || (!isAutoMode && !isVCRPlaying)) return;
     const id = setInterval(() => setFlowAnimTime(t => t + 0.02 * vcrPlaybackSpeed * liveSpeed(animValuesRef.current.liveSpeeds, 'flowSpeed', flowSpeed)), 16);
     return () => clearInterval(id);
-  }, [gradientType, secondGradient, particlesMode, vcrPlaybackSpeed, isAutoMode, isVCRPlaying, isMicActive, flowSpeed]);
+  }, [gradientType, secondGradient, particlesMode, vcrPlaybackSpeed, isAutoMode, isVCRPlaying, flowSpeed]);
 
   useEffect(() => {
     if (IS_DISPLAY_MODE && !IS_STANDALONE_DISPLAY) return;
-    if (!isShown('attractor') || (!isAutoMode && !isVCRPlaying && !isMicActive)) return;
+    if (!isShown('attractor') || (!isAutoMode && !isVCRPlaying)) return;
     const id = setInterval(() => setAttractorAnimTime(t => t + 0.01 * vcrPlaybackSpeed * liveSpeed(animValuesRef.current.liveSpeeds, 'attractorSpeed', attractorSpeed)), 16);
     return () => clearInterval(id);
-  }, [gradientType, secondGradient, vcrPlaybackSpeed, isAutoMode, isVCRPlaying, isMicActive, attractorSpeed]);
+  }, [gradientType, secondGradient, vcrPlaybackSpeed, isAutoMode, isVCRPlaying, attractorSpeed]);
 
   useEffect(() => {
     if (IS_DISPLAY_MODE && !IS_STANDALONE_DISPLAY) return;
-    if (!activeEffects.includes('liquid') || (!isAutoMode && !isVCRPlaying && !isMicActive)) return;
+    if (!activeEffects.includes('liquid') || (!isAutoMode && !isVCRPlaying)) return;
     const id = setInterval(() => setLiquidAnimTime(t => t + 0.02 * vcrPlaybackSpeed * liveSpeed(animValuesRef.current.liveSpeeds, 'liquidSpeed', 1)), 16);
     return () => clearInterval(id);
-  }, [activeEffects, vcrPlaybackSpeed, isAutoMode, isVCRPlaying, isMicActive]);
+  }, [activeEffects, vcrPlaybackSpeed, isAutoMode, isVCRPlaying]);
 
   // Emoji cells only spin while Play is active — frozen in place otherwise
   useEffect(() => {
     if (IS_DISPLAY_MODE && !IS_STANDALONE_DISPLAY) return;
-    if (!activeEffects.includes('emoji') || (!isAutoMode && !isVCRPlaying && !isMicActive)) return;
+    if (!activeEffects.includes('emoji') || (!isAutoMode && !isVCRPlaying)) return;
     const id = setInterval(() => setEmojiAnimTime(t => t + (liveSpeed(animValuesRef.current.liveSpeeds, 'emojiRotateSpeed', emojiRotateSpeed) / 60) * vcrPlaybackSpeed), 16);
     return () => clearInterval(id);
-  }, [activeEffects, vcrPlaybackSpeed, isAutoMode, isVCRPlaying, isMicActive, emojiRotateSpeed]);
+  }, [activeEffects, vcrPlaybackSpeed, isAutoMode, isVCRPlaying, emojiRotateSpeed]);
 
   // Keep a ref mirror of the anim-time fields so the rAF broadcast loop
   // below can read fresh values every frame without itself needing to be

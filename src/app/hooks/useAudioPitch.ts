@@ -1,3 +1,4 @@
+import { isPicturePaused } from '../utils/pictureClock';
 import { useEffect } from 'react';
 import { detectPitch } from '../utils/pitchDetect';
 import { advancePitch, audioPitch, getPitchMode, NEUTRAL_PITCH } from '../utils/audioPitch';
@@ -19,6 +20,7 @@ export function useAudioPitch({ analyserRef, isAudioEnabled, analyserVersion }: 
     let raf = 0, frame = 0, lastClearAt = 0;
     const tick = () => {
       raf = requestAnimationFrame(tick);
+      if (isPicturePaused()) return;
       if (getPitchMode() === 'off') { if (audioPitch.active || audioPitch.size !== 1) Object.assign(audioPitch, NEUTRAL_PITCH); return; }
       if (frame++ % 3 !== 0) return; // about 20 readings a second is plenty for a note
       analyser.getFloatTimeDomainData(buf);

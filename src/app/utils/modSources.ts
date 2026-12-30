@@ -1,3 +1,4 @@
+import { pausedMs } from './pictureClock';
 import { thirdShapeRange } from '../constants/styleShapeControls';
 import type { AudioBand } from '../hooks/state/useAudioBindingsState';
 import { getMidiValue, isMidiBand } from './midiBus';
@@ -91,7 +92,9 @@ export function barPosition(tSec: number): number {
     freeAt = tSec;
     return freeBars;
   }
-  if (freeAt > 0 && tSec > freeAt) freeBars += (tSec - freeAt) * (lastBpm / 240);
+  // Callers can be a moment apart (a paused picture asks about the past), and that time must not be counted twice.
+  if (tSec <= freeAt) return freeBars;
+  if (freeAt > 0) freeBars += (tSec - freeAt) * (lastBpm / 240);
   freeAt = tSec;
   return freeBars;
 }
@@ -105,7 +108,9 @@ export function modLevel(band: string, audio: Record<AudioBand, number>, tSec: n
   const l = parseLfo(band);
   if (!l) return 0;
   const bars = l.sync ? barPosition(tSec) : 0;
-  return loopedLfo(l, tSec, bars) ?? lfoValue(l, tSec, bars);
+  // One with its own rate carries on where a pause left it; one on the beat goes back to the beat.
+  const free = tSec - pausedMs() / 1000;
+  return loopedLfo(l, free, bars) ?? lfoValue(l, free, bars);
 }
 
 // Where each LFO was when the looping clip being made began, and how many cycles it makes in it. Null: too slow to fit, so it runs as usual.

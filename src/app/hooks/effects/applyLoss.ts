@@ -1,3 +1,4 @@
+import { pictureNow } from '../../utils/pictureClock';
 import { getScratchCanvas } from '../../utils/scratchCanvas';
 import type { EffectCtx } from '../canvasDrawTypes';
 
@@ -9,7 +10,7 @@ export function applyLoss(P: EffectCtx): void {
   const { ctx, canvas, displayWidth: W, displayHeight: H } = P;
   const slip = Math.max(0, Math.min(1, P.lossSlip ?? 0.4));
   const stat = Math.max(0, Math.min(1, P.lossStatic ?? 0.3));
-  const tick = Math.floor(performance.now() / 80);
+  const tick = Math.floor(pictureNow() / 80);
   const snap = getScratchCanvas('loss-snap', canvas.width, canvas.height);
   const s = snap.getContext('2d');
   if (!s) return;

@@ -1,3 +1,4 @@
+import { pictureNow } from '../../utils/pictureClock';
 import type { EffectCtx } from '../canvasDrawTypes';
 
 // Checker Warp: a checkerboard laid over the picture and bent by a slow flow, so the squares swell and lean like cloth. Cut paints
@@ -9,7 +10,7 @@ export function applyCheckerWarp(P: EffectCtx): void {
   const size = Math.max(24, Math.min(160, P.checkerSize ?? 60));
   const warp = Math.max(0, Math.min(1, P.checkerWarp ?? 0.5));
   const invert = P.checkerMode === 'invert';
-  const time = performance.now() / 1000;
+  const time = pictureNow() / 1000;
   const amp = size * 0.9 * warp;
   const cols = Math.ceil(W / size) + 3, rows = Math.ceil(H / size) + 3;
   const stride = cols + 1;

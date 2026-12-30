@@ -1,3 +1,4 @@
+import { pictureNow } from '../../utils/pictureClock';
 import type { EffectCtx } from '../canvasDrawTypes';
 export function applyVignette(P: EffectCtx): void {
   const {
@@ -186,7 +187,7 @@ export function applyVignette(P: EffectCtx): void {
             // the pool always reads), Spot size the width of the pool, and Roam speed how fast it wanders (0 holds it centred).
             // Kicks open the pool a little (the audio modulation the edge mode uses for its strength).
             if (P.vignetteMode === 'spotlight') {
-              const t = performance.now() / 1000 * (P.vignetteSpotSpeed ?? 0.6) * 0.35;
+              const t = pictureNow() / 1000 * (P.vignetteSpotSpeed ?? 0.6) * 0.35;
               const roam = (P.vignetteSpotSpeed ?? 0.6) > 0 ? 1 : 0;
               const sx = displayWidth * (0.5 + roam * 0.3 * Math.sin(t * 1.3 + 0.7));
               const sy = displayHeight * (0.5 + roam * 0.28 * Math.sin(t * 0.9));

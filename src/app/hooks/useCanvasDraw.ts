@@ -1,3 +1,4 @@
+import { beatNow, isPicturePaused, pictureNow } from '../utils/pictureClock';
 import { audioPitch, getPitchMode } from '../utils/audioPitch';
 import { noteRestingValues } from '../utils/restingValues';
 import { boundNow, moveSetting, hasSoundlessSource } from '../utils/modSources';
@@ -559,7 +560,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     // declaration above for why draw()'s own call cadence (not rAF ticks)
     // is what matters here. First call has no prior timestamp to diff
     // against, so it contributes zero drift rather than a bogus huge jump.
-    const nowForDrift = performance.now();
+    const nowForDrift = pictureNow();
     const driftDtScale = lastDrawTimeRef.current !== null
       ? Math.min(3, Math.max(0, (nowForDrift - lastDrawTimeRef.current) / (1000 / 60)))
       : 0;
@@ -578,7 +579,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     setActivePaletteMap(params.paletteStops, params.paletteBias, params.paletteSharp);
     const boundLevels = { sub: audioSubBassLevel || 0, mids: audioMidsLevel || 0, treble: audioTrebleLevel || 0, energy: audioEnergy || 0 };
     // Bindings to an LFO (or any non-sound source) apply even with audio off; audio bands then read as zero.
-    const modClock = performance.now() / 1000;
+    const modClock = beatNow() / 1000;
     const audioBound = !!(audioBindings && audioBindings.length > 0 && ((isAudioEnabled && isAudioReactive) || hasSoundlessSource(audioBindings)));
     const renderColors = driftedColors;
 
@@ -1055,7 +1056,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
 
     drawTitles(titles, layers, false);
     // Moving text needs a new frame even when the background is still.
-    if (layers.words && layers.words.reveal !== 'none') drawParamsDirtyRef.current = true;
+    if (layers.words && layers.words.reveal !== 'none' && !isPicturePaused()) drawParamsDirtyRef.current = true;
 
     }; // end drawRef.current assignment
   // isMobile isn't part of drawParams (InteractiveGradient.tsx's big memo) —

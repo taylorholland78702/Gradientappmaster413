@@ -1,3 +1,4 @@
+import { pictureNow } from '../../utils/pictureClock';
 import { getScratchCanvas, getScratchImageData } from '../../utils/scratchCanvas';
 import type { EffectCtx } from '../canvasDrawTypes';
 
@@ -18,7 +19,7 @@ function drawSparks(ctx: CanvasRenderingContext2D, data: Uint8ClampedArray, cols
     const i = (yy * cols + xx) * 4;
     return (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
   };
-  const now = performance.now() / 1000;
+  const now = pictureNow() / 1000;
   ctx.save();
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, W, H);

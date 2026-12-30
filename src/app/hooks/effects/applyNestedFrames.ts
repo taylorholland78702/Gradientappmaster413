@@ -1,3 +1,4 @@
+import { pictureNow } from '../../utils/pictureClock';
 import { getScratchCanvas } from '../../utils/scratchCanvas';
 import type { EffectCtx } from '../canvasDrawTypes';
 
@@ -17,7 +18,7 @@ export function applyNestedFrames(P: EffectCtx): void {
   } = P;
   if (canvas.width === 0 || canvas.height === 0 || W < 2 || H < 2) return;
 
-  const now = performance.now();
+  const now = pictureNow();
   const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0;
   lastTime = now;
   const speed = Math.max(0, nestedFramesSpeed ?? 0.5);

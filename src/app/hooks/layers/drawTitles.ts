@@ -1,3 +1,4 @@
+import { pictureNow } from '../../utils/pictureClock';
 import type { ColorRGB } from '../../constants/gradientEffects';
 import type { Layers, LogoLayer, WordReveal, WordsLayer } from '../../utils/layers';
 import { wordFamily } from '../../utils/layerFonts';
@@ -110,7 +111,7 @@ function drawWords(f: TitleFrame, l: WordsLayer): void {
     c.font = `${px}px ${family}`;
     c.textBaseline = 'middle'; c.textAlign = 'left'; c.lineJoin = 'round';
     c.lineWidth = Math.max(1, px * 0.028);
-    const sec = performance.now() / 1000;
+    const sec = pictureNow() / 1000;
     set.pieces.forEach((p, i) => {
       const { alpha, drop } = letterAt(l.reveal, i, set.pieces.length, sec);
       if (alpha < 0.004) return;

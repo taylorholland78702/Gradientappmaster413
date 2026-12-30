@@ -1,3 +1,4 @@
+import { isPicturePaused } from '../../utils/pictureClock';
 import { oilPaintPixels } from './oilPaintPixels';
 import { getDownscaleWorkingSize, captureDownscaledSource } from '../../utils/downscaleCapture';
 import type { EffectCtx } from '../canvasDrawTypes';
@@ -17,7 +18,7 @@ export function applyOilPaint(P: EffectCtx): void {
   const src = captureDownscaledSource('oilPaint', canvas, w, h);
   // Slow circular drift of the neighborhood-scan window — the daubs keep
   // migrating instead of sitting fixed the instant they're computed.
-  oilPaintTime += 0.01;
+  if (!isPicturePaused()) oilPaintTime += 0.01;
   const offX = Math.sin(oilPaintTime) * Math.max(1, oilPaintRadius * 0.4);
   const offY = Math.cos(oilPaintTime * 0.7) * Math.max(1, oilPaintRadius * 0.4);
   oilPaintPixels(src.data, w, h, oilPaintRadius, oilPaintLevels, offX, offY);

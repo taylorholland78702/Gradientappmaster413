@@ -1,3 +1,4 @@
+import { pictureNow } from '../../utils/pictureClock';
 import { getScratchCanvas } from '../../utils/scratchCanvas';
 import type { EffectCtx } from '../canvasDrawTypes';
 
@@ -22,7 +23,7 @@ export function applyThinFilm(P: EffectCtx): void {
   const lum = new Float32Array(cols * rows);
   for (let i = 0, p = 0; p < lum.length; i += 4, p++) lum[p] = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
   const out = lCtx.createImageData(cols, rows);
-  const phase = performance.now() / 9000;
+  const phase = pictureNow() / 9000;
   const at = (x: number, y: number) => lum[Math.min(rows - 1, Math.max(0, y)) * cols + Math.min(cols - 1, Math.max(0, x))];
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
     const gx = at(x + 1, y) - at(x - 1, y), gy = at(x, y + 1) - at(x, y - 1);

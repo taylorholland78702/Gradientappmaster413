@@ -1,3 +1,4 @@
+import { pictureNow } from '../../utils/pictureClock';
 import type { EffectCtx } from '../canvasDrawTypes';
 
 // Filmed Screen: the picture as a camera sees a monitor it is pointed at, not the monitor itself. A dark refresh bar rolls up
@@ -8,7 +9,7 @@ export function applyScreen(P: EffectCtx): void {
   const bar = Math.max(0, Math.min(1, P.screenBar ?? 0.5));
   const pump = Math.max(0, Math.min(1, P.screenPump ?? 0.4));
   const vig = Math.max(0, Math.min(1, P.screenVignette ?? 0.4));
-  const t = performance.now() / 1000;
+  const t = pictureNow() / 1000;
   ctx.save();
   if (bar > 0) {
     const speed = P.screenMode === 'fast' ? 0.45 : 0.14;

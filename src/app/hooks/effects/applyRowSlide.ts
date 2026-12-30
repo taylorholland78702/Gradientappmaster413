@@ -1,3 +1,4 @@
+import { pictureNow } from '../../utils/pictureClock';
 import { getScratchCanvas } from '../../utils/scratchCanvas';
 import type { EffectCtx } from '../canvasDrawTypes';
 
@@ -12,7 +13,7 @@ export function applyRowSlide(P: EffectCtx): void {
   const speed = Math.max(0, Math.min(2, P.rowSlideSpeed ?? 0.5));
   const stagger = Math.max(0, Math.min(1, P.rowSlideStagger ?? 0.5));
   const cols = P.rowSlideMode === 'columns';
-  const now = performance.now();
+  const now = pictureNow();
   clock += last ? Math.min(0.1, (now - last) / 1000) : 0;
   last = now;
   const src = getScratchCanvas('rowslide-src', canvas.width, canvas.height);

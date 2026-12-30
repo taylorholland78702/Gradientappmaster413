@@ -1,3 +1,4 @@
+import { isPicturePaused } from '../../utils/pictureClock';
 import { getScratchCanvas } from '../../utils/scratchCanvas';
 import type { EffectCtx } from '../canvasDrawTypes';
 
@@ -198,7 +199,7 @@ export function applyKaleidoscope(P: EffectCtx): void {
               const r = Math.sqrt(cx * cx + cy * cy) * 1.5;
               const scale = r / Math.max(cx, cy);
               // Accumulate rotation each frame
-              kaleidoAngleRef.current += (kaleidoscopeRotateSpeed / 200) * (1 + (isAudioReactive ? audioMidsLevel * 3 : 0));
+              if (!isPicturePaused()) kaleidoAngleRef.current += (kaleidoscopeRotateSpeed / 200) * (1 + (isAudioReactive ? audioMidsLevel * 3 : 0));
               ctx.save();
               ctx.translate(cx, cy);
               ctx.rotate(kaleidoAngleRef.current);

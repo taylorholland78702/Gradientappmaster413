@@ -20,7 +20,7 @@ export interface UseGestureActionsParams {
   setIsMultiFxMode: (value: SetStateAction<boolean>) => void;
   setTargetAngle: (value: SetStateAction<number>) => void;
   targetAngleRef: MutableRefObject<number>;
-  toggleVCRPlayback: () => void;
+  toggleVCRPlayback: (how?: string) => void;
   undoIndexRef: MutableRefObject<number>;
   undoLastChange: () => void;
 }
@@ -54,7 +54,7 @@ export function useGestureActions(p: UseGestureActionsParams) {
   }, [evolveWithFactor, redoLastChange]);
 
   const togglePause = useCallback(() => {
-    toggleVCRPlayback();
+    toggleVCRPlayback('Double-tap');
     haptic('tick');
   }, [toggleVCRPlayback]);
 

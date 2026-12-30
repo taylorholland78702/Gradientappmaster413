@@ -1,3 +1,4 @@
+import { pictureNow } from '../../utils/pictureClock';
 import { isFlashReduced } from '../useReduceFlash';
 import type { EffectCtx } from '../canvasDrawTypes';
 
@@ -11,7 +12,7 @@ let flashLeft = 0;
 export function applyFilmBurn(P: EffectCtx): void {
   const { ctx, canvas, displayWidth: W, displayHeight: H, filmBurnAmount, filmBurnDust, filmBurnScratches, filmBurnFlicker, filmBurnFlash, filmBurnSpeed } = P;
   if (canvas.width === 0 || canvas.height === 0 || W < 16 || H < 16) return;
-  const now = performance.now();
+  const now = pictureNow();
   const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0;
   lastTime = now;
   time += dt * Math.max(0, filmBurnSpeed ?? 1);

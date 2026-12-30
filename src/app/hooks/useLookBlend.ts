@@ -1,3 +1,4 @@
+import { beatNow, isPicturePaused, pictureNow } from '../utils/pictureClock';
 import { useEffect, useRef, type MutableRefObject } from 'react';
 import { blendColors, blendLooks, blendWeights } from '../utils/blendLooks';
 import { blendLive, getLookBlend, setLookBlend, swing, turnsAt, useLookBlendState, type BlendSide } from '../utils/lookBlend';
@@ -54,17 +55,18 @@ export function useLookBlend({ getSnapshot, applyCandidate, beforeFirst, saveCur
   const { moving, pace, seconds, bars, from, to } = useLookBlendState();
   useEffect(() => {
     if (!moving || !from || !to) return;
-    const start = performance.now();
+    const start = pictureNow();
     const startAmount = getLookBlend().amount;
     const startTurns = turnsAt(startAmount);
     let raf = 0, last = start, appliedAt = -Infinity, wait = APPLY_MS;
     let applied: Snapshot | null = null, mine: string | null = null, watchCost = false;
-    const tick = (now: number) => {
+    const tick = () => {
       raf = requestAnimationFrame(tick);
-      if (isTrying()) return;
+      if (isTrying() || isPicturePaused()) return;
+      const now = pictureNow();
       if (watchCost) { wait = Math.max(APPLY_MS, (now - last) * APPLY_SHARE); watchCost = false; }
       last = now;
-      const target = pace === 'bars' ? swing(barPosition(now / 1000) / bars) : swing(startTurns + (now - start) / 1000 / seconds);
+      const target = pace === 'bars' ? swing(barPosition(beatNow() / 1000) / bars) : swing(startTurns + (now - start) / 1000 / seconds);
       // Bars turn on the beat wherever the slider was, so the first moment eases over to them.
       const ease = Math.min(1, (now - start) / EASE_IN_MS);
       const t = Math.min(0.999, Math.max(0.001, startAmount + (target - startAmount) * (pace === 'bars' ? ease : 1)));

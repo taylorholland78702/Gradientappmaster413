@@ -1,3 +1,4 @@
+import { isPicturePaused } from '../utils/pictureClock';
 import { useEffect, useRef, useState } from 'react';
 import { AUTO_SHUFFLE_MIN_SEC, AUTO_SHUFFLE_MAX_SEC } from '../constants/autoShuffle';
 import { getSwitchTransition, shouldWaitForKick, SNAP_MAX_WAIT_MS } from './useSwitchTransition';
@@ -62,9 +63,10 @@ export function useAutoShuffle({
   const kickWaitRef = useRef<{ timer: ReturnType<typeof setTimeout> } | null>(null);
   const clearKickWait = () => { if (kickWaitRef.current) { clearTimeout(kickWaitRef.current.timer); kickWaitRef.current = null; } };
   const runDueTick = () => {
+    if (isPicturePaused()) return;
     if (!shouldWaitForKick(getSwitchTransition(), isAudioActiveRef.current)) { runAutoShuffleTickRef.current(); return; }
     if (kickWaitRef.current) return;
-    kickWaitRef.current = { timer: setTimeout(() => { kickWaitRef.current = null; runAutoShuffleTickRef.current(); }, SNAP_MAX_WAIT_MS) };
+    kickWaitRef.current = { timer: setTimeout(() => { kickWaitRef.current = null; if (!isPicturePaused()) runAutoShuffleTickRef.current(); }, SNAP_MAX_WAIT_MS) };
   };
   const runDueTickRef = useRef(runDueTick);
   runDueTickRef.current = runDueTick;

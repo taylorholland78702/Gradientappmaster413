@@ -1,3 +1,4 @@
+import { pictureNow } from '../../utils/pictureClock';
 import type { EffectCtx } from '../canvasDrawTypes';
 
 // Caption: a small line of text printed over the picture, the way a piece is signed or credited. Letters are drawn one
@@ -29,7 +30,7 @@ export function applyCaption(P: EffectCtx): void {
   const rate = 7; // letters per second while building
   const build = chars.length / rate;
   const cycle = build + 2.4;
-  const sec = (performance.now() / 1000) % cycle;
+  const sec = (pictureNow() / 1000) % cycle;
   const startX = x;
   chars.forEach((ch, i) => {
     let a = alpha;

@@ -216,7 +216,8 @@ import { forgetLookBlend, useLookBlendState } from '../utils/lookBlend';
 import { useLookBlend } from '../hooks/useLookBlend';
 import { useBlendState } from '../hooks/state/useBlendState';
 import { useHolds } from '../utils/shuffleHolds';
-import { getPlaylist, stopPlaylist, usePlaylistPlayer } from '../hooks/usePlaylist';
+import { setPicturePaused } from '../utils/pictureClock';
+import { getPlaylist, stopPlaylist, usePlaylist, usePlaylistPlayer } from '../hooks/usePlaylist';
 import { useSharedShowLink } from '../hooks/useSharedShowLink';
 import { useDisplayPhoto } from '../hooks/useDisplayPhoto';
 import { useMeterFeed } from '../hooks/useMeters';
@@ -720,10 +721,20 @@ export function InteractiveGradient() {
 
   useSliderFill();
 
+  // Space, or a double-tap: nothing moves until it is played again (utils/pictureClock.ts).
+  const isPaused = !isAutoMode && !isVCRPlaying;
   // Auto color drifts the palette, so it waits while Shuffle is keeping the colors or a blend is moving them.
   // (Both are read first: a hook after && is skipped when Auto color goes off, which crashes the app.)
   const isKeepingColors = useHolds().has('colors'), isBlendMoving = useLookBlendState().moving;
-  const isAutoColorLive = isAutoColor && !isKeepingColors && !isBlendMoving;
+  const isAutoColorLive = isAutoColor && !isKeepingColors && !isBlendMoving && !isPaused;
+  useEffect(() => { setPicturePaused(isPaused); }, [isPaused]);
+  // A clip or the camera stops on its frame too.
+  useEffect(() => {
+    const source = photoImageRef.current as unknown;
+    if (!isPaused || !(source instanceof HTMLVideoElement)) return;
+    source.pause();
+    return () => { if (photoImageRef.current as unknown === source) void source.play().catch(() => { /* it was taken away meanwhile */ }); };
+  }, [isPaused, photoVersion, photoImageRef]);
   useRefMirrors({ animValuesRef, gradientColorsRef, gradientType, gridRotation, isAudioActiveRef, isAudioEnabled, isAudioReactive, isAutoColor: isAutoColorLive, isAutoColorRef, isAutoMode, isAutoModeRef, isMicActive, isVCRPlaying, isVCRPlayingRef, rotationDirection, rotationDirectionRef, setTargetColors, targetAngle, targetAngleRef, targetColors, targetColorsRef, targetZoom, targetZoomRef, tilingAnimTime, vcrPlaybackSpeed, vcrPlaybackSpeedRef, voronoiAnimTime });
 
   // Master animation RAF — lerps animated refs and calls drawRef imperatively.
@@ -742,8 +753,6 @@ export function InteractiveGradient() {
   halftoneMoveRef.current = halftoneMove;
   gridRotationDirectionRef.current = gridRotationDirection;
   gradientTypeRef.current = gradientType;
-  const isMicActiveRef = useRef(isMicActive);
-  isMicActiveRef.current = isMicActive;
 
   // Clear slit-scan buffer when the effect is turned off
   useEffect(() => {
@@ -766,7 +775,7 @@ export function InteractiveGradient() {
   const secondGradient = blendGradient?.over === gradientType ? blendGradient.type : null;
   const secondGradientRef = useRef<string | null>(null);
   secondGradientRef.current = secondGradient;
-  useMasterClock({ secondGradientRef, activeEffectsRef, analyzeAudioRef, animValuesRef, audioMidsLevelRef, audioSubBassLevelRef, drawParamsDirtyRef, drawRef, gradientAngleRef, gradientColorsRef, gradientTypeRef, gridRotationDirectionRef, halftoneMoveRef, halftoneTimeRef, isAudioActiveRef, isAutoModeRef, getIsAutoShuffleOn: () => isAutoShuffleOnRef.current, isMicActiveRef, isVCRPlayingRef, lerpSyncFrameRef, rotationDirectionRef, setGradientAngle, setGradientColors, setGridRotation, setMeshWireframeAnimTime, setTargetAngle, setTilingAnimTime, setVoronoiAnimTime, setWaveInterferenceAnimTime, setZoom, targetAngleRef, targetColorsRef, targetZoomRef, vcrPlaybackSpeedRef, gradientSpeedRef, windmillModeRef, zoomRef });
+  useMasterClock({ secondGradientRef, activeEffectsRef, analyzeAudioRef, animValuesRef, audioMidsLevelRef, audioSubBassLevelRef, drawParamsDirtyRef, drawRef, gradientAngleRef, gradientColorsRef, gradientTypeRef, gridRotationDirectionRef, halftoneMoveRef, halftoneTimeRef, isAudioActiveRef, isAutoModeRef, getIsAutoShuffleOn: () => isAutoShuffleOnRef.current, isVCRPlayingRef, lerpSyncFrameRef, rotationDirectionRef, setGradientAngle, setGradientColors, setGridRotation, setMeshWireframeAnimTime, setTargetAngle, setTilingAnimTime, setVoronoiAnimTime, setWaveInterferenceAnimTime, setZoom, targetAngleRef, targetColorsRef, targetZoomRef, vcrPlaybackSpeedRef, gradientSpeedRef, windmillModeRef, zoomRef });
   const randomColor = useCallback((): ColorRGB => hslToRgb(
     Math.random() * 360,
     55 + Math.random() * 45,
@@ -793,7 +802,7 @@ export function InteractiveGradient() {
   }, []);
 
 
-  useAnimClocks({ secondGradient, secondGradientRef, rotationDirectionRef, causticsSpeed, marbleSpeed, activeEffects, animValuesRef, attractorAnimTime, attractorSpeed, audioEnergy, audioMidsLevel, audioSubBassLevel, audioTrebleLevel, auroraAnimTime, causticsAnimTime, emojiAnimTime, emojiRotateSpeed, flowAnimTime, flowSpeed, gradientType, gradientTypeRef, hatchAnimTime, hatchSpeed, isAutoMode, isAutoModeRef, isMicActive, isMicActiveRef, isVCRPlaying, isVCRPlayingRef, lavaAnimTime, liquidAnimTime, marbleAnimTime, metaballAnimTime, metaballSpeed, noiseAnimTime, noiseSpeed, particlesMode, radialAnimTime, radialSpeed, setAttractorAnimTime, setCausticsAnimTime, setEmojiAnimTime, setFlowAnimTime, setHatchAnimTime, setLavaAnimTime, setLiquidAnimTime, setMarbleAnimTime, setMetaballAnimTime, setNoiseAnimTime, setRadialAnimTime, turrellAnimTime, vcrPlaybackSpeed, vcrPlaybackSpeedRef });
+  useAnimClocks({ secondGradient, secondGradientRef, rotationDirectionRef, causticsSpeed, marbleSpeed, activeEffects, animValuesRef, attractorAnimTime, attractorSpeed, audioEnergy, audioMidsLevel, audioSubBassLevel, audioTrebleLevel, auroraAnimTime, causticsAnimTime, emojiAnimTime, emojiRotateSpeed, flowAnimTime, flowSpeed, gradientType, gradientTypeRef, hatchAnimTime, hatchSpeed, isAutoMode, isAutoModeRef, isVCRPlaying, isVCRPlayingRef, lavaAnimTime, liquidAnimTime, marbleAnimTime, metaballAnimTime, metaballSpeed, noiseAnimTime, noiseSpeed, particlesMode, radialAnimTime, radialSpeed, setAttractorAnimTime, setCausticsAnimTime, setEmojiAnimTime, setFlowAnimTime, setHatchAnimTime, setLavaAnimTime, setLiquidAnimTime, setMarbleAnimTime, setMetaballAnimTime, setNoiseAnimTime, setRadialAnimTime, turrellAnimTime, vcrPlaybackSpeed, vcrPlaybackSpeedRef });
 
   // buildSnapshot/applySnapshot extracted to useSnapshot.ts (splitting-plan
   // step 3). The single source of truth for undo/redo AND presets, so it
@@ -1045,6 +1054,14 @@ export function InteractiveGradient() {
   });
   // While Auto Shuffle changes the look on a timer, leaving a look alone says nothing about it.
   shuffleLearning.paused = isAutoShuffleOn;
+  // Starting something that moves the picture starts the picture.
+  const { folder: playingFolder, showId: playingShow } = usePlaylist();
+  const running = [isAudioEnabled, isAutoShuffleOn, !!(playingFolder || playingShow), isBlendMoving].filter(Boolean).length;
+  const wasRunning = useRef(running);
+  useEffect(() => {
+    if (running > wasRunning.current) setIsAutoMode(true);
+    wasRunning.current = running;
+  }, [running, setIsAutoMode]);
   // The song timeline: looks and curves that follow the loaded track (utils/songTimeline.ts).
   const { prepareTrack, trackStarted } = useSongTimeline({
     audioRef, drawParamsDirtyRef, isRecording,

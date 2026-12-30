@@ -1,3 +1,4 @@
+import { pictureNow } from '../../utils/pictureClock';
 import { getScratchCanvas } from '../../utils/scratchCanvas';
 import type { EffectCtx } from '../canvasDrawTypes';
 
@@ -14,7 +15,7 @@ export function applyGlassLens(P: EffectCtx): void {
   const power = Math.max(0, Math.min(1, P.glassLensPower ?? 0.6));
   const drift = Math.max(0, Math.min(2, P.glassLensDrift ?? 0.5));
   const flower = P.glassLensMode === 'flower';
-  const now = performance.now();
+  const now = pictureNow();
   clock += last ? Math.min(0.1, (now - last) / 1000) : 0;
   last = now;
   const kx = canvas.width / W, ky = canvas.height / H;

@@ -1,3 +1,4 @@
+import { pictureNow } from '../../utils/pictureClock';
 import { getScratchCanvas } from '../../utils/scratchCanvas';
 import { drawSecondGradient } from './applyLayer';
 import type { EffectCtx } from '../canvasDrawTypes';
@@ -18,7 +19,7 @@ export function applyLayerSplit(P: EffectCtx): void {
   m.drawImage(second, 0, 0);
   m.setTransform(ctx.getTransform());
   m.globalCompositeOperation = 'destination-in';
-  const t = performance.now() / 1000;
+  const t = pictureNow() / 1000;
   const size = Math.max(0.05, Math.min(1, P.splitSize ?? 0.4));
   if (P.splitMode === 'diagonal') {
     const d = Math.hypot(W, H);

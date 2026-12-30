@@ -1,3 +1,5 @@
+import { notify } from '../utils/notify';
+import { isPicturePaused } from '../utils/pictureClock';
 import { useState, useEffect, useCallback, useRef, type RefObject } from 'react';
 import { videoEncoderCandidates, instagramEncoderCandidates, recordTarget, recordFade, fadeLevel, recordAudioOffset, audioShiftPlan, videoCodecKind, VIDEO_FPS } from '../utils/videoEncoding';
 import { recordLoop, loopStep, nearestHeld, loopFilter, LOOP_SETTLE_SEC } from '../utils/videoLoop';
@@ -503,7 +505,7 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
     takePictureRef.current = null;
     const seconds = startPic ? (performance.now() - startPic.at) / 1000 : 0;
     const drawsPerSecond = startPic && seconds > 1 ? (renderStats.draws - startPic.draws) / seconds : null;
-    const rateNote = drawsPerSecond !== null && assessPictureRate(drawsPerSecond) === 'choppy' ? choppyAdvice(drawsPerSecond) : undefined;
+    const rateNote = drawsPerSecond !== null && !isPicturePaused() && assessPictureRate(drawsPerSecond) === 'choppy' ? choppyAdvice(drawsPerSecond) : undefined;
     if (drawsPerSecond !== null) console.info(`Take: ${drawsPerSecond.toFixed(1)} picture redraws per second over ${seconds.toFixed(1)} s`);
 
     const loopNote = loopRef.current && !loopRef.current.done ? LOOP_CUT_SHORT : undefined;
@@ -805,25 +807,13 @@ export function useVCRPlayback(params: UseVCRPlaybackParams) {
     startRecording().finally(() => { isStartingRecordingRef.current = false; });
   }, [startRecording, stopRecording]);
 
-  const toggleVCRPlayback = useCallback(() => {
-    if (isVCRPlaying || isAutoMode) {
-      setIsVCRRecording(false);
-      setIsVCRPlaying(false);
-      setVcrPlaybackIndex(0);
-      setIsAutoMode(false);
-      setTargetZoom(() => 1);
-    } else {
-      if (vcrRecordedFrames.length > 0) {
-        setIsVCRRecording(false);
-        setIsVCRPlaying(true);
-        setIsAutoMode(false);
-      } else {
-        setIsAutoMode(true);
-        setIsVCRRecording(false);
-        setIsVCRPlaying(false);
-      }
-    }
-  }, [isVCRPlaying, isAutoMode, vcrRecordedFrames.length, setIsAutoMode]);
+  // Pause and play for the whole picture (utils/pictureClock.ts). Everything stays exactly where it is, and carries on from there.
+  const toggleVCRPlayback = useCallback((how = 'Press Space') => {
+    const pause = isVCRPlaying || isAutoMode;
+    setIsVCRPlaying(false);
+    setIsAutoMode(!pause);
+    if (pause) notify(`Paused. ${how} to play.`);
+  }, [isVCRPlaying, isAutoMode, setIsAutoMode]);
 
   const handleStop = useCallback(() => {
     setIsVCRRecording(false);

@@ -1,3 +1,4 @@
+import { pictureNow } from '../../utils/pictureClock';
 import type { EffectCtx } from '../canvasDrawTypes';
 import { smearChroma } from './analogSignal';
 
@@ -20,7 +21,7 @@ export function applyVhsSignal(P: EffectCtx): void {
     const bandH = Math.max(4, Math.floor(h * (0.04 + 0.1 * tracking)));
     const top = h - bandH - Math.floor(h * 0.01);
     const row = new Uint8ClampedArray(w * 4);
-    const wobble = performance.now() * 0.01;
+    const wobble = pictureNow() * 0.01;
     for (let y = top; y < top + bandH && y < h; y++) {
       const t = (y - top) / bandH;
       const shift = Math.round((Math.sin(y * 0.35 + wobble) * 0.5 + (Math.random() - 0.5)) * tracking * 80 * t);

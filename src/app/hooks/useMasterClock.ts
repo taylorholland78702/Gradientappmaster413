@@ -1,3 +1,4 @@
+import { isPicturePaused, pictureNow } from '../utils/pictureClock';
 import { liveSpeed } from '../constants/liveSpeeds';
 import { useEffect, type MutableRefObject, type SetStateAction } from 'react';
 import { IS_DISPLAY_MODE, IS_STANDALONE_DISPLAY } from '../constants/displayMode';
@@ -28,7 +29,6 @@ export interface UseMasterClockParams {
   isAutoModeRef: MutableRefObject<boolean>;
   // A getter: the ref comes from useAutoShuffle, which is called later in the component.
   getIsAutoShuffleOn: () => boolean;
-  isMicActiveRef: MutableRefObject<boolean>;
   isVCRPlayingRef: MutableRefObject<boolean>;
   lerpSyncFrameRef: MutableRefObject<number>;
   rotationDirectionRef: MutableRefObject<"clockwise" | "counter">;
@@ -52,12 +52,22 @@ export interface UseMasterClockParams {
   zoomRef: MutableRefObject<number>;
 }
 
+/** How long a gradient or effect picked while paused keeps drawing. */
+const APPEAR_MS = 1500;
+const LATE_MS = 400;
 const ROTATION_SPEED_TYPES: GradientType[] = ['truchet', 'shapes', 'julia'];
 
 export function useMasterClock(p: UseMasterClockParams) {
-  const { secondGradientRef, activeEffectsRef, analyzeAudioRef, animValuesRef, audioMidsLevelRef, audioSubBassLevelRef, drawParamsDirtyRef, drawRef, gradientAngleRef, gradientColorsRef, gradientTypeRef, gridRotationDirectionRef, halftoneMoveRef, halftoneTimeRef, isAudioActiveRef, isAutoModeRef, getIsAutoShuffleOn, isMicActiveRef, isVCRPlayingRef, lerpSyncFrameRef, rotationDirectionRef, setGradientAngle, setGradientColors, setGridRotation, setMeshWireframeAnimTime, setTargetAngle, setTilingAnimTime, setVoronoiAnimTime, setWaveInterferenceAnimTime, setZoom, targetAngleRef, targetColorsRef, targetZoomRef, vcrPlaybackSpeedRef, gradientSpeedRef, windmillModeRef, zoomRef } = p;
+  const { secondGradientRef, activeEffectsRef, analyzeAudioRef, animValuesRef, audioMidsLevelRef, audioSubBassLevelRef, drawParamsDirtyRef, drawRef, gradientAngleRef, gradientColorsRef, gradientTypeRef, gridRotationDirectionRef, halftoneMoveRef, halftoneTimeRef, isAudioActiveRef, isAutoModeRef, getIsAutoShuffleOn, isVCRPlayingRef, lerpSyncFrameRef, rotationDirectionRef, setGradientAngle, setGradientColors, setGridRotation, setMeshWireframeAnimTime, setTargetAngle, setTilingAnimTime, setVoronoiAnimTime, setWaveInterferenceAnimTime, setZoom, targetAngleRef, targetColorsRef, targetZoomRef, vcrPlaybackSpeedRef, gradientSpeedRef, windmillModeRef, zoomRef } = p;
   useEffect(() => {
     let rafId: number;
+    // While paused: the targets in force when it stopped. The picture does not go on easing toward them, only toward ones set since.
+    let held: { colors: ColorRGB[] | null; angle: number | null; zoom: number | null } | null = null;
+    let settled = true, heldFrom = 0;
+    // Some gradients and effects build up over several frames, so one picked while paused gets a moment to appear.
+    let shownKey = '', appearUntil = 0;
+    let shownPlace = '';
+    const placeNow = () => JSON.stringify([gradientColorsRef.current, gradientAngleRef.current, zoomRef.current]);
     const isShown = (type: string) => gradientTypeRef.current === type || secondGradientRef.current === type;
     let lastFrameTime = performance.now();
     const loop = () => {
@@ -74,6 +84,20 @@ export function useMasterClock(p: UseMasterClockParams) {
       // when the loop resumes; it just catches up over a few frames instead.
       const dtScale = Math.min(3, Math.max(0, (now - lastFrameTime) / (1000 / 60)));
       lastFrameTime = now;
+      const paused = isPicturePaused();
+      if (!paused) held = null;
+      // Targets set just before the pause can still arrive just after it, by way of React's state. Those are not new either.
+      else if (!held || now < heldFrom + LATE_MS) {
+        if (!held) { heldFrom = now; settled = true; }
+        held = { colors: targetColorsRef.current, angle: targetAngleRef.current, zoom: targetZoomRef.current };
+      }
+      if (held) {
+        if (targetColorsRef.current !== held.colors) held.colors = null;
+        if (targetAngleRef.current !== held.angle) held.angle = null;
+        if (targetZoomRef.current !== held.zoom) held.zoom = null;
+      }
+      const key = `${gradientTypeRef.current}|${secondGradientRef.current}|${activeEffectsRef.current.join()}`;
+      if (key !== shownKey) { appearUntil = paused || !shownKey ? now + APPEAR_MS : 0; shownKey = key; }
 
       // Drive the audio-analysis tick from this same loop instead of it
       // self-scheduling its own requestAnimationFrame (see analyzeAudioRef's
@@ -82,7 +106,7 @@ export function useMasterClock(p: UseMasterClockParams) {
       // ones. Called first so any freshly-analyzed levels this tick (bass,
       // mids, treble, zoom pulses, etc.) are available to the draw-related
       // logic below in the same frame rather than lagging by one.
-      analyzeAudioRef.current?.();
+      if (!paused) analyzeAudioRef.current?.();
 
       const spd = vcrPlaybackSpeedRef.current * audioMotion.speed;
       // Rotate Direction also steers the gradients that turn on a clock of their own (Tiling, Voronoi): -1 plays them backward.
@@ -102,7 +126,7 @@ export function useMasterClock(p: UseMasterClockParams) {
       // Longer, more overlapping cross-fade while auto-shuffle is running —
       // see isAutoShuffleOnRef above.
       const fadeMultiplier = getIsAutoShuffleOn() ? 0.25 : 1;
-      if (!IS_DISPLAY_MODE) {
+      if (!IS_DISPLAY_MODE && !held?.colors) {
         // Clamped to 1 — a lerp rate above 1 overshoots past the target
         // instead of easing toward it, which dtScale could otherwise
         // produce during a low-frame-rate stretch (dtScale > 1).
@@ -119,15 +143,15 @@ export function useMasterClock(p: UseMasterClockParams) {
         }
       }
 
-      const angleDiff = Math.abs(targetAngleRef.current - gradientAngleRef.current);
+      const angleDiff = typeof held?.angle === 'number' ? 0 : Math.abs(targetAngleRef.current - gradientAngleRef.current);
       const angleSpd = Math.min(1, 0.1 * spd * fadeMultiplier * dtScale);
-      gradientAngleRef.current += (targetAngleRef.current - gradientAngleRef.current) * angleSpd;
+      if (typeof held?.angle !== 'number') gradientAngleRef.current += (targetAngleRef.current - gradientAngleRef.current) * angleSpd;
       // the tempo-locked turn: extra rotation straight onto the angle, so it carries on whatever the angle is easing toward
-      if (audioMotion.turn) { const dAng = audioMotion.turn * (dtScale / 60); targetAngleRef.current += dAng; gradientAngleRef.current += dAng; }
+      if (audioMotion.turn && !paused) { const dAng = audioMotion.turn * (dtScale / 60); targetAngleRef.current += dAng; gradientAngleRef.current += dAng; }
 
       const zoomSpd = Math.min(1, (isAutoModeRef.current ? 0.1 : 0.3) * spd * fadeMultiplier * dtScale);
-      const zoomDiff = Math.abs(targetZoomRef.current - zoomRef.current);
-      zoomRef.current += (targetZoomRef.current - zoomRef.current) * zoomSpd;
+      const zoomDiff = typeof held?.zoom === 'number' ? 0 : Math.abs(targetZoomRef.current - zoomRef.current);
+      if (typeof held?.zoom !== 'number') zoomRef.current += (targetZoomRef.current - zoomRef.current) * zoomSpd;
 
       // Skip draw when idle: nothing is actively animating and all values have settled.
       // Reaction-Diffusion/Fireworks/Lightning are standing exceptions — each is a live
@@ -137,9 +161,15 @@ export function useMasterClock(p: UseMasterClockParams) {
       // target, so without this they'd only ever get the handful of draw calls needed
       // for colors/angle/zoom to converge and then freeze solid — the sim being alive
       // under the hood is meaningless if this loop stops calling draw() at all.
-      const isAnimating = isAutoModeRef.current || isVCRPlayingRef.current || isAudioActiveRef.current || audioMotion.active || audioSpectrum.active
+      const isAnimating = paused ? now < appearUntil : isAutoModeRef.current || isVCRPlayingRef.current || isAudioActiveRef.current || audioMotion.active || audioSpectrum.active
         || isShown('reaction-diffusion') || isShown('fireworks') || isShown('lightning');
       const hasConverged = maxColorDiff < 0.5 && angleDiff < 0.05 && zoomDiff < 0.001;
+
+      // Colors, angle and zoom can be put in place at once (a palette, a preset, the output window), which nothing else reports here.
+      if (paused) {
+        const place = placeNow();
+        if (place !== shownPlace) { if (shownPlace) drawParamsDirtyRef.current = true; shownPlace = place; }
+      } else shownPlace = '';
 
       if (smoothNeedsDraw()) drawParamsDirtyRef.current = true;
       const draws = isAnimating || !hasConverged || drawParamsDirtyRef.current;
@@ -164,7 +194,9 @@ export function useMasterClock(p: UseMasterClockParams) {
       // need to run at animation framerate, and doing so was forcing a full re-render of
       // the entire panel tree ~20x/sec during any animation, causing jank on lower-end GPUs.
       lerpSyncFrameRef.current++;
-      if (lerpSyncFrameRef.current % 15 === 0) {
+      // Each sync redraws the picture, so a paused one that has arrived is synced once and then left alone.
+      if (lerpSyncFrameRef.current % 15 === 0 && !(paused && hasConverged && settled)) {
+        settled = hasConverged;
         setGradientColors([...gradientColorsRef.current]);
         setGradientAngle(gradientAngleRef.current);
         setZoom(zoomRef.current);
@@ -182,6 +214,7 @@ export function useMasterClock(p: UseMasterClockParams) {
         setMeshWireframeAnimTime(animValuesRef.current.meshWireframeAnimTime);
       }
 
+      if (!paused) {
       // Halftone Move animation. The trigger still fires on both windows (it's
       // just a redraw nudge), but the actual halftoneTimeRef VALUE is only
       // ever advanced on the controller — Display's copy is overwritten by
@@ -199,7 +232,7 @@ export function useMasterClock(p: UseMasterClockParams) {
       // comment above — that value is pushed from the controller instead.
       if ((!IS_DISPLAY_MODE || IS_STANDALONE_DISPLAY) && activeEffectsRef.current.includes('grid-effect') && gridRotationDirectionRef.current !== 'none') {
         // 'sway' swings back and forth instead of turning one way
-        const sign = gridRotationDirectionRef.current === 'sway' ? 1.4 * Math.sin(performance.now() / 1000 * 0.9) : gridRotationDirectionRef.current === 'clockwise' ? 1 : -1;
+        const sign = gridRotationDirectionRef.current === 'sway' ? 1.4 * Math.sin(pictureNow() / 1000 * 0.9) : gridRotationDirectionRef.current === 'clockwise' ? 1 : -1;
         const increment = 2 * sign * dtScale * liveSpeed(animValuesRef.current.liveSpeeds, 'gridEffectSpeed', 1);
         animValuesRef.current.gridRotation = (animValuesRef.current.gridRotation + increment) % 360;
       }
@@ -317,9 +350,9 @@ export function useMasterClock(p: UseMasterClockParams) {
         drawParamsDirtyRef.current = true;
       }
 
-      const isPlayActive = isAutoModeRef.current || isVCRPlayingRef.current || isMicActiveRef.current;
+      const isPlayActive = isAutoModeRef.current || isVCRPlayingRef.current;
 
-      // Voronoi morphing — PLAY or mic active. Skipped in Display mode:
+      // Voronoi morphing — PLAY active. Skipped in Display mode:
       // that clock is pushed from the controller instead, so both windows
       // stay frame-locked rather than drifting apart over time.
       if ((!IS_DISPLAY_MODE || IS_STANDALONE_DISPLAY) && isShown('voronoi') && isPlayActive) {
@@ -362,6 +395,7 @@ export function useMasterClock(p: UseMasterClockParams) {
       // static tilingRotation slider rather than replacing it.
       if ((!IS_DISPLAY_MODE || IS_STANDALONE_DISPLAY) && isShown('tiling') && (isAutoModeRef.current || isVCRPlayingRef.current)) {
         animValuesRef.current.tilingAnimTime += 0.3 * dirSign * spd * dtScale;
+      }
       }
 
       rafId = requestAnimationFrame(loop);

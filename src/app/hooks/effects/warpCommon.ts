@@ -1,3 +1,4 @@
+import { pictureNow } from '../../utils/pictureClock';
 import { getScratchCanvas, getScratchImageData } from '../../utils/scratchCanvas';
 import type { EffectCtx } from '../canvasDrawTypes';
 
@@ -58,7 +59,7 @@ export function makeClock() {
   let phase = 0;
   let last = 0;
   return (speed: number): number => {
-    const now = performance.now();
+    const now = pictureNow();
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
     phase += dt * Math.max(0, speed);

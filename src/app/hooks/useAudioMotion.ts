@@ -1,3 +1,4 @@
+import { isPicturePaused } from '../utils/pictureClock';
 import { useEffect } from 'react';
 import { createAudioEngine } from '../utils/audioEngine';
 import { audioMotion, motionSettings, motionFromEngine, NEUTRAL_MOTION } from '../utils/audioMotion';
@@ -21,6 +22,7 @@ export function useAudioMotion({ analyserRef, isAudioEnabled, analyserVersion }:
     let raf = 0;
     const tick = () => {
       raf = requestAnimationFrame(tick);
+      if (isPicturePaused()) return;
       if (motionSettings.level === 'off') { if (audioMotion.active) Object.assign(audioMotion, NEUTRAL_MOTION); return; }
       analyser.getFloatFrequencyData(spectrum);
       const e = engine.update(spectrum, performance.now());

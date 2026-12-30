@@ -1,3 +1,4 @@
+import { isPicturePaused } from '../utils/pictureClock';
 import { gateLevel, getNoiseFloor } from './useNoiseFloor';
 import { TAB_AUDIO_ID } from '../constants/audioInput';
 import { useState, useEffect, useCallback, useRef, type ChangeEvent } from 'react';
@@ -875,7 +876,7 @@ export function useAudioReactivity(params: UseAudioReactivityParams) {
       }
       const avgEnergy = totalEnergy / bufferLength;
 
-      if (avgEnergy > 30 && Date.now() - lastColorChange > colorChangeInterval) {
+      if (!isPicturePaused() && avgEnergy > 30 && Date.now() - lastColorChange > colorChangeInterval) {
         setTargetColors(prev => prev.map(color => {
           const hueShift = (avgEnergy / 255) * 30;
           return {

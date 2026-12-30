@@ -1,3 +1,4 @@
+import { pictureNow } from '../../utils/pictureClock';
 import type { EffectCtx } from '../canvasDrawTypes';
 import { sourceSize, isMirrored } from '../../utils/cameraSource';
 import { renderLook, createLookBuffers } from './photoLooks';
@@ -271,7 +272,7 @@ export function applyPhoto(P: EffectCtx): void {
                 }
               }
             } else {
-              const look = renderLook(mainLookBuffers, photoImg, { dx, dy, dw, dh }, { look: P.photoLook, amount: P.photoLookAmount, size: P.photoLookSize, phase: P.photoLookPhase, chroma: P.photoLookChroma, glow: P.photoLookGlow }, performance.now() / 1000, displayWidth, displayHeight, canvas.width, canvas.height);
+              const look = renderLook(mainLookBuffers, photoImg, { dx, dy, dw, dh }, { look: P.photoLook, amount: P.photoLookAmount, size: P.photoLookSize, phase: P.photoLookPhase, chroma: P.photoLookChroma, glow: P.photoLookGlow }, pictureNow() / 1000, displayWidth, displayHeight, canvas.width, canvas.height);
               if (look) ctx.drawImage(look, 0, 0, canvas.width, canvas.height, 0, 0, displayWidth, displayHeight);
               else ctx.drawImage(photoImg, dx, dy, dw, dh);
             }

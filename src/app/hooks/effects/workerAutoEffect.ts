@@ -85,6 +85,8 @@ export function createWorkerAutoEffect<
       worker = config.createWorker();
       worker.onmessage = (e: MessageEvent<TResponse>) => {
         pending = false;
+        // A still picture is not drawn while it waits, so the wait does not make this result old, however long a slow device took.
+        if (sentGeneration === generation) lastCall = performance.now();
         if (latestDirtyRef) latestDirtyRef.current = true;
         if (sentGeneration !== generation) return;
         const { buffer, displayWidth, displayHeight } = e.data;

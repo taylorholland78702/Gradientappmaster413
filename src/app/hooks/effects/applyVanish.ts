@@ -1,3 +1,4 @@
+import { pictureNow } from '../../utils/pictureClock';
 import { getScratchCanvas } from '../../utils/scratchCanvas';
 import type { EffectCtx } from '../canvasDrawTypes';
 
@@ -17,7 +18,7 @@ export function applyVanish(P: EffectCtx): void {
   if (!sCtx) return;
   sCtx.clearRect(0, 0, sw * 3, sh);
   for (let i = 0; i < 3; i++) sCtx.drawImage(canvas, i * sw, 0);
-  const time = performance.now() / 1000;
+  const time = pictureNow() / 1000;
   const below = H - horizon, step = 2;
   ctx.save();
   ctx.fillStyle = '#000';

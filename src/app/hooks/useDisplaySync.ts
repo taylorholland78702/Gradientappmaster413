@@ -1,3 +1,4 @@
+import { pauseReceive, pauseSend } from '../utils/pictureClock';
 import { appAddress, IS_PLUGIN } from '../utils/pluginHost';
 import { useCallback, useEffect } from 'react';
 import { eqReceive, eqSend } from '../utils/eqReact';
@@ -118,6 +119,7 @@ export function useDisplaySync({
       av.audioTrebleLevel = v.audioTrebleLevel ?? 0;
       av.audioEnergy = v.audioEnergy ?? 0;
       if (v.eqLevels) eqReceive(v.eqLevels);
+      if (v.pause) pauseReceive(v.pause);
       // Write the live, already-eased color straight into the ref the draw
       // loop actually reads (see gradientColorsRef above) — not through
       // setGradientColors/applySnapshot, which only update React state and
@@ -176,6 +178,7 @@ export function useDisplaySync({
         blendLive: { ...blendLive },
         songLive: { ...songLive },
         eqLevels: eqSend(),
+        pause: pauseSend(),
         // Reaction-Diffusion's whole Gray-Scott field (not just a scalar
         // clock) — without this, Display seeds its own grid with
         // Math.random() on mount and runs an entirely independent

@@ -1,3 +1,4 @@
+import { pictureNow } from '../../utils/pictureClock';
 import { getScratchCanvas } from '../../utils/scratchCanvas';
 import type { EffectCtx } from '../canvasDrawTypes';
 
@@ -20,7 +21,7 @@ export function applyShatter(P: EffectCtx): void {
   const scatter = Math.max(0, Math.min(1, P.shatterScatter ?? 0.6));
   const pace = Math.max(2, Math.min(20, P.shatterPace ?? 6));
   const shards = P.shatterMode === 'shards';
-  const now = performance.now();
+  const now = pictureNow();
   const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
   last = now;
   clock += dt;

@@ -1,3 +1,4 @@
+import { isPicturePaused } from '../utils/pictureClock';
 import { useEffect } from 'react';
 import { eqHear, eqSilence } from '../utils/eqReact';
 import { audioSpectrum, bandEdges, summarizeSpectrum, summarizeWave, SPEC_BANDS } from '../utils/audioSpectrum';
@@ -21,6 +22,7 @@ export function useAudioSpectrum({ analyserRef, isAudioEnabled, analyserVersion 
     let raf = 0, last = performance.now();
     const tick = () => {
       raf = requestAnimationFrame(tick);
+      if (isPicturePaused()) { last = performance.now(); return; }
       const now = performance.now(); const dt = now - last; last = now;
       analyser.getByteFrequencyData(freq);
       analyser.getByteTimeDomainData(time);

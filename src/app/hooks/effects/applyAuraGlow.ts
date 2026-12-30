@@ -1,3 +1,4 @@
+import { isPicturePaused } from '../../utils/pictureClock';
 import type { EffectCtx } from '../canvasDrawTypes';
 // Module-level clock — a plain time accumulator rather than a dedicated
 // ref threaded through useMiscState/animValuesRef/useSnapshot, since this
@@ -206,7 +207,7 @@ export function applyAuraGlow(P: EffectCtx): void {
   if (canvas.width === 0 || canvas.height === 0) return;
 
   const agAudioActive = isFirstEffect && isAudioReactive;
-  agTime += 0.006 * auraGlowSpeed * (agAudioActive ? 1 + audioTrebleLevel * 0.5 : 1);
+  if (!isPicturePaused()) agTime += 0.006 * auraGlowSpeed * (agAudioActive ? 1 + audioTrebleLevel * 0.5 : 1);
 
   const count = Math.max(1, Math.round(auraGlowCount));
   const colorCount = gradientColors?.length || 1;
