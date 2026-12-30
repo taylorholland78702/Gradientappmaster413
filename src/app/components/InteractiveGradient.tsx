@@ -1382,7 +1382,7 @@ export function InteractiveGradient() {
     effectSpeeds, setEffectSpeed,
     gridEffectSpeed, setGridEffectSpeed, liquidSpeed, setLiquidSpeed, halftoneMoveSpeed, setHalftoneMoveSpeed,
     // Color
-    isAutoColor, setIsAutoColor, saveCurrentState, setTargetColors, gradientColors, applyGradientLook, applyPalette, keepFamily, setKeepFamily, structuralSeed, setStructuralSeed,
+    isAutoColor, setIsAutoColor, saveCurrentState, targetColors, setTargetColors, gradientColors, applyGradientLook, applyPalette, keepFamily, setKeepFamily, structuralSeed, setStructuralSeed,
     submittedAIPrompt, setSubmittedAIPrompt, setBaseAIColors, setGradientColors, setColorsInstant, aiPrompt, setAIPrompt,
     isKeywordHelpOpen, setIsKeywordHelpOpen, handleAIPromptSubmit, setIsAIColorPickerOpen,
     // Gradients

@@ -17,7 +17,7 @@ import { MakeLook } from './MakeLook';
 import { PictureTile, pictureStyle } from './PicturePicker';
 import { PresetPicture } from './PresetPicture';
 import type { ShuffleOne } from './ShuffleOneButton';
-import { dialMemory, SimpleSliders, valuesOf, writeSetting, type LookSettings } from './SimpleSliders';
+import { moveDial, SimpleSliders, type LookSettings } from './SimpleSliders';
 
 export interface LookHomeProps extends LookSummary, LookSettings, GradientSetters {
   gradientType: GradientType; activeEffects: EffectType[];
@@ -73,15 +73,12 @@ export function LookHome({ look: p, shuffleOne, isMobile, onOpenRow, onOpenAll, 
   };
 
   // The nudges wait until the form and finishes they are for are on: each slider moves what is on by then.
-  const [nudges, setNudges] = useState<Partial<Record<DialId, number>> | null>(null);
+  const [nudges, setNudges] = useState<Asked['dials'] | null>(null);
   useEffect(() => {
     if (!nudges) return;
     setNudges(null);
     const controls = dialControls(gradientType, activeEffects, p);
-    for (const [id, at] of Object.entries(nudges) as [DialId, number][]) {
-      const values = dialMemory.move(id, at, controls[id], valuesOf(p, controls[id]));
-      for (const key in values) writeSetting(p, key, values[key]);
-    }
+    for (const [id, at] of Object.entries(nudges) as [DialId, number][]) moveDial(p, id, at, controls[id]);
   }, [nudges]);
   const doIt = (a: Asked) => {
     p.saveCurrentState();

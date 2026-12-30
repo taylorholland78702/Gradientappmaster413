@@ -3,15 +3,16 @@ import { CaretRight } from '@phosphor-icons/react';
 import type { ColorRGB, EffectType, GradientType } from '../constants/gradientEffects';
 import { EFFECT_SPEED_KEYS, type EffectSpeedKey, type EffectSpeeds } from '../constants/effectSpeeds';
 import type { TabId } from '../constants/lookRows';
-import { rotateHue } from '../hooks/useCanvasDraw';
 import { MOTION_LEVELS, motionSettings, setMotionSettings, type MotionLevel } from '../utils/audioMotion';
+import { createColorMemory } from '../utils/colorDials';
 import { createDialMemory, DIALS, dialControls, MIDDLE, moved, type DialControl, type DialId, type DialModes } from '../utils/dials';
 import { ChoiceChips, choice } from './choice';
 import { ModCategoryCtx } from './LearnContext';
 import { SliderRow } from './SliderRow';
 
 export interface LookSettings extends DialModes {
-  gradientType: GradientType; activeEffects: EffectType[]; gradientColors: ColorRGB[];
+  gradientType: GradientType; activeEffects: EffectType[]; /** Where the colors are heading: they fade there after undo or a new palette. */
+  targetColors: ColorRGB[];
   setColorsInstant: (c: ColorRGB[]) => void; saveCurrentState: () => void;
   effectSpeeds: EffectSpeeds; setEffectSpeed: (k: EffectSpeedKey, v: number) => void;
 }
@@ -28,9 +29,23 @@ export const valuesOf = (p: LookSettings, controls: DialControl[]): Record<strin
 
 // They outlast the panel, so closing Look and coming back finds them where they were left.
 export const dialMemory = createDialMemory();
-let colorTurn: { at: number; start: ColorRGB[]; put: ColorRGB[] } | null = null;
-const isSame = (a: ColorRGB[], b: ColorRGB[]) => a.length === b.length && a.every((c, i) => Math.abs(c.r - b[i].r) + Math.abs(c.g - b[i].g) + Math.abs(c.b - b[i].b) < 24);
-const degrees = (at: number) => (at - MIDDLE) * 3.6;
+const colorMemory = createColorMemory();
+
+/** Where Range is: it moves the colors, and Contrast on the gradients that have one, and both must still be where it put them. */
+function rangeAt(p: LookSettings, controls: DialControl[], isHeld = false): number {
+  const own = moved(controls), at = colorMemory.at('range', p.targetColors, isHeld);
+  return !own.length || dialMemory.at('range', valuesOf(p, own)) === at ? at : MIDDLE;
+}
+/** Moves one of the simple sliders that change the look. */
+export function moveDial(p: LookSettings, id: DialId, at: number, controls: DialControl[], isHeld = false): void {
+  if (id === 'color' || id === 'range') {
+    if (id === 'range' && !isHeld && rangeAt(p, controls) === MIDDLE) { colorMemory.settle('range', p.targetColors); dialMemory.settle('range'); }
+    p.setColorsInstant(colorMemory.move(id, at, p.targetColors, isHeld));
+  }
+  if (id === 'color') return;
+  const values = dialMemory.move(id, at, controls, valuesOf(p, moved(controls)));
+  for (const key in values) writeSetting(p, key, values[key]);
+}
 
 const PAGE: Record<DialId, { tab: TabId; label: string }> = {
   scale: { tab: 'gradients', label: 'All of this gradient’s controls' }, detail: { tab: 'gradients', label: 'All of this gradient’s controls' },
@@ -56,21 +71,9 @@ export function SimpleSliders({ settings: p, onOpen }: { settings: LookSettings;
   };
 
   const move = (id: DialId, at: number) => {
+    const wasHeld = isHeld.current;
     hold();
-    const values = dialMemory.move(id, at, controls[id], valuesOf(p, moved(controls[id])));
-    for (const key in values) writeSetting(p, key, values[key]);
-  };
-  // Colors can also change by themselves, on the beat. While the slider is held it then turns whatever they have become; once let go it is
-  // back in the middle, which is always the look as it is.
-  const isTurned = !!colorTurn && (isHeld.current || isSame(colorTurn.put, p.gradientColors));
-  const turn = (at: number) => {
-    const isFirst = !isHeld.current;
-    hold();
-    if (!colorTurn || (isFirst && !isSame(colorTurn.put, p.gradientColors))) colorTurn = { at: MIDDLE, start: p.gradientColors, put: p.gradientColors };
-    else if (!isSame(colorTurn.put, p.gradientColors)) colorTurn.start = rotateHue(p.gradientColors, -degrees(colorTurn.at));
-    colorTurn.at = at;
-    colorTurn.put = rotateHue(colorTurn.start, degrees(at));
-    p.setColorsInstant(colorTurn.put);
+    moveDial(p, id, at, controls[id], wasHeld);
   };
   const setMusic = (l: MotionLevel) => { setLevel(l); setMotionSettings({ level: l }); };
 
@@ -83,19 +86,21 @@ export function SimpleSliders({ settings: p, onOpen }: { settings: LookSettings;
             <CaretRight aria-hidden="true" weight="bold" className={`w-2.5 h-2.5 shrink-0 text-wav-text-2 transition-transform ${isOpen ? 'rotate-90' : ''}`} />{label}
           </button>
         );
+        const page = PAGE[id === 'range' && !own.length ? 'color' : id];
         const empty = id === 'finish' ? (controls.finish.length ? 'Open it for its controls' : activeEffects.length ? 'Nothing here to change' : 'Pick a finish first') : own.length ? 'Open it for its controls' : 'Nothing here to change';
         const levels = MOTION_LEVELS.map(l => l.id);
         return (
           <div key={id} data-dial={id} className={isOpen ? 'border-b border-wav-line pb-2.5' : ''}>
             <div className="min-h-7 flex items-center [&>*]:flex-1 [&>*]:min-w-0">
               {id === 'music' ? <SliderRow label={name} name={label} rest={levels.indexOf('strong')} value={levels.indexOf(level)} onChange={v => setMusic(levels[v])} min={0} max={levels.length - 1} step={1} />
-                : id === 'color' ? <SliderRow label={name} name={label} rest={MIDDLE} value={isTurned ? colorTurn!.at : MIDDLE} onChange={turn} min={0} max={100} step={1} />
-                : turned.length ? <SliderRow label={name} name={label} rest={MIDDLE} value={dialMemory.at(id, valuesOf(p, turned))} onChange={v => move(id, v)} min={0} max={100} step={1} />
+                : id === 'color' ? <SliderRow label={name} name={label} rest={MIDDLE} value={colorMemory.at('color', p.targetColors, isHeld.current)} onChange={v => move('color', v)} min={0} max={100} step={1} />
+                : turned.length || id === 'range' ? <SliderRow label={name} name={label} rest={MIDDLE} value={id === 'range' ? rangeAt(p, controls.range, isHeld.current) : dialMemory.at(id, valuesOf(p, turned))} onChange={v => move(id, v)} min={0} max={100} step={1} />
                 : <div className="grid items-center gap-1" style={{ gridTemplateColumns: '4.75rem minmax(0,1fr)' }}>{name}<span className="text-[10px] text-wav-text-3">{empty}</span></div>}
             </div>
             {isOpen && (
               <div className="flex flex-col gap-2 pl-3.5 pt-1">
                 {id === 'music' && <ChoiceChips ariaLabel="How much it moves" options={MOTION_LEVELS.map(l => ({ id: l.id, label: l.label }))} value={level} onChange={setMusic} />}
+                {id === 'range' && <p className="text-[10px] text-wav-text-2">Draws this look’s colors together or apart{turned.length ? ', and moves:' : ''}</p>}
                 {own.map((c, i) => (
                   <ModCategoryCtx.Provider key={c.key} value={c.category ? [c.category] : []}>
                     {i === turned.length && id !== 'color' && <p className="text-[10px] text-wav-text-2">{turned.length ? `Not moved by ${label}` : c.owner}</p>}
@@ -103,7 +108,7 @@ export function SimpleSliders({ settings: p, onOpen }: { settings: LookSettings;
                     <SliderRow label={`${c.label}:`} value={readSetting(p, c.key)} onChange={v => writeSetting(p, c.key, v)} min={c.min} max={c.max} step={c.step} />
                   </ModCategoryCtx.Provider>
                 ))}
-                <button type="button" onClick={() => onOpen(PAGE[id].tab)} className={choice(false, 'w-full')}>{PAGE[id].label}</button>
+                <button type="button" onClick={() => onOpen(page.tab)} className={choice(false, 'w-full')}>{page.label}</button>
               </div>
             )}
           </div>

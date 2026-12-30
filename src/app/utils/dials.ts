@@ -17,7 +17,7 @@ export const DIALS: { id: DialId; label: string; title: string }[] = [
   { id: 'motion', label: 'Motion', title: 'How fast everything moves' },
   { id: 'finish', label: 'Finish', title: 'How strong the effects are' },
   { id: 'color', label: 'Color', title: 'Turns every color around the wheel together' },
-  { id: 'range', label: 'Range', title: 'Softer and flatter, or more contrast' },
+  { id: 'range', label: 'Range', title: 'Colors closer together, or more contrast' },
   { id: 'music', label: 'Music', title: 'How much sound moves the picture' },
 ];
 
@@ -82,7 +82,9 @@ export function dialControls(gradient: string, effects: readonly string[], modes
       const isStill = isEffect ? FINISH_STILL.has(key) : place === 'still';
       const isReversed = isEffect ? FINISH_REVERSED.has(key) : !!place?.startsWith('-');
       const id = place && !isStill ? place.replace('-', '') as DialId : dialOf(spec.label, isEffect);
-      out[id].push({ key, ...spec, category, owner, ...(isStill ? { turn: 0 as const } : isReversed ? { turn: -1 as const } : {}), ...(isEffect && finishPart(key) ? { part: finishPart(key) } : {}) });
+      // Contrast crowds out the colors in the middle of the palette, and Range has the colors themselves to move as well.
+      const part = isEffect ? finishPart(key) : key === 'fieldContrast' ? 0.5 : undefined;
+      out[id].push({ key, ...spec, category, owner, ...(isStill ? { turn: 0 as const } : isReversed ? { turn: -1 as const } : {}), ...(part ? { part } : {}) });
     }
   };
   const name = GRADIENT_DISPLAY_NAMES[gradient as GradientType] ?? gradient;
@@ -143,5 +145,7 @@ export function createDialMemory() {
       }
       return out;
     },
+    /** Takes the look as it is for this slider's middle. */
+    settle(id: DialId): void { kept.delete(id); },
   };
 }
