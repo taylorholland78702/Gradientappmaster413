@@ -64,10 +64,12 @@ export const FORM_WORDS: [RegExp, GradientType][] = [
   [/\b(crystals?|gems?)\b/, 'crystalcluster'], [/\b(patterns?|grids?|tiles?|geometric)\b/, 'warpgrid'], [/\b(flowers?|dandelions?)\b/, 'dandelion'], [/\b(plants?|organic|grow(th|ing)?|coral)\b/, 'growth'],
   [/\b(stars?|starry|space|galaxy)\b/, 'starfield'], [/\b(dust|particles)\b/, 'particles'],
 ];
-const FINISH_WORDS: [RegExp, string][] = [
-  [/\b(glow(ing)?|dreamy?|haz[ey]|bloom)\b/, 'glow'], [/\b(frost(ed|y)?|blur(ry|red)?|glass)\b/, 'glass'], [/\b(films?|grainy?|vintage|cinematic)\b/, 'film'], [/\b(tapes?|vhs|tv|retro|80s)\b/, 'tape'],
-  [/\b(glitch(y|ed)?|broken|corrupted)\b/, 'glitch'], [/\b(dots|dotted|print(ed)?|comic)\b/, 'dots'], [/\b(pixels?|pixelated|blocky|8-?bit)\b/, 'blocks'], [/\b(paint(ed|ing|erly)?|brush)\b/, 'paint'],
-  [/\b(mirror(ed)?|kaleidoscop(e|ic)|symmetr(y|ical))\b/, 'mirror'], [/\b(echo|infinite|psychedelic|trippy)\b/, 'echo'], [/\b(bent|warp(ed)?|wobbly)\b/, 'bend'], [/\b(cut|collage|shatter(ed)?|torn)\b/, 'cut'],
+/** The same for effects. Only the first word of each finish counts, so "film grain" is one effect and not two. */
+const FINISH_WORDS: [RegExp, EffectType][] = [
+  [/\bneon (edges?|lines?|outlines?)\b/, 'neon-edges'], [/\b(glow(ing)?|dreamy?|haz[ey]|bloom)\b/, 'bloom'], [/\b(frost(ed|y)?|glass)\b/, 'frostglass'], [/\bblur(ry|red)?\b/, 'blur'], [/\b(films?|vintage|cinematic)\b/, 'film'], [/\bgrainy?\b/, 'grain'], [/\bvignette\b/, 'vignette'],
+  [/\b(tapes?|vhs|retro|80s)\b/, 'vhs'], [/\b(crt|tv|scan ?lines?)\b/, 'crt'], [/\b(glitch(y|ed)?|broken|corrupted)\b/, 'glitch'], [/\b(rgb|chromatic|aberration)\b/, 'chromatic'], [/\b(halftone|print(ed)?|comic)\b/, 'halftone'], [/\b(dots|dotted)\b/, 'beads'],
+  [/\b(pixels?|pixelated|blocky|8-?bit)\b/, 'pixelate'], [/\b(paint(ed|ing|erly)?|brush)\b/, 'oil-paint'], [/\bkaleidoscop(e|ic)\b/, 'kaleidoscope'], [/\b(mirror(ed)?|symmetr(y|ical))\b/, 'mirror'],
+  [/\b(echo|infinite|psychedelic|trippy)\b/, 'droste'], [/\b(bent|warp(ed)?|wobbly)\b/, 'liquid'], [/\bcollage\b/, 'dada'], [/\b(cut|shatter(ed)?|torn)\b/, 'shatter'],
 ];
 const COLOR_WORDS: [RegExp, string][] = [
   [/\b(warm(er)?|sunset|fire|fiery|gold(en)?|autumn|orange|red)\b/, 'Warm'], [/\b(cool(er)?|cold(er)?|oceans?|icy?e?|blue|night)\b/, 'Cool'], [/\b(green|forest|moss|nature|natural)\b/, 'Nature'], [/\b(neon|candy|electric|pink)\b/, 'Neon'],
@@ -87,7 +89,7 @@ export function understand(text: string, seed = 0): Asked | null {
   const words = t.replace(/\b(no|without) \w+/g, ' ');
   const f = FORM_WORDS.find(([re]) => re.test(words));
   if (f) { out.form = f[1]; out.says.push(nameOf(f[1])); }
-  for (const [re, id] of FINISH_WORDS) if (re.test(words)) { const x = FINISHES.find(y => y.id === id)!; out.finishes.push(x.front!); out.says.push(x.label); }
+  for (const [re, id] of FINISH_WORDS) if (re.test(words) && !out.finishes.some(f => finishOf(f) === finishOf(id))) { out.finishes.push(id); out.says.push(EFFECT_LABELS[id]); }
   for (const [re, id, at, says] of DIAL_WORDS) if (re.test(words) && out.dials[id] === undefined) { out.dials[id] = at; out.says.push(says); }
   const c = COLOR_WORDS.find(([re]) => re.test(words)), g = c && PALETTE_GROUPS.find(x => x.group === c[1]);
   if (g) { const p = g.palettes[seed % g.palettes.length]; out.colors = p.colors; out.says.push(`${g.group === 'Mono & Earth' ? 'one-color' : g.group === 'Dark & Moody' ? 'dark' : g.group.toLowerCase()} colors`); }

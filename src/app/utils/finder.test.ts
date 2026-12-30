@@ -30,6 +30,7 @@ describe('Say it', () => {
   });
   it('goes to the gradient a word shows best, not only the front of a form', () => {
     for (const [said, id] of [['stars', 'starfield'], ['ink', 'inkplume'], ['flowers', 'dandelion'], ['bokeh', 'bokeh'], ['corridor', 'corridor']]) expect(understand(said)!.form, said).toBe(id);
+    for (const [said, id] of [['blurry', 'blur'], ['grainy', 'grain'], ['film grain', 'film'], ['crt', 'crt'], ['mirrored', 'mirror'], ['halftone', 'halftone']]) expect(understand(said)!.finishes, said).toEqual([id]);
   });
   it('leaves out what it is told to', () => {
     expect(understand('tunnel without glitch')!.finishes).toEqual([]);

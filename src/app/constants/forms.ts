@@ -20,18 +20,18 @@ export const FORMS: { id: string; label: string; front: GradientType; items: Gra
 
 /** The same for effects. Color and Layers have no picture on the front: their effects are also in the Color and Layers pages. */
 export const FINISHES: { id: string; label: string; front?: EffectType; items: EffectType[] }[] = [
-  { id: 'glow', label: 'Glow', front: 'bloom', items: ['aura-glow', 'bloom', 'heat-halo', 'neon-edges', 'point-bloom', 'vignette'] },
-  { id: 'glass', label: 'Glass', front: 'frostglass', items: ['blur', 'focushunt', 'frostglass', 'smear', 'glass-lens', 'thin-film'] },
-  { id: 'film', label: 'Film', front: 'film', items: ['film', 'grain', 'chromatic', 'chromatic-trails'] },
-  { id: 'tape', label: 'Tape', front: 'vhs', items: ['crt', 'vhs', 'signalloss', 'screenshot'] },
-  { id: 'glitch', label: 'Glitch', front: 'glitch', items: ['glitch', 'datamosh', 'pixelsort', 'pedal'] },
-  { id: 'dots', label: 'Dots', front: 'beads', items: ['halftone', 'beads', 'stipple', 'dither', 'engrave', 'grid-effect'] },
-  { id: 'blocks', label: 'Blocks', front: 'pixelate', items: ['pixelate', 'quad-mosaic', 'triangulate', 'ascii', 'emoji', 'row-slide'] },
+  { id: 'glow', label: 'Glow', front: 'bloom', items: ['bloom', 'aura-glow', 'heat-halo', 'neon-edges', 'thin-film', 'pedal'] },
+  { id: 'blur', label: 'Blur', front: 'frostglass', items: ['blur', 'frostglass', 'focushunt', 'smear'] },
+  { id: 'film', label: 'Film', front: 'film', items: ['film', 'grain', 'vignette'] },
+  { id: 'screen', label: 'Screen', front: 'vhs', items: ['vhs', 'crt', 'screenshot'] },
+  { id: 'glitch', label: 'Glitch', front: 'glitch', items: ['glitch', 'datamosh', 'pixelsort', 'signalloss', 'chromatic', 'chromatic-trails'] },
+  { id: 'dots', label: 'Dots', front: 'beads', items: ['halftone', 'beads', 'point-bloom', 'stipple', 'dither', 'engrave'] },
+  { id: 'blocks', label: 'Blocks', front: 'pixelate', items: ['pixelate', 'quad-mosaic', 'triangulate', 'grid-effect', 'ascii', 'emoji'] },
   { id: 'paint', label: 'Paint', front: 'oil-paint', items: ['oil-paint', 'impasto', 'gesso'] },
-  { id: 'mirror', label: 'Mirror', front: 'kaleidoscope', items: ['kaleidoscope', 'mirror', 'polar-warp', 'tile-wall', 'slit-scan', 'slats'] },
+  { id: 'mirror', label: 'Mirror', front: 'kaleidoscope', items: ['kaleidoscope', 'mirror', 'polar-warp', 'tile-wall'] },
   { id: 'echo', label: 'Echo', front: 'droste', items: ['droste', 'nested-frames', 'feedback', 'vanish'] },
-  { id: 'bend', label: 'Bend', front: 'liquid', items: ['liquid', 'wave', 'checker-warp', 'floor'] },
-  { id: 'cut', label: 'Cut', front: 'shatter', items: ['dada', 'shatter', 'tile-puzzle', 'layersplit'] },
+  { id: 'bend', label: 'Bend', front: 'liquid', items: ['liquid', 'wave', 'glass-lens', 'slit-scan', 'checker-warp', 'floor'] },
+  { id: 'cut', label: 'Cut', front: 'shatter', items: ['shatter', 'dada', 'tile-puzzle', 'layersplit', 'slats', 'row-slide'] },
   { id: 'color', label: 'Color', items: ['duotone', 'invert', 'posterize', 'shift'] },
   { id: 'layers', label: 'Layers', items: ['backdrop', 'photo'] },
 ];
