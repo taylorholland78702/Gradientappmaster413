@@ -1,9 +1,11 @@
+import type { FeaturePlace } from '../constants/features';
+import type { TabId } from '../constants/lookRows';
 import { loadModelFile } from './ModelRows';
 import { isModelName } from '../utils/meshFile';
 import { MODEL_GRADIENTS } from '../utils/layers';
 import { ShowControls } from './ShowControls';
 import { IS_PLUGIN } from '../utils/pluginHost';
-import { openOnVideo } from './ExportPopout';
+import { openOnVideo, openSaveOn } from './ExportPopout';
 import type { BlendPanelProps } from './BlendPanel';
 import type { RecentLook } from '../utils/recentLooks';
 import type { HandoffLook } from '../utils/handoff';
@@ -33,7 +35,7 @@ import type { ExportAspect, ExportSize } from '../constants/exportOptions';
 // The app's markup: the full-bleed canvas, the dock (control rail and drawer), hidden file inputs, hint, popouts and About. All state and handlers come in as props. Moved out of InteractiveGradient unchanged.
 export interface GradientAppViewParams {
   aboutDialogRef: MutableRefObject<HTMLDivElement>;
-  activeTab: "effects" | "layers" | "color" | "gradients" | "audio" | "presets";
+  activeTab: TabId;
   audioFile: string;
   audioPanelActions: ComponentProps<typeof ControlDrawer>['audioActions'];
   audioPanelState: ComponentProps<typeof ControlDrawer>['audioState'];
@@ -150,6 +152,18 @@ export function GradientAppView(p: GradientAppViewParams) {
   // Titles are placed on the whole picture, so Layers shows all of it.
   useFitBesidePanel(activeTab === 'layers' && isControlsVisible, isMobile, shakeWrapperRef, containerRef);
 
+  // The places Find and "Every feature" can go to that aren't in the panel.
+  const leave = (place: FeaturePlace) => {
+    const r = controlRailProps;
+    if (place === 'saveImage' || place === 'saveVideo' || place === 'saveShare') { openSaveOn(place === 'saveImage' ? 'image' : place === 'saveVideo' ? 'video' : 'share'); r.openExportPopover(); }
+    else if (place === 'auto') r.openAutoShufflePopover();
+    else if (place === 'about') r.onWordmarkClick?.();
+    else if (place === 'fullSize') r.toggleBrowse?.();
+    else if (place === 'timeline') r.toggleTimeline?.();
+    else if (place === 'fullscreen') r.toggleFullscreenMode();
+    else if (place === 'shuffle') r.handleWavClick();
+  };
+
   const dock = (
     <div
       data-role="dock"
@@ -166,6 +180,7 @@ export function GradientAppView(p: GradientAppViewParams) {
         sheet={sheet}
         onClose={() => controlRailProps.setActiveTab(null)}
         onOpenRow={controlRailProps.setActiveTab}
+        onLeave={leave}
         shuffleOne={p.shuffleOne}
         tabProps={{
           ...controlDrawerTabProps, openFullSize: controlRailProps.toggleBrowse,
@@ -363,6 +378,7 @@ export function GradientAppView(p: GradientAppViewParams) {
       {isAboutOpen && (
         <AboutPanel
           isMobile={isMobile} railRect={railRect} dialogRef={aboutDialogRef} onClose={() => setIsAboutOpen(false)}
+          onOpenFeatures={() => { setIsAboutOpen(false); controlRailProps.setActiveTab('features'); }}
           reduceFlash={reduceFlash} setReduceFlash={setReduceFlash}
           shakeEnabled={shakeEnabled} tiltEnabled={tiltEnabled} toggleMotion={toggleMotion} motionDenied={motionDenied}
         />

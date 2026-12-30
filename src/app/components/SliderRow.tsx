@@ -14,8 +14,10 @@ import { percentRange, toPercent, fromPercent } from '../utils/sliderScale';
 // tracks start at the same x and end at the same x whichever tab the row is in.
 // A slider that moves in fractions shows 0-100 (see utils/sliderScale.ts); the value it reads and writes keeps its real units.
 // Sizes: label 4.75rem (a long label wraps to two lines), value 3rem. Mobile sizing comes from .wav-mobile rules in index.css.
-export function SliderRow({ label, title, param: paramProp, value, onChange, onNumberChange, min, max, step, convert, rest: restProp, children }: {
+export function SliderRow({ label, name: nameProp, title, param: paramProp, value, onChange, onNumberChange, min, max, step, convert, rest: restProp, children }: {
   label: ReactNode;
+  /** What it is called, when the label is more than words. */
+  name?: string;
   title?: string;
   // The audio setting this slider drives, when its label cannot say so (the styled gradients' two shape sliders).
   param?: string;
@@ -42,7 +44,7 @@ export function SliderRow({ label, title, param: paramProp, value, onChange, onN
   const categories = useContext(ModCategoryCtx);
   const param = learn ? (paramProp ?? resolveParam(label, categories)) : null;
   const bound = param && learn ? learn.bindings.filter(b => b.param === param) : [];
-  const name = typeof label === 'string' ? label.replace(/:$/, '') : 'This control';
+  const said = nameProp ?? (typeof label === 'string' ? label.replace(/:$/, '') : undefined), name = said ?? 'This control';
   // Recording a move: hold the slider, move it, let go. A slider that repeats a move stops when it is moved by hand.
   const recording = !!learn?.recording;
   const playing = bound.find(b => isMoveBand(b.band));
@@ -122,7 +124,7 @@ export function SliderRow({ label, title, param: paramProp, value, onChange, onN
           ref={move.range}
           type="range" min={bounds.min} max={bounds.max} step={bounds.step} value={showing}
           onChange={(e) => change(fromShown(Number(e.target.value)), onChange)}
-          aria-label={typeof label === 'string' ? label.replace(/:$/, '') : undefined}
+          aria-label={said}
           className="w-full min-w-0"
         />
         {follows && <span className="wav-live-track"><span ref={dot} style={{ background: bindingColor(bound[0].band), opacity: 0 }} /></span>}
@@ -131,7 +133,7 @@ export function SliderRow({ label, title, param: paramProp, value, onChange, onN
         ref={move.number}
         type="number" min={bounds.min} max={bounds.max} step={bounds.step} value={showing}
         title={pct ? `Actual value ${Number(value.toFixed(4))}` : undefined}
-        aria-label={typeof label === 'string' ? `${label.replace(/:$/, '')} value` : undefined}
+        aria-label={said ? `${said} value` : undefined}
         onChange={(e) => change(fromShown(Number(e.target.value)), onNumberChange ?? onChange)}
         className={`wav-slider-value text-[10px] w-full min-w-0 text-right tabular-nums px-1 ${moved ? 'text-white' : 'text-wav-text-2'}`}
       />

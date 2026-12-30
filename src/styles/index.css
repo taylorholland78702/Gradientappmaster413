@@ -579,3 +579,17 @@ input[type="number"] {
 .wav-scene-star { width: 36px; height: 36px; opacity: 0; filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 1px #000); transition: opacity 120ms; }
 .wav-scene:hover .wav-scene-star, .wav-scene-star:focus-visible, .wav-scene-star.is-on { opacity: 1; }
 @media (hover: none) { .wav-scene-star { width: 44px; height: 44px; opacity: 1; } }
+
+/* What Find or "Every feature" has just taken you to (see utils/pointTo.ts). */
+.wav-point { outline: 2px solid #fff; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .wav-point { animation: wav-point 1.8s ease-out both; }
+  @keyframes wav-point { 0%, 70% { outline-color: #fff; } 100% { outline-color: transparent; } }
+}
+/* The one line at the top of Look. */
+.wav-find::placeholder { color: var(--color-wav-text-2); opacity: 1; }
+.wav-find::-webkit-search-cancel-button { display: none; }
+/* Look's recipe rows have room for a thumb on a phone. */
+.wav-mobile .wav-look-row { height: 54px; }
+.wav-mobile .wav-look-side { width: 44px; }
+.wav-mobile .text-\[11px\] { font-size: 13px; }

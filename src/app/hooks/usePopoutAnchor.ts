@@ -1,9 +1,9 @@
+import type { TabId } from '../constants/lookRows';
 import { useEffect, useRef, useState, type MutableRefObject, type SetStateAction } from 'react';
 
 /** 'more' and 'gestures' are the phone's: the wāv mark opens 'more', which has what isn't on the bottom bar. */
 export type PopoverMode = 'autoShuffle' | 'export' | 'more' | 'gestures';
 
-type TabId = 'gradients' | 'effects' | 'layers' | 'audio' | 'color' | 'presets';
 
 // Where the rail's popouts (Auto Shuffle, Save & share) and the About panel open, and when they close. Moved out of InteractiveGradient unchanged.
 export interface UsePopoutAnchorParams {

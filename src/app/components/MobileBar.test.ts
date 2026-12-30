@@ -22,7 +22,7 @@ describe('MobileBar', () => {
     expect(pressed(html)).toEqual([]);
   });
   it('highlights the open place, and Look for each of its parts', () => {
-    for (const activeTab of ['gradients', 'color', 'effects', 'layers'] as const) expect(pressed(bar({ activeTab }))).toEqual(['Look tab']);
+    for (const activeTab of ['look', 'gradients', 'color', 'effects', 'layers'] as const) expect(pressed(bar({ activeTab }))).toEqual(['Look tab']);
     expect(pressed(bar({ activeTab: 'presets' }))).toEqual(['Presets tab']);
     expect(pressed(bar({ openPopout: 'export' }))).toEqual(['Save or record']);
     expect(pressed(bar({ openPopout: 'more' }))).toEqual([]);

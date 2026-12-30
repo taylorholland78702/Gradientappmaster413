@@ -1,3 +1,4 @@
+import { arrived, wantsAudioMore } from '../utils/openOn';
 import { IS_PLUGIN } from '../utils/pluginHost';
 import React, { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { CaretDown, Equalizer, Plus, X } from '@phosphor-icons/react';
@@ -176,7 +177,8 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
 
   // The finer controls stay folded away until they are wanted.
   const isMetering = useMetersOn();
-  const [showMore, setShowMore] = useState(false);
+  const [showMore, setShowMore] = useState(wantsAudioMore);
+  useEffect(arrived, []);
 
   const {
     setSelectedAudioDeviceId, setMicError,
@@ -289,6 +291,7 @@ const AudioPanelInner: React.FC<AudioPanelProps> = ({ state, actions }) => {
     </div>
   );
 };
+
 
 export const AudioPanel = React.memo(AudioPanelInner);
 

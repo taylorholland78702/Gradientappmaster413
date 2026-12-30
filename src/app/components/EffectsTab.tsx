@@ -14,7 +14,7 @@ import { PicturePicker } from './PicturePicker';
 import { PictureGrid } from './PictureGrid';
 import { EFFECT_SHEET } from '../constants/pictureSheets';
 import { afterEffectPress, isOverBudget } from '../utils/pickScene';
-import { EFFECT_GROUPS } from '../constants/effectGroups';
+import { FINISHES } from '../constants/forms';
 import { AngleDial } from './AngleDial';
 import type { EffectSpeedKey, EffectSpeeds } from '../constants/effectSpeeds';
 import { decayToPosition, positionToDecay } from '../utils/trailScale';
@@ -457,7 +457,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
     <button type="button" onClick={toggleMulti} aria-pressed={isMultiFxMode} title="Stack more than one effect" className={`h-11 px-3 text-[12px] font-semibold ${isMultiFxMode ? 'wav-on' : 'text-white'}`}>Multi</button>
   );
   const pictures = {
-    groups: EFFECT_GROUPS, sheet: EFFECT_SHEET, labelOf: (id: string) => EFFECT_LABELS[id as EffectType], active: activeEffects, onPick: (id: string) => pickEffect(id as EffectType),
+    groups: FINISHES, sheet: EFFECT_SHEET, labelOf: (id: string) => EFFECT_LABELS[id as EffectType], active: activeEffects, onPick: (id: string) => pickEffect(id as EffectType),
     blockedReason: (id: string) => (wouldExceedBudget(id as EffectType) ? 'Effect stack is at its performance budget: remove one to add another' : undefined),
     badgeOf: (id: string) => (isMultiFxMode && activeEffects.includes(id as EffectType) ? { text: `${activeEffects.indexOf(id as EffectType) + 1}`, title: 'Place in the stack' } : undefined),
     iconOf: (id: string) => (id === 'caption' ? <TextT className="w-6 h-6" /> : id === 'photo' ? <Image className="w-6 h-6" /> : null),
@@ -467,7 +467,7 @@ const EffectsTabInner: React.FC<EffectsTabProps> = (props) => {
     <>
         {isMobile && (<>
           <PicturePicker
-            groupsLabel="Effect groups" isFull={isPickerFull} onAdjust={isSettingsHidden ? onAdjust : undefined} footer={multiButton} {...pictures}
+            groupsLabel="Finishes" isFull={isPickerFull} onAdjust={isSettingsHidden ? onAdjust : undefined} footer={multiButton} {...pictures}
           />
           {!isSettingsHidden && settingsSlot && activeEffects.length === 0 && createPortal(<div className="flex items-center justify-between gap-2 pl-3 pr-2 py-1 text-[12px] text-wav-text-2"><p>No effect is on. Tap a picture to add one.</p>{multiButton}</div>, settingsSlot)}
         </>)}

@@ -1,3 +1,4 @@
+import { arrived, wantedPresets } from '../utils/openOn';
 import { appAddress } from '../utils/pluginHost';
 import React, { lazy, Suspense, useState, useMemo, useRef, useEffect } from 'react';
 import { FloppyDisk, PencilSimple, Minus, FolderSimple, FolderPlus, CaretDown, Plus, LinkSimple, Check, SignOut, MonitorPlay, Play, Stop, FilmStrip, Image as ImageIcon } from '@phosphor-icons/react';
@@ -126,7 +127,8 @@ const PresetsPanelInner: React.FC<PresetsPanelProps> = (props) => {
   const [email, setEmail] = useState('');
   const [isSignInOpen, setIsSignInOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const [view, setViewState] = useState<View>(() => (getLookBlend().from && getLookBlend().to ? 'combine' : lastView ?? (props.savedPresets.some(s => !s.builtin) ? 'saved' : 'looks')));
+  const [view, setViewState] = useState<View>(() => wantedPresets() ?? (getLookBlend().from && getLookBlend().to ? 'combine' : lastView ?? (props.savedPresets.some(s => !s.builtin) ? 'saved' : 'looks')));
+  useEffect(() => { if (wantedPresets()) lastView = wantedPresets(); arrived(); }, []);
   const setView = (v: View) => { lastView = v; setViewState(v); rootRef.current?.closest('[role="dialog"]')?.scrollTo({ top: 0 }); };
   const [password, setPassword] = useState('');
 

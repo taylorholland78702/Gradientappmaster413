@@ -20,6 +20,10 @@ export function pictureStyle({ url, columns, order }: PictureSheet, id: string):
   };
 }
 
+/** Pictures that are all on one sheet, or a way to say which sheet an item is on. */
+export type PictureSheets = PictureSheet | ((id: string) => PictureSheet);
+export const sheetOf = (sheets: PictureSheets, id: string): PictureSheet => (typeof sheets === 'function' ? sheets(id) : sheets);
+
 /** Three across on a phone held upright. */
 export const PICTURE_GRID: React.CSSProperties = { gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))' };
 
@@ -51,7 +55,7 @@ export interface PicturePickerProps {
   /** What the groups hold, for a screen reader: "Effect groups". */
   groupsLabel: string;
   groups: { id: string; label: string; items: string[] }[];
-  sheet: PictureSheet;
+  sheet: PictureSheets;
   labelOf: (id: string) => string;
   /** What is on, most recent last. */
   active: string[];
@@ -77,6 +81,7 @@ export function PicturePicker({ groupsLabel, groups, sheet, labelOf, active, isF
   const groupOf = (id: string) => groups.find(g => g.items.includes(id))?.id;
   const rootRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
+  const chipsRef = useRef<HTMLDivElement>(null);
   const last = active[active.length - 1];
   const [group, setGroup] = useState(() => groupOf(last) ?? groups[0].id);
   const groupRef = useRef(group);
@@ -118,6 +123,11 @@ export function PicturePicker({ groupsLabel, groups, sheet, labelOf, active, isF
     const on = strip.querySelector<HTMLElement>('[aria-pressed="true"]');
     strip.scrollLeft = on ? on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2 : 0;
   }, [group, isFull]);
+  // The names run off the side: keep the chosen one in sight.
+  useLayoutEffect(() => {
+    const chips = chipsRef.current, on = chips?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (chips && on) chips.scrollLeft = on.offsetLeft - (chips.clientWidth - on.offsetWidth) / 2;
+  }, [group]);
   // The group name follows the grid as it is scrolled. At the very end it is the last one, which may not reach the top.
   useEffect(() => {
     const el = panel();
@@ -135,7 +145,7 @@ export function PicturePicker({ groupsLabel, groups, sheet, labelOf, active, isF
 
   const tile = (id: string, className: string) => (
     <PictureTile
-      key={id} id={id} label={labelOf(id)} sheet={sheet} isOn={active.includes(id)} onPick={() => onPick(id)}
+      key={id} id={id} label={labelOf(id)} sheet={sheetOf(sheet, id)} isOn={active.includes(id)} onPick={() => onPick(id)}
       blocked={blockedReason?.(id)} badge={badgeOf?.(id)} icon={iconOf?.(id)} className={className}
     />
   );
@@ -143,7 +153,7 @@ export function PicturePicker({ groupsLabel, groups, sheet, labelOf, active, isF
 
   return (
     <div ref={rootRef} className="min-w-0">
-      <div role="group" aria-label={groupsLabel} className="sticky z-10 flex bg-wav-surface border-b border-wav-line-strong" style={{ top: SHEET_HEADER, height: CHIPS }}>
+      <div role="group" aria-label={groupsLabel} ref={chipsRef} className="sticky z-10 flex overflow-x-auto overscroll-x-contain bg-wav-surface border-b border-wav-line-strong" style={{ top: SHEET_HEADER, height: CHIPS }}>
         {back ? (<>
           <button type="button" onClick={back.onBack} className="flex items-center gap-1 pl-2 pr-3 text-[12px] font-semibold text-white"><CaretLeft weight="bold" className="w-4 h-4" />{back.label}</button>
           <span className="flex-1 self-center pr-3 text-right text-[12px] text-wav-text-2">{back.note}</span>
@@ -153,7 +163,7 @@ export function PicturePicker({ groupsLabel, groups, sheet, labelOf, active, isF
             type="button"
             aria-pressed={g.id === group}
             onClick={() => { setGroup(g.id); if (isFull) jumpTo(g.id); }}
-            className={`flex-auto px-1 text-[12px] font-semibold ${g.id === group ? 'wav-on' : 'text-white'}`}
+            className={`flex-auto shrink-0 px-2.5 text-[12px] font-semibold ${g.id === group ? 'wav-on' : 'text-white'}`}
           >{g.label}</button>
         ))}
       </div>

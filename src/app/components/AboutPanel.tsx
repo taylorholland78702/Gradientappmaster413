@@ -1,6 +1,6 @@
 import { IS_PLUGIN } from '../utils/pluginHost';
 import { Fragment, type RefObject } from 'react';
-import { Eye, EyeSlash, ArrowUUpLeft, ArrowUUpRight, ArrowsClockwise, Shuffle, Gradient, MagicWand, SpeakerHigh, Palette, Camera, Gif, FloppyDisk, Circle, Play, Stop, Rewind, FastForward, ArrowClockwise, ArrowsOut, LockSimple, Infinity as InfinityIcon } from '@phosphor-icons/react';
+import { CaretRight, Eye, EyeSlash, ArrowUUpLeft, ArrowUUpRight, ArrowsClockwise, Shuffle, Gradient, MagicWand, SpeakerHigh, Palette, Camera, Gif, FloppyDisk, Circle, Play, Stop, Rewind, FastForward, ArrowClockwise, ArrowsOut, LockSimple, Infinity as InfinityIcon } from '@phosphor-icons/react';
 import { Kbd } from './Kbd';
 import { InstallRow } from './InstallRow';
 import { DeviceSettings } from './DeviceSettings';
@@ -9,13 +9,15 @@ import { TOUCH_GESTURES, KEY_GESTURES } from '../constants/gestureGuide';
 import { motionSensorsSupported } from '../utils/motionPermission';
 
 export function AboutPanel({
-  isMobile, railRect, dialogRef, onClose,
+  isMobile, railRect, dialogRef, onClose, onOpenFeatures,
   shakeEnabled, tiltEnabled, toggleMotion, motionDenied, reduceFlash, setReduceFlash,
 }: {
   isMobile: boolean;
   railRect: { top: number; left: number; right: number; bottom: number; width: number; height: number } | null;
   dialogRef: RefObject<HTMLDivElement | null>;
   onClose: () => void;
+  /** The list of everything the app does. */
+  onOpenFeatures: () => void;
   reduceFlash: boolean; setReduceFlash: (on: boolean) => void;
   shakeEnabled: boolean; tiltEnabled: boolean; toggleMotion: (kind: 'shake' | 'tilt') => void; motionDenied: boolean;
 }) {
@@ -53,6 +55,9 @@ export function AboutPanel({
           <span className="text-white font-semibold" style={{ fontSize: isMobile ? 15 : 19.5 }}>About</span>
         </div>
         <div className="p-8 pt-6">
+        <button type="button" onClick={onOpenFeatures} className="wav-tap w-full min-h-9 mb-6 flex items-center justify-between gap-2 px-3 bg-wav-field border border-wav-line text-[13px] font-semibold text-white hover:bg-wav-hover">
+          <span>Every feature, and where it is</span><CaretRight aria-hidden="true" className="w-4 h-4 shrink-0" />
+        </button>
         <div className="flex flex-col gap-4 text-sm text-wav-text-2 leading-relaxed">
           <p><strong>wāv</strong> is a gradient-based, user-friendly art creation environment with audio visualization capabilities.</p>
           <p><strong>wāv</strong> artwork can dynamically react, creating a mesmerizing display of colors, patterns, and shapes that synchronize with the music.</p>
@@ -66,7 +71,7 @@ export function AboutPanel({
           <div className="flex flex-col gap-3">
             <p className="font-semibold text-white">{isMobile ? 'Bottom bar' : 'Rail'}</p>
             {isMobile
-              ? <p>Shuffle is the white button in the middle. Look has the gradient, its color, effects and layers. Save makes images, videos and GIFs; while it records, it is the stop button. The <strong>wāv</strong> mark at the top has recent looks, Auto Shuffle, Fullscreen and Gestures.</p>
+              ? <p>Shuffle is the white button in the middle. Look finds anything you type, and has the gradient, effects, color and layers behind one press each. Save makes images, videos and GIFs; while it records, it is the stop button. The <strong>wāv</strong> mark at the top has recent looks, Auto Shuffle, Fullscreen and Gestures.</p>
               : <p>Shuffle and Auto Shuffle are at the top. The camera button saves images and records video and GIFs; while it records, it is the stop button. Click the <strong>wāv</strong> mark for this About screen.</p>}
           </div>
 

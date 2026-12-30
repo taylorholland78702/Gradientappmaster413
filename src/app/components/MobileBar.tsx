@@ -1,7 +1,7 @@
-import { forwardRef, useRef, type ReactNode } from 'react';
+import { forwardRef, type ReactNode } from 'react';
 import { Shuffle, SpeakerHigh, StackSimple, FloppyDisk, Camera, LockSimple, Stop } from '@phosphor-icons/react';
 import { captureName, type ControlRailProps } from './ControlRail';
-import { isLookRow, type LookRow } from '../constants/lookRows';
+import { isInLook } from '../constants/lookRows';
 import { holdsLabel, useHolds } from '../utils/shuffleHolds';
 import type { PopoverMode } from '../hooks/usePopoutAnchor';
 
@@ -15,10 +15,7 @@ export const MobileBar = forwardRef<HTMLElement, MobileBarProps>(function Mobile
   const { activeTab, setActiveTab } = p;
   const isHearing = Math.max(p.liveSubBassLevel, p.liveBassLevel, p.liveMidsLevel, p.liveTrebleLevel, p.audioEnergy) > 0.04;
   const holds = useHolds();
-  const isLookOpen = isLookRow(activeTab);
-  // Look opens on the part it was last on.
-  const lastRow = useRef<LookRow>('gradients');
-  if (isLookRow(activeTab)) lastRow.current = activeTab;
+  const isLookOpen = isInLook(activeTab);
   const isTaking = p.isRecording || p.isRecordingGif, isBusy = p.isEncoding || p.isFinalizingGif;
   const icon = 'w-[22px] h-[22px]';
   const item = (text: string, name: string, on: boolean, glyph: ReactNode, onClick: (e: React.MouseEvent<HTMLButtonElement>) => void, disabled = false) => (
@@ -36,7 +33,7 @@ export const MobileBar = forwardRef<HTMLElement, MobileBarProps>(function Mobile
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       {item('Presets', 'Presets tab', activeTab === 'presets' || p.isBrowseOpen, <FloppyDisk className={icon} />, () => setActiveTab(activeTab === 'presets' ? null : 'presets'))}
-      {item('Look', 'Look tab', isLookOpen, <StackSimple className={icon} />, () => setActiveTab(isLookOpen ? null : lastRow.current))}
+      {item('Look', 'Look tab', isLookOpen, <StackSimple className={icon} />, () => setActiveTab(activeTab === 'look' ? null : 'look'))}
       <button
         type="button" onClick={p.handleWavClick}
         aria-label={`${holds.size ? `Shuffle, keeping ${holdsLabel(holds)}` : 'Shuffle to a new look'}${p.isAutoShuffleOn ? ' (Auto Shuffle is on)' : ''}`}

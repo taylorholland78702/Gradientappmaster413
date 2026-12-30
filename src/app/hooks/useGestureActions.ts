@@ -1,3 +1,4 @@
+import type { TabId } from '../constants/lookRows';
 import { useEffect, useCallback, useRef, useState, type MutableRefObject, type SetStateAction } from 'react';
 import { IS_DISPLAY_MODE } from '../constants/displayMode';
 import { haptic } from '../utils/haptics';
@@ -13,7 +14,7 @@ export interface UseGestureActionsParams {
   redoLastChange: () => void;
   redoStackRef: MutableRefObject<Partial<SnapshotValues>[]>;
   setAIPrompt: (value: SetStateAction<string>) => void;
-  setActiveTab: (value: SetStateAction<"color" | "gradients" | "effects" | "layers" | "audio" | "presets">) => void;
+  setActiveTab: (value: SetStateAction<TabId>) => void;
   setIsAutoColor: (value: SetStateAction<boolean>) => void;
   setIsControlsVisible: (value: SetStateAction<boolean>) => void;
   setIsMultiFxMode: (value: SetStateAction<boolean>) => void;

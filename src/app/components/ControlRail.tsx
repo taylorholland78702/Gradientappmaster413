@@ -1,10 +1,9 @@
 import { IS_PLUGIN } from '../utils/pluginHost';
-import { forwardRef, useRef } from 'react';
+import { forwardRef } from 'react';
 import { Camera, Infinity as InfinityIcon, LockSimple, Shuffle, Stop, SpeakerHigh, StackSimple, FloppyDisk, ArrowsOut } from '@phosphor-icons/react';
-import { isLookRow, type LookRow } from '../constants/lookRows';
+import { isInLook, type TabId } from '../constants/lookRows';
 import { holdsLabel, useHolds } from '../utils/shuffleHolds';
 
-type TabId = 'gradients' | 'effects' | 'layers' | 'audio' | 'color' | 'presets';
 
 export interface ControlRailProps {
   // Wordmark — click opens About. No drag handle any more: the rail is a
@@ -80,10 +79,7 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
   } = props;
   const isTaking = isRecording || isRecordingGif, saveName = captureName(props);
   const holds = useHolds();
-  const isLookOpen = isLookRow(activeTab);
-  // Look opens on the row it was last on.
-  const lastRow = useRef<LookRow>('gradients');
-  if (isLookRow(activeTab)) lastRow.current = activeTab;
+  const isLookOpen = isInLook(activeTab);
 
   const iconCls = 'w-[19px] h-[19px]';
   const btn = (on: boolean) => `w-full h-[49px] flex flex-col items-center justify-center gap-1 flex-shrink-0 transition-colors disabled:text-wav-text-3 ${on ? 'wav-on' : 'text-white enabled:hover:bg-wav-hover'}`;
@@ -140,7 +136,7 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
       <button onClick={() => setActiveTab(activeTab === 'presets' ? null : 'presets')} aria-pressed={activeTab === 'presets' || isBrowseOpen} title="Presets: your looks, ready-made looks and blends (P)" aria-label="Presets tab" className={btn(activeTab === 'presets' || isBrowseOpen)}>
         <FloppyDisk className={iconCls} />{label('Presets')}
       </button>
-      <button onClick={() => setActiveTab(isLookOpen ? null : lastRow.current)} aria-pressed={isLookOpen} title="Look: the gradient (G), its color (C), effects (F) and layers (Y)" aria-label="Look tab" className={btn(isLookOpen)}>
+      <button onClick={() => setActiveTab(activeTab === 'look' ? null : 'look')} aria-pressed={isLookOpen} title="Look (K): find anything, forms, finishes and the simple sliders. Its parts: gradient (G), color (C), effects (F), layers (Y)" aria-label="Look tab" className={btn(isLookOpen)}>
         <StackSimple className={iconCls} />{label('Look')}
       </button>
       <button onClick={() => setActiveTab(activeTab === 'audio' ? null : 'audio')} aria-pressed={activeTab === 'audio'} title="Audio (A)" aria-label="Audio tab" className={btn(activeTab === 'audio')}>

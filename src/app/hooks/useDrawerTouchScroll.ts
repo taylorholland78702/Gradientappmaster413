@@ -1,8 +1,9 @@
+import type { TabId } from '../constants/lookRows';
 import { useEffect, type MutableRefObject } from 'react';
 
 // Manual touch-drag scrolling for the mobile control drawer (a fallback for an iOS Safari native-gesture quirk). Moved out of InteractiveGradient unchanged.
 export interface UseDrawerTouchScrollParams {
-  activeTab: "color" | "gradients" | "effects" | "layers" | "audio" | "presets";
+  activeTab: TabId;
   drawerRef: MutableRefObject<HTMLDivElement>;
   isMobile: boolean;
 }

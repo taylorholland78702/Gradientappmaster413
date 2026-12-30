@@ -1,14 +1,14 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { PicturePicker, type PictureSheet } from './PicturePicker';
+import { PicturePicker } from './PicturePicker';
 import { PictureGrid } from './PictureGrid';
-import { GRADIENT_SHEET } from '../constants/pictureSheets';
-import { GRADIENT_GROUPS } from '../constants/gradientGroups';
+import { gradientPicture, modeSheet } from '../constants/pictureSheets';
+import { FORMS } from '../constants/forms';
+import { hasSpeed } from '../utils/dials';
 import { chooseGradient } from '../utils/pickScene';
-import { MODE_PICTURE_COLUMNS, MODE_PICTURE_ORDER } from '../constants/modePictures';
 import { padY, useDrawnFlipped } from '../utils/drawnFlip';
 import { ArrowClockwise, ArrowCounterClockwise, CaretRight } from '@phosphor-icons/react';
-import { type ColorRGB, type GradientType, STYLE_FIELD_GRADIENT_TYPES, GRADIENT_FAMILIES, familyOf } from '../constants/gradientEffects';
+import { type ColorRGB, type GradientType, STYLE_FIELD_GRADIENT_TYPES, familyOf } from '../constants/gradientEffects';
 import { GRADIENT_LOOKS, type GradientLook } from '../constants/gradientLooks';
 import { LooksMenu } from './LooksMenu';
 import { ModelRows, type ModelRowsProps } from './ModelRows';
@@ -22,15 +22,6 @@ import { REACTION_DIFFUSION_PATTERNS } from '../constants/reactionDiffusionPatte
 import { modCategoriesFor } from '../constants/gradientModCategories';
 import { Switch } from './Switch';
 import { choice, TabGrid } from './choice';
-
-// Gradients (besides the styled-field ones) that move, so show the shared Speed slider. Angle, Grid, Windmill, Radial
-// Burst and Tiling move by turning (or, for Tiling, drifting) when Play is on, and the shared Speed sets that pace too.
-const ANIMATED_GRADIENTS: string[] = ['caustics', 'lava-lamp', 'marble', 'metaballs', 'truchet', 'attractor', 'particles', 'reaction-diffusion', 'julia', 'shapes', 'noise', 'radial', 'voronoi', 'angle', 'grid', 'windmill', 'radial-burst', 'tiling'];
-
-
-
-const MODE_FILES = import.meta.glob('../../assets/mode-pictures/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-const modeSheet = (family: string): PictureSheet => ({ url: MODE_FILES[`../../assets/mode-pictures/${family}.webp`], columns: MODE_PICTURE_COLUMNS, order: MODE_PICTURE_ORDER[family] ?? [] });
 
 export interface GradientsTabProps extends ModelRowsProps {
   isMobile?: boolean;
@@ -360,12 +351,8 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
     </div>
   );
 
-  // Which member of a merged gradient (Mesh: Soft / Flow, ...) was on last, so clicking the entry again
-  // returns to it rather than always to the first.
-  const lastFamilyMember = React.useRef<Record<string, GradientType>>({});
   const pickGradient = (t: GradientType) => chooseGradient(t, { setGradientType, setFieldSwirl, setShapesMode, setWindmillMode, setWindmillRotations, setWindmillTightness, setWindmillThickness });
   const currentFamily = familyOf(gradientType);
-  if (currentFamily) lastFamilyMember.current[currentFamily.id] = gradientType;
 
   // The audio settings this gradient's sliders belong to, so "learn" binding can tell what a slider is.
   const modCategories = React.useMemo(() => [...modCategoriesFor(gradientType, [], {})], [gradientType]);
@@ -414,7 +401,7 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
       <>
         {MODEL_GRADIENTS.includes(gradientType) && <div className="w-full px-1.5 py-1"><ModelRows layers={props.layers} setLayers={props.setLayers} saveCurrentState={props.saveCurrentState} /></div>}
         {/* One Speed for every animated gradient. */}
-        {(STYLE_FIELD_GRADIENT_TYPES.includes(gradientType) || ANIMATED_GRADIENTS.includes(gradientType)) && (
+        {hasSpeed(gradientType) && (
           <div className="w-full flex flex-col gap-2 px-1.5 py-1">
             <SliderRow rest={1} label="Speed:" title="How fast the gradient animates. The [ and ] keys step it too." value={vcrPlaybackSpeed} onChange={setVcrPlaybackSpeed} min="0.1" max="4" step="0.1" />
           </div>
@@ -818,13 +805,6 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
   React.useEffect(() => { setModesOf(of => (of === entryId ? of : null)); }, [entryId]);
   const modesFamily = isMobile && modesOf === entryId ? currentFamily : undefined;
   const openModes = () => { setModesOf(entryId); onExpand?.(); };
-  const pickEntry = (id: string) => {
-    if (isMobile && id === currentFamily?.id) { openModes(); return; }
-    const fam = GRADIENT_FAMILIES.find(f => f.id === id);
-    pickGradient(fam ? (lastFamilyMember.current[fam.id] ?? fam.members[0].type) : id as GradientType);
-  };
-  const modesBadge = (id: string) => { const count = GRADIENT_FAMILIES.find(f => f.id === id)?.members.length; return count ? { text: `${count}`, title: `${count} modes` } : undefined; };
-  const entryLabel = (id: string) => GRADIENT_FAMILIES.find(f => f.id === id)?.label ?? getGradientDisplayName(id as GradientType);
   // Phones: the settings sit above the list, sliders first. A family can have 20 modes, which as buttons would push the
   // sliders off the screen, so there the mode is a button on the name's row that opens them as pictures.
   const pinned = isMobile && settingsSlot && !isSettingsHidden && createPortal(
@@ -857,16 +837,15 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
               active={[gradientType]} isFull={isPickerFull} onPick={id => pickGradient(id as GradientType)} onAdjust={isSettingsHidden ? onAdjust : undefined}
             />
           ) : <PicturePicker
-            key="gradients" groupsLabel="Gradient groups" groups={GRADIENT_GROUPS} sheet={GRADIENT_SHEET} labelOf={entryLabel}
-            active={[entryId]} isFull={isPickerFull} onPick={pickEntry} onAdjust={isSettingsHidden ? onAdjust : undefined}
-            badgeOf={modesBadge}
+            key="gradients" groupsLabel="Forms" groups={FORMS} sheet={id => gradientPicture(id).sheet} labelOf={id => getGradientDisplayName(id as GradientType)}
+            active={[gradientType]} isFull={isPickerFull} onPick={id => pickGradient(id as GradientType)} onAdjust={isSettingsHidden ? onAdjust : undefined}
           />}
         </>)}
 
         {!isMobile && isPicking && (
           <PictureGrid
-            label="All gradients" groups={GRADIENT_GROUPS} sheet={GRADIENT_SHEET} labelOf={entryLabel} active={[entryId]} onPick={pickEntry}
-            badgeOf={modesBadge}
+            label="All gradients" groups={FORMS} sheet={id => gradientPicture(id).sheet} labelOf={id => getGradientDisplayName(id as GradientType)}
+            active={[gradientType]} onPick={id => pickGradient(id as GradientType)}
           />
         )}
 

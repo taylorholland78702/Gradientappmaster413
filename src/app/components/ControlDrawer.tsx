@@ -5,7 +5,7 @@ import { EffectsTab, type EffectsTabProps } from './EffectsTab';
 import type { LayersTabProps } from './LayersTab';
 import type { PresetsPanelProps } from './PresetsPanel';
 import type { AudioPanelState, AudioPanelActions } from './AudioPanel';
-import { Record, X } from '@phosphor-icons/react';
+import { CaretLeft, Record, X } from '@phosphor-icons/react';
 import { SHEET_HEADER, type SheetHeights } from '../utils/sheet';
 import { useSheetDrag, useSlideAside } from '../hooks/useSheetDrag';
 import { useIsSideways } from '../hooks/useIsSideways';
@@ -13,8 +13,13 @@ import { PICKER_ROW_HEIGHT } from './PicturePicker';
 import { LearnProvider, useLearn, SOURCE_COLORS } from './LearnContext';
 import { HoldButton } from './HoldButton';
 import { canShuffleOne, ShuffleOneButton, type ShuffleOne } from './ShuffleOneButton';
-import { LookRows } from './LookRows';
-import { isLookRow, LOOK_ROWS } from '../constants/lookRows';
+import { LookHome, type LookHomeProps } from './LookHome';
+import { FeaturesPanel } from './FeaturesPanel';
+import { EffectTiles } from './EffectTiles';
+import { openAudioMore, openPresetsOn } from '../utils/openOn';
+import type { Feature, FeaturePlace } from '../constants/features';
+import { pointTo } from '../utils/pointTo';
+import { isLookRow, LOOK_ROWS, type TabId } from '../constants/lookRows';
 import { choice } from './choice';
 import { ReactionPanel } from './ReactionPanel';
 
@@ -22,10 +27,11 @@ const AudioPanel = lazy(() => import('./AudioPanel').then((m) => ({ default: m.A
 const LayersTab = lazy(() => import('./LayersTab').then((m) => ({ default: m.LayersTab })));
 const PresetsPanel = lazy(() => import('./PresetsPanel').then((m) => ({ default: m.PresetsPanel })));
 
-type TabId = 'gradients' | 'effects' | 'layers' | 'audio' | 'color' | 'presets';
 
 const TAB_LABELS: Record<TabId, string> = {
-  gradients: 'Gradients',
+  look: 'Look',
+  features: 'Every feature',
+  gradients: 'Gradient',
   effects: 'Effects',
   layers: 'Layers',
   audio: 'Audio',
@@ -54,11 +60,13 @@ export interface ControlDrawerProps {
   onClose: () => void;
   /** Opens another row of Look. */
   onOpenRow: (tab: TabId) => void;
+  /** Goes to a feature that isn't in this panel: a popout, About, or something that simply happens. */
+  onLeave: (place: FeaturePlace) => void;
   shuffleOne: ShuffleOne;
   // The union of every prop ColorTab/GradientsTab/EffectsTab/PresetsPanel need, passed through
   // unchanged from InteractiveGradient.tsx: each tab takes the names its own Props interface declares
   // and ignores the rest.
-  tabProps: ColorTabProps & GradientsTabProps & EffectsTabProps & LayersTabProps & PresetsPanelProps;
+  tabProps: ColorTabProps & GradientsTabProps & EffectsTabProps & LayersTabProps & PresetsPanelProps & LookHomeProps;
   // AudioPanel takes pre-grouped state/actions objects rather than flat props.
   audioState: AudioPanelState;
   audioActions: AudioPanelActions;
@@ -89,6 +97,11 @@ function RecordMoveButton({ isMobile }: { isMobile: boolean }) {
   );
 }
 
+/** From a page back to Look. */
+function BackButton({ onBack }: { onBack: () => void }) {
+  return <button type="button" onClick={onBack} aria-label="Back to Look" title="Back to Look" className="w-10 h-full flex items-center justify-center text-white hover:bg-wav-hover"><CaretLeft weight="bold" className="w-4 h-4" /></button>;
+}
+
 /**
  * The slide-out drawer replacing the old panel's tab content, which used to
  * render inline below the 3-row card and push it taller. A real docked
@@ -100,19 +113,22 @@ function RecordMoveButton({ isMobile }: { isMobile: boolean }) {
  * click dismiss and no close button.
  */
 export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(function ControlDrawer(
-  { activeTab, isMobile, sheet, onClose, onOpenRow, shuffleOne, tabProps, audioState, audioActions },
+  { activeTab, isMobile, sheet, onClose, onOpenRow, onLeave, shuffleOne, tabProps, audioState, audioActions },
   forwardedRef
 ) {
   const drawerRef = useRef<HTMLDivElement | null>(null);
-  // Desktop: Gradient, Effects, Color and Layers are the rows of one panel, Look.
+  // Gradient, Effects, Color and Layers are pages inside Look, and the list of features is behind it too: they have a way back.
+  const isPage = isLookRow(activeTab) || activeTab === 'features';
   const isLook = !isMobile && isLookRow(activeTab);
   const part = LOOK_ROWS.find(r => r.id === activeTab)?.part;
-  const title = !activeTab ? '' : isLookRow(activeTab) ? 'Look' : TAB_LABELS[activeTab];
+  const title = activeTab ? TAB_LABELS[activeTab] : '';
   const bodyRef = useRef<HTMLDivElement>(null);
   // Desktop's Gradient and Effects show either the settings of what is on, or everything there is to pick from.
   const [isPicking, setIsPicking] = useState(false);
   const hasEffects = tabProps.activeEffects.length > 0;
-  useEffect(() => { setIsPicking(activeTab === 'effects' && !hasEffects); }, [activeTab]);
+  // "See all" asks for the pictures; anything else opens a page on its settings, or on the pictures when it has none.
+  const wantsAll = useRef(false);
+  useEffect(() => { setIsPicking(wantsAll.current || (activeTab === 'effects' && !hasEffects)); wantsAll.current = false; }, [activeTab]);
   useEffect(() => { bodyRef.current?.scrollTo({ top: 0 }); }, [activeTab, isPicking]);
   // The 1.3x scale below is a transform, which grows what you can scroll to but not
   // the wrapper's layout height — and the sticky title only stays pinned inside that
@@ -144,7 +160,7 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
     drawerRef.current?.scrollTo({ top: 0 });
   }, [activeTab]);
 
-  const { size, setSize, handle, tabHandle } = useSheetDrag({ drawerRef, heights: sheet, tab: activeTab, onClose });
+  const { size, setSize, handle } = useSheetDrag({ drawerRef, heights: sheet, tab: activeTab, onClose });
   const [phonePanel, setPhonePanel] = useState<HTMLDivElement | null>(null);
   useSlideAside(phonePanel);
   // The smallest size is for the sliders. Where a row of looks comes first (VHS) none would be showing, so bring them up.
@@ -165,6 +181,21 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
   const pickerProps = { settingsSlot, isPickerFull: size === 'full', isSettingsHidden, onAdjust: useCallback(() => setSize('half'), [setSize]) };
   const expand = useCallback(() => setSize('full'), [setSize]);
   const setDrawer = useCallback((el: HTMLDivElement | null) => { drawerRef.current = el; setPhonePanel(isMobile ? el : null); }, [isMobile]);
+
+  const openAll = (row: 'gradients' | 'effects') => { wantsAll.current = true; if (isMobile) setSize('full'); onOpenRow(row); };
+  const effectTiles = { activeEffects: tabProps.activeEffects, setActiveEffects: tabProps.setActiveEffects, isMultiFxMode: tabProps.isMultiFxMode, onAdjust: () => onOpenRow('effects') };
+  // Where each feature is, and which control to point at once there.
+  const go = ({ place, find }: Feature) => {
+    if (place === 'allGradients') openAll('gradients');
+    else if (place === 'allEffects') openAll('effects');
+    else if (place === 'presetsSaved' || place === 'presetsLooks' || place === 'presetsCombine' || place === 'presetsShows') {
+      openPresetsOn(place.slice('presets'.length).toLowerCase() as Parameters<typeof openPresetsOn>[0]);
+      onOpenRow('presets');
+    } else if (place === 'audioMore') { openAudioMore(); onOpenRow('audio'); }
+    else if (place in TAB_LABELS) onOpenRow(place as TabId);
+    else onLeave(place);
+    if (find) pointTo(find);
+  };
 
   if (!activeTab) return null;
 
@@ -195,7 +226,7 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
       className={`shrink-0 flex items-center justify-center sticky top-0 border-b border-wav-line-strong z-10 bg-wav-surface`}
       style={isMobile ? { height: SHEET_HEADER, paddingTop: 8 } : { padding: `${6 * DESKTOP_DRAWER_SCALE}px ${12 * DESKTOP_DRAWER_SCALE}px` }}
     >
-      {!(isMobile && isLookRow(activeTab)) && <span className="text-white font-semibold" style={{ fontSize: isMobile ? 15 : 15 * DESKTOP_DRAWER_SCALE }}>{title}</span>}
+      <span className="text-white font-semibold" style={{ fontSize: isMobile ? 15 : 15 * DESKTOP_DRAWER_SCALE }}>{title}</span>
       {isMobile && (<>
         {/* The whole title bar is the handle: drag it, tap it, or use the arrow keys. touch-none keeps the panel's own
             touch scrolling (useDrawerTouchScroll) out of it. */}
@@ -203,24 +234,21 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
           <span className="absolute top-1.5 left-1/2 -translate-x-1/2 w-11 h-1 rounded-full bg-wav-line-strong" />
         </button>
         <div className="absolute left-0 top-0 h-full flex items-center">
+          {isPage && <BackButton onBack={() => onOpenRow('look')} />}
           {canShuffleOne(activeTab) && <ShuffleOneButton what={activeTab} shuffleOne={shuffleOne} className="w-10" />}
           {/* On the narrowest phones there is only room for one: Auto Shuffle has the same locks. */}
           {part && <HoldButton part={part} className="w-10 max-[359px]:hidden" />}
         </div>
-        {/* Look's four parts are the title. Dragging one still drags the panel, and tapping the open one changes its height. */}
-        {isLookRow(activeTab) && (
-          <div role="group" aria-label="Parts of the look" className="absolute left-10 min-[360px]:left-20 right-[84px] top-0 h-full flex">
-            {LOOK_ROWS.map(r => (
-              <button
-                key={r.id} type="button" aria-pressed={r.id === activeTab} {...tabHandle(() => { if (r.id === activeTab) handle.onClick(); else onOpenRow(r.id); })}
-                className={`flex-auto px-0.5 pt-2 text-[13px] touch-none border-b-2 ${r.id === activeTab ? 'text-white font-semibold border-white' : 'text-wav-text-2 border-transparent'}`}
-              >{r.label}</button>
-            ))}
-          </div>
-        )}
         <button onClick={onClose} aria-label="Close panel" className="absolute right-0 top-0 w-11 h-full flex items-center justify-center text-white"><X weight="bold" className="w-4 h-4" /></button>
       </>)}
-      {!isMobile && activeTab === 'audio' && <div className="absolute right-0 top-0 h-full"><ShuffleOneButton what="audio" shuffleOne={shuffleOne} className="w-10" /></div>}
+      {!isMobile && (<>
+        <div className="absolute left-0 top-0 h-full flex">
+          {isPage && <BackButton onBack={() => onOpenRow('look')} />}
+          {isLookRow(activeTab) && canShuffleOne(activeTab) && <ShuffleOneButton what={activeTab} shuffleOne={shuffleOne} className="w-9" />}
+          {part && <HoldButton part={part} className="w-9" />}
+        </div>
+        {activeTab === 'audio' && <div className="absolute right-0 top-0 h-full"><ShuffleOneButton what="audio" shuffleOne={shuffleOne} className="w-10" /></div>}
+      </>)}
       {part && <RecordMoveButton isMobile={isMobile} />}
     </div>
     <div className="shrink-0 sticky z-10 bg-wav-surface" style={{ top: isMobile ? SHEET_HEADER : 30 * DESKTOP_DRAWER_SCALE }}><RecordBanner />
@@ -242,12 +270,16 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
           the wordmark's 3-line stack height for vertical-center alignment
           — traded away in favor of a drastically tighter header). */}
       <div className={isMobile && (activeTab === 'effects' || activeTab === 'gradients') ? '' : 'flex flex-col gap-[6px] px-1.5 pb-2'}>
+        {activeTab === 'look' && <LookHome look={tabProps} shuffleOne={shuffleOne} isMobile={isMobile} onOpenRow={onOpenRow} onOpenAll={openAll} onGo={go} />}
+        {activeTab === 'features' && <FeaturesPanel onGo={go} />}
+        {activeTab === 'color' && <EffectTiles finish="color" title="Color effects" {...effectTiles} />}
         {activeTab === 'color' && <ColorTab {...tabProps} />}
         {activeTab === 'gradients' && <GradientsTab {...tabProps} {...pickerProps} onExpand={expand} isMobile={isMobile} isPicking={isPicking} />}
         {activeTab === 'effects' && <EffectsTab {...tabProps} {...pickerProps} isPicking={isPicking} />}
         {activeTab === 'layers' && (
           <Suspense fallback={null}>
             <LayersTab {...tabProps} />
+            <EffectTiles finish="layers" title="From Effects" {...effectTiles} />
           </Suspense>
         )}
         {activeTab === 'audio' && (
@@ -266,7 +298,7 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
     if (!isLook) return body;
     const all = activeTab === 'gradients' ? 'All gradients' : activeTab === 'effects' ? 'All effects' : null;
     return (
-      <LookRows open={activeTab} onOpen={onOpenRow} shuffleOne={shuffleOne} summary={tabProps}>
+      <>
         {all && (
           <div role="group" aria-label={`Settings, or ${all.toLowerCase()}`} className="shrink-0 grid grid-cols-2 gap-1 p-2" style={{ zoom: DESKTOP_DRAWER_SCALE }}>
             <button type="button" aria-pressed={!isPicking} onClick={() => setIsPicking(false)} className={choice(!isPicking, 'font-semibold')}>Adjust</button>
@@ -274,7 +306,7 @@ export const ControlDrawer = forwardRef<HTMLDivElement, ControlDrawerProps>(func
           </div>
         )}
         <div ref={bodyRef} className="min-h-0 overflow-y-auto overflow-x-hidden">{body}</div>
-      </LookRows>
+      </>
     ); })()}
     </div>
     <ReactionPanel isMobile={isMobile} drawerRef={drawerRef} onListen={() => audioActions.startMicVisualization(audioState.selectedAudioDeviceId)} onFile={audioActions.onAudioFileClick} />
