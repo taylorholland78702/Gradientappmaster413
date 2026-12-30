@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useListenState } from '../utils/listen/listenState';
 import { ListenMeter } from './ListenMeter';
 import { listenSays } from './ListenPanel';
@@ -6,12 +6,14 @@ import { listenSays } from './ListenPanel';
 const SHOWN_MS = 5000;
 /** What Listen has just heard, in the corner of the picture for a few seconds, while its panel is closed. Pressing it opens the panel. */
 export function ListenChip({ onOpen, left, bottom }: { onOpen: () => void; left: number; bottom: number }) {
-  const s = useListenState(), [heard, under] = s.phase === 'off' ? ['', ''] : listenSays(s);
+  const s = useListenState(), [heard, under] = s.phase === 'off' || s.phase === 'unsure' ? ['', ''] : listenSays(s);
   // The name and the look are news; every change of tempo isn't.
   const news = `${s.phase}|${heard}|${s.gradient.name}`;
-  const [isShown, setIsShown] = useState(false);
+  const [isShown, setIsShown] = useState(false), told = useRef('');
   useEffect(() => {
-    if (!heard) { setIsShown(false); return; }
+    if (!heard) { setIsShown(false); if (s.phase === 'off') told.current = ''; return; } // unsure has nothing to say
+    if (told.current === news) return; // back to what it said last
+    told.current = news;
     setIsShown(true);
     const id = window.setTimeout(() => setIsShown(false), SHOWN_MS);
     return () => window.clearTimeout(id);

@@ -19,7 +19,7 @@ const STATUS: Partial<Record<ListenPhase, [heard: string, under: string]>> = {
 };
 /** The two lines about what it hears now. */
 export function listenSays(s: { phase: ListenPhase; heard: string; under: string }): [string, string] {
-  if (s.phase === 'unsure') return ['Not sure what this is', 'It still moves with the sound.'];
+  if (s.phase === 'unsure') return ['Still listening', 'Keeping this look for now.'];
   return STATUS[s.phase] ?? [s.heard, s.under];
 }
 

@@ -128,7 +128,7 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
       </button>
       <button
         onClick={e => openAutoShufflePopover(e.currentTarget)} aria-pressed={isAutoShuffleOn || isListenOn} disabled={isNewPresetPending} className={btn(isAutoShuffleOn || isListenOn)}
-        title={isListenOn ? 'Listen is on: the look moves with the music' : isAutoShuffleOn ? `Auto Shuffle: a new look every ${every} (⌥⇧W turns it off)` : 'Auto: a new look on a timer (⌥⇧W), or one that listens and moves with the music'}
+        title={isListenOn ? undefined : isAutoShuffleOn ? `Auto Shuffle: a new look every ${every} (⌥⇧W turns it off)` : 'Auto: a new look on a timer (⌥⇧W), or one that listens and moves with the music'}
         aria-label={isListenOn ? 'Auto settings, Listen is on' : 'Auto settings'}
       >
         {isListenOn ? <ListenMeter className="w-[17px] h-[19px]" /> : <InfinityIcon className={iconCls} />}{label(isListenOn ? 'Listen' : isAutoShuffleOn ? every : 'Auto')}
