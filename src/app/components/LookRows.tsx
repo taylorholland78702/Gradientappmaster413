@@ -67,7 +67,7 @@ export function LookRows({ open, onOpen, shuffleOne, summary, children }: { open
             {canShuffleOne(id) && <ShuffleOneButton what={id} shuffleOne={shuffleOne} className="w-9 shrink-0" />}
             {part ? <HoldButton part={part} className="w-9 shrink-0" /> : <span className="w-[72px] shrink-0" />}
           </div>
-          {id === open && <section aria-label={label} hidden={isFolded} className={isFolded ? '' : 'min-h-0 flex flex-col border-b border-wav-line-strong'}>{children}</section>}
+          {id === open && <section aria-label={label} hidden={isFolded} className={isFolded ? '' : 'min-h-0 flex flex-col border-b border-wav-line-strong'}>{!isFolded && children}</section>}
         </React.Fragment>
       );
     })}

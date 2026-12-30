@@ -58,7 +58,7 @@ export function EffectSection({ id, label, isMulti, expanded, onToggle, children
           </span>
         )}
         <button
-          onClick={() => onToggle(id)}
+          onClick={() => onToggle(id)} aria-expanded={expanded}
           className="flex items-center justify-between flex-1 min-w-0 py-2.5 text-left bg-transparent outline-none hover:bg-transparent active:bg-transparent focus:outline-none appearance-none"
         >
           <span className="text-[10px] text-wav-text-2 font-medium">{label}</span>
