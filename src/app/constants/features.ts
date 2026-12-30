@@ -10,6 +10,7 @@ export const FEATURES: { group: string; items: Feature[] }[] = [
   { group: 'Shuffle', items: [
     { label: 'Shuffle everything', place: 'shuffle' },
     { label: 'Auto Shuffle on a timer', place: 'auto' },
+    { label: 'Listen: one look that moves with the music', place: 'auto', find: 'Listen' },
     { label: 'Keep parts while shuffling', place: 'auto', find: 'Keep' },
     { label: 'Shuffle just the gradient', place: 'look', find: 'Shuffle Gradient' },
     { label: 'Shuffle just the effects', place: 'look', find: 'Shuffle Effects' },

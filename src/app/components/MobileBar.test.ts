@@ -41,7 +41,7 @@ describe('MobileBar', () => {
 
 it('the wāv mark lists the four things that are not on the bar', () => {
   const html = renderToStaticMarkup(createElement(MorePopout, { pickRecentLook: () => {}, openAutoShuffle: noop, toggleFullscreen: noop, openGestures: noop, openAbout: noop, isAutoShuffleOn: true, autoShuffleIntervalSec: 10 }));
-  expect([...html.matchAll(/font-semibold[^>]*>([^<]+)</g)].map(m => m[1])).toEqual(['Auto Shuffle', 'Fullscreen', 'Gestures', 'About wāv']);
+  expect([...html.matchAll(/font-semibold[^>]*>([^<]+)</g)].map(m => m[1])).toEqual(['Auto', 'Fullscreen', 'Gestures', 'About wāv']);
 });
 
 it('a video or a GIF can be started from Save & share, on a phone and on desktop', () => {

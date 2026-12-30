@@ -1,5 +1,6 @@
 import type { FeaturePlace } from '../constants/features';
 import type { TabId } from '../constants/lookRows';
+import { ListenChip } from './ListenChip';
 import { loadModelFile } from './ModelRows';
 import { isModelName } from '../utils/meshFile';
 import { MODEL_GRADIENTS } from '../utils/layers';
@@ -312,6 +313,10 @@ export function GradientAppView(p: GradientAppViewParams) {
         </div>
       )}
 
+      {!IS_EMBED && isControlsVisible && !autoShufflePopoverAnchor && !(isMobile && activeTab) && (
+        <ListenChip onOpen={() => controlRailProps.openAutoShufflePopover()} left={isMobile ? 8 : (railRect?.right ?? 73) + (activeTab ? DESKTOP_DRAWER_SCALED_W : 0) + 16} bottom={isMobile ? 62 : 16} />
+      )}
+
       {/* First-run pointer to the wāv button, where the full gesture guide lives. */}
       {showWavHint && isControlsVisible && !activeTab && !autoShufflePopoverAnchor && !isAboutOpen && railRect && (
         <WavHint isMobile={isMobile} railRect={railRect} onDismiss={dismissWavHint} />
@@ -333,7 +338,13 @@ export function GradientAppView(p: GradientAppViewParams) {
         mode={popoverMode} anchor={autoShufflePopoverAnchor} popoverRef={autoShufflePopoverRef} isMobile={isMobile}
         setAnchor={setAutoShufflePopoverAnchor}
         exportProps={{ isRecording: controlRailProps.isRecording, isEncoding: controlRailProps.isEncoding, isRecordingGif: controlRailProps.isRecordingGif, isFinalizingGif: controlRailProps.isFinalizingGif, recordVideo: controlRailProps.recordVideo, toggleGifRecording: controlRailProps.toggleGifRecording, copiedKey, copyText, currentPlayerUrl, getHandoffLook, saveWallpaper, videoSize, setVideoSize, videoTarget, setVideoTarget, takeLength, setTakeLength, audioOffset, setAudioOffset, fadeIn, setFadeIn, fadeOut, setFadeOut, startTrackTake, hasTrackFile, audioHasSource, getAudioAnalyser }}
-        autoShuffleProps={{ isAutoShuffleOn, setIsAutoShuffleOn, autoShuffleIntervalSec, setAutoShuffleIntervalSec }}
+        autoShuffleProps={{
+          isAutoShuffleOn, setIsAutoShuffleOn, autoShuffleIntervalSec, setAutoShuffleIntervalSec,
+          source: {
+            isMicActive: audioPanelState.isMicActive, isTrackOn: audioPanelState.isTrackOn, songName: audioPanelState.audioFileName, audioRef: audioPanelState.audioRef, devices: audioPanelState.audioInputDevices, deviceId: audioPanelState.selectedAudioDeviceId,
+            setDeviceId: audioPanelActions.setSelectedAudioDeviceId, listen: audioPanelActions.startMicVisualization, stop: audioPanelActions.turnSoundOff, playSong: audioPanelActions.playSong, chooseSong: audioPanelActions.onAudioFileClick, toggleTimeline: audioPanelActions.toggleTimeline,
+          },
+        }}
         moreProps={{
           pickRecentLook,
           openAutoShuffle: () => controlRailProps.openAutoShufflePopover(),

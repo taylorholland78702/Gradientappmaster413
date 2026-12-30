@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { BlendEffects, BlendGradient } from './blendLooks';
+import { listenLive } from './listen/listenState';
 
 // The two looks Presets > Combine is blending, and how far along the slider is. It outlives the panel, so closing it to see the whole
 // picture and coming back carries on from the same place.
@@ -30,7 +31,7 @@ export const useLookBlendState = (): State => useSyncExternalStore(subscribe, ge
 export const blendLive: { on: boolean; t: number; weights: BlendEffects } = { on: false, t: 0, weights: {} };
 /** How much of the second gradient to show now. The gradient in front can be either look's, so which one is behind decides. */
 export const liveAmount = (g: BlendGradient): number => (!blendLive.on || !g.side ? g.amount : g.side === 'to' ? blendLive.t : 1 - blendLive.t);
-export const liveWeight = (effects: BlendEffects, id: string): number => (blendLive.on ? blendLive.weights : effects)[id] ?? 1;
+export const liveWeight = (effects: BlendEffects, id: string): number => (blendLive.on ? blendLive.weights[id] : (listenLive.on ? listenLive.weights[id] : undefined) ?? effects[id]) ?? 1;
 
 /** Where a there-and-back movement is after `turns` round trips: eased at both ends, 0 at the start and 1 halfway. */
 export const swing = (turns: number): number => 0.5 - 0.5 * Math.cos(turns * Math.PI * 2);

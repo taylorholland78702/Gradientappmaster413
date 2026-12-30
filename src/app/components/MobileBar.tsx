@@ -1,3 +1,4 @@
+import { useIsListening } from '../utils/listen/listenState';
 import { forwardRef, type ReactNode } from 'react';
 import { Shuffle, SpeakerHigh, StackSimple, FloppyDisk, Camera, LockSimple, Stop } from '@phosphor-icons/react';
 import { captureName, type ControlRailProps } from './ControlRail';
@@ -14,7 +15,7 @@ export type MobileBarProps = ControlRailProps & {
 export const MobileBar = forwardRef<HTMLElement, MobileBarProps>(function MobileBar(p, ref) {
   const { activeTab, setActiveTab } = p;
   const isHearing = Math.max(p.liveSubBassLevel, p.liveBassLevel, p.liveMidsLevel, p.liveTrebleLevel, p.audioEnergy) > 0.04;
-  const holds = useHolds();
+  const holds = useHolds(), isListenOn = useIsListening();
   const isLookOpen = isInLook(activeTab);
   const isTaking = p.isRecording || p.isRecordingGif, isBusy = p.isEncoding || p.isFinalizingGif;
   const icon = 'w-[22px] h-[22px]';
@@ -36,12 +37,12 @@ export const MobileBar = forwardRef<HTMLElement, MobileBarProps>(function Mobile
       {item('Look', 'Look tab', isLookOpen, <StackSimple className={icon} />, () => setActiveTab(activeTab === 'look' ? null : 'look'))}
       <button
         type="button" onClick={p.handleWavClick}
-        aria-label={`${holds.size ? `Shuffle, keeping ${holdsLabel(holds)}` : 'Shuffle to a new look'}${p.isAutoShuffleOn ? ' (Auto Shuffle is on)' : ''}`}
+        aria-label={`${holds.size ? `Shuffle, keeping ${holdsLabel(holds)}` : 'Shuffle to a new look'}${p.isAutoShuffleOn ? ' (Auto Shuffle is on)' : isListenOn ? ' (Listen is on)' : ''}`}
         className={`relative h-[52px] flex items-center justify-center text-black transition-colors ${p.isWavPressed ? 'bg-wav-text-2' : 'bg-white active:bg-wav-text-2'}`}
       >
         <Shuffle className="w-7 h-7" />
         {holds.size > 0 && <LockSimple aria-hidden="true" weight="fill" className="absolute top-1.5 right-1.5 w-3.5 h-3.5" />}
-        {p.isAutoShuffleOn && <span aria-hidden="true" className="absolute top-2 left-2 w-2 h-2 rounded-full bg-black" />}
+        {(p.isAutoShuffleOn || isListenOn) && <span aria-hidden="true" className="absolute top-2 left-2 w-2 h-2 rounded-full bg-black" />}
       </button>
       {/* While the microphone is on: green when it hears something, red when it doesn't. */}
       {item('Audio', 'Audio tab', activeTab === 'audio', <SpeakerHigh className={`${icon} transition-colors ${p.isMicActive ? (isHearing ? 'text-wav-ok' : 'text-wav-recording') : ''}`} />, () => setActiveTab(activeTab === 'audio' ? null : 'audio'))}

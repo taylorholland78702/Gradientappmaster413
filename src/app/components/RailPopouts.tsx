@@ -2,7 +2,7 @@ import type { ComponentProps, RefObject } from 'react';
 import { Camera, HandSwipeLeft, Infinity as InfinityIcon } from '@phosphor-icons/react';
 import { PopoverPortal, type PopoverAnchor } from './PopoverPortal';
 import { ExportPopout } from './ExportPopout';
-import { AutoShufflePopout } from './AutoShufflePopout';
+import { AutoPopout } from './AutoShufflePopout';
 import { GesturesPopout, MorePopout, type MorePopoutProps } from './MorePopout';
 import type { PopoverMode } from '../hooks/usePopoutAnchor';
 
@@ -17,7 +17,7 @@ export function RailPopouts({ mode, anchor, popoverRef, isMobile, setAnchor, exp
   isMobile: boolean;
   setAnchor: (anchor: PopoverAnchor | null) => void;
   exportProps: ExportProps;
-  autoShuffleProps: ComponentProps<typeof AutoShufflePopout>;
+  autoShuffleProps: ComponentProps<typeof AutoPopout>;
   moreProps: MorePopoutProps;
 }) {
   if (!anchor) return null;
@@ -30,9 +30,9 @@ export function RailPopouts({ mode, anchor, popoverRef, isMobile, setAnchor, exp
       body: <ExportPopout isMobile={isMobile} closePopover={closePopover} {...exportProps} />,
     },
     autoShuffle: {
-      title: 'Auto Shuffle',
+      title: 'Auto',
       icon: <InfinityIcon weight="regular" className={iconCls} />,
-      body: <AutoShufflePopout {...autoShuffleProps} />,
+      body: <AutoPopout {...autoShuffleProps} />,
     },
     more: {
       title: 'wāv',

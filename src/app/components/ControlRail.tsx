@@ -1,3 +1,5 @@
+import { useIsListening } from '../utils/listen/listenState';
+import { ListenMeter } from './ListenMeter';
 import { IS_PLUGIN } from '../utils/pluginHost';
 import { forwardRef } from 'react';
 import { Camera, Infinity as InfinityIcon, LockSimple, Shuffle, Stop, SpeakerHigh, StackSimple, FloppyDisk, ArrowsOut } from '@phosphor-icons/react';
@@ -78,7 +80,7 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
     isRecording, isEncoding, encodingProgress, recordVideo,
   } = props;
   const isTaking = isRecording || isRecordingGif, saveName = captureName(props);
-  const holds = useHolds();
+  const holds = useHolds(), isListenOn = useIsListening();
   const isLookOpen = isInLook(activeTab);
 
   const iconCls = 'w-[19px] h-[19px]';
@@ -125,11 +127,11 @@ export const ControlRail = forwardRef<HTMLElement, ControlRailProps>(function Co
         {holds.size > 0 && <LockSimple aria-hidden="true" weight="fill" className="absolute top-1.5 right-2.5 w-2.5 h-2.5" />}
       </button>
       <button
-        onClick={e => openAutoShufflePopover(e.currentTarget)} aria-pressed={isAutoShuffleOn} disabled={isNewPresetPending} className={btn(isAutoShuffleOn)}
-        title={isAutoShuffleOn ? `Auto Shuffle: a new look every ${every} (⌥⇧W turns it off)` : 'Auto Shuffle: a new look on a timer (⌥⇧W), and what Shuffle keeps'}
-        aria-label="Auto Shuffle settings"
+        onClick={e => openAutoShufflePopover(e.currentTarget)} aria-pressed={isAutoShuffleOn || isListenOn} disabled={isNewPresetPending} className={btn(isAutoShuffleOn || isListenOn)}
+        title={isListenOn ? 'Listen is on: the look moves with the music' : isAutoShuffleOn ? `Auto Shuffle: a new look every ${every} (⌥⇧W turns it off)` : 'Auto: a new look on a timer (⌥⇧W), or one that listens and moves with the music'}
+        aria-label={isListenOn ? 'Auto settings, Listen is on' : 'Auto settings'}
       >
-        <InfinityIcon className={iconCls} />{label(isAutoShuffleOn ? every : 'Auto')}
+        {isListenOn ? <ListenMeter className="w-[17px] h-[19px]" /> : <InfinityIcon className={iconCls} />}{label(isListenOn ? 'Listen' : isAutoShuffleOn ? every : 'Auto')}
       </button>
       {divider}
 

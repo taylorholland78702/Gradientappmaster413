@@ -1,10 +1,26 @@
+import { useState, type ComponentProps } from 'react';
 import { LOOK_PARTS, setHold, useHolds } from '../utils/shuffleHolds';
 import { Switch } from './Switch';
 import { AUTO_SHUFFLE_MIN_SEC, AUTO_SHUFFLE_MAX_SEC } from '../constants/autoShuffle';
-import { choice } from './choice';
+import { choice, TabGrid } from './choice';
+import { ListenPanel } from './ListenPanel';
+import { isListening, stopListen } from '../utils/listen/listenState';
 import { autoShuffleSliderMax, autoShuffleSecToSlider, autoShuffleSliderToSec } from '../utils/autoShuffle';
 
-// The Auto Shuffle popout: on/off, interval slider and what Shuffle keeps.
+type AutoMode = 'timer' | 'listen';
+// Which side was open last, so it opens there again.
+let lastMode: AutoMode = 'timer';
+/** Auto: the look changes by itself, either a new one on a timer or one that keeps moving with the music. */
+export function AutoPopout({ source, ...timer }: ComponentProps<typeof AutoShufflePopout> & ComponentProps<typeof ListenPanel>) {
+  const [mode, setMode] = useState<AutoMode>(isListening() ? 'listen' : timer.isAutoShuffleOn ? 'timer' : lastMode);
+  const pick = (m: AutoMode) => { lastMode = m; setMode(m); };
+  return (<>
+    <TabGrid ariaLabel="What changes the look" value={mode} onChange={pick} options={[{ id: 'timer', label: 'Timer', title: 'A new look every so often' }, { id: 'listen', label: 'Listen', title: 'One look that keeps moving with the music' }]} />
+    {mode === 'listen' ? <ListenPanel source={source} /> : <AutoShufflePopout {...timer} />}
+  </>);
+}
+
+// Auto > Timer: on/off, interval slider and what Shuffle keeps.
 export function AutoShufflePopout({
   isAutoShuffleOn, setIsAutoShuffleOn, autoShuffleIntervalSec, setAutoShuffleIntervalSec,
 }: {
@@ -15,7 +31,7 @@ export function AutoShufflePopout({
   return (<>
       <div className="flex items-center justify-between gap-2">
         <span className="text-[10px] text-wav-text-2">Remix automatically</span>
-        <Switch on={isAutoShuffleOn} onChange={on => setIsAutoShuffleOn(() => on)} label={isAutoShuffleOn ? 'Turn off Auto Shuffle' : 'Turn on Auto Shuffle'} />
+        <Switch on={isAutoShuffleOn} onChange={on => { if (on) stopListen(); setIsAutoShuffleOn(() => on); }} label={isAutoShuffleOn ? 'Turn off Auto Shuffle' : 'Turn on Auto Shuffle'} />
       </div>
       <div className="flex items-center gap-2">
         <input

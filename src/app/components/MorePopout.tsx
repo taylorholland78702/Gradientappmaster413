@@ -4,6 +4,7 @@ import { holdsLabel, useHolds } from '../utils/shuffleHolds';
 import type { RecentLook } from '../utils/recentLooks';
 import { RecentStrip } from './RecentStrip';
 import { TOUCH_GESTURES } from '../constants/gestureGuide';
+import { useIsListening } from '../utils/listen/listenState';
 import { formatAutoShuffleInterval } from '../utils/autoShuffle';
 
 export interface MorePopoutProps {
@@ -18,10 +19,10 @@ export interface MorePopoutProps {
 
 /** What the phone's wāv mark opens: everything that isn't on the bottom bar. */
 export function MorePopout(p: MorePopoutProps) {
-  const holds = useHolds();
+  const holds = useHolds(), isListenOn = useIsListening();
   const cls = 'w-5 h-5 shrink-0';
   const rows: { label: string; note: string; icon: ReactNode; onClick: () => void }[] = [
-    { label: 'Auto Shuffle', note: holds.size ? `Keeping ${holdsLabel(holds)}` : p.isAutoShuffleOn ? `Every ${formatAutoShuffleInterval(p.autoShuffleIntervalSec)}` : 'Off', icon: <InfinityIcon className={cls} />, onClick: p.openAutoShuffle },
+    { label: 'Auto', note: isListenOn ? 'Listening' : holds.size ? `Keeping ${holdsLabel(holds)}` : p.isAutoShuffleOn ? `Every ${formatAutoShuffleInterval(p.autoShuffleIntervalSec)}` : 'Timer or Listen', icon: <InfinityIcon className={cls} />, onClick: p.openAutoShuffle },
     { label: 'Fullscreen', note: 'Hold to come back', icon: <ArrowsOut className={cls} />, onClick: p.toggleFullscreen },
     { label: 'Gestures', note: 'Flick, pinch, hold', icon: <HandSwipeLeft className={cls} />, onClick: p.openGestures },
     { label: 'About wāv', note: '', icon: <Info className={cls} />, onClick: p.openAbout },

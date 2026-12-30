@@ -1,6 +1,7 @@
 // WĀV service worker: lets the app open with no connection once it has been loaded, and makes repeat visits quick.
 //  - Pages: network first (so a new deploy shows up at once), falling back to the last copy when offline.
 //  - /assets/*: the build's files are named by content, so a cached copy is always right; they are served from cache first.
+//  - /listen/*: what Listen downloads once (3.4 MB), also cache first, so a changed file there needs a new name.
 //  - Everything else on this site (icons, manifest): cache, refreshed in the background.
 // Never touched: other sites (fonts, Firebase, share previews), /api, and anything that is not a GET.
 const CACHE = 'wav-v1';
@@ -34,7 +35,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (url.pathname.startsWith('/assets/')) {
+  if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/listen/')) {
     event.respondWith(
       caches.match(req).then((hit) => hit || fetch(req).then((res) => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }

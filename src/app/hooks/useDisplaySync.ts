@@ -8,6 +8,7 @@ import type { useHalftoneState } from './state/useHalftoneState';
 import type { useReactionDiffusionGridState } from './state/useReactionDiffusionGridState';
 import { songLive } from '../utils/songTimeline';
 import { blendLive } from '../utils/lookBlend';
+import { listenLive } from '../utils/listen/listenState';
 import { isTrying } from '../utils/lookVariations';
 import type { Snapshot } from './snapshotTypes';
 
@@ -127,6 +128,7 @@ export function useDisplaySync({
       if (v.gradientColors) gradientColorsRef.current = v.gradientColors;
       if (v.blendLive) Object.assign(blendLive, v.blendLive);
       if (v.songLive) Object.assign(songLive, v.songLive);
+      if (v.listenLive) Object.assign(listenLive, v.listenLive);
       if (typeof v.halftoneTime === 'number') halftoneTimeRef.current = v.halftoneTime;
       // Same idea as gradientColorsRef above, but for Reaction-Diffusion's
       // whole simulation grid — overwrite the ref's `v` array directly
@@ -177,6 +179,7 @@ export function useDisplaySync({
         halftoneTime: halftoneTimeRef.current,
         blendLive: { ...blendLive },
         songLive: { ...songLive },
+        listenLive: { on: listenLive.on, values: listenLive.values, weights: listenLive.weights },
         eqLevels: eqSend(),
         pause: pauseSend(),
         // Reaction-Diffusion's whole Gray-Scott field (not just a scalar

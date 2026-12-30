@@ -1,6 +1,7 @@
 import { MOTION_LEVELS, motionSettings, setMotionSettings } from '../utils/audioMotion';
 import { orientedGrid } from '../utils/canvasScale';
 import { blendLive } from '../utils/lookBlend';
+import { withListen } from '../utils/listen/listenState';
 import { NO_LAYERS } from '../utils/layers';
 import { NO_WEIGHTS } from '../utils/blendLooks';
 import type { Snapshot, SnapshotParams } from './snapshotTypes';
@@ -141,7 +142,7 @@ export function useSnapshot(params: SnapshotParams) {
   }
 
   const buildSnapshot = useCallback(() => {
-    return {
+    return withListen({
       hasFullScale: true,
       canvasAspect: Number((window.innerWidth / Math.max(1, window.innerHeight)).toFixed(2)),
       gradientColors: [...gradientColors],
@@ -301,7 +302,7 @@ export function useSnapshot(params: SnapshotParams) {
       vignetteSoftness,
       voronoiCellCount, voronoiDistortion, voronoiSpeed,
       waveDistortionRotation,
-    };
+    });
   }, [resolutionMultiplier, gradientColors, targetColors, gradientType, gradientAngle, targetAngle, zoom, targetZoom,
       activeEffects, kaleidoscopeSegments, twistAmount, pixelSize, triangleSize, triangulateVariation,
       chromaticOffset, grainIntensity, grainSize, gessoWhiteness, gessoTexture, gessoResponse, blurMotionAmount,

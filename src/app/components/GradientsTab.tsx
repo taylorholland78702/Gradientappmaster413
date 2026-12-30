@@ -403,7 +403,7 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
         {/* One Speed for every animated gradient. */}
         {hasSpeed(gradientType) && (
           <div className="w-full flex flex-col gap-2 px-1.5 py-1">
-            <SliderRow rest={1} label="Speed:" title="How fast the gradient animates. The [ and ] keys step it too." value={vcrPlaybackSpeed} onChange={setVcrPlaybackSpeed} min="0.1" max="4" step="0.1" />
+            <SliderRow live="vcrPlaybackSpeed" rest={1} label="Speed:" title="How fast the gradient animates. The [ and ] keys step it too." value={vcrPlaybackSpeed} onChange={setVcrPlaybackSpeed} min="0.1" max="4" step="0.1" />
           </div>
         )}
         {gradientType === 'grid' && (

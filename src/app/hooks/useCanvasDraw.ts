@@ -10,6 +10,7 @@ import { MIX_OPERATION, canBeScene, hasLayersUnderEffects, isSceneInside } from 
 import { drawTitles, type TitleFrame } from './layers/drawTitles';
 import { shapeOwner } from '../constants/styleShapeControls';
 import { applySongCurves, songLive } from '../utils/songTimeline';
+import { applyListen, listenLive, listenSwitch, SLOW_FADE_MS } from '../utils/listen/listenState';
 import { liveAmount, liveWeight } from '../utils/lookBlend';
 import { getScratchCanvas } from '../utils/scratchCanvas';
 import type { GradientType } from '../constants/gradientEffects';
@@ -274,6 +275,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
   const switchSnapshotRef = useRef<HTMLCanvasElement | null>(null);
   const switchStartRef = useRef(0);
   const SWITCH_FADE_MS = 320;
+  const switchFadeRef = useRef(SWITCH_FADE_MS);
   // Push transition: which way the old picture leaves, a different side each switch.
   const pushDirRef = useRef(0);
   // The mode and direction in force for the switch now in flight, fixed when it starts so changing the setting mid-way can't tear it.
@@ -483,7 +485,9 @@ export function useCanvasDraw(params: CanvasDrawParams) {
         switchStartRef.current = performance.now();
         // A big sliding move or a hard cut is the sort of thing Reduce flashing asks to avoid, so both fall back to the gentle fade.
         const style = getSwitchTransition();
-        switchModeRef.current = style !== 'fade' && !isFlashReduced() ? style : 'fade';
+        switchModeRef.current = style !== 'fade' && !isFlashReduced() && !listenSwitch.isSlow ? style : 'fade';
+        switchFadeRef.current = listenSwitch.isSlow ? SLOW_FADE_MS : SWITCH_FADE_MS;
+        listenSwitch.isSlow = false;
         // Snap is a plain cut: nothing is kept to blend or slide.
         if (switchModeRef.current === 'snap') switchSnapshotRef.current = null;
         pushDirRef.current = (pushDirRef.current + 1) % 4;
@@ -599,6 +603,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     };
 
     shapeOwner.type = gradientType ?? '';
+    applyListen(drawCtx);
     applySongCurves(drawCtx);
     if (audioBound) applyAudioBindings(drawCtx, audioBindings, boundLevels, modClock);
     setTileWallSource(drawCtx);
@@ -626,7 +631,7 @@ export function useCanvasDraw(params: CanvasDrawParams) {
     // than before (moved up from just before the effects loop) so the
     // gradient-pipeline eligibility check below can peek at upcoming
     // effects' contexts before any of them, or the gradient, actually draws.
-    const songOverrides = songLive.on ? songLive.values : null;
+    const songOverrides = songLive.on || listenLive.on ? { ...(listenLive.on ? listenLive.values : null), ...(songLive.on ? songLive.values : null) } : null;
     const audioBoundOverrides = audioBound
       ? computeAudioBoundOverrides(songOverrides ? { ...params, ...songOverrides } : params, audioBindings, { sub: audioSubBassLevel || 0, mids: audioMidsLevel || 0, treble: audioTrebleLevel || 0, energy: audioEnergy || 0 }, modClock)
       : null;
@@ -1044,9 +1049,9 @@ export function useCanvasDraw(params: CanvasDrawParams) {
       }
     } else if (switchSnapshotRef.current) {
       const elapsed = performance.now() - switchStartRef.current;
-      if (elapsed < SWITCH_FADE_MS) {
+      if (elapsed < switchFadeRef.current) {
         ctx.save();
-        ctx.globalAlpha = 1 - elapsed / SWITCH_FADE_MS;
+        ctx.globalAlpha = 1 - elapsed / switchFadeRef.current;
         ctx.drawImage(switchSnapshotRef.current, 0, 0, displayWidth, displayHeight);
         ctx.restore();
       } else {

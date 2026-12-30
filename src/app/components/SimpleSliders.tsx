@@ -94,7 +94,7 @@ export function SimpleSliders({ settings: p, onOpen }: { settings: LookSettings;
             <div className="min-h-7 flex items-center [&>*]:flex-1 [&>*]:min-w-0">
               {id === 'music' ? <SliderRow label={name} name={label} rest={levels.indexOf('strong')} value={levels.indexOf(level)} onChange={v => setMusic(levels[v])} min={0} max={levels.length - 1} step={1} />
                 : id === 'color' ? <SliderRow label={name} name={label} rest={MIDDLE} value={colorMemory.at('color', p.targetColors, isHeld.current)} onChange={v => move('color', v)} min={0} max={100} step={1} />
-                : turned.length || id === 'range' ? <SliderRow label={name} name={label} rest={MIDDLE} value={id === 'range' ? rangeAt(p, controls.range, isHeld.current) : dialMemory.at(id, valuesOf(p, turned))} onChange={v => move(id, v)} min={0} max={100} step={1} />
+                : turned.length || id === 'range' ? <SliderRow live={id} label={name} name={label} rest={MIDDLE} value={id === 'range' ? rangeAt(p, controls.range, isHeld.current) : dialMemory.at(id, valuesOf(p, turned))} onChange={v => move(id, v)} min={0} max={100} step={1} />
                 : <div className="grid items-center gap-1" style={{ gridTemplateColumns: '4.75rem minmax(0,1fr)' }}>{name}<span className="text-[10px] text-wav-text-3">{empty}</span></div>}
             </div>
             {isOpen && (
@@ -105,7 +105,7 @@ export function SimpleSliders({ settings: p, onOpen }: { settings: LookSettings;
                   <ModCategoryCtx.Provider key={c.key} value={c.category ? [c.category] : []}>
                     {i === turned.length && id !== 'color' && <p className="text-[10px] text-wav-text-2">{turned.length ? `Not moved by ${label}` : c.owner}</p>}
                     {i < turned.length && (i === 0 || own[i - 1].owner !== c.owner) && <p className="text-[10px] text-wav-text-2">{c.owner}</p>}
-                    <SliderRow label={`${c.label}:`} value={readSetting(p, c.key)} onChange={v => writeSetting(p, c.key, v)} min={c.min} max={c.max} step={c.step} />
+                    <SliderRow live={c.key} label={`${c.label}:`} value={readSetting(p, c.key)} onChange={v => writeSetting(p, c.key, v)} min={c.min} max={c.max} step={c.step} />
                   </ModCategoryCtx.Provider>
                 ))}
                 <button type="button" onClick={() => onOpen(page.tab)} className={choice(false, 'w-full')}>{page.label}</button>

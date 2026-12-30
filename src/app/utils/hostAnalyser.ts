@@ -50,6 +50,13 @@ export class HostAnalyser {
     this.lastAt = at;
   }
 
+  /** The newest sound, for what needs more of it at once. Silence when the music program has stopped. */
+  lastSound(seconds: number): Float32Array {
+    const out = new Float32Array(Math.min(KEEP, Math.round(seconds * this.context.sampleRate)));
+    if (this.now() - this.lastAt <= STALE_MS) for (let i = 0, from = this.written - out.length; i < out.length; i++) out[i] = from + i < 0 ? 0 : this.kept[(from + i) % KEEP];
+    return out;
+  }
+
   private readWave(): boolean {
     const isStale = this.now() - this.lastAt > STALE_MS;
     const delay = Math.min(KEEP - FFT, Math.round((this.delayMs() / 1000) * this.context.sampleRate));

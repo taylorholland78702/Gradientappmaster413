@@ -1,4 +1,8 @@
+import { heldByHand, listenLive, takeByHand, useIsListening } from '../utils/listen/listenState';
+import { resolveModulationKey } from '../constants/modulatableParams';
+import type { DialId } from '../utils/dials';
 import { isMoveBand } from '../utils/sliderMoves';
+import { fillSlider } from '../hooks/useSliderFill';
 import { useSliderMove } from '../hooks/useSliderMove';
 import { useContext, useEffect, useRef, type ReactNode } from 'react';
 import { Equalizer } from '@phosphor-icons/react';
@@ -14,7 +18,7 @@ import { percentRange, toPercent, fromPercent } from '../utils/sliderScale';
 // tracks start at the same x and end at the same x whichever tab the row is in.
 // A slider that moves in fractions shows 0-100 (see utils/sliderScale.ts); the value it reads and writes keeps its real units.
 // Sizes: label 4.75rem (a long label wraps to two lines), value 3rem. Mobile sizing comes from .wav-mobile rules in index.css.
-export function SliderRow({ label, name: nameProp, title, param: paramProp, value, onChange, onNumberChange, min, max, step, convert, rest: restProp, children }: {
+export function SliderRow({ label, name: nameProp, title, param: paramProp, value, onChange, onNumberChange, min, max, step, convert, rest: restProp, live, children }: {
   label: ReactNode;
   /** What it is called, when the label is more than words. */
   name?: string;
@@ -29,6 +33,8 @@ export function SliderRow({ label, name: nameProp, title, param: paramProp, valu
   convert?: { toReal: (shown: number) => number; fromReal: (value: number) => number };
   // Where a double-click puts it, for a row that is not one of the picture's settings (those are known already).
   rest?: number;
+  /** Where Listen keeps this slider when it isn't one of the settings a sound can drive: Speed, and the simple sliders. */
+  live?: string;
   // Extra control that sits after the value box (Duotone's randomise button).
   children?: ReactNode;
   min?: number | string;
@@ -59,10 +65,33 @@ export function SliderRow({ label, name: nameProp, title, param: paramProp, valu
       learn!.setNotice(`${name} now repeats your move. Move it again to stop`);
     },
   });
-  const showing = move.shown() ?? shown;
+  // While Listen has it, the handle goes where Listen does.
+  const isListenOn = useIsListening(), liveKey = live ?? (param ? resolveModulationKey(param) : null);
+  const liveNow = () => { const v = liveKey && !heldByHand.has(liveKey) ? listenLive.values[liveKey] ?? listenLive.dials[liveKey as DialId] : undefined; return v === undefined || !listenLive.on ? null : v; };
+  const asShown = (v: number) => { const own = convert ? convert.fromReal(v) : v; return pct ? toPercent(own, pct) : Number(own.toFixed(2)); };
+  const own = useRef({ liveNow, asShown });
+  own.current = { liveNow, asShown };
+  useEffect(() => {
+    if (!isListenOn || !liveKey) return;
+    let raf = 0, last = 0;
+    const tick = (t: number) => {
+      raf = requestAnimationFrame(tick);
+      const v = own.current.liveNow(), el = move.range.current;
+      if (v === null || t - last < 50 || !el || el.matches(':active') || document.activeElement === move.number.current) return;
+      last = t;
+      const text = String(own.current.asShown(v));
+      for (const input of [el, move.number.current]) if (input && input.value !== text) input.value = text;
+      fillSlider(el);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [isListenOn, liveKey]);
+  const liveAt = isListenOn ? liveNow() : null;
+  const showing = move.shown() ?? (liveAt === null ? shown : asShown(liveAt));
   const change = (v: number, set: (v: number) => void) => {
     if (recording) move.add(real(v));
     else if (playing) learn!.stopMove(param!);
+    takeByHand(liveKey);
     set(v);
   };
   // Double-click or double-tap the track or the name: back to where the setting starts. A small mark shows the place.

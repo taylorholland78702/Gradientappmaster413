@@ -23,6 +23,8 @@ import { getTimeline, setTimelineOpen, useTimeline } from '../utils/songTimeline
 import { useDisplaySync } from '../hooks/useDisplaySync';
 import { useUndoRedo } from '../hooks/useUndoRedo';
 import { useAutoShuffle } from '../hooks/useAutoShuffle';
+import { useListen } from '../hooks/useListen';
+import { stopListen, useIsListening } from '../utils/listen/listenState';
 import { useExportControls } from '../hooks/useExportControls';
 import { useGifExport } from '../hooks/useGifExport';
 import { usePresets } from '../hooks/usePresets';
@@ -725,8 +727,8 @@ export function InteractiveGradient() {
   const isPaused = !isAutoMode && !isVCRPlaying;
   // Auto color drifts the palette, so it waits while Shuffle is keeping the colors or a blend is moving them.
   // (Both are read first: a hook after && is skipped when Auto color goes off, which crashes the app.)
-  const isKeepingColors = useHolds().has('colors'), isBlendMoving = useLookBlendState().moving;
-  const isAutoColorLive = isAutoColor && !isKeepingColors && !isBlendMoving && !isPaused;
+  const isKeepingColors = useHolds().has('colors'), isBlendMoving = useLookBlendState().moving, isListenOn = useIsListening();
+  const isAutoColorLive = isAutoColor && !isKeepingColors && !isBlendMoving && !isListenOn && !isPaused;
   useEffect(() => { setPicturePaused(isPaused); }, [isPaused]);
   // A clip or the camera stops on its frame too.
   useEffect(() => {
@@ -1054,9 +1056,11 @@ export function InteractiveGradient() {
   });
   // While Auto Shuffle changes the look on a timer, leaving a look alone says nothing about it.
   shuffleLearning.paused = isAutoShuffleOn;
+  // One thing changes the look by itself at a time.
+  useEffect(() => { if (isAutoShuffleOn) stopListen(); }, [isAutoShuffleOn]);
   // Starting something that moves the picture starts the picture.
   const { folder: playingFolder, showId: playingShow } = usePlaylist();
-  const running = [isAudioEnabled, isAutoShuffleOn, !!(playingFolder || playingShow), isBlendMoving].filter(Boolean).length;
+  const running = [isAudioEnabled, isAutoShuffleOn, !!(playingFolder || playingShow), isBlendMoving, isListenOn].filter(Boolean).length;
   const wasRunning = useRef(running);
   useEffect(() => {
     if (running > wasRunning.current) setIsAutoMode(true);
@@ -1067,7 +1071,7 @@ export function InteractiveGradient() {
     audioRef, drawParamsDirtyRef, isRecording,
     applyLook: (look) => {
       if (isTrying()) return;
-      stopPlaylist(); setIsAutoShuffleOn(false);
+      stopPlaylist(); setIsAutoShuffleOn(false); stopListen();
       forgetVariations(); forgetLookBlend();
       // A look says whether sound was on when it was saved. Here it always is.
       loadPreset({ id: look.id, name: look.name, data: { ...(look.data as PresetData), isAudioEnabled: true, isAudioReactive: true } });
@@ -1486,6 +1490,12 @@ export function InteractiveGradient() {
     clearAuthError: authState.clearAuthError, signInWithEmail: authState.signInWithEmail, signUpWithEmail: authState.signUpWithEmail,
     signOutUser: authState.signOutUser,
   };
+
+  useListen({
+    settings: controlDrawerTabProps, analyserRef, hasSound: isAudioEnabled && (isMicActive || isTrackOn), setActiveEffects, setBlendEffects, setAudioBindings, applyLookValues,
+    vcrPlaybackSpeedRef, animValuesRef, drawParamsDirtyRef, canvasRef,
+    beforeStart: () => { stopPlaylist(); setIsAutoShuffleOn(false); forgetVariations(); forgetLookBlend(); rememberLook(); },
+  });
 
   const audioPanelState = {
     reduceFlash,

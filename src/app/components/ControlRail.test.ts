@@ -13,7 +13,7 @@ afterEach(() => LOOK_PARTS.forEach(p => setHold(p.id, false)));
 
 describe('Desktop has one Shuffle and one Save', () => {
   it('has everything in the rail, Shuffle first and Save after the panels', () => {
-    expect(labels(rail()).slice(1)).toEqual(['Shuffle to a new look', 'Auto Shuffle settings', 'Presets tab', 'Look tab', 'Audio tab', 'Save or record', 'Fullscreen']);
+    expect(labels(rail()).slice(1)).toEqual(['Shuffle to a new look', 'Auto settings', 'Presets tab', 'Look tab', 'Audio tab', 'Save or record', 'Fullscreen']);
   });
   it('turns Save into Stop while recording, and shows encoding progress', () => {
     expect(labels(rail({ isRecording: true }))).toContain('Stop recording');
