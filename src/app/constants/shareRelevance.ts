@@ -116,6 +116,7 @@ export function activeCategories(gradientType: string, effects: readonly string[
 export function isRelevant(key: string, look: { gradientType: string; effects: readonly string[]; audioOn: boolean; bound: ReadonlySet<string> }, categories: Set<string>): boolean {
   if (SHARE_NEVER.has(key) || isClock(key)) return false;
   if (SHARE_AUDIO_ONLY.has(key)) return look.audioOn;
+  if (key === 'fieldScale' && (look.gradientType === 'angle' || look.gradientType === 'reaction-diffusion')) return true;
   const category = MODULATABLE_CATEGORY.get(key);
   if (category) return categories.has(category) || look.bound.has(key);
   const owner = SHARE_OWNED_BY[key];

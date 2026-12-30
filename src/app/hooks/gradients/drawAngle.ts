@@ -64,6 +64,7 @@ export function drawAngle(P: DrawCtx): CanvasGradient | undefined {
     emojiSize,
     emojiSizeVariation,
     fadeDirection,
+    fieldScale,
     feedbackBufferRef,
     feedbackDecay,
     feedbackRotation,
@@ -207,7 +208,7 @@ export function drawAngle(P: DrawCtx): CanvasGradient | undefined {
               const dy = (ry * aInvScale - conicCenterY) / conicZoom;
               let pixelAngle = Math.atan2(dy, dx) - conicStartAngle;
               pixelAngle = ((pixelAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-              const t = pixelAngle / (2 * Math.PI);
+              const t = (pixelAngle / (2 * Math.PI) * (fieldScale ?? 1)) % 1;
 
               const palSeg = paletteSegment(t, angleNumColors);
               const colorIdx = palSeg.i0;

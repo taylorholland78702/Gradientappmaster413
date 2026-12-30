@@ -12,6 +12,7 @@ const IS_DISPLAY_MODE = typeof window !== 'undefined' && new URLSearchParams(win
 export function drawReactionDiffusion(P: DrawCtx): CanvasGradient | undefined {
   const {
     fieldContrast,
+    fieldScale,
     paletteMode,
     paletteBands,
     activeEffects,
@@ -318,7 +319,12 @@ export function drawReactionDiffusion(P: DrawCtx): CanvasGradient | undefined {
           // remainder for a soft, painterly result instead of a visible mesh.
           ctx.imageSmoothingEnabled = true;
           ctx.filter = 'blur(1.5px)';
-          ctx.drawImage(rd.canvas, 0, 0, RD_W, RD_H, 0, 0, displayWidth, displayHeight);
+          // Scale: the grid wraps round its edges, so smaller ones are laid side by side out from the middle.
+          const tileW = displayWidth / (fieldScale ?? 1), tileH = displayHeight / (fieldScale ?? 1);
+          const around = Math.max(0, Math.ceil(((fieldScale ?? 1) - 1) / 2));
+          for (let ty = -around; ty <= around; ty++) for (let tx = -around; tx <= around; tx++) {
+            ctx.drawImage(rd.canvas, 0, 0, RD_W, RD_H, (displayWidth - tileW) / 2 + tx * tileW, (displayHeight - tileH) / 2 + ty * tileH, tileW, tileH);
+          }
           ctx.filter = 'none';
   return gradient;
 }

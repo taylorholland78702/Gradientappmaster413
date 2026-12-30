@@ -17,7 +17,7 @@ export const NO_WEIGHTS: BlendEffects = {};
 type Look = Record<string, unknown>;
 const ANGLES = new Set(['gradientAngle', 'targetAngle']);
 // Settings of the app or the room rather than of the picture: a blend leaves them as they are now.
-const isLive = (key: string) => SHARE_NEVER.has(key) || isClock(key) || SHARE_AUDIO_ONLY.has(key) || key === 'isAudioEnabled' || key === 'canvasAspect';
+const isLive = (key: string) => SHARE_NEVER.has(key) || isClock(key) || SHARE_AUDIO_ONLY.has(key) || key === 'isAudioEnabled' || key === 'canvasAspect' || key === 'hasFullScale';
 // Settings a gradient is drawn with: its own, and how the palette is laid out on it.
 const steersGradient = (key: string) => key !== 'submittedAIPrompt' && key !== 'gradientType' && partsOf(key).some(p => p === 'gradient' || p === 'colors');
 const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);

@@ -1,6 +1,7 @@
 import { SNAPSHOT_LIMITS } from '../constants/snapshotLimits';
 import { EFFECT_IDS } from '../constants/effectRegistry';
 import { cleanLayers } from './layers';
+import { keepOldScale } from './oldScale';
 import { cleanBlend } from './blendLooks';
 import { costOf, MULTI_FX_COST_BUDGET } from '../constants/effectCost';
 import { FULL_GRADIENT_TYPES, GRADIENT_DISPLAY_NAMES, migrateId, migrateIds, effectModeFields } from '../constants/gradientEffects';
@@ -66,5 +67,5 @@ export function sanitizeSnapshot<T extends object>(input: T): T {
       if (list.length >= 2) out[key] = list; else delete out[key];
     }
   }
-  return out as T;
+  return keepOldScale(out) as T;
 }

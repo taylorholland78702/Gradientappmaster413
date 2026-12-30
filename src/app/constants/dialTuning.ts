@@ -11,7 +11,7 @@ const FIELD_SCALE: Record<string, DialPlace> = {
   ...each('mesh flow-mesh horizon breathingorb', 'scale'),
   // Balls and other single things, where it is how many lines or dots cover them and they have a Size of their own.
   ...each('globe globecheck globecontour globedots globemirror globewire globecraters fibsphere ptsphere pttorus ptvase planet growth growthink armillary', 'detail'),
-  ...each('beadcorridor beams blinds bubblering cloth colorblocks crumple dotmandala frost glassblob glassbricks gyro hextunnel inkblots inkplume metasplit orbits paperwires particlering ripples rosecurves satin skyline slice specbars specscope strata terrace urchin epicycle', 'none'),
+  ...each('beadcorridor beams blinds bubblering cloth crumple glassbricks gyro hextunnel inkblots inkplume metasplit orbits particlering ripples satin skyline slice specbars strata terrace urchin', 'none'),
   // They fill or leave the picture, or go dark; their Radius or Reach does the same job.
   specring: 'still', vortex: 'still', rays: 'still',
 };

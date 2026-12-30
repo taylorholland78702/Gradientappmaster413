@@ -16,6 +16,7 @@ uniform vec2 uSize;
 uniform vec2 uCenter;
 uniform float uZoom;
 uniform float uStartAngle;
+uniform float uTurns;
 uniform vec3 uColors[${MAX_FIELD_COLORS}];
 uniform int uColorCount;
 ${BLEND_COLORS_GLSL}
@@ -30,7 +31,8 @@ void main() {
   float pixelAngle = atan(dy, dx) - uStartAngle;
   const float TWO_PI = 6.28318530718;
   pixelAngle = mod(mod(pixelAngle, TWO_PI) + TWO_PI, TWO_PI);
-  float t = pixelAngle / TWO_PI;
+  // Scale: how many times round the palette goes, so less than one is part of it, drawn wider.
+  float t = fract(pixelAngle / TWO_PI * uTurns);
 
   outColor = vec4(antiBand(paletteLookup(t)), 1.0);
 }`;
@@ -44,7 +46,7 @@ export function detectAngleGLSupport(): boolean {
 
 function deriveUniforms(P: DrawCtx) {
   const {
-    gradientColors, angleCenterX, angleCenterY, angleStartOffset, angleRad, zoom,
+    gradientColors, angleCenterX, angleCenterY, angleStartOffset, angleRad, zoom, fieldScale,
     isAudioEnabled, isAudioReactive, audioTrebleLevel,
     displayWidth, displayHeight,
   } = P;
@@ -63,7 +65,7 @@ function deriveUniforms(P: DrawCtx) {
     colorArr[i * 3 + 2] = gradientColors[i].b / 255;
   }
 
-  return { centerX: conicCenterX, centerY: conicCenterY, zoom: conicZoom, startAngle: conicStartAngle, colorArr, colorCount };
+  return { centerX: conicCenterX, centerY: conicCenterY, zoom: conicZoom, startAngle: conicStartAngle, turns: fieldScale ?? 1, colorArr, colorCount };
 }
 
 function renderAngleStage(gl: WebGL2RenderingContext, outputFramebuffer: WebGLFramebuffer | null, width: number, height: number, u: ReturnType<typeof deriveUniforms>): void {
@@ -78,6 +80,7 @@ function renderAngleStage(gl: WebGL2RenderingContext, outputFramebuffer: WebGLFr
   gl.uniform2f(gl.getUniformLocation(program, 'uCenter'), u.centerX, u.centerY);
   gl.uniform1f(gl.getUniformLocation(program, 'uZoom'), u.zoom);
   gl.uniform1f(gl.getUniformLocation(program, 'uStartAngle'), u.startAngle);
+  gl.uniform1f(gl.getUniformLocation(program, 'uTurns'), u.turns);
   gl.uniform3fv(gl.getUniformLocation(program, 'uColors'), u.colorArr);
   gl.uniform1i(gl.getUniformLocation(program, 'uColorCount'), u.colorCount);
   setPaletteMapUniforms(gl, program, u.colorCount);

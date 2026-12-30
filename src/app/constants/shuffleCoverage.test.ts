@@ -33,7 +33,7 @@ describe('Shuffle and audio coverage', () => {
   });
 
   it('every slider can be bound to audio and is moved by Shuffle', () => {
-    const modKeys = new Set(MODULATABLE_PARAMS.map(p => p.key));
+    const modKeys = new Set(MODULATABLE_PARAMS.flatMap(p => [p.key, p.target ?? p.key]));
     const rand = randomizationSource;
     // Not shuffled or bound by design: the video playback speed, and Photo's opacity (Shuffle never picks Photo).
     const exempt = new Set(['value', 'vcrPlaybackSpeed', 'photoOpacity']);

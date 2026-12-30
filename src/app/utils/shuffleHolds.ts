@@ -40,7 +40,7 @@ const SHARED_CATEGORIES = new Set(['Grid']);
 
 /** Which part(s) of a look a saved setting belongs to. Sound settings, clocks and leftovers belong to none. */
 export function partsOf(key: string): LookPart[] {
-  if (SHARE_NEVER.has(key) || isClock(key) || SHARE_AUDIO_ONLY.has(key) || key === 'audioBindings' || key === 'isAudioEnabled' || key === 'canvasAspect' || key === 'layers' || key.startsWith('depthLayer')) return [];
+  if (SHARE_NEVER.has(key) || isClock(key) || SHARE_AUDIO_ONLY.has(key) || key === 'audioBindings' || key === 'isAudioEnabled' || key === 'canvasAspect' || key === 'hasFullScale' || key === 'layers' || key.startsWith('depthLayer')) return [];
   if (COLOR_KEYS.has(key)) return ['colors'];
   if (EFFECT_KEYS.has(key)) return ['effects'];
   const category = CATEGORY.get(key);

@@ -142,6 +142,7 @@ export function useSnapshot(params: SnapshotParams) {
 
   const buildSnapshot = useCallback(() => {
     return {
+      hasFullScale: true,
       canvasAspect: Number((window.innerWidth / Math.max(1, window.innerHeight)).toFixed(2)),
       gradientColors: [...gradientColors],
       targetColors: [...targetColors],

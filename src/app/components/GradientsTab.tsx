@@ -561,6 +561,7 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
                 ]
               : [
                   { label: 'Count', value: particlesCount, set: setParticlesCount, min: 10, max: 500, step: 10 },
+                  { label: 'Size', value: particlesSize, set: setParticlesSize, min: 0.5, max: 10, step: 0.5 },
                   { label: 'Sides', value: particlesSides, set: setParticlesSides, min: 1, max: 8, step: 1 },
                   { label: 'Gravity', value: particlesGravity, set: setParticlesGravity, min: 0, max: 3, step: 0.1 },
                 ]
@@ -609,6 +610,7 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
         {gradientType === 'reaction-diffusion' && (
           <div className="w-full flex flex-col gap-2 px-1.5 py-1 [&>*:last-child]:mb-0">
             {renderFieldMappingRows()}
+            <SliderRow label="Scale:" value={fieldScale} onChange={setFieldScale} min={0.3} max={3} step={0.05} />
             <div className="flex items-center justify-between">
               <label className="text-[10px] text-white">Pattern:</label>
               <div className="flex flex-wrap items-center gap-1 flex-1 ml-2">
@@ -668,6 +670,7 @@ const GradientsTabInner: React.FC<GradientsTabProps> = (props) => {
         {gradientType === 'angle' && (
           <div className="w-full flex flex-col gap-2 px-1.5 py-1 [&>*:last-child]:mb-0">
             {renderHardEdgeToggle(angleHardEdge, setAngleHardEdge)}
+            <SliderRow label="Scale:" value={fieldScale} onChange={setFieldScale} min={0.3} max={3} step={0.05} />
             <PointPad label="Center" x={angleCenterX} y={padY(angleCenterY, drawnFlipped)} onChange={(x, y) => { setAngleCenterX(x); setAngleCenterY(padY(y, drawnFlipped)); }} />
           </div>
         )}

@@ -139,6 +139,7 @@ export const LOOK_SLIDERS: Record<string, SliderSpec> = {
   oilPaintRadius: { label: 'Brush Size', min: 1, max: 6, step: 1 },
   particlesCount: { label: 'Count', min: 10, max: 500, step: 10 },
   particlesGravity: { label: 'Gravity', min: 0, max: 3, step: 0.1 },
+  particlesSize: { label: 'Size', min: 0.5, max: 10, step: 0.5 },
   particlesSides: { label: 'Sides', min: 1, max: 8, step: 1 },
   pedalBias: { label: 'Bias', min: 0, max: 1, step: 0.05 },
   pedalFeedback: { label: 'Feedback', min: 0, max: 1, step: 0.05 },

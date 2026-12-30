@@ -44,6 +44,7 @@ precision highp float;
 uniform vec2 uSize;
 uniform vec2 uCenter;
 uniform float uScale;
+uniform float uFit;   // the Scale slider by itself, for the looks drawn on the frame: 1 is as designed, more is smaller
 uniform float uTime;
 uniform float uSeed;
 uniform float uBass;
@@ -139,6 +140,7 @@ vec2 twist(vec2 q) {
   float w = 0.22 * uSwirl * min(r, 1.2);
   return rq + w * vec2(sin(q.y * 2.3 + gTime * 0.4 + r), sin(q.x * 2.3 - gTime * 0.35 - r));
 }
+vec2 fit(vec2 uv) { return (uv - 0.5) * uFit + 0.5; }
 vec2 cpos() { return twist((vUv * uSize - uCenter) / uSize.y * uScale); }
 
 // Turns a 0..1+ light intensity into color for the dark, single-light looks:
@@ -1396,11 +1398,12 @@ vec3 shade(vec2 p, vec2 uv, float t) {
 // moire, and the lines bow gently as they run out from the centre.
 const PAPERWIRES = `
 vec3 shade(vec2 p, vec2 uv, float t) {
+  uv = fit(uv);
   vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
-  float px = 2.0 / uSize.y;
+  float px = 2.0 * max(uFit, 1.0) / uSize.y;
   float r = max(length(q), 0.02);
   float a = atan(q.y, q.x) + 0.06 * uB * sin(r * 5.0 - t * 0.5);
-  float n = max(floor(70.0 * uA + 0.5), 20.0);
+  float n = max(floor(max(floor(70.0 * uA + 0.5), 20.0) * uFit + 0.5), 6.0);
   vec3 col = mix(vec3(0.97, 0.96, 0.99), getMappedColor(0.0), 0.1);
   for (int k = 0; k < 2; k++) {
     float fk = float(k);
@@ -1760,6 +1763,7 @@ float waveAt(float x, float t) {
 }
 
 vec3 shade(vec2 p, vec2 uv, float t) {
+  uv = vec2((uv.x - 0.5) * min(uFit, 1.0) + 0.5, fit(uv).y); // there is no more sound past its ends, so made smaller it stays as wide
   float lines = clamp(floor(2.0 * uA + 0.5), 1.0, 5.0);
   vec3 col = getMappedColor(0.0) * 0.3;
   float grid = (1.0 - smoothstep(0.0, 0.004, abs(fract(uv.y * 8.0) - 0.5) - 0.495)) * 0.0;
@@ -1826,6 +1830,7 @@ vec3 shade(vec2 p, vec2 uv, float t) {
 // flower keeps opening and re-folding, with a bright bead travelling along each outline.
 const ROSECURVES = `
 vec3 shade(vec2 p, vec2 uv, float t) {
+  uv = fit(uv);
   vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
   float r = length(q);
   float a = atan(q.y, q.x);
@@ -1860,6 +1865,7 @@ vec3 shade(vec2 p, vec2 uv, float t) {
 // opposite directions, and the beads swell and shrink in a wave moving outward from the centre.
 const DOTMANDALA = `
 vec3 shade(vec2 p, vec2 uv, float t) {
+  uv = fit(uv);
   vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
   float s = 0.055 + 0.11 * (1.0 - uA);
   float r = length(q);
@@ -2108,6 +2114,7 @@ vec3 nrmB(vec3 p, float t) {
   return normalize(vec3(mapB(p + e.xyy, t) - mapB(p - e.xyy, t), mapB(p + e.yxy, t) - mapB(p - e.yxy, t), mapB(p + e.yyx, t) - mapB(p - e.yyx, t)));
 }
 vec3 shade(vec2 p, vec2 uv, float t) {
+  uv = fit(uv);
   vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0; q.y = -q.y;
   vec3 ro = vec3(0.0, 0.0, -3.0), rd = normalize(vec3(q, 2.4));
   vec3 bg = mix(getMappedColor(0.0) * 0.55, getMappedColor(0.25) * 0.45, clamp(1.0 - length(q) * 0.55, 0.0, 1.0));
@@ -2349,6 +2356,7 @@ vec3 behind(vec2 z, float t, float sharp) {
 }
 
 vec3 shade(vec2 p, vec2 uv, float t) {
+  uv = fit(uv);
   vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
   float sc = 1.1;
   float grain = hash21(floor(q * 420.0));
@@ -2903,8 +2911,9 @@ vec3 shade(vec2 p, vec2 uv, float t) {
 // Flat colour blocks cut by ruled lines, in the manner of 1960s geometric painting; the cuts drift slowly.
 const COLORBLOCKS = `
 vec3 shade(vec2 p, vec2 uv, float t) {
-  vec2 u = uv;
-  int L = int(clamp(floor(2.0 + 3.0 * uA * uScale + 0.5), 2.0, 6.0));
+  // Made smaller, the arrangement is mirrored past its own edges to fill the frame.
+  vec2 u = uFit > 1.0 ? 1.0 - abs(mod(fit(uv), 2.0) - 1.0) : fit(uv);
+  int L = int(clamp(floor(2.0 + 3.0 * uA * uScale / uFit + 0.5), 2.0, 6.0));
   vec2 lo = vec2(0.0), hi = vec2(1.0);
   for (int i = 0; i < 6; i++) {
     if (i >= L) break;
@@ -3716,10 +3725,11 @@ vec2 epiPos(float tau, float n) {
   return 0.52 * vec2(cos(tau), sin(tau)) + 0.28 * vec2(cos(n * tau), sin(n * tau)) + 0.12 * vec2(cos(-(n + 2.0) * tau), sin(-(n + 2.0) * tau));
 }
 vec3 shade(vec2 p, vec2 uv, float t) {
+  uv = fit(uv);
   vec2 q = (uv - 0.5) * vec2(uSize.x / uSize.y, 1.0) * 2.0;
-  float n = clamp(floor(1.5 + uA * uScale * 1.5 + 0.5), 2.0, 5.0);
+  float n = clamp(floor(1.5 + uA * uScale / uFit * 1.5 + 0.5), 2.0, 5.0);
   float trail = 0.028 + 0.01 * clamp((uB - 0.2) / 1.8, 0.0, 1.0);
-  float aa = 2.0 / uSize.y;
+  float aa = 2.0 * uFit / uSize.y;
   vec3 col = getMappedColor(0.04);
   float T = t * 0.35 + uSeed;
   for (int o = 0; o < 2; o++) {
@@ -4740,6 +4750,7 @@ export function drawStyleFieldGL(id: StyleFieldId, P: DrawCtx): CanvasGradient |
   if (isModel) gl.uniform1i(gl.getUniformLocation(program, 'uModel'), 0);
   gl.uniform2f(gl.getUniformLocation(program, 'uCenter'), centerX, centerY);
   gl.uniform1f(gl.getUniformLocation(program, 'uScale'), scale);
+  gl.uniform1f(gl.getUniformLocation(program, 'uFit'), fieldScale ?? 1);
   gl.uniform1f(gl.getUniformLocation(program, 'uTime'), time);
   // structuralSeed spans 0-1e6; wrapped so the hash noise keeps float precision.
   gl.uniform1f(gl.getUniformLocation(program, 'uA'), fieldShapeA ?? 1);

@@ -93,6 +93,7 @@ void main() {
 const COLOR_FRAG_SRC = `#version 300 es
 precision highp float;
 uniform sampler2D uState;
+uniform float uScale;
 uniform float uContrast;
 uniform int uPaletteMode;
 uniform float uBands;
@@ -123,8 +124,9 @@ float sampleSmooth(vec2 uv) {
   vec2 i = floor(p);
   vec2 f = p - i;
   f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
-  ivec2 i0 = clamp(ivec2(i), ivec2(0), sz - 1);
-  ivec2 i1 = clamp(ivec2(i) + 1, ivec2(0), sz - 1);
+  // The sim wraps round its edges, so a smaller scale can show it more than once.
+  ivec2 i0 = ((ivec2(i) % sz) + sz) % sz;
+  ivec2 i1 = (i0 + 1) % sz;
   float a = texelFetch(uState, i0, 0).g;
   float b = texelFetch(uState, ivec2(i1.x, i0.y), 0).g;
   float c = texelFetch(uState, ivec2(i0.x, i1.y), 0).g;
@@ -132,8 +134,25 @@ float sampleSmooth(vec2 uv) {
   return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
 
+// Softer again (a cubic B-spline over 16 texels), for when Scale magnifies the grid further and the blend above would show its squares.
+float sampleSoft(vec2 uv) {
+  ivec2 sz = textureSize(uState, 0);
+  vec2 p = uv * vec2(sz) - 0.5, f = fract(p);
+  ivec2 at = ivec2(floor(p));
+  vec2 g = 1.0 - f;
+  vec2 w[4] = vec2[4](g * g * g / 6.0, (4.0 - 6.0 * f * f + 3.0 * f * f * f) / 6.0, (4.0 - 6.0 * g * g + 3.0 * g * g * g) / 6.0, f * f * f / 6.0);
+  float sum = 0.0;
+  for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) {
+    ivec2 i = (((at + ivec2(x - 1, y - 1)) % sz) + sz) % sz;
+    sum += texelFetch(uState, i, 0).g * w[x].x * w[y].y;
+  }
+  return sum;
+}
+
 void main() {
-  float v = sampleSmooth(vUv);
+  vec2 at = (vUv - 0.5) * uScale + 0.5;
+  float v = sampleSmooth(at);
+  if (uScale < 1.0) v = mix(v, sampleSoft(at), min((1.0 - uScale) * 3.0, 1.0));
   float t = clamp(v * 3.0, 0.0, 1.0);
   float shaped = applyFieldContrast(t, uContrast);
   float tt = mod(mod(shaped, 1.0) + 1.0, 1.0);
@@ -289,7 +308,7 @@ const IS_DISPLAY_MODE = typeof window !== 'undefined' && new URLSearchParams(win
 
 export function drawReactionDiffusionGL(P: DrawCtx): CanvasGradient | undefined {
   const {
-    fieldContrast, paletteMode, paletteBands, gradientColors,
+    fieldContrast, paletteMode, paletteBands, gradientColors, fieldScale,
     reactionDiffusionFeed, reactionDiffusionKill, reactionDiffusionSpeed,
     reactionDiffusionGridRef, canvas, ctx, displayWidth, displayHeight,
     isAudioEnabled, isAudioReactive, audioSubBassLevel, audioMidsLevel, audioTrebleLevel,
@@ -433,6 +452,7 @@ export function drawReactionDiffusionGL(P: DrawCtx): CanvasGradient | undefined 
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, texOf(st.current));
   gl.uniform1i(gl.getUniformLocation(st.colorProgram, 'uState'), 0);
+  gl.uniform1f(gl.getUniformLocation(st.colorProgram, 'uScale'), fieldScale ?? 1);
   gl.uniform1f(gl.getUniformLocation(st.colorProgram, 'uContrast'), fieldContrast);
   const paletteModeIdx = paletteMode === 'banded' ? 1 : paletteMode === 'cyclic' ? 2 : 0;
   gl.uniform1i(gl.getUniformLocation(st.colorProgram, 'uPaletteMode'), paletteModeIdx);
