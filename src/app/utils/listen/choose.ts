@@ -39,10 +39,11 @@ function pick<T>(list: readonly T[], weight: (t: T) => number, random: () => num
   for (let i = 0; i < list.length; i++) { r -= w[i]; if (r < 0) return list[i]; }
   return list[list.length - 1];
 }
-export interface ChooseContext { random?: () => number; /** Odds from what has been liked and turned down. */ liked?: (kind: 'gradient' | 'effect' | 'palette', id: string) => number; /** Had lately, so less likely. */ recent?: ReadonlySet<string> }
+export interface ChooseContext { random?: () => number; /** Odds from what has been liked and turned down. */ liked?: (kind: 'gradient' | 'effect' | 'palette', id: string) => number; /** Had lately, so less likely. */ recent?: ReadonlySet<string>; /** What another song has to look nothing like. */ away?: { gradient: string; colors: readonly ColorRGB[]; effects: readonly EffectType[] } }
 
-export function chooseGradient(h: Heard, { random = Math.random, liked = () => 1, recent = new Set() }: ChooseContext = {}): GradientType {
-  const all = FORMS.flatMap(f => {
+export function chooseGradient(h: Heard, { random = Math.random, liked = () => 1, recent = new Set(), away }: ChooseContext = {}): GradientType {
+  const last = away && formOf(away.gradient)?.id;
+  const all = FORMS.filter(f => f.id !== last).flatMap(f => {
     const own = f.items.filter(g => FEELING_LUCKY_GRADIENT_TYPES.includes(g) && !NOT_ALONE.has(g));
     return own.map(g => ({ g, w: (nearness(FORM_PLACE[f.id], h) / own.length) * liked('gradient', g) ** 2 * (recent.has(g) ? 0.02 : 1) }));
   });
@@ -52,8 +53,8 @@ export function chooseGradient(h: Heard, { random = Math.random, liked = () => 1
 /** How many effects suit it: a quiet piano has room for one, and a wall of sound takes three. */
 export const effectCount = (drive: number): number => (drive < 0.34 ? 1 : drive < 0.62 ? 2 : 3);
 
-export function chooseEffect(h: Heard, on: readonly EffectType[], keepsColors: boolean, isFlashReduced: boolean, { random = Math.random, liked = () => 1, recent = new Set() }: ChooseContext = {}): EffectType | null {
-  const kinds = new Set(on.map(e => finishOf(e)?.id));
+export function chooseEffect(h: Heard, on: readonly EffectType[], keepsColors: boolean, isFlashReduced: boolean, { random = Math.random, liked = () => 1, recent = new Set(), away }: ChooseContext = {}): EffectType | null {
+  const kinds = new Set([...on, ...(away?.effects ?? [])].map(e => finishOf(e)?.id));
   const all = FINISHES.filter(f => FINISH_PLACE[f.id] && !kinds.has(f.id)).flatMap(f => {
     const own = f.items.filter(e => !NOT_ALONE.has(e) && !on.includes(e) && !(keepsColors && RECOLORING_EFFECTS.includes(e))
       && !(HARSH.has(e) && (h.drive < 0.5 || isFlashReduced)) && totalCost([...on, e]) <= MULTI_FX_COST_BUDGET);
@@ -72,12 +73,17 @@ export function paletteCharacter(colors: readonly ColorRGB[]): { warm: number; d
   }
   return { warm: warm / all, dark: 1 - (light / colors.length) * 2, vivid: vivid / colors.length };
 }
-export function choosePalette(h: Heard, gradient: string, { random = Math.random, liked = () => 1, recent = new Set() }: ChooseContext = {}): { name: string; colors: ColorRGB[] } {
+/** How far apart two sets of colors are: 0 the same, about 0.15 alike, 0.3 and more nothing alike. */
+export function colorsApart(a: readonly ColorRGB[], b: readonly ColorRGB[]): number {
+  const far = (from: readonly ColorRGB[], to: readonly ColorRGB[]) => from.reduce((s, c) => s + Math.min(...to.map(o => Math.hypot(c.r - o.r, c.g - o.g, c.b - o.b))), 0) / from.length / 441;
+  return a.length && b.length ? (far(a, b) + far(b, a)) / 2 : 1;
+}
+export function choosePalette(h: Heard, gradient: string, { random = Math.random, liked = () => 1, recent = new Set(), away }: ChooseContext = {}): { name: string; colors: ColorRGB[] } {
   const pool = PALE_GROUND_GRADIENTS.includes(gradient) ? PASTEL_PALETTES : DARK_GROUND_GRADIENTS.includes(gradient) ? PALETTE_PRESETS.filter(startsDark) : PALETTE_PRESETS;
   const all = pool.map(p => {
     const colors = p.colors.map(hexToRgb), c = paletteCharacter(colors);
     const d = (c.warm - h.character.warm * 0.9) ** 2 * 1.4 + (c.dark - (h.character.dark * 0.5 + 0.1)) ** 2 + ((c.vivid - (0.25 + h.drive * 0.6)) * 1.5) ** 2;
-    return { name: p.name, colors, w: Math.exp(-d * 4) * liked('palette', p.name) ** 2 * (recent.has(p.name) ? 0.05 : 1) + 1e-6 };
+    return { name: p.name, colors, w: Math.exp(-d * 4) * liked('palette', p.name) ** 2 * (recent.has(p.name) ? 0.05 : 1) * (away ? Math.min(1, Math.max(0.01, (colorsApart(colors, away.colors) - 0.08) / 0.17)) ** 3 : 1) + 1e-9 };
   });
   const got = pick(all, x => x.w, random);
   return { name: got.name, colors: got.colors };

@@ -44,7 +44,7 @@ export function ListenPanel({ source }: { source: ComponentProps<typeof AudioSou
       <span className="text-[11px] text-white font-medium">Let the music choose</span>
       <Switch on={isOn} onChange={on => (on ? startListen() : stopListen())} label={isOn ? 'Turn off Listen' : 'Turn on Listen'} />
     </div>
-    {!isOn && <p className="text-[10px] text-wav-text-2 leading-snug">It hears what is playing, picks a look that suits it, then keeps sliding the controls as the music goes. There is nothing to set up.</p>}
+    {!isOn && <p className="text-[10px] text-wav-text-2 leading-snug">It hears what is playing, picks a look that suits it, then keeps sliding the controls as the music goes. A new song gets a new look. There is nothing to set up.</p>}
     {isOn && (
       <div className="flex flex-col gap-1" aria-live="polite">
         <p className="text-[15px] leading-tight font-semibold text-white flex items-start justify-between gap-2">{heard}{!['loading', 'failed', 'silent'].includes(s.phase) && <ListenMeter className="w-4 h-3.5 mt-0.5" />}</p>
@@ -76,7 +76,7 @@ export function ListenPanel({ source }: { source: ComponentProps<typeof AudioSou
     {isOn && (
       <div className="pt-2 border-t border-wav-line">
         <SliderRow label="How far" rest={0.5} value={s.howFar} onChange={v => setListen({ howFar: v })} min={0} max={1} step={0.01} title="How far the look may travel as the music goes" />
-        <p className="text-[10px] text-wav-text-2 mt-1">{s.howFar < TRAVELS ? 'Sliders drift, and the effects stay' : s.howFar < ROAMS ? 'Sliders travel, and effects fade in and out' : 'Sliders go most of their way, and a long song can bring a new gradient'}</p>
+        <p className="text-[10px] text-wav-text-2 mt-1">{s.howFar < TRAVELS ? 'Sliders drift, and the effects stay' : s.howFar < ROAMS ? 'Sliders travel, and effects fade in and out' : 'Sliders go most of their way, and a long song can bring more than one gradient'}</p>
       </div>
     )}
   </>);

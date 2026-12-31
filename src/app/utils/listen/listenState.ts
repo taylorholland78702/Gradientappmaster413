@@ -64,7 +64,7 @@ export function applyListen(target: object): void {
 
 /** Set just before Listen changes the gradient: the picture then takes a few seconds to dissolve into it, where Shuffle takes a third of one. */
 export const listenSwitch = { isSlow: false };
-export const SLOW_FADE_MS = 4000;
+export const SLOW_FADE_MS = 2500;
 
 const SHAPES = ['fieldShapeA', 'fieldShapeB', 'fieldShapeC'];
 interface Kept { gradientType?: string; activeEffects?: readonly string[]; fieldShapes?: Record<string, number[]>; blendEffects?: Record<string, number> }

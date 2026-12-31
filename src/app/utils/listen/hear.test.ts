@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { FINISHES, FORMS } from '../../constants/forms';
-import { chooseEffect, chooseGradient, choosePalette, effectCount, paletteCharacter } from './choose';
+import { FINISHES, finishOf, FORMS, formOf } from '../../constants/forms';
+import { chooseEffect, chooseGradient, choosePalette, colorsApart, effectCount, paletteCharacter } from './choose';
 import { EAR_CLASSES, EAR_SAMPLES } from './ear';
 import { createHearing, type EarNote, type Heard } from './hear';
 import { clearLive, heldByHand, listenLive, takeByHand, withListen } from './listenState';
@@ -24,7 +24,8 @@ describe('What Listen hears', () => {
   it('hears a new part, but not one every few seconds', () => {
     const h = createHearing();
     expect(play(h, note(PIANO), 30).part).toBe(0);
-    expect(play(h, note(PIANO, { db: -8, busy: 0.3 }, 1), 10).part).toBe(1);
+    const near = { embedding: note({}).embedding }, chorus = note(PIANO, { db: -6, busy: 0.35, bright: 0.8, embedding: Array.from(near.embedding, (v, i) => v + (i % 4 === 1 ? 0.75 : 0)) });
+    expect(play(h, chorus, 10)).toMatchObject({ part: 1, song: 0 });
     expect(play(h, note(PIANO), 4).part).toBe(1);
   });
   it('waits through talking and silence, and knows another song from the same one going on', () => {
@@ -35,6 +36,27 @@ describe('What Listen hears', () => {
     expect(play(h, note(PIANO), 8)).toMatchObject({ kind: 'music', song: 0 });
     expect(play(h, TALKING, 6).kind).toBe('talk');
     expect(play(h, note(METAL, {}, 2), 8)).toMatchObject({ kind: 'music', song: 1 });
+  });
+  it('hears the next song on a shuffled playlist: with no gap, a short one, or only the room between them', () => {
+    for (const gap of [[], [QUIET], [note({}, { db: -48 }), note({}, { db: -48 })]]) {
+      const h = createHearing();
+      expect(play(h, note(PIANO), 40).song).toBe(0);
+      for (const g of gap) h.push(g);
+      const next = play(h, note(METAL, { busy: 0.2, bright: 0.8 }, 1), 7);
+      expect(next).toMatchObject({ song: 1, name: 'Heavy metal' });
+      expect(next.heard).toBeGreaterThanOrEqual(4); // enough to choose by at once
+      expect(play(h, note(METAL, { busy: 0.2, bright: 0.8 }, 1), 40).song).toBe(1);
+    }
+  });
+  it('hears a soft song after a loud one', () => {
+    const h = createHearing();
+    play(h, note(METAL, { db: -12, busy: 0.2 }, 1), 30); h.push(QUIET);
+    expect(play(h, note(PIANO, { db: -42 }), 7)).toMatchObject({ song: 1, name: 'Piano' });
+  });
+  it('takes a pause, or the same song getting louder, for the same song', () => {
+    const h = createHearing();
+    play(h, note(PIANO), 30); h.push(QUIET);
+    expect(play(h, note(PIANO, { db: -8, busy: 0.2 }), 30).song).toBe(0);
   });
   it('says so when it can’t tell', () => { expect(play(createHearing(), note({ 132: 0.05 }), 8).kind).toBe('unsure'); });
   it('takes the newest second at any rate', () => {
@@ -58,6 +80,15 @@ describe('What Listen chooses', () => {
   });
   it('never tears the picture with Reduce flashing on, or recolors kept colors', () => {
     for (let i = 0; i < 300; i++) expect(['glitch', 'datamosh', 'signalloss', 'duotone', 'thin-film']).not.toContain(chooseEffect(loud, [], true, true));
+  });
+  it('gives another song nothing like the last look, even when it is the same kind of music', () => {
+    for (const h of [calm, loud]) for (let i = 0; i < 150; i++) {
+      const a = { gradient: chooseGradient(h), colors: choosePalette(h, 'waves').colors, effects: [chooseEffect(h, [], false, false)!] }, away = { away: a };
+      const g = chooseGradient(h, away);
+      expect(formOf(g)?.id).not.toBe(formOf(a.gradient)?.id);
+      expect(finishOf(chooseEffect(h, [], false, false, away)!)?.id).not.toBe(finishOf(a.effects[0])?.id);
+      expect(colorsApart(choosePalette(h, 'waves', away).colors, a.colors)).toBeGreaterThan(0.1);
+    }
   });
   it('leans warm for warm music', () => {
     const warm = { ...calm, character: { hard: 0, warm: 0.9, dark: 0, electric: 0 } }, cool = { ...warm, character: { ...warm.character, warm: -0.8 } };

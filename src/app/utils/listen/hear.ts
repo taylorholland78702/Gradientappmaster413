@@ -59,13 +59,18 @@ const AXES = ['hard', 'warm', 'dark', 'electric'] as const;
 const QUIET_DB = -58;
 /** Parts closer together than this are taken for one, unless the music truly turns. */
 const MIN_PART = 14, NOW = 4, BEFORE = 10;
+/** How unlike what came before it another song sounds (1 less the cosine of the two). Inside a song it is about 0.1, and across a join
+ *  about 0.6. A gap or a dip in loudness between the two is a clue of its own, so then it takes less. */
+const OTHER_SONG = 0.34, AFTER_GAP = 0.2, DIP_DB = 11;
+/** The quickest one song can follow another with a gap between them, and without one, and how far back it compares with. */
+const MIN_SONG = 9, MIN_TURN = 12, SONG_BEFORE = 16;
 
 export function createHearing() {
   let scores: Float32Array | null = null;
   let said = 'Music', next = '', nextFor = 0;
-  let notes: { e: Float32Array; db: number; busy: number; bright: number }[] = [];
+  let notes: { e: Float32Array; db: number; busy: number; bright: number; scores: Float32Array }[] = [];
   let changes: number[] = [];
-  let sincePart = 0, silent = 0, talk = 0, unsure = 0, heard = 0, part = 0, song = 0, loud = -30, soft = -45, before: Float32Array | null = null;
+  let sincePart = 0, silent = 0, sinceGap = 99, hush = 0, talk = 0, unsure = 0, heard = 0, part = 0, song = 0, loud = -30, soft = -45, before: Float32Array | null = null;
   let level = 0.5, bright = 0.4, busy = 0.3, kind: HeardKind = 'quiet';
   const character: Character = { hard: 0, warm: 0, dark: 0, electric: 0 };
 
@@ -84,9 +89,36 @@ export function createHearing() {
     return (1 - cosine(a.e, b.e)) * 1.6 + Math.min(0.25, Math.abs(a.db - b.db) / 28) + Math.min(0.2, Math.abs(a.busy - b.busy) * 0.7) + Math.min(0.15, Math.abs(a.bright - b.bright) * 0.4);
   }
 
+  /** Whether another song has begun, and how many of the last seconds are it. Players leave a second or two between songs, or none, or fade
+   *  one into the next, so it goes by the sound and not by the silence. A song that turns into something else altogether counts too. */
+  function otherSong(): number {
+    if (heard < MIN_SONG) return 0;
+    const isAfterGap = sinceGap >= NOW && sinceGap <= NOW + 5, now = isAfterGap ? sinceGap : NOW + 1;
+    if (!isAfterGap && heard < MIN_TURN) return 0;
+    const old = notes.slice(-now - SONG_BEFORE - 1, -now - 1); // the second they share belongs to neither
+    if (old.length < 4) return 0;
+    return 1 - cosine(mean(notes.slice(-now)).e, mean(old).e) > (isAfterGap ? AFTER_GAP : OTHER_SONG) ? now : 0;
+  }
+  /** Starts over with the last `n` seconds as all there is of the song. */
+  function begin(n: number) {
+    const own = notes.slice(-n), m = mean(own);
+    restart();
+    notes = own; heard = n; sincePart = n; song++; sinceGap = 99;
+    scores = new Float32Array(own[0].scores.length);
+    for (const o of own) for (let i = 0; i < scores.length; i++) scores[i] += o.scores[i] / n;
+    loud = Math.max(...own.map(o => o.db)) + 2; soft = loud - 11;
+    level = 0.5; bright = m.bright; busy = unit(m.busy, 0.05, 0.22);
+  }
+
   function push(n: EarNote, bpm = 0): Heard {
     const music = n.scores[MUSIC], speech = Math.max(...TALK.map(i => n.scores[i]));
     if (n.db < QUIET_DB) silent++; else silent = 0;
+    const recent = notes.slice(-8, -1), usually = recent.reduce((s, o) => s + o.db, 0) / recent.length;
+    if (silent || (recent.length > 5 && n.db < usually - DIP_DB)) sinceGap = 0; else sinceGap++;
+    // Only the room is left. A soft song after a loud one is as quiet, but it is music, and goes on.
+    hush = recent.length > 5 && n.db < usually - 18 && music < 0.4 ? hush + 1 : 0;
+    const isHush = hush > 0 && hush < 5;
+    let isNew = false;
     talk = clamp(talk + (speech > 0.5 && music < 0.35 && !silent ? 1 : -1), 0, 4);
     unsure = clamp(unsure + (music < 0.3 && speech <= 0.5 && !silent ? 1 : -1), 0, 5);
     // A breath in the music is not its end, and one odd answer is not a change of subject.
@@ -95,11 +127,11 @@ export function createHearing() {
 
     const e = Float32Array.from(n.embedding);
     if (kind === 'music' || kind === 'unsure') {
-      if (silent === 0 && speech <= 0.7) {
+      if (silent === 0 && !isHush && speech <= 0.7) {
         heard++; sincePart++;
         const k = sincePart < 6 ? 1 / sincePart : 0.16; // a new part is heard afresh
         if (!scores) scores = Float32Array.from(n.scores); else for (let i = 0; i < scores.length; i++) scores[i] += (n.scores[i] - scores[i]) * k;
-        notes.push({ e, db: n.db, busy: n.busy, bright: n.bright });
+        notes.push({ e, db: n.db, busy: n.busy, bright: n.bright, scores: Float32Array.from(n.scores) });
         if (notes.length > 40) notes.shift();
         // The loudest and softest it has been, letting go slowly, and never less than 9 dB apart: a song at one level stays in the middle.
         loud = heard === 1 ? n.db + 4 : Math.max(n.db, loud - 0.03); soft = heard === 1 ? n.db - 5 : Math.min(n.db, soft + 0.05);
@@ -110,13 +142,15 @@ export function createHearing() {
         const change = turn(), usual = changes.length ? changes.reduce((s, v) => s + v, 0) / changes.length : 0.15;
         changes.push(change); if (changes.length > 30) changes.shift();
         if (sincePart >= MIN_PART && change > Math.max(0.45, usual * 1.7)) { part++; sincePart = 0; changes = []; }
+        const own = otherSong();
+        if (own) { begin(own); isNew = true; }
       }
     } else if (heard && (silent >= 3 || talk >= 4)) {
       // It stopped. Whatever plays next is another song, unless it sounds just like this one.
       if (notes.length >= 6) before = mean(notes.slice(-12)).e;
       restart();
     }
-    if (before && heard === 4) { if (cosine(mean(notes).e, before) < 0.9) song++; else part++; before = null; }
+    if (before && heard === 4) { if (1 - cosine(mean(notes).e, before) > AFTER_GAP) { song++; isNew = true; } else part++; before = null; }
 
     // What it is like: everything it is fairly sure of has a say, by how sure it is.
     const to: Character = { hard: 0, warm: 0, dark: 0, electric: 0 };
@@ -132,10 +166,10 @@ export function createHearing() {
     }
     // Sound alone says something too, and all there is to go on when the ear has no idea.
     const guess: Character = { hard: clamp(busy * 1.2 + bright * 0.8 - 0.8, -1, 1), warm: 0.3 - bright * 0.6, dark: 0.3 - bright * 0.6, electric: busy > 0.75 ? 0.5 : 0 };
-    for (const a of AXES) character[a] += ((to[a] + guess[a] * 1.2) / (sure + 1.2) - character[a]) * (heard < 4 ? 0.8 : sincePart < 6 ? 0.35 : 0.15);
+    for (const a of AXES) character[a] += ((to[a] + guess[a] * 1.2) / (sure + 1.2) - character[a]) * (isNew ? 1 : heard < 4 ? 0.8 : sincePart < 6 ? 0.35 : 0.15);
     // A new name has to hold for a few seconds before it is said.
     if (name === said) nextFor = 0; else if (name === next) nextFor++; else { next = name; nextFor = 1; }
-    if (nextFor >= (heard < 5 ? 1 : sincePart < 10 ? 3 : 5)) { said = name; nextFor = 0; }
+    if (nextFor >= (isNew || heard < 5 ? 1 : sincePart < 10 ? 3 : 5)) { said = name; nextFor = 0; }
 
     const pace = bpm > 0 ? unit(bpm, 70, 150) : busy;
     const drive = clamp(0.3 * (character.hard * 0.5 + 0.5) + 0.25 * busy + 0.2 * pace + 0.25 * level + 0.15 * (bright - 0.4));

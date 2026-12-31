@@ -49,7 +49,7 @@ const levelFor = (drive: number): MotionLevel => (drive < 0.32 ? 'gentle' : driv
 const keepLast = (set: Set<string>, id: string, most = 8) => { set.delete(id); set.add(id); if (set.size > most) set.delete([...set][0]); };
 
 /** Listen: hears what is playing and keeps the look moving with it, by gliding the real sliders, fading effects in and out one at a time
- *  and drifting the colors. The gradient changes only for another song (or, near the top of How far, now and then), and dissolves when it does. */
+ *  and drifting the colors. Another song, or one that turns into something else, gets a whole new look, which dissolves in. */
 export function useListen(deps: ListenDeps): void {
   const latest = useRef(deps);
   latest.current = deps;
@@ -84,11 +84,13 @@ export function useListen(deps: ListenDeps): void {
       if (withBindings) latest.current.setAudioBindings(randomBindings(gradient, effects).slice(0, effectCount(h.drive)).map(b => ({ ...b, amount: Number((b.amount * (0.35 + h.drive * 0.5)).toFixed(2)) })));
     };
 
-    function newLook(h: Heard) {
+    /** `isAnother`: another song, or one that has turned into something else. Then nothing of the last look stays but what is locked. */
+    function newLook(h: Heard, isAnother = false) {
       const { settings: s, setActiveEffects, applyLookValues } = latest.current, holds = getHolds();
-      const gradient = holds.has('gradient') ? s.gradientType : chooseGradient(h, { liked, recent: recent.gradient });
+      const away = isAnother ? { gradient: s.gradientType, colors: colors?.to ?? s.targetColors, effects: s.activeEffects } : undefined;
+      const gradient = holds.has('gradient') ? s.gradientType : chooseGradient(h, { liked, recent: recent.gradient, away });
       const kept = holds.has('colors');
-      if (!kept) { const p = choosePalette(h, gradient, { liked, recent: recent.palette }); palette = p.name; keepLast(recent.palette, p.name, 14); sendColors(p.colors); }
+      if (!kept) { const p = choosePalette(h, gradient, { liked, recent: recent.palette, away }); palette = p.name; keepLast(recent.palette, p.name, 14); sendColors(p.colors); }
       if (gradient !== s.gradientType) {
         // It dissolves into the new one instead of cutting to it, so what is on now can go with the old picture.
         listenSwitch.isSlow = true;
@@ -98,31 +100,41 @@ export function useListen(deps: ListenDeps): void {
         if (!kept) colors = null;
         if (!holds.has('effects')) {
           fades.clear();
-          const first = chooseEffect(h, [], kept, isFlashReduced(), { liked, recent: recent.effect });
-          if (first) keepLast(recent.effect, first);
-          setActiveEffects(() => (first ? [first] : []));
-          setReactions(h, true, gradient, first ? [first] : []);
+          // The dissolve covers everything at once, so another song gets its whole stack with it.
+          const fresh: EffectType[] = [];
+          for (let i = isAnother ? effectCount(h.drive) : 1; i > 0; i--) {
+            const next = chooseEffect(h, fresh, kept, isFlashReduced(), { liked, recent: recent.effect, away });
+            if (next) { fresh.push(next); keepLast(recent.effect, next); }
+          }
+          setActiveEffects(() => fresh);
+          setReactions(h, true, gradient, fresh);
         } else setReactions(h, true, gradient, s.activeEffects);
-      } else { if (!holds.has('effects')) nextEffect(h, true); setReactions(h, false, gradient, s.activeEffects); }
+      } else {
+        // The gradient is kept, so the effects change over under it.
+        if (isAnother && !holds.has('effects')) { for (const e of s.activeEffects) fades.out(e); bringIn(h, away); } else if (!holds.has('effects')) nextEffect(h, true);
+        setReactions(h, isAnother, gradient, s.activeEffects);
+      }
       keepLast(recent.gradient, gradient);
       hasLook = true; lookAt = clock; effectAt = clock;
     }
+    function bringIn(h: Heard, away?: { gradient: string; colors: ColorRGB[]; effects: EffectType[] }) {
+      const { settings: s, setActiveEffects } = latest.current;
+      const next = chooseEffect(h, away ? [] : s.activeEffects, getHolds().has('colors'), isFlashReduced(), { liked, recent: recent.effect, away });
+      if (!next) return;
+      keepLast(recent.effect, next);
+      fades.in(next);
+      // Nothing of it shows until its first step.
+      listenLive.weights = { ...listenLive.weights, [next]: 0 }; listenLive.on = true;
+      setActiveEffects(prev => [...prev, next]);
+    }
     function nextEffect(h: Heard, isPart: boolean) {
-      const { settings: s, setActiveEffects } = latest.current, holds = getHolds();
+      const { settings: s } = latest.current, holds = getHolds();
       if (fades.busy || holds.has('effects')) return;
       const on = s.activeEffects, want = effectCount(h.drive);
       effectAt = clock;
       const isSwap = on.length === want && isPart && getListen().howFar >= TRAVELS;
       if (on.length > want || (isSwap && on.length)) fades.out(on[0]);
-      if (on.length < want || isSwap) {
-        const next = chooseEffect(h, on, holds.has('colors'), isFlashReduced(), { liked, recent: recent.effect });
-        if (!next) return;
-        keepLast(recent.effect, next);
-        fades.in(next);
-        // Nothing of it shows until its first step.
-        listenLive.weights = { ...listenLive.weights, [next]: 0 }; listenLive.on = true;
-        setActiveEffects(prev => [...prev, next]);
-      }
+      if (on.length < want || isSwap) bringIn(h);
     }
 
     function hear(h: Heard) {
@@ -130,7 +142,7 @@ export function useListen(deps: ListenDeps): void {
       const { isStaying, howFar } = getListen(), isMusic = h.kind === 'music' || h.kind === 'unsure';
       if (isMusic && !isStaying) {
         const isPart = h.part !== part;
-        if (h.heard >= FIRST_SEC && (!hasLook || h.song !== song)) { song = h.song; part = h.part; newLook(h); }
+        if (h.heard >= FIRST_SEC && (!hasLook || h.song !== song)) { const isAnother = hasLook; song = h.song; part = h.part; newLook(h, isAnother); }
         else if (hasLook && isPart) {
           part = h.part;
           if (howFar >= ROAMS && clock - lookAt > GRADIENT_SEC) newLook(h);
@@ -211,7 +223,7 @@ export function useListen(deps: ListenDeps): void {
           const name = s.getGradientDisplayName(s.gradientType);
           shuffleLearning.note('down', { gradient: s.gradientType, effects: s.activeEffects, mood: '', palette: palette || undefined }, 2);
           setListen({ isStaying: false, learned: `Fewer looks like ${name} from now on` });
-          newLook(heard);
+          newLook(heard, true);
         }
         return;
       }
